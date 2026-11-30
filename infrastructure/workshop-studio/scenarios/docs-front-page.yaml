@@ -14,17 +14,20 @@ related:
 reality: "Sinds kort schrijft de startpagina zichzelf: ze noemt de release, het moment van de build en de exacte wijziging waaruit ze gemaakt is. Hoeveel tabellen, checks en feeds er zijn, staat er nog niet op."
 
 quiz:
-  situation: De startpagina van de documentatie zegt hoeveel tabellen de webshop heeft en welke versie draait. Ze werd vorig voorjaar getypt, en sindsdien kwamen er tabellen bij.
-  question: Wie zorgt dat de startpagina klopt?
+  situation: "De startpagina van de documentatie zegt hoeveel tabellen de webshop heeft en welke versie draait. Ze werd vorig voorjaar getypt, en sindsdien kwamen er tabellen bij."
+  question: "Wie zorgt dat de startpagina klopt?"
   options:
-    - label: Een collega de pagina laten bijwerken bij elke nieuwe versie
-      impact: "Het werkt tot iemand het vergeet. Dan zoekt een nieuwe collega tabellen die verdwenen zijn en citeert een manager een oude grootte."
-      tone: warn
-    - label: De pagina bij het live gaan zelf laten tellen en schrijven
-      impact: De pagina noemt de versie, het moment en de grootte, geteld uit die versie zelf. Niemand moet nog aan haar denken.
+    - label: "De stagiair elke maandag de tabellen laten tellen en de pagina laten typen"
+      impact: "Elke maandag om 9:00 klopt ze. Dinsdag komt er een tabel bij, en in september zit de stagiair weer op school."
+      tone: bad
+    - label: "De pagina bij het live gaan zelf laten tellen en schrijven"
+      impact: "De pagina noemt de versie, het moment en de grootte, geteld uit die versie zelf. Niemand moet nog aan haar denken."
       tone: good
       platform: true
-  takeaway: Wat geteld kan worden, laat je niet typen.
+    - label: "Bovenaan de pagina laten zetten dat ze mogelijk verouderd is"
+      impact: "Eerlijk is het wel. De nieuwe collega zoekt nog altijd tabellen die verdwenen zijn, maar was tenminste verwittigd."
+      tone: bad
+  takeaway: "Wat geteld kan worden, laat je niet typen."
   minutes: 1
 
 problem:

@@ -3,10 +3,10 @@
 # It orchestrates the other containers through the Docker socket and reaches them over workshop_net
 # (singlestore:3306, gitlab.local). Run it through the root Makefile, which mounts the repo at its HOST path: the compose
 # commands bootstrap issues create bind mounts, and the daemon resolves those against the host filesystem.
-FROM python:3.13-slim
+FROM python:3.15-slim
 
-ARG DOCKER_CLI_VERSION=27.5.1
-ARG COMPOSE_VERSION=v2.32.4
+ARG DOCKER_CLI_VERSION=29.10.1
+ARG COMPOSE_VERSION=v5.8.1
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git ca-certificates curl \
     && rm -rf /var/lib/apt/lists/* \

@@ -88,7 +88,7 @@ x-airflow-common: &airflow-common
 services:
   # Creates the layout in the state volumes: a subpath mount fails when the subdirectory does not exist yet.
   workshop-state-init:
-    image: alpine:3.22
+    image: alpine:3.24
     container_name: workshop-state-init
     restart: "no"
     command:
@@ -105,7 +105,7 @@ services:
       - workshop_prd:/workshop_state/prd
 
   mysql:
-    image: mysql:8.4.13
+    image: mysql:9.7.4
     container_name: workshop-mysql
     restart: on-failure
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --explicit_defaults_for_timestamp=1
@@ -125,7 +125,7 @@ services:
       - workshop_net
 
   singlestore:
-    image: ghcr.io/singlestore-labs/singlestoredb-dev:0.2.90
+    image: ghcr.io/singlestore-labs/singlestoredb-dev:0.2.92
     container_name: workshop-singlestore
     restart: on-failure
     mem_limit: 6g
@@ -146,7 +146,7 @@ services:
 
   # Catches the report and failure mails of the three Airflows (SMTP mailpit:1025, no auth/TLS). Web UI on 8025.
   mailpit:
-    image: axllent/mailpit:v1.21.8
+    image: axllent/mailpit:v1.34.0
     container_name: workshop-mailpit
     restart: on-failure
     ports:
@@ -161,7 +161,7 @@ services:
   # AppRole ids (KEYVAULT_ROLE_ID, KEYVAULT_SECRET_ID); nothing else in the stack depends on it, and the stack works with
   # it stopped. All values below are workshop fixtures. Published on localhost only. See infrastructure/vault/README.md.
   vault:
-    image: hashicorp/vault:1.20.4
+    image: hashicorp/vault:2.2.2
     container_name: workshop-vault
     hostname: vault
     restart: on-failure
@@ -196,7 +196,7 @@ services:
       - workshop_net
 
   gitlab:
-    image: gitlab/gitlab-ce:19.5.3-ce.0
+    image: gitlab/gitlab-ce:19.6.2-ce.0
     container_name: workshop-gitlab
     restart: on-failure
     hostname: gitlab.local
@@ -222,7 +222,7 @@ services:
           - gitlab.local
 
   gitlab-runner:
-    image: gitlab/gitlab-runner:alpine-v19.5.2
+    image: gitlab/gitlab-runner:alpine-v19.6.1
     container_name: workshop-gitlab-runner
     restart: on-failure
     depends_on:
@@ -324,7 +324,7 @@ services:
         volume: {subpath: mnt_dbt}
 
   dbt-docs:
-    image: nginx:1.31.8-alpine
+    image: nginx:1.31.10-alpine
     container_name: workshop-dbt-docs
     restart: on-failure
     ports:

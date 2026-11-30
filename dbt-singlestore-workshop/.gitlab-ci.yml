@@ -162,7 +162,7 @@ tag_main:
 # Image: dbt-vdp:<tag> on the host daemon (no push). Airflow runs exactly this tag.
 .build-image:
   stage: build
-  image: docker:27.3.1-cli
+  image: docker:29.10.1-cli
   script:
     - docker build --build-arg GIT_TAG="$CI_COMMIT_TAG" --build-arg GIT_COMMIT="$CI_COMMIT_SHA" -t "dbt-vdp:$CI_COMMIT_TAG" .
 
@@ -200,7 +200,7 @@ publish_artifacts:
 # DBT_SVC_PASS is the environment service user's password (CI/CD variable overrides the fixture default per job).
 .deploy:
   stage: deploy
-  image: docker:27.3.1-cli
+  image: docker:29.10.1-cli
   needs: [build_image, publish_artifacts]
   variables:
     DBT_SVC_PASS: "CiServicePwd2026!"

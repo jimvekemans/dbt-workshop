@@ -2448,7 +2448,7 @@
      },
      {
       "n": 130,
-      "text": "  image: docker:27.3.1-cli",
+      "text": "  image: docker:29.10.1-cli",
       "note": "This tool packs the code into one sealed package."
      },
      {

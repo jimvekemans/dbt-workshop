@@ -228,9 +228,22 @@ to, and the demo proves it. The studio README, section "The quiz", says how the 
 2. **The situation does not give the answer away.** It sets the scene (who, when, what is about to go wrong) and never
    names the mechanism. For a stage it is readable without the other stages.
 3. **One concrete decision** as the question ("Wat doe je vannacht met de load?"), never "what is best?".
-4. **Real choices.** Each option is something a reasonable team would do: no strawman, no joke. Labels have the same
-   form (infinitive phrases) and about the same length, so wording never betrays the answer. Two options when there are
-   two routes; a third only when it is a tempting, different one. Vary where the `platform: true` option stands.
+4. **Every choice earns its place.** A question is only worth asking when the room can disagree, or laugh. Each option
+   other than the platform's is one of two things:
+   - *tempting*: something a reasonable team would do, with a real advantage that its impact names before the price
+     ("Niemand kan het nog vergeten. Maar ..."). Good sources: the cheaper manual habit, the other automatic design,
+     the stricter or the looser rule, doing it later.
+   - *openly funny*: absurd on purpose and told deadpan, in the same form as the serious options ("De afzender de
+     kolomnamen laten voorlezen aan de telefoon"). Its impact still lands on the harm of the story.
+
+   Never a dull wrong answer ("do nothing", "trust it", "wait until someone notices"): it makes the answer obvious and
+   the question worthless. A question with one clear answer is allowed only when its other options are funny (the
+   owner's rule of 2026-11-30); give it `minutes: 1` and keep such questions a minority (today 5 of 53, and 4 more have
+   one funny option next to a tempting one). An option that begins "Zo gaat het vandaag:" (rule 5) may be plain: it
+   tells the room what the platform still lacks. Two questions never ask the same decision with the same choices.
+   Labels of one question have the same form (infinitive phrases) and about the same length, so wording never betrays
+   the answer. Two options when there are two routes; a third only when it is tempting or funny. Vary where the
+   `platform: true` option stands.
 5. **`platform: true`** is the choice the scenario or stage stands for (its `feature`, what the demo shows). For
    `status: next` that is the step the platform does not have yet; another option is then how it goes today and its
    impact may begin with "Zo gaat het vandaag:". Without a `status`, do not claim how it goes today.

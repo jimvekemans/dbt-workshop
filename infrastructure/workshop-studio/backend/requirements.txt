@@ -2,7 +2,7 @@
 fastapi==0.162.0
 uvicorn[standard]==0.54.0
 pydantic==2.14.2
-PyYAML==6.0.3
+PyYAML==6.0.4
 PyMySQL==1.2.3
 requests==2.34.2
 pyarrow==26.0.1

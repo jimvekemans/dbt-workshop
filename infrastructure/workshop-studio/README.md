@@ -325,5 +325,5 @@ recorded.
 Backend unit tests, in a throwaway container, from this folder (`infrastructure/workshop-studio/`):
 
 ```bash
-docker run --rm -v "$PWD/backend:/b" -w /b python:3.13-slim sh -c "pip install -q -r requirements.txt && python -m pytest -q"
+docker run --rm -v "$PWD/backend:/b" -w /b python:3.15-slim sh -c "pip install -q -r requirements.txt && python -m pytest -q"
 ```

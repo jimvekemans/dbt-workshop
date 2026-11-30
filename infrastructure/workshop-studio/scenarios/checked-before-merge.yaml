@@ -11,20 +11,20 @@ related:
 reality: "In twee weken tijd moesten dubbele rijen hersteld worden in drie tabellen die andere teams lezen. Een wijziging aan 333 bestanden werd goedgekeurd, de dag erna teruggedraaid, een week later opnieuw goedgekeurd en opnieuw teruggedraaid."
 
 quiz:
-  situation: Een developer verbetert de bestellingentabel. De wijziging lijkt klein en onschuldig, maar per ongeluk staat elke bestelling er nu drie keer in. Het managementrapport leest die tabel.
-  question: Wat gebeurt er met de wijziging voor ze goedgekeurd wordt?
+  situation: "Een developer voegt een leveringskalender toe aan de bestellingentabel. De wijziging lijkt klein en onschuldig. Het managementrapport leest die tabel, en finance stuurt de cijfers ervan door naar de raad van bestuur."
+  question: "Wat moet er gebeuren voor de wijziging goedgekeurd wordt?"
   options:
-    - label: Eerst automatisch laten testen in een privékopie
-      impact: De testrun vindt de fout en blokkeert de wijziging. De gedeelde tabellen blijven ongewijzigd en de privékopie wordt achteraf weggegooid.
+    - label: "Een collega de code laten nalezen"
+      impact: "Een nalezer ziet wat de code zegt, niet wat ze met de rijen doet. Dat elke bestelling nu drie keer in de tabel staat, valt in de code amper op. Wordt het gemist, dan toont het managementrapport drie keer te veel."
+      tone: warn
+    - label: "Een automatische testrun laten lopen in een privékopie"
+      impact: "De testrun buildt de tabel in een privékopie en vindt hetzelfde bestelnummer meer dan één keer. De wijziging is geblokkeerd en de gedeelde tabellen bleven ongewijzigd. De developer wacht wel op elke testrun."
       tone: good
       platform: true
-    - label: Laten nakijken door een collega, want ze lijkt klein
-      impact: Een wijziging die klein lijkt, wordt niet echt nagekeken. De fout bereikt het managementrapport, dat drie keer te veel bestellingen toont.
+    - label: "De developer zelf laten tonen dat de cijfers kloppen"
+      impact: "Wie de eigen wijziging test, kijkt naar wat veranderd is: de kalender staat er mooi in. Dat elke bestelling nu drie keer meetelt, zoekt niemand."
       tone: bad
-    - label: Goedkeuren en achteraf de cijfers laten nakijken
-      impact: Het rapport is meteen fout. Finance stuurt de raad van bestuur een aantal dat drie keer te hoog is, en de developers zoeken een dag naar de oorzaak.
-      tone: bad
-  takeaway: Een fout kost weinig zolang ze in een privékopie zit, en veel zodra het rapport ze toont.
+  takeaway: "Nalezen toont wat de code zegt. Een testrun toont wat ze met de data doet."
   minutes: 2
 
 problem:

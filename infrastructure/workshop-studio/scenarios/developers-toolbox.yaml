@@ -147,15 +147,18 @@ demo:
         situation: "Een developer heeft haast en vraagt om een build, maar vergeet te zeggen welke tabel. Het project telt een hele reeks tabellen, en de developer zit te wachten op het resultaat."
         question: "Wat doe je met een build zonder gekozen tabel?"
         options:
-          - label: "Alles builden, want het commando was duidelijk genoeg"
-            impact: "De build slaagt altijd, maar de developer wacht op een hele reeks tabellen die niemand wilde."
+          - label: "Alles builden, want dat is wat er gevraagd werd"
+            impact: "De build slaagt, maar de developer wacht op een hele reeks tabellen die niemand wilde."
             tone: bad
+          - label: "Eerst om bevestiging vragen en dan alles builden"
+            impact: "Wie haast heeft, bevestigt zonder te lezen. De developer wacht daarna toch op de hele reeks tabellen."
+            tone: warn
           - label: "De build weigeren tot de developer een tabel kiest"
             impact: "Het commando stopt meteen en er wordt niets gebuild. De developer typt het opnieuw, nu met een tabel."
             tone: good
             platform: true
         takeaway: "Een vergeten keuze mag niets kosten: het vangnet stopt het commando voor het begint."
-        minutes: 1
+        minutes: 2
       say: Developer één vraagt om een build en vergeet een tabel te kiezen. Hetzelfde commando loopt eerst zonder guard, en dan via de toolbox.
       button: Run het commando op beide manieren
       inputs: []
@@ -297,18 +300,18 @@ demo:
         situation: "Er komt een nieuwe feed binnen. Haar kolommen staan nergens in het project, dus er kan geen enkele check op draaien zolang niemand ze beschrijft."
         question: "Hoe komt de beschrijving van de kolommen in het project?"
         options:
-          - label: "Een developer typt de lijst met de hand"
-            impact: "Het werkt, maar één verkeerd gespelde kolomnaam stopt later een check, mogelijk midden in de ochtend."
-            tone: warn
-          - label: "Wachten met beschrijven tot er een check nodig is"
-            impact: "Tot dan draait er geen enkele check op de feed, dus een fout in de feed valt niemand op."
-            tone: warn
+          - label: "De lijst laten overtypen van een screenshot van de tabel"
+            impact: "Het lukt bijna. Een hoofdletter I en een kleine l lijken op elkaar, en één verkeerd gespelde kolomnaam stopt later een check, midden in de ochtend."
+            tone: bad
           - label: "De lijst laten schrijven door een commando dat de tabel zelf uitleest"
             impact: "De kolommen komen uit de tabel zelf, dus er kan er geen verkeerd gespeld zijn."
             tone: good
             platform: true
+          - label: "De afzender de kolomnamen laten voorlezen aan de telefoon"
+            impact: "'De d van Dirk of de t van Theo?' Na een kwartier spellen staat er toch één kolomnaam fout, en dat merkt het team pas wanneer een check erop stopt."
+            tone: bad
         takeaway: "Laat de tabel haar eigen kolommen opsommen: een machine typt geen spelfouten."
-        minutes: 2
+        minutes: 1
       say: Er komt een nieuwe feed binnen, maar haar kolommen staan nergens in het project, dus er kan geen enkele check op draaien. Een developer schrijft die lijst eerst met de hand, en laat ze daarna door de toolbox schrijven.
       button: Beschrijf de feed op beide manieren
       inputs: []
@@ -368,14 +371,14 @@ demo:
         question: "Wat doe je met de beschrijving van de feed?"
         options:
           - label: "Ze laten bijwerken door een commando dat de bron nakijkt"
-            impact: "Eén commando brengt ze op punt: ze noemt elke kolom van de tabel, dus de checks kunnen de nieuwe kolom afdekken."
+            impact: "Eén commando brengt ze op punt: ze noemt elke kolom van de tabel, dus de checks kunnen de nieuwe kolom afdekken. Iemand moet dat commando wel starten."
             tone: good
             platform: true
-          - label: "Ze aanpassen wanneer iemand merkt dat er een kolom bij is"
-            impact: "Zolang weet het project niet dat de kolom bestaat, dus geen enkele check dekt ze af."
+          - label: "Ze laten zoals ze is tot iemand de nieuwe kolom nodig heeft"
+            impact: "Vandaag geen werk. Maar zolang weet het project niet dat de kolom bestaat, dus geen enkele check dekt ze af."
             tone: warn
-          - label: "Alle kolommen van de feed opnieuw met de hand beschrijven"
-            impact: "De beschrijving kan kloppen, maar het is veel werk en bij elke kolomnaam is er kans op een spelfout."
+          - label: "De feed weigeren tot de afzender de nieuwe kolom aankondigt"
+            impact: "Geen verrassingen meer, maar de retouren van vandaag blijven liggen voor een kolom die niemand kwaad doet."
             tone: warn
         takeaway: "Een beschrijving die de bron niet volgt, laat nieuwe kolommen ongecontroleerd."
         minutes: 2
@@ -435,18 +438,18 @@ demo:
         situation: "Een developer wijzigt één tabel en wil enkel die wijziging testen. Een vergissing in een getypt commando kan alles opnieuw laten builden."
         question: "Hoe test de developer enkel zijn wijziging?"
         options:
-          - label: "Het commando met de hand typen en de juiste tabel kiezen"
-            impact: "Het kan lukken, maar bij een vergissing in het commando wordt alles opnieuw gebuild en moet de developer wachten."
-            tone: warn
-          - label: "Twee knoppen in de editor, die enkel testen wat veranderd is"
+          - label: "Het commando overtypen van de post-it op het scherm van een collega"
+            impact: "Het werkt tot de post-it loskomt. Eén vergissing bij het overtypen, en alles wordt opnieuw gebuild terwijl de developer wacht."
+            tone: bad
+          - label: "Alles builden en erop rekenen dat de wijziging ertussen zit"
+            impact: "Ze zit ertussen, dat staat vast. De developer wacht wel op alle tabellen om er één te testen."
+            tone: bad
+          - label: "Op twee knoppen in de editor klikken, die enkel testen wat veranderd is"
             impact: "Twee klikken volstaan: enkel de gewijzigde tabel wordt gebuild, en de tabellen die ze leest worden geleend van de gedeelde kopie."
             tone: good
             platform: true
-          - label: "Altijd alles builden om zeker te zijn dat niets gemist wordt"
-            impact: "Er wordt niets gemist, maar de developer wacht op alle tabellen om één wijziging te testen."
-            tone: warn
         takeaway: "Wat veranderd is, kan een knop opsommen: niemand moet het commando uit het hoofd typen."
-        minutes: 2
+        minutes: 1
       say: Een developer wijzigt één tabel en klikt op twee knoppen van de editor; de toolbox runt de commando's erachter. Zonder die knoppen kan een vergissing in een getypt commando alles opnieuw laten builden.
       button: Klik op de twee knoppen
       inputs: []

@@ -310,17 +310,20 @@ demo:
       why: "Een wijziging die de testrun laat mislukken, laat half gebuilde kopieën achter, en iemand moet ze met de hand opkuisen."
       tech: "drop_nodes in after_script"
       quiz:
-        situation: Een voorstel hernoemt de kolom met de stad in de klantentabel en vergeet de bestellingentabel die ze gebruikt. De testrun stopt halverwege, en de klantentabel was dan al gebuild.
-        question: Wat gebeurt er met de kopieën van een mislukte testrun?
+        situation: "Een voorstel hernoemt de kolom met de stad in de klantentabel en vergeet de bestellingentabel die ze gebruikt. De testrun stopt halverwege, en de klantentabel was dan al gebuild."
+        question: "Wat gebeurt er met de kopieën van een mislukte testrun?"
         options:
-          - label: Ze blijven staan tot iemand ze met de hand opkuist
+          - label: "Ze blijven staan tot iemand ze met de hand opkuist"
             impact: "Zo gaat het vandaag: de testrun stopt de wijziging terecht, maar haar half gebuilde kopieën blijven in de testdatabase staan."
             tone: bad
-          - label: Ze worden ook na een mislukking opgekuist, helemaal op het einde
-            impact: Ook als de testrun halverwege stopt, gooit een laatste stap weg wat al gebuild was. Niemand moet iets opkuisen.
+          - label: "Ze worden ook na een mislukking opgekuist, helemaal op het einde"
+            impact: "Ook als de testrun halverwege stopt, gooit een laatste stap weg wat al gebuild was. Niemand moet iets opkuisen."
             tone: good
             platform: true
-        takeaway: Opkuisen moet ook gebeuren als het misloopt.
+          - label: "Ze worden elke nacht weggegooid, samen met de rest van de testdatabase"
+            impact: "Restanten blijven hoogstens een dag staan. Maar een testrun die op dat moment loopt, verliest haar kopieën midden in haar werk."
+            tone: warn
+        takeaway: "Opkuisen moet ook gebeuren als het misloopt."
         minutes: 2
       say: Deze testrun kuist haar kopieën enkel op het einde van haar eigen werk op. Het voorstel hernoemt de kolom met de stad in de klantentabel en vergeet de bestellingentabel die ze gebruikt.
       button: Toon deze testrun

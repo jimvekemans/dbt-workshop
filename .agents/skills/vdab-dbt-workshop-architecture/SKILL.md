@@ -34,6 +34,7 @@ description: >-
 dbt-workshop/
 ├── Makefile                   the entry point (§2)
 ├── requirements.md            the owner's own minimum requirements (the stack exceeds them: three environments)
+├── playbooks/                 airflow-on-singlestore/: an attempt that was rolled back (playbook, adapter, harness; §3)
 ├── .agents/skills/            these skills
 ├── .claude/                   skills/ (links to .agents/skills, plus dbt-base-image itself), launch.json (dev server
 │                              `studio-frontend-mock`: Studio frontend on port 5199, `/?mock`)
@@ -103,11 +104,11 @@ image, the manager, the overview, the studio, and the dbt images.
 | `workshop-singlestore` (`singlestore`) | `23306` (`WORKSHOP_S2_PORT`), UI `8083` (`WORKSHOP_S2_UI_PORT`) | SingleStoreDB Developer Edition, `mem_limit 6g`, data in `workshop_s2_data` at `/data`, 16 MB log files |
 | `workshop-gitlab` (`gitlab.local`) | `80`, ssh `2222` | GitLab CE, `mem_limit 4g`, config `infrastructure/gitlab/gitlab.rb` |
 | `workshop-gitlab-runner` | none | docker executor on `workshop_net`, default job image `dbt-singlestore-base:1.11.11`, docker socket mounted; registered by bootstrap (a recreated runner needs `make bootstrap`) |
-| `workshop-mysql` (`mysql`) | none | Airflow metadata: `airflow_dev`, `airflow_val`, `airflow_prd` |
+| `workshop-mysql` (`mysql`) | none | Airflow metadata: `airflow_dev`, `airflow_val`, `airflow_prd`. MySQL 9.7 (the LTS line; the newer innovation line refuses to start on data of the previous LTS). Moving it into SingleStore was tried on 2026-11-30 and rolled back: Airflow's own `airflow db migrate` fails there on its first table (error 1744), an adapter got Airflow running, a retry of a failed run stayed broken. Findings, adapter, tests and test harness: `playbooks/airflow-on-singlestore/PLAYBOOK.md` |
 | `workshop-airflow-dev` / `-val` / `-prd` | `8088` / `8089` / `8090` (`WORKSHOP_AIRFLOW_DEV_PORT`, `_VAL_`, `_PRD_`) | one per environment; env `DBT_DEPLOY_TARGET`, `WORKSHOP_STATE_VOLUME`, `SINGLESTORE_USER` |
 | `workshop-dbt-docs` | `8081` dev, `8082` val, `8086` prd | one nginx, one server block per environment (`infrastructure/nginx/nginx.conf`), reads `docs/` of each state volume |
 | `workshop-mailpit` | UI `8025` (`WORKSHOP_MAILPIT_PORT`) | SMTP `mailpit:1025`, no auth or TLS (§7) |
-| `workshop-vault` (`vault`) | `127.0.0.1:8200` (`WORKSHOP_VAULT_PORT`) | HashiCorp Vault 1.20.4 in dev mode (in memory, plain HTTP, `mem_limit 256m`), UI `/ui`. Holds the developers' SingleStore password in KV v2 mount `kv-workshop`: `vdp/<env>/dbt` (key `SINGLESTORE_PASS`, read by `vdp`) and `users/pu_dev1..3`; one read-only AppRole per developer. `infrastructure/vault/entrypoint.sh` provisions it on every start (dev mode forgets everything), healthy when done. Workshop credentials: root token `workshop-root-token`; AppRole `pu_devN`: role id `workshop-role-id-pu_devN`, secret id `workshop-secret-id-pu_devN`. Only developers who choose the vault way and the vault stage of the Studio flow `developers-toolbox` (`toolbox.run` with `auth: vault`) use it; the rest of the stack runs with it stopped (§10) |
+| `workshop-vault` (`vault`) | `127.0.0.1:8200` (`WORKSHOP_VAULT_PORT`) | HashiCorp Vault 2.2.2 in dev mode (in memory, plain HTTP, `mem_limit 256m`), UI `/ui`. Holds the developers' SingleStore password in KV v2 mount `kv-workshop`: `vdp/<env>/dbt` (key `SINGLESTORE_PASS`, read by `vdp`) and `users/pu_dev1..3`; one read-only AppRole per developer. `infrastructure/vault/entrypoint.sh` provisions it on every start (dev mode forgets everything), healthy when done. Workshop credentials: root token `workshop-root-token`; AppRole `pu_devN`: role id `workshop-role-id-pu_devN`, secret id `workshop-secret-id-pu_devN`. Only developers who choose the vault way and the vault stage of the Studio flow `developers-toolbox` (`toolbox.run` with `auth: vault`) use it; the rest of the stack runs with it stopped (§10) |
 | `workshop-overview` | `127.0.0.1:8099` (`WORKSHOP_OVERVIEW_PORT`) | overview page (`infrastructure/overview/`): container state from the docker socket (read-only), health probes inside `workshop_net`, SingleStore users per environment and GitLab users read live, links to the web apps; each user's password is hidden until shown (per row or all at once) and can be copied, and is read from where the stack defines it (container environments, `infrastructure/singlestore/*.sql*`, `SHARED_USER_PWD` in `bootstrap_stack.py`, the last two mounted read-only); the service list is `services.json`, which mirrors the Airflow role mapping of `webserver_config.py` |
 | `workshop-state-init` | none | one-shot: creates `dags/utils`, `docs`, `mnt_dbt/target`, `mnt_dbt/artifacts` in the three state volumes; Airflow, docs and studio wait for it |
 | `workshop-studio` | `127.0.0.1:8085` (`WORKSHOP_STUDIO_PORT`) | scenarios and live demos (§0); drives GitLab, Airflow and SingleStore and starts dbt containers, so it has the docker socket and the GitLab and SingleStore root credentials: never expose it |
@@ -149,7 +150,7 @@ Airflow, state volume (`workshop_dev`, `workshop_val`, `workshop_prd`), docs sit
 
 State volume layout: `dags/` (with `dags/utils/`), `docs/`, `mnt_dbt/{target,artifacts}`. Airflow mounts the subpaths
 `dags` at `/opt/airflow/dags` and `mnt_dbt` at `/mnt/dbt`; `PYTHONPATH=/opt/airflow/dags`. The dbt project is not in the
-volume: it is in the image (§6). Inspect: `docker run --rm -v workshop_val:/w alpine:3.22 ls -R /w/dags`.
+volume: it is in the image (§6). Inspect: `docker run --rm -v workshop_val:/w alpine:3.24 ls -R /w/dags`.
 
 Other volumes: `workshop_s2_data` (SingleStore), `gitlab_config`/`gitlab_data`/`gitlab_logs` and `mysql_data`
 (compose-prefixed `dbt-workshop_*`), and `workshop_studio_state` (the studio's state: what a demo left behind, feeder state). `make down`
@@ -322,7 +323,7 @@ nothing references), `sql run`, `sql export`, `qa orphan-tables`, `qa view-candi
 - `make test` (host `pytest` for `airflow/tests`: `test_runtime_overrides.py`, `test_failure_report.py`, `test_pod_utils.py`, `test_release_steps.py`, `test_asset_utils.py`, `test_dag_wiring.py`; compose config check).
 - SQL or dbt experiments go to a throwaway SingleStore, never the workshop stack or the personal container:
   ```bash
-  docker run -d --name ms_s2 -p 127.0.0.1:33306:3306 -e ROOT_PASSWORD=<pick one> ghcr.io/singlestore-labs/singlestoredb-dev:0.2.90
+  docker run -d --name ms_s2 -p 127.0.0.1:33306:3306 -e ROOT_PASSWORD=<pick one> ghcr.io/singlestore-labs/singlestoredb-dev:0.2.92
   ```
   Create the databases and roles by applying `init_env.sql.tmpl` (replace `__ENV__`) and `init_global.sql` to it, put it on its
   own docker network with a dbt container from `dbt-singlestore-base:1.11.11`, and run dbt with `SINGLESTORE_HOST` set to it.

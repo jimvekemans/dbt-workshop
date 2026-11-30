@@ -180,9 +180,9 @@ demo:
             impact: "Vijf runs, vijf plaatsen: niemand typt een plaats en geen enkele run overschrijft een andere."
             tone: good
             platform: true
-          - label: "Op de gewone plek, de laatste run wint"
-            impact: "Elke run overschrijft de vorige, dus collega's lezen de proeftabel van een developer."
-            tone: bad
+          - label: "Een apart systeem voor de developers, los van de robots"
+            impact: "De robots zijn veilig, maar twee developers overschrijven elkaar nog altijd, en er is een tweede systeem om te onderhouden."
+            tone: warn
           - label: "Een afspraak dat elke developer zijn eigen plaats typt"
             impact: "Het werkt zolang iedereen eraan denkt. Wie het vergeet, overschrijft de tabel die collega's lezen."
             tone: warn
@@ -338,20 +338,20 @@ demo:
       tech: "perform_database_maintenance"
       reality: "Het zoeken naar tabellen die bij geen enkel stuk code meer horen, kwam er in stappen: eerst enkel tonen, dan ook verwijderen. Het loopt nu als eerste stap van een release."
       quiz:
-        situation: "De robot buildt een tabel. Later verdwijnt die tabel uit het project, maar in de database staat ze nog en collega's lezen ze nog."
-        question: "Wat gebeurt er met een tabel die het project niet meer heeft?"
+        situation: "Een tabel verdwijnt uit het project: niemand buildt of ververst ze nog. In de database staat ze er nog, en collega's lezen ze nog."
+        question: "Wat doe je met een tabel die het project niet meer heeft?"
         options:
-          - label: "Iemand kijkt de tabellen met de hand na en kuist op"
-            impact: "Het kan, maar het is werk dat iemand moet blijven doen, en wat gemist wordt, blijft gewoon gelezen."
-            tone: warn
-          - label: "Ze blijft staan tot iemand ze opmerkt"
-            impact: "Niemand ververst ze nog, maar ze wordt nog gelezen: collega's werken met vergeten cijfers."
+          - label: "Ze laten staan, want er zijn nog collega's die ze lezen"
+            impact: "Niemand ververst ze nog. Die collega's werken met cijfers die elke dag ouder worden, en niets zegt hen dat."
             tone: bad
-          - label: "Een opkuisstap zoekt tabellen die niet meer in het project staan en verwijdert ze"
-            impact: "De oude tabel is weg, dus niemand leest nog een tabel die niemand ververst."
+          - label: "Ze automatisch laten verwijderen door een opkuisstap"
+            impact: "Niemand leest nog een tabel die niemand ververst. Wie ze nog las, merkt meteen dat ze weg is: dat is beter dan cijfers die stilletjes oud worden."
             tone: good
             platform: true
-        takeaway: "Wat uit het project verdwijnt, moet ook uit de database verdwijnen."
+          - label: "Een lijst laten maken en iemand per tabel laten beslissen"
+            impact: "Niets verdwijnt zonder dat iemand het wilde. Maar het is werk dat iemand moet blijven doen, en wat blijft liggen, wordt gewoon verder gelezen."
+            tone: warn
+        takeaway: "Een tabel die weg is, valt op. Een tabel die stilletjes veroudert, niet."
         minutes: 2
       say: De robot buildt een oude tabel. Daarna verdwijnt die uit het project, en we kijken wat er voor en na de [[opkuisstap]] overblijft.
       button: De tabel verwijderen, dan opkuisen
@@ -418,14 +418,14 @@ demo:
             impact: "Wie het later wil weten, leest het na: wat gebuild werd, hoe het afliep en wanneer het klaar was."
             tone: good
             platform: true
-          - label: "Enkel een foutmail wanneer iets misloopt"
-            impact: "Een fout komt aan, maar wie wil weten wat er goed liep en wanneer, vindt nergens iets terug."
-            tone: warn
-          - label: "Niets: de tabel bestaat, en dat bewijst dat de run liep"
-            impact: "Je ziet dat de tabel er is, maar niemand kan later zeggen wat er gebuild werd of wanneer."
+          - label: "Niets: de tabel staat er, dus de run zal wel gelopen hebben"
+            impact: "Dat ze er staat, klopt. Of ze van vannacht is of van vorige maand, zegt ze er niet bij."
+            tone: bad
+          - label: "Een bericht van de robot in de chat van het team"
+            impact: "Het bericht staat er, ergens tussen de taart van donderdag en de vraag wie de vaatwasser leegmaakt. Zoek dat maar eens terug na drie weken."
             tone: bad
         takeaway: "Een run zonder spoor is later niet te verklaren: elke echte run schrijft een rij."
-        minutes: 2
+        minutes: 1
       say: De robot runt één kleine tabel echt, zoals de [[nachtelijke load]] dat doet. Zonder logboek zou niemand later kunnen zeggen wat er gebuild werd of wanneer, dus we lezen wat het [[logboek]] erover zegt.
       button: Runnen en het logboek lezen
       inputs: []

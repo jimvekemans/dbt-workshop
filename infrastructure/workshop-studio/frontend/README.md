@@ -56,7 +56,7 @@ content). `#/s/<id>/demo?step=<step>` scrolls to that step once the demo is open
 (`MOCK_QUIZ` and `withQuiz` in `src/dev/mockFlow.ts`).
 
 Without Node on the host, the launch config `studio-frontend-mock-docker` (and any script, as
-`docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/web" -w /web node:24-alpine npm test`) runs the same
+`docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/web" -w /web node:26-alpine npm test`) runs the same
 commands in the Node image the studio's Dockerfile builds with.
 
 ## Scripts

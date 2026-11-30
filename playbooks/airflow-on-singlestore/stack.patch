@@ -1,0 +1,475 @@
+# The changes that wire Airflow-on-SingleStore into the stack, against the tree of 2026-11-30 after the rollback.
+# Apply from the repository root: git apply playbooks/airflow-on-singlestore/stack.patch
+# It does not add the adapter files (copy them from adapter/, PLAYBOOK.md section 5) and does not delete
+# infrastructure/airflow/mysql/.
+diff --git a/infrastructure/compose/docker-compose.yml b/infrastructure/compose/docker-compose.yml
+--- a/infrastructure/compose/docker-compose.yml
++++ b/infrastructure/compose/docker-compose.yml
+@@ -5,10 +5,10 @@
+ # Self-contained stack: project name pinned (compose would otherwise use the folder name "compose"), every
+ # container, volume and the network carry a workshop prefix, and the host ports avoid the usual ones (a personal
+ # SingleStore on 3306 / its UI on 8080 keeps running next to this stack). Inside workshop_net the service names and
+-# aliases (singlestore, mysql, gitlab.local) are the host names - containers are only addressed by name for
++# aliases (singlestore, gitlab.local) are the host names - containers are only addressed by name for
+ # docker exec/inspect (bootstrap, reset, CI deploy).
+ # Three environments (dev, val, prd): one Airflow + one state volume + one dbt docs site each, one shared SingleStore
+-# with separate databases per environment.
++# with separate databases per environment. Airflow keeps its own (metadata) databases in that SingleStore too.
+ # Host ports, overridable from the environment:
+ #   WORKSHOP_S2_PORT (23306)  WORKSHOP_S2_UI_PORT (8083)  WORKSHOP_MAILPIT_PORT (8025)  WORKSHOP_VAULT_PORT (8200, localhost only)
+ #   WORKSHOP_AIRFLOW_DEV_PORT (8088)  WORKSHOP_AIRFLOW_VAL_PORT (8089)  WORKSHOP_AIRFLOW_PRD_PORT (8090)
+@@ -16,7 +16,7 @@
+ name: dbt-workshop
+ 
+ # Upstream images are pinned to exact versions (bump deliberately and rerun a fresh bootstrap): pulled from Docker Hub
+-# (gitlab/gitlab-ce, gitlab/gitlab-runner, mysql, nginx, alpine, mailpit, hashicorp/vault) and ghcr.io (singlestoredb-dev). Only airflow,
++# (gitlab/gitlab-ce, gitlab/gitlab-runner, nginx, alpine, mailpit, hashicorp/vault) and ghcr.io (singlestoredb-dev). Only airflow,
+ # manager, workshop-studio and the dbt base/dev images (built by `make images`) are built here.
+ configs:
+   gitlab_omnibus:
+@@ -31,7 +31,6 @@
+   gitlab_config:
+   gitlab_logs:
+   gitlab_data:
+-  mysql_data:
+   # SingleStore data directory (/data in the singlestoredb-dev image)
+   s2_data:
+     name: workshop_s2_data
+@@ -47,6 +46,9 @@
+   studio_state:
+     name: workshop_studio_state
+ 
++# one tag for the database and for the one-shot service that uses its client
++x-singlestore-image: &singlestore-image ghcr.io/singlestore-labs/singlestoredb-dev:0.2.92
++
+ x-airflow-common: &airflow-common
+   build: ../airflow
+   image: workshop-airflow:latest
+@@ -68,6 +70,11 @@
+     # is the *published* host port (8088-8090) -> "Connection refused" and no task ever runs.
+     AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://localhost:8080/execution/
+     AIRFLOW__WEBSERVER__CONFIG_FILE: /opt/airflow/webserver_config.py
++    # The metadata database is SingleStore, reached with Airflow's MySQL driver. How its tables are made there:
++    # "sharded" (every unique key contains the shard key) or "reference" (reference tables, every key kept). It only
++    # counts when the tables are created, so changing it means dropping the airflow_<env> databases first.
++    # See ../airflow/README.md.
++    AIRFLOW_SINGLESTORE_TABLES: ${AIRFLOW_SINGLESTORE_TABLES:-sharded}
+     PYTHONPATH: /opt/airflow/dags
+     DOCKER_NETWORK: workshop_net
+     # pinned for the docker CLI in the Airflow image (volume subpath mounts need >= 1.45; Docker 29 rejects < 1.44)
+@@ -104,28 +111,8 @@
+       - workshop_val:/workshop_state/val
+       - workshop_prd:/workshop_state/prd
+ 
+-  mysql:
+-    image: mysql:9.7.4
+-    container_name: workshop-mysql
+-    restart: on-failure
+-    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --explicit_defaults_for_timestamp=1
+-    environment:
+-      MYSQL_ROOT_PASSWORD: airflow_root_password
+-      MYSQL_USER: airflow
+-      MYSQL_PASSWORD: airflow_db_password
+-    volumes:
+-      - mysql_data:/var/lib/mysql
+-      - ../airflow/mysql/init-mysql.sql:/docker-entrypoint-initdb.d/init-mysql.sql:ro
+-    healthcheck:
+-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pairflow_root_password"]
+-      interval: 5s
+-      timeout: 5s
+-      retries: 20
+-    networks:
+-      - workshop_net
+-
+   singlestore:
+-    image: ghcr.io/singlestore-labs/singlestoredb-dev:0.2.92
++    image: *singlestore-image
+     container_name: workshop-singlestore
+     restart: on-failure
+     mem_limit: 6g
+@@ -144,6 +131,25 @@
+     networks:
+       - workshop_net
+ 
++  # Creates Airflow's own databases (airflow_dev, airflow_val, airflow_prd) and their user in SingleStore before the
++  # Airflows start. A one-shot with the database image's own client; it runs on every `up` and changes nothing the
++  # second time.
++  workshop-airflow-db-init:
++    image: *singlestore-image
++    container_name: workshop-airflow-db-init
++    restart: "no"
++    entrypoint: ["/bin/sh", "-c"]
++    command: ['singlestore -h singlestore -P 3306 -uroot -p"$$ROOT_PASSWORD" < /init_airflow.sql']
++    environment:
++      ROOT_PASSWORD: ${S2_ROOT_PASSWORD:-WorkshopRootPwd123!}
++    depends_on:
++      singlestore:
++        condition: service_healthy
++    volumes:
++      - ../singlestore/init_airflow.sql:/init_airflow.sql:ro
++    networks:
++      - workshop_net
++
+   # Catches the report and failure mails of the three Airflows (SMTP mailpit:1025, no auth/TLS). Web UI on 8025.
+   mailpit:
+     image: axllent/mailpit:v1.34.0
+@@ -237,8 +243,8 @@
+     <<: *airflow-common
+     container_name: workshop-airflow-dev
+     depends_on:
+-      mysql:
+-        condition: service_healthy
++      workshop-airflow-db-init:
++        condition: service_completed_successfully
+       workshop-state-init:
+         condition: service_completed_successfully
+     environment:
+@@ -247,7 +253,7 @@
+       WORKSHOP_STATE_VOLUME: workshop_dev
+       SINGLESTORE_USER: svc_dev_dbt
+       DBT_REPORT_MAIL_FROM: airflow-dev@workshop.local
+-      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: mysql+mysqldb://airflow:airflow_db_password@mysql:3306/airflow_dev?charset=utf8mb4
++      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: mysql+mysqldb://airflow:airflow_db_password@singlestore:3306/airflow_dev?charset=utf8mb4
+       AIRFLOW__API__BASE_URL: http://localhost:${WORKSHOP_AIRFLOW_DEV_PORT:-8088}
+     ports:
+       - "${WORKSHOP_AIRFLOW_DEV_PORT:-8088}:8080"
+@@ -267,8 +273,8 @@
+     <<: *airflow-common
+     container_name: workshop-airflow-val
+     depends_on:
+-      mysql:
+-        condition: service_healthy
++      workshop-airflow-db-init:
++        condition: service_completed_successfully
+       workshop-state-init:
+         condition: service_completed_successfully
+     environment:
+@@ -277,7 +283,7 @@
+       WORKSHOP_STATE_VOLUME: workshop_val
+       SINGLESTORE_USER: svc_val_dbt
+       DBT_REPORT_MAIL_FROM: airflow-val@workshop.local
+-      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: mysql+mysqldb://airflow:airflow_db_password@mysql:3306/airflow_val?charset=utf8mb4
++      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: mysql+mysqldb://airflow:airflow_db_password@singlestore:3306/airflow_val?charset=utf8mb4
+       AIRFLOW__API__BASE_URL: http://localhost:${WORKSHOP_AIRFLOW_VAL_PORT:-8089}
+     ports:
+       - "${WORKSHOP_AIRFLOW_VAL_PORT:-8089}:8080"
+@@ -297,8 +303,8 @@
+     <<: *airflow-common
+     container_name: workshop-airflow-prd
+     depends_on:
+-      mysql:
+-        condition: service_healthy
++      workshop-airflow-db-init:
++        condition: service_completed_successfully
+       workshop-state-init:
+         condition: service_completed_successfully
+     environment:
+@@ -307,7 +313,7 @@
+       WORKSHOP_STATE_VOLUME: workshop_prd
+       SINGLESTORE_USER: svc_prd_dbt
+       DBT_REPORT_MAIL_FROM: airflow-prd@workshop.local
+-      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: mysql+mysqldb://airflow:airflow_db_password@mysql:3306/airflow_prd?charset=utf8mb4
++      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: mysql+mysqldb://airflow:airflow_db_password@singlestore:3306/airflow_prd?charset=utf8mb4
+       AIRFLOW__API__BASE_URL: http://localhost:${WORKSHOP_AIRFLOW_PRD_PORT:-8090}
+     ports:
+       - "${WORKSHOP_AIRFLOW_PRD_PORT:-8090}:8080"
+@@ -422,7 +428,6 @@
+       S2_HOST: singlestore
+       S2_PORT: "3306"
+       S2_ROOT_PWD: ${S2_ROOT_PASSWORD:-WorkshopRootPwd123!}
+-      MYSQL_HOST: mysql
+       GITLAB_URL: http://gitlab.local
+       GITLAB_PAT: glpat-workshop-root-token-2026
+       MAILPIT_URL: http://mailpit:8025
+diff --git a/infrastructure/airflow/Dockerfile b/infrastructure/airflow/Dockerfile
+--- a/infrastructure/airflow/Dockerfile
++++ b/infrastructure/airflow/Dockerfile
+@@ -1,4 +1,4 @@
+-# mysqlclient (the MySQL driver of the Airflow metadata database) has no Linux wheels. The Airflow 3.4 images are built
++# mysqlclient (the MySQL driver; the Airflow metadata database is SingleStore, which speaks that protocol) has no Linux wheels. The Airflow 3.4 images are built
+ # on Docker Hardened Images (Debian 13), whose patched system packages only install from dhi.io (needs a Docker login),
+ # so a compiler cannot be added there: the wheel is built here, on the same Debian release and Python minor version.
+ FROM python:3.14-slim-trixie AS mysqlclient-build
+@@ -19,6 +19,10 @@
+ RUN pip install --no-cache-dir /tmp/wheels/*.whl apache-airflow-providers-fab \
+     apache-airflow-providers-standard authlib requests aiomysql pymysql
+ 
++# How Airflow's tables and statements are written for SingleStore (Airflow puts $AIRFLOW_HOME/config on its path and
++# imports airflow_local_settings from it). See README.md.
++COPY --chown=airflow:0 config/airflow_local_settings.py config/singlestore_backend.py /opt/airflow/config/
++
+ COPY --chown=airflow:0 entrypoint.sh /entrypoint.sh
+ RUN chmod +x /entrypoint.sh
+ 
+diff --git a/infrastructure/manager/bootstrap_stack.py b/infrastructure/manager/bootstrap_stack.py
+--- a/infrastructure/manager/bootstrap_stack.py
++++ b/infrastructure/manager/bootstrap_stack.py
+@@ -466,7 +466,10 @@
+     (the deploy job runs `airflow variables set` in them)."""
+     print("  -> Restarting Airflow and dbt docs to pick up the OAuth credentials...")
+     containers = [f"airflow-{env}" for env in ENVS]
+-    subprocess.run([*COMPOSE_CMD, "up", "-d", "--force-recreate", *containers, "dbt-docs"], check=True)
++    # --no-build: `make bootstrap` built the images on the host a moment ago. Building here again would use the classic
++    # builder of this container, three times at once for the one Airflow image, and those builds trip over each other
++    # ("image already exists") whenever the Airflow Dockerfile has changed.
++    subprocess.run([*COMPOSE_CMD, "up", "-d", "--no-build", "--force-recreate", *containers, "dbt-docs"], check=True)
+     for env in ENVS:
+         start = time.time()
+         while subprocess.run(["docker", "exec", f"workshop-airflow-{env}", "airflow", "variables", "list"],
+diff --git a/infrastructure/overview/services.json b/infrastructure/overview/services.json
+--- a/infrastructure/overview/services.json
++++ b/infrastructure/overview/services.json
+@@ -71,33 +71,6 @@
+         "credentials": "infrastructure/singlestore/init_global.sql and init_env.sql.tmpl (users), docker-compose.yml (root)"
+       },
+       {
+-        "id": "mysql",
+-        "name": "MySQL",
+-        "container": "workshop-mysql",
+-        "purpose": "Airflow metadata databases",
+-        "probe": {
+-          "type": "tcp",
+-          "host": "mysql",
+-          "port": 3306
+-        },
+-        "users": {
+-          "source": "static",
+-          "users": [
+-            {
+-              "name": "root",
+-              "role": "administrator",
+-              "password_env": "MYSQL_ROOT_PASSWORD"
+-            },
+-            {
+-              "name": "airflow",
+-              "role": "Airflow metadata owner",
+-              "password_env": "MYSQL_PASSWORD"
+-            }
+-          ]
+-        },
+-        "credentials": "infrastructure/compose/docker-compose.yml (mysql), infrastructure/airflow/mysql/init-mysql.sql"
+-      },
+-      {
+         "id": "mailpit",
+         "name": "Mailpit",
+         "container": "workshop-mailpit",
+diff --git a/infrastructure/workshop-studio/backend/studio/actions/clients.py b/infrastructure/workshop-studio/backend/studio/actions/clients.py
+--- a/infrastructure/workshop-studio/backend/studio/actions/clients.py
++++ b/infrastructure/workshop-studio/backend/studio/actions/clients.py
+@@ -1,8 +1,8 @@
+ """Shared connection helpers: SingleStore, the Airflow metadata database, the docker CLI and the GitLab REST API.
+ 
+ Nothing here knows about scenarios. Passwords are never hardcoded: SingleStore user passwords are parsed from the
+-CREATE USER statements in `settings.sql_dir`, the Airflow database password is read from the container environment of
+-`workshop-mysql`, the root password and the GitLab token come from the settings.
++CREATE USER statements in `settings.sql_dir` (among them `airflow`, the owner of Airflow's own databases in the same
++SingleStore), the root password and the GitLab token come from the settings.
+ """
+ 
+ from __future__ import annotations
+@@ -26,7 +26,7 @@
+ ENVS = ("dev", "val", "prd")
+ ENV_WORDS = {"dev": "development", "val": "validatie", "prd": "productie"}  # how the audience hears an environment
+ GITLAB_PROJECT = "workshop/dbt-vdp"
+-MYSQL_CONTAINER = "workshop-mysql"
++AIRFLOW_DB_USER = "airflow"   # owner of airflow_dev / airflow_val / airflow_prd (infrastructure/singlestore/init_airflow.sql)
+ CREATE_USER = re.compile(r"CREATE USER IF NOT EXISTS '([^']+)'@'%'\s+IDENTIFIED BY '([^']+)'", re.IGNORECASE)
+ 
+ 
+@@ -94,29 +94,13 @@
+ # --- Airflow metadata database --------------------------------------------------------------------
+ 
+ 
+-@lru_cache(maxsize=1)
+-def _airflow_db_password() -> str:
+-    proc = subprocess.run(
+-        ["docker", "inspect", "-f", "{{range .Config.Env}}{{println .}}{{end}}", MYSQL_CONTAINER],
+-        capture_output=True,
+-        text=True,
+-        timeout=15,
+-    )
+-    for line in proc.stdout.splitlines():
+-        if line.startswith("MYSQL_PASSWORD="):
+-            return line.split("=", 1)[1]
+-    raise StepFailed(
+-        "De database van de scheduler is niet bereikbaar.", f"no MYSQL_PASSWORD in {MYSQL_CONTAINER}: {proc.stderr}"
+-    )
+-
+-
+ def airflow_query(settings: Any, env: str, sql: str, args: tuple = ()) -> list[dict[str, Any]]:
+-    """Rows of a query against the metadata database `airflow_<env>` (user `airflow`)."""
++    """Rows of a query against Airflow's own database `airflow_<env>` (user `airflow`), which lives in SingleStore."""
+     conn = pymysql.connect(
+-        host=settings.mysql_host,
+-        port=3306,
+-        user="airflow",
+-        password=_airflow_db_password(),
++        host=settings.s2_host,
++        port=settings.s2_port,
++        user=AIRFLOW_DB_USER,
++        password=password_for(settings, AIRFLOW_DB_USER),
+         database=f"airflow_{env}",
+         connect_timeout=5,
+         read_timeout=10,
+diff --git a/infrastructure/workshop-studio/backend/studio/config.py b/infrastructure/workshop-studio/backend/studio/config.py
+--- a/infrastructure/workshop-studio/backend/studio/config.py
++++ b/infrastructure/workshop-studio/backend/studio/config.py
+@@ -24,7 +24,6 @@
+     s2_host: str = "singlestore"
+     s2_port: int = 3306
+     s2_root_pwd: str = ""
+-    mysql_host: str = "mysql"
+     gitlab_url: str = "http://gitlab.local"
+     gitlab_pat: str = ""
+     mailpit_url: str = "http://mailpit:8025"
+@@ -65,7 +64,6 @@
+             s2_host=text("S2_HOST", defaults.s2_host),
+             s2_port=int(text("S2_PORT", str(defaults.s2_port))),
+             s2_root_pwd=text("S2_ROOT_PWD", ""),
+-            mysql_host=text("MYSQL_HOST", defaults.mysql_host),
+             gitlab_url=text("GITLAB_URL", defaults.gitlab_url).rstrip("/"),
+             gitlab_pat=text("GITLAB_PAT", ""),
+             mailpit_url=text("MAILPIT_URL", defaults.mailpit_url).rstrip("/"),
+diff --git a/infrastructure/workshop-studio/backend/tests/test_actions_support.py b/infrastructure/workshop-studio/backend/tests/test_actions_support.py
+--- a/infrastructure/workshop-studio/backend/tests/test_actions_support.py
++++ b/infrastructure/workshop-studio/backend/tests/test_actions_support.py
+@@ -32,7 +32,6 @@
+         s2_host="singlestore",
+         s2_port=3306,
+         s2_root_pwd="root-pw",
+-        mysql_host="mysql",
+         gitlab_url="http://gitlab.local",
+         gitlab_pat="glpat-secret",
+         mailpit_url="http://mailpit:8025",
+diff --git a/Makefile b/Makefile
+--- a/Makefile
++++ b/Makefile
+@@ -55,10 +55,16 @@
+ shell: ## bash in the manager container
+ 	$(MANAGER) shell $(S)
+ 
+-test: ## Airflow util tests (host pytest) and a compose config check
++test: ## Airflow util tests (host pytest), a compose config check and the SingleStore table rules (in the Airflow image)
+ 	cd $(REPO)/dbt-singlestore-workshop/airflow && python3 -m pytest -q tests
+ 	$(COMPOSE) config -q
+ 	$(COMPOSE) --profile manager config -q
++	@if docker image inspect workshop-airflow:latest >/dev/null 2>&1; then \
++	  docker run --rm --entrypoint python -v $(INFRA)/airflow:/w:ro -w /tmp -e PYTHONPATH=/w/config \
++	    -e PYTHONDONTWRITEBYTECODE=1 -e AIRFLOW__LOGGING__LOGGING_LEVEL=WARNING \
++	    -e AIRFLOW__CORE__AUTH_MANAGER=airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager \
++	    workshop-airflow:latest -W ignore -m unittest discover -s /w/tests; \
++	else echo "infrastructure/airflow/tests skipped: build workshop-airflow first (make images)"; fi
+ 
+ # --- Rust workspaces ---------------------------------------------------------------------------------------------------
+ # The three Cargo workspaces under infrastructure/dbt-singlestore-dev-image/src/ (vdp-rust-utils, release-ui,
+diff --git a/.agents/skills/vdab-dbt-workshop-architecture/SKILL.md b/.agents/skills/vdab-dbt-workshop-architecture/SKILL.md
+--- a/.agents/skills/vdab-dbt-workshop-architecture/SKILL.md
++++ b/.agents/skills/vdab-dbt-workshop-architecture/SKILL.md
+@@ -34,7 +34,6 @@
+ dbt-workshop/
+ ├── Makefile                   the entry point (§2)
+ ├── requirements.md            the owner's own minimum requirements (the stack exceeds them: three environments)
+-├── playbooks/                 airflow-on-singlestore/: an attempt that was rolled back (playbook, adapter, harness; §3)
+ ├── .agents/skills/            these skills
+ ├── .claude/                   skills/ (links to .agents/skills, plus dbt-base-image itself), launch.json (dev server
+ │                              `studio-frontend-mock`: Studio frontend on port 5199, `/?mock`)
+@@ -45,9 +44,10 @@
+ └── infrastructure/
+     ├── compose/               docker-compose.yml (all services) + .env (GitLab OAuth credentials, written by bootstrap)
+     ├── manager/               manager image + bootstrap_stack.py, reset_workshop.py
+-    ├── airflow/               Airflow image, webserver_config.py, mysql/init-mysql.sql (metadata databases)
++    ├── airflow/               Airflow image, webserver_config.py, config/ (Airflow's tables and statements for
++    │                          SingleStore, §3), tests/, README.md
+     ├── gitlab/                gitlab.rb (Omnibus config of the upstream gitlab/gitlab-ce image)
+-    ├── singlestore/           init_global.sql, init_env.sql.tmpl
++    ├── singlestore/           init_global.sql, init_env.sql.tmpl, init_airflow.sql (Airflow's own databases)
+     ├── nginx/                 nginx.conf (docs sites)
+     ├── vault/                 entrypoint.sh, provision.sh, README.md: the dev-mode Vault and its provisioning (§3, §10)
+     ├── overview/              the overview page: app.py, index.html, services.json (§3)
+@@ -67,7 +67,7 @@
+ | `bootstrap` | builds the base image and the dev image on the host, then `up`, then `bootstrap_stack.py` in the manager |
+ | `reset` | `reset_workshop.py` in the manager, then `docker exec workshop-studio python -m studio.reset` (only a warning when the studio is not running or busy) |
+ | `shell` | bash in the manager |
+-| `test` | `pytest -q tests` in `dbt-singlestore-workshop/airflow` on the host, then `docker compose config -q` (also with the profile `manager`) |
++| `test` | `pytest -q tests` in `dbt-singlestore-workshop/airflow` on the host, `docker compose config -q` (also with the profile `manager`), then `infrastructure/airflow/tests` in the Airflow image (skipped when it is not built) |
+ | `rust-check` | the whole quality gate of the Rust workspaces in a container: fmt, clippy (`vdp-rust-utils`: also per cargo feature), tests, docs; `W=vdp-rust-utils\|release-ui\|vaultspeed-framework\|all` (default all) |
+ | `rust-test` | only the tests of `W`; `S=` goes to `cargo test`, e.g. `make rust-test W=vdp-rust-utils S="-p vdp-dbt"` |
+ | `rust-cargo` | any cargo command in the same container: `make rust-cargo W=release-ui S="fmt"` (`S` is required) |
+@@ -78,7 +78,7 @@
+ `admins`, `maintainers`, `users`; root owns all three), the project `workshop/dbt-vdp`, one maintainer and the users `pu_dev1..3`; check that the base
+ image exists (it must: the Makefile builds it, the manager's docker CLI has no BuildKit) and note when the dev image is
+ missing (`make bootstrap` and `make images` build it; without it the stack works, but the devcontainer does not open and
+-every developer step of the Workshop Studio fails, such as the toolbox demos); register the runner; recreate the three Airflows and the docs server; push
++every developer step of the Workshop Studio fails, such as the toolbox demos); register the runner; recreate the three Airflows and the docs server (`--no-build`: the host built the images); push
+ the dbt project (branches `dev` and `main`, tag `v1.0.0`) and wait for the pipeline of that tag, which builds
+ `dbt-vdp:v1.0.0` and deploys it to dev. Bootstrap ends by resetting the Workshop Studio (`studio.reset --wait`) and
+ waiting for its baseline: the studio starts with `up`, before the tables and the image exist, so its first check fails
+@@ -104,8 +104,8 @@
+ | `workshop-singlestore` (`singlestore`) | `23306` (`WORKSHOP_S2_PORT`), UI `8083` (`WORKSHOP_S2_UI_PORT`) | SingleStoreDB Developer Edition, `mem_limit 6g`, data in `workshop_s2_data` at `/data`, 16 MB log files |
+ | `workshop-gitlab` (`gitlab.local`) | `80`, ssh `2222` | GitLab CE, `mem_limit 4g`, config `infrastructure/gitlab/gitlab.rb` |
+ | `workshop-gitlab-runner` | none | docker executor on `workshop_net`, default job image `dbt-singlestore-base:1.11.11`, docker socket mounted; registered by bootstrap (a recreated runner needs `make bootstrap`) |
+-| `workshop-mysql` (`mysql`) | none | Airflow metadata: `airflow_dev`, `airflow_val`, `airflow_prd`. MySQL 9.7 (the LTS line; the newer innovation line refuses to start on data of the previous LTS). Moving it into SingleStore was tried on 2026-11-30 and rolled back: Airflow's own `airflow db migrate` fails there on its first table (error 1744), an adapter got Airflow running, a retry of a failed run stayed broken. Findings, adapter, tests and test harness: `playbooks/airflow-on-singlestore/PLAYBOOK.md` |
+-| `workshop-airflow-dev` / `-val` / `-prd` | `8088` / `8089` / `8090` (`WORKSHOP_AIRFLOW_DEV_PORT`, `_VAL_`, `_PRD_`) | one per environment; env `DBT_DEPLOY_TARGET`, `WORKSHOP_STATE_VOLUME`, `SINGLESTORE_USER` |
++| `workshop-airflow-db-init` | none | one-shot (the SingleStore image's client): applies `infrastructure/singlestore/init_airflow.sql` before the Airflows start, on every `up`. It creates Airflow's own databases `airflow_dev`, `airflow_val`, `airflow_prd`, their user `airflow` and two stand-in functions (`GET_LOCK`, `RELEASE_LOCK`) |
++| `workshop-airflow-dev` / `-val` / `-prd` | `8088` / `8089` / `8090` (`WORKSHOP_AIRFLOW_DEV_PORT`, `_VAL_`, `_PRD_`) | one per environment; env `DBT_DEPLOY_TARGET`, `WORKSHOP_STATE_VOLUME`, `SINGLESTORE_USER`; its own database is `airflow_<env>` in SingleStore (below) |
+ | `workshop-dbt-docs` | `8081` dev, `8082` val, `8086` prd | one nginx, one server block per environment (`infrastructure/nginx/nginx.conf`), reads `docs/` of each state volume |
+ | `workshop-mailpit` | UI `8025` (`WORKSHOP_MAILPIT_PORT`) | SMTP `mailpit:1025`, no auth or TLS (§7) |
+ | `workshop-vault` (`vault`) | `127.0.0.1:8200` (`WORKSHOP_VAULT_PORT`) | HashiCorp Vault 2.2.2 in dev mode (in memory, plain HTTP, `mem_limit 256m`), UI `/ui`. Holds the developers' SingleStore password in KV v2 mount `kv-workshop`: `vdp/<env>/dbt` (key `SINGLESTORE_PASS`, read by `vdp`) and `users/pu_dev1..3`; one read-only AppRole per developer. `infrastructure/vault/entrypoint.sh` provisions it on every start (dev mode forgets everything), healthy when done. Workshop credentials: root token `workshop-root-token`; AppRole `pu_devN`: role id `workshop-role-id-pu_devN`, secret id `workshop-secret-id-pu_devN`. Only developers who choose the vault way and the vault stage of the Studio flow `developers-toolbox` (`toolbox.run` with `auth: vault`) use it; the rest of the stack runs with it stopped (§10) |
+@@ -115,7 +115,7 @@
+ | manager | none | on demand (§2) |
+ 
+ **Credentials** are fixtures, defined in: `infrastructure/singlestore/init_global.sql` and `init_env.sql.tmpl`
+-(SingleStore users), `infrastructure/compose/docker-compose.yml` (SingleStore root, Airflow service passwords, MySQL),
++(SingleStore users), `infrastructure/singlestore/init_airflow.sql` (the user `airflow`), `infrastructure/compose/docker-compose.yml` (SingleStore root, Airflow service passwords),
+ `infrastructure/manager/bootstrap_stack.py` (GitLab root, token and users). The dbt profiles
+ (`dbt-singlestore-workshop/profiles.yml`) take the connection from `SINGLESTORE_HOST/USER/PASS`.
+ 
+@@ -139,6 +139,20 @@
+ out. Changing either key has the same effect once: set the Variables again (`airflow variables set dbt_image_tag
+ <tag>`, or `docker exec workshop-studio python -m studio.reset`, which redeploys the baseline version).
+ 
++**Airflow's own database is SingleStore** (no MySQL container; not a combination Airflow supports). The three
++Airflows connect with the MySQL driver to `singlestore:3306/airflow_<env>` as `airflow`. SingleStore refuses part of
++what Airflow sends, so `infrastructure/airflow/config/singlestore_backend.py` (in the image at `/opt/airflow/config`,
++loaded by `airflow_local_settings.py` in every Airflow process) rewrites it: rowstore tables whose shard key lies inside
++every unique key (on 28 tables `id` becomes a plain index, on 5 tables one unique key does), no foreign keys or check
++constraints, and five statement rewrites (multi-table `DELETE`, tuple `IN` subquery, `RELEASE SAVEPOINT`, `FOR UPDATE`
++on a join, the per-row lookup in `dynamic_region`). `AIRFLOW_SINGLESTORE_TABLES` (compose; `sharded` default,
++`reference`, `off`) only counts when the tables are created. Known limits: no cascading deletes, no real savepoints,
++mapped task groups and loops give wrong map indexes (`.expand()` works), renaming a pool, Variable or connection fails.
++The full list of differences, what each costs and how it was checked: `infrastructure/airflow/README.md`. After an
++Airflow upgrade or a new kind of DAG, look for new ones with `docker logs workshop-airflow-<env> 2>&1 | grep -E
++"OperationalError|ProgrammingError|is not supported|status_code=500"`. Dropping the three `airflow_<env>` databases
++resets Airflow (history, Variables, users); `make up` and `make bootstrap` bring it back.
++
+ ## 4. Environments, state and volumes
+ Three environments, `dev`, `val`, `prd`, selected by the env var `DBT_DEPLOY_TARGET` (default `dev`). Each has its own
+ Airflow, state volume (`workshop_dev`, `workshop_val`, `workshop_prd`), docs site, databases and service user.
+@@ -152,7 +166,7 @@
+ `dags` at `/opt/airflow/dags` and `mnt_dbt` at `/mnt/dbt`; `PYTHONPATH=/opt/airflow/dags`. The dbt project is not in the
+ volume: it is in the image (§6). Inspect: `docker run --rm -v workshop_val:/w alpine:3.24 ls -R /w/dags`.
+ 
+-Other volumes: `workshop_s2_data` (SingleStore), `gitlab_config`/`gitlab_data`/`gitlab_logs` and `mysql_data`
++Other volumes: `workshop_s2_data` (SingleStore, also Airflow's own databases), `gitlab_config`/`gitlab_data`/`gitlab_logs`
+ (compose-prefixed `dbt-workshop_*`), and `workshop_studio_state` (the studio's state: what a demo left behind, feeder state). `make down`
+ keeps the volumes; `docker compose down -v` (run in `infrastructure/compose`) deletes them all.
+ 
+@@ -175,7 +189,8 @@
+   local image store is the registry.
+ - **Airflow** `workshop-airflow:latest` (`infrastructure/airflow/Dockerfile`, `apache/airflow:slim-3.4.0-python3.14`). The 3.4 images are Docker
+   Hardened Images whose system packages only install from an apt source that needs a Docker login, so nothing is
+-  installed with apt: the `mysqlclient` wheel is built in a `python:3.14-slim-trixie` stage and copied in.
++  installed with apt: the `mysqlclient` wheel (the driver for Airflow's own database in SingleStore, §3) is built in a
++  `python:3.14-slim-trixie` stage and copied in. `config/` holds the SingleStore rules; `tests/` their tests.
+ 
+ ## 6. Deploys (`dbt-singlestore-workshop/.gitlab-ci.yml`)
+ A tag builds `dbt-vdp:<tag>` (`build_image`); `publish_artifacts` (not fatal) stores the version's catalogue artifacts
+@@ -320,7 +335,7 @@
+ 
+ 
+ ## 11. Tests and experiments
+-- `make test` (host `pytest` for `airflow/tests`: `test_runtime_overrides.py`, `test_failure_report.py`, `test_pod_utils.py`, `test_release_steps.py`, `test_asset_utils.py`, `test_dag_wiring.py`; compose config check).
++- `make test` (host `pytest` for `airflow/tests`: `test_runtime_overrides.py`, `test_failure_report.py`, `test_pod_utils.py`, `test_release_steps.py`, `test_asset_utils.py`, `test_dag_wiring.py`; compose config check; then, when the image `workshop-airflow` exists, `infrastructure/airflow/tests` in that image: the SingleStore table and statement rules).
+ - SQL or dbt experiments go to a throwaway SingleStore, never the workshop stack or the personal container:
+   ```bash
+   docker run -d --name ms_s2 -p 127.0.0.1:33306:3306 -e ROOT_PASSWORD=<pick one> ghcr.io/singlestore-labs/singlestoredb-dev:0.2.92
