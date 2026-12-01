@@ -16,4 +16,7 @@ pub enum DomainError {
 
     #[error("unknown {what} `{value}`")]
     UnknownVariant { what: &'static str, value: String },
+
+    #[error("path `{0}` contains parent traversal `..`")]
+    UnsafePath(String),
 }

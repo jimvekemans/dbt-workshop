@@ -5,6 +5,9 @@
 **/.venv
 **/__pycache__
 **/node_modules
+src/release-ui/frontend/build
+src/release-ui/frontend/.svelte-kit
+src/release-ui/.run
 src/*/.claude
 src/*/.agents
 # local-only copies, never part of the image

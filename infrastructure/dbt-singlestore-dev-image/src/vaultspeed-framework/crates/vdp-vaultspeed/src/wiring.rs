@@ -13,8 +13,9 @@ use vdp_secrets::{ExposeSecret, SecretProvider, first_of};
 use vdp_ssh::{RemoteTransport, SecretNames};
 use vdp_vaultspeed_dags::{
     CompositePublisher, DagAlterationPipeline, DagContext, DagPublisher, DagTransformer,
-    DefaultArgsEntry, EnsureImport, LoadSuccessOutlet, MappingTaskOutlets, PyLiteral,
-    RepoDirPublisher, SftpPublisher, SourceResolver, SyntaxValidator, VaultSpeedDagNamer,
+    DefaultArgsEntry, EnsureImport, LoadSuccessOutlet, MappingTaskOutlets,
+    MissingTransportPublisher, PyLiteral, RepoDirPublisher, SftpPublisher, SourceResolver,
+    SyntaxValidator, VaultSpeedDagNamer,
 };
 
 use crate::config::{
@@ -27,24 +28,29 @@ use crate::executor::{
     NoClassification, PlanRunner, PlanRunnerParts, RunContext, SessionExecutor, StatementExecutor,
 };
 use crate::ledger::{
-    CompositeLedger, JsonlLedger, Ledger, LedgerSink, LedgerTable, OverlayLedger, SqlLedger,
+    CompositeLedger, JsonlLedger, JsonlMirror, Ledger, LedgerSink, LedgerTable, LegacyImporter,
+    MemoryLedger, OverlayLedger, SqlLedger,
 };
 use crate::planner::{
     AlwaysRunPolicy, CatalogProbe, DdlPhases, DowngradeGuard, EtlPhases, ExclusionPolicy,
     ExecutionGuard, IdempotencyPolicy, OnceOnlyPolicy, Planner, PmlPhases, RebuildGuard,
     ReplaceablePolicy, SequentialPhasing, StandaloneDrops,
 };
-use crate::report::{ConsoleSink, ErrorCsvSink, JsonReportSink, JunitSink, ReportSink};
+use crate::report::{
+    ConsoleSink, ConsoleVerbosity, ErrorCsvSink, JsonReportSink, JunitSink, ReportSink,
+    SqlPreviewSink,
+};
 use crate::sources::{
-    ArtifactLoader, DeployedSnapshot, DropCreatePairing, GenerationHandler, PerFileGrouping,
-    PmlDiscovery, PmlHandler, PmlLifecycle, ReleaseZipDiscovery, SnapshotMode, SourceDiscovery,
-    SourceHandler, SourceLifecycle, StagingLayout, ZipArchiveLifecycle,
+    ArchiveOnFailure, ArtifactLoader, DeployedSnapshot, DropCreatePairing, GenerationHandler,
+    PerFileGrouping, PmlDiscovery, PmlHandler, PmlLifecycle, ReleaseZipDiscovery, SnapshotMode,
+    SourceDiscovery, SourceHandler, SourceLifecycle, StagingLayout, ZipArchiveLifecycle,
 };
 use vdp_vaultspeed_domain::{
     ArtifactKind, ChangeRecorder, Environment, GenerationKind, Layer, NoHistory, RunId, RunMode,
 };
 use vdp_vaultspeed_sql::{
-    ArtifactPipeline, NoRewrite, RoutineAwareSplitter, RuleSet, SqlPreprocessor, StripComments,
+    ArtifactPipeline, NoRewrite, RoutineAwareSplitter, RuleSet, SessionDirectivePolicy,
+    SqlPreprocessor, StripComments,
 };
 
 /// Errors while wiring a run.
@@ -164,6 +170,7 @@ pub fn pipelines_in(project: &Project, database: &str) -> Result<Pipelines> {
             vec![strip],
             Arc::new(rules(ArtifactKind::Ddl)?),
         )
+        .with_session_directives(SessionDirectivePolicy::Reject)
         .with_default_database(database),
         etl: ArtifactPipeline::new(
             splitter.clone(),
@@ -419,6 +426,52 @@ pub struct LedgerOptions<'a> {
     pub mode: RunMode,
 }
 
+/// Where [`preview_ledger`] loaded the offline baseline from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PreviewLedgerSource {
+    Jsonl,
+    Legacy,
+}
+
+impl PreviewLedgerSource {
+    /// Short label for reports and API responses (`"jsonl"` or `"legacy"`).
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Jsonl => "jsonl",
+            Self::Legacy => "legacy",
+        }
+    }
+}
+
+/// Loads the offline preview ledger for `environment`: the JSONL snapshot if present (qualifying
+/// legacy object keys with the environment's database), otherwise imported into memory from
+/// `vaultspeed/deployed/`. Nothing on disk is created or modified.
+///
+/// # Errors
+///
+/// [`WiringError::Ledger`] when the JSONL snapshot or legacy `deployed/` files cannot be read.
+pub fn preview_ledger(
+    project: &Project,
+    environment: Environment,
+) -> Result<(Arc<dyn Ledger>, PreviewLedgerSource)> {
+    let database = project.config.environment(environment).database;
+    let jsonl_path = project.jsonl_ledger_path(environment);
+    if jsonl_path.is_file() {
+        let ledger = JsonlLedger::snapshot_in(&jsonl_path, &database)?;
+        return Ok((Arc::new(ledger), PreviewLedgerSource::Jsonl));
+    }
+    let memory = Arc::new(MemoryLedger::new());
+    LegacyImporter::default()
+        .with_default_database(database)
+        .import(
+            &project.layout.deployed_dir(),
+            &RunId::from_string("legacy-preview"),
+            memory.as_ref(),
+        )?;
+    Ok((memory, PreviewLedgerSource::Legacy))
+}
+
 /// The ledger for an environment, per configuration. In preview the ledger is a
 /// read-only in-memory snapshot: nothing (no table, no file) is created or written.
 ///
@@ -446,14 +499,11 @@ pub fn ledger(project: &Project, options: LedgerOptions<'_>) -> Result<Arc<dyn L
             None => Arc::new(JsonlLedger::snapshot_in(&jsonl_path, &default_database)?),
         });
     }
-    let jsonl = || -> Result<Arc<JsonlLedger>> {
-        Ok(Arc::new(JsonlLedger::open_in(
+    match session.filter(|_| use_database) {
+        None => Ok(Arc::new(JsonlLedger::open_in(
             &jsonl_path,
             &default_database,
-        )?))
-    };
-    match session.filter(|_| use_database) {
-        None => Ok(jsonl()?),
+        )?)),
         Some(session) => {
             let table = LedgerTable::new(&settings.schema, &settings.table)?;
             let primary = Arc::new(SqlLedger::open_in(
@@ -462,7 +512,17 @@ pub fn ledger(project: &Project, options: LedgerOptions<'_>) -> Result<Arc<dyn L
                 &default_database,
             )?);
             let mirrors: Vec<Arc<dyn LedgerSink>> = if settings.mirror_jsonl {
-                vec![jsonl()?]
+                match JsonlMirror::open(&jsonl_path) {
+                    Ok(mirror) => vec![Arc::new(mirror)],
+                    Err(error) => {
+                        tracing::warn!(
+                            path = %jsonl_path.display(),
+                            %error,
+                            "could not open JSONL ledger mirror; continuing with database ledger only"
+                        );
+                        Vec::new()
+                    }
+                }
             } else {
                 Vec::new()
             };
@@ -477,27 +537,33 @@ pub struct Infrastructure {
     pub session: Option<Arc<dyn SqlSession>>,
     pub ledger: Arc<dyn Ledger>,
     pub singlestore_host: String,
-    /// Uploads DAGs to the Airflow host; `None`: DAGs are rendered into the repository only.
+    /// Uploads DAGs to the Airflow host; required when an apply run publishes DAGs.
     pub airflow: Option<Arc<dyn RemoteTransport>>,
 }
 
 impl Infrastructure {
-    /// No database, Vault or Airflow: the JSONL ledger (read-only in preview) and a placeholder host.
+    /// No database, Vault or Airflow: offline ledger baseline and a placeholder host. In preview,
+    /// falls back to legacy `vaultspeed/deployed/` files when the JSONL snapshot is not yet present.
     ///
     /// # Errors
     ///
-    /// [`WiringError::Ledger`] when the ledger cannot be read.
+    /// [`WiringError::Ledger`] when the ledger cannot be read or opened.
     pub fn offline(project: &Project, environment: Environment, mode: RunMode) -> Result<Self> {
-        Ok(Self {
-            session: None,
-            ledger: ledger(
+        let offline_ledger = if mode.is_preview() {
+            preview_ledger(project, environment)?.0
+        } else {
+            ledger(
                 project,
                 LedgerOptions {
                     environment,
                     session: None,
                     mode,
                 },
-            )?,
+            )?
+        };
+        Ok(Self {
+            session: None,
+            ledger: offline_ledger,
             singlestore_host: placeholder_host(environment, None),
             airflow: None,
         })
@@ -593,13 +659,31 @@ pub fn engine_with_history(project: &Project, inputs: EngineInputs<'_>) -> Resul
         Arc::new(PmlDiscovery::new(project.layout.pml_dir())),
         Arc::new(zips),
     ];
-    let lifecycles: Vec<Arc<dyn SourceLifecycle>> = vec![
-        Arc::new(PmlLifecycle::new(project.layout.deployed_dir().join("PML"))),
-        Arc::new(ZipArchiveLifecycle::new(
-            project.layout.archive_dir(),
-            config.failure.archive_on_failure,
-        )),
-    ];
+    let default_database = config.environment(options.environment).database;
+    let on_failure = if config.failure.archive_on_failure {
+        ArchiveOnFailure::Archive
+    } else {
+        ArchiveOnFailure::KeepStaged
+    };
+    let lifecycles: Vec<Arc<dyn SourceLifecycle>> = if preview {
+        vec![
+            Arc::new(PmlLifecycle::preview(
+                project.layout.deployed_dir().join("PML"),
+            )),
+            Arc::new(ZipArchiveLifecycle::preview(
+                project.layout.archive_dir(),
+                on_failure,
+            )),
+        ]
+    } else {
+        vec![
+            Arc::new(PmlLifecycle::new(project.layout.deployed_dir().join("PML"))),
+            Arc::new(ZipArchiveLifecycle::new(
+                project.layout.archive_dir(),
+                on_failure,
+            )),
+        ]
+    };
 
     let dags = dag_stage(project, options, infra)?;
 
@@ -621,10 +705,11 @@ pub fn engine_with_history(project: &Project, inputs: EngineInputs<'_>) -> Resul
             ledger: ledger.clone(),
             skip_dependents: config.failure.skip_dependents,
         })
+        .with_default_database(default_database)
         .with_history(history),
         ledger,
         failure: failure_policies(config),
-        snapshot: snapshot(project),
+        snapshot: (!preview).then(|| snapshot(project)).flatten(),
         dags: Some(dags),
     }))
 }
@@ -636,25 +721,28 @@ fn dag_stage(project: &Project, options: &RunOptions, infra: &Infrastructure) ->
     if config.dags.publish_comp_dags {
         publish_kinds.push(GenerationKind::Comp);
     }
-    let mut publishers: Vec<Arc<dyn DagPublisher>> = vec![Arc::new(RepoDirPublisher::new(
-        project.layout.airflow_dags_dir(),
-        project.layout.airflow_meta_dir(),
-    ))];
-    if let Some(transport) = &infra.airflow {
-        publishers.push(Arc::new(SftpPublisher::new(
-            transport.clone(),
-            config.dags.remote_dags_dir.clone(),
-            config.dags.remote_meta_dir.clone(),
-        )));
-    } else if !preview {
-        tracing::warn!(
-            "no AIRFLOW_URL/AIRFLOW_HOST secret: DAGs are rendered into the repository only"
-        );
-    }
+    let publisher: Option<Arc<dyn DagPublisher>> = if preview {
+        None
+    } else if let Some(transport) = &infra.airflow {
+        let publishers: Vec<Arc<dyn DagPublisher>> = vec![
+            Arc::new(RepoDirPublisher::new(
+                project.layout.airflow_dags_dir(),
+                project.layout.airflow_meta_dir(),
+            )),
+            Arc::new(SftpPublisher::new(
+                transport.clone(),
+                config.dags.remote_dags_dir.clone(),
+                config.dags.remote_meta_dir.clone(),
+            )),
+        ];
+        Some(Arc::new(CompositePublisher::new(publishers)))
+    } else {
+        Some(Arc::new(MissingTransportPublisher))
+    };
     Ok(DagStage::new(DagStageParts {
         pipeline: dag_pipeline(project)?,
         namer: Arc::new(VaultSpeedDagNamer),
-        publisher: Arc::new(CompositePublisher::new(publishers)),
+        publisher,
         context: dag_context(project, options.environment, &infra.singlestore_host)?,
         publish_kinds,
     }))
@@ -663,17 +751,18 @@ fn dag_stage(project: &Project, options: &RunOptions, infra: &Infrastructure) ->
 /// Optional outputs and verbosity for [`report_sinks`].
 #[derive(Debug, Clone)]
 pub struct ReportSinkOptions {
-    pub explain: bool,
+    pub verbosity: ConsoleVerbosity,
     pub report_out: Option<PathBuf>,
     pub junit: Option<PathBuf>,
+    pub sql_out: Option<PathBuf>,
 }
 
 /// Standard report sinks for a run: console stdout, JSON and error CSV in the project's logs directory,
-/// plus optional `--report-out` JSON and `--junit` XML file paths.
+/// plus optional `--report-out` JSON, `--junit` XML, and `--sql-out` SQL file paths.
 #[must_use]
 pub fn report_sinks(project: &Project, options: ReportSinkOptions) -> Vec<Box<dyn ReportSink>> {
     let mut sinks: Vec<Box<dyn ReportSink>> = vec![
-        Box::new(ConsoleSink::stdout(options.explain)),
+        Box::new(ConsoleSink::stdout(options.verbosity)),
         Box::new(JsonReportSink::in_dir(project.root.join("logs"))),
         Box::new(ErrorCsvSink::new(project.layout.logs_dir())),
     ];
@@ -682,6 +771,9 @@ pub fn report_sinks(project: &Project, options: ReportSinkOptions) -> Vec<Box<dy
     }
     if let Some(path) = options.junit {
         sinks.push(Box::new(JunitSink::new(path)));
+    }
+    if let Some(path) = options.sql_out {
+        sinks.push(Box::new(SqlPreviewSink::new(path)));
     }
     sinks
 }
@@ -812,9 +904,10 @@ mod tests {
             report_sinks(
                 &project,
                 ReportSinkOptions {
-                    explain: false,
+                    verbosity: ConsoleVerbosity::Summary,
                     report_out: None,
                     junit: None,
+                    sql_out: None,
                 },
             )
             .len(),
@@ -823,15 +916,17 @@ mod tests {
 
         let report_out = dir.path().join("custom/report.json");
         let junit_out = dir.path().join("custom/junit.xml");
+        let sql_out = dir.path().join("custom/preview.sql");
         let sinks = report_sinks(
             &project,
             ReportSinkOptions {
-                explain: false,
+                verbosity: ConsoleVerbosity::Summary,
                 report_out: Some(report_out.clone()),
                 junit: Some(junit_out.clone()),
+                sql_out: Some(sql_out.clone()),
             },
         );
-        assert_eq!(sinks.len(), 5);
+        assert_eq!(sinks.len(), 6);
 
         let report = vdp_vaultspeed_domain::RunReport {
             run_id: RunId::from_string("run-test"),
@@ -846,5 +941,164 @@ mod tests {
         }
         assert!(report_out.is_file());
         assert!(junit_out.is_file());
+        assert!(sql_out.is_file());
+    }
+
+    #[derive(Debug, Default)]
+    struct StubSqlSession {
+        executed: std::sync::Mutex<Vec<String>>,
+    }
+
+    impl SqlSession for StubSqlSession {
+        fn execute(&self, sql: &str) -> std::result::Result<(), vdp_db::DbError> {
+            self.executed.lock().unwrap().push(sql.to_owned());
+            Ok(())
+        }
+
+        fn execute_with(
+            &self,
+            sql: &str,
+            _: &[vdp_db::SqlValue],
+        ) -> std::result::Result<(), vdp_db::DbError> {
+            self.executed.lock().unwrap().push(sql.to_owned());
+            Ok(())
+        }
+
+        fn query(
+            &self,
+            sql: &str,
+            _: &[vdp_db::SqlValue],
+        ) -> std::result::Result<Vec<vdp_db::Row>, vdp_db::DbError> {
+            if sql.contains("information_schema.COLUMNS") {
+                return Ok(vec![vec!["renamed_to".into()]]);
+            }
+            if sql.contains("information_schema.") {
+                return Ok(Vec::new());
+            }
+            Ok(Vec::new())
+        }
+    }
+
+    fn zip_with_entries(entries: &[(&str, &str)]) -> Vec<u8> {
+        use std::io::Write as _;
+        let mut cursor = std::io::Cursor::new(Vec::new());
+        {
+            let mut zip = zip::ZipWriter::new(&mut cursor);
+            for (name, body) in entries {
+                zip.start_file(*name, zip::write::SimpleFileOptions::default())
+                    .unwrap();
+                zip.write_all(body.as_bytes()).unwrap();
+            }
+            zip.finish().unwrap();
+        }
+        cursor.into_inner()
+    }
+
+    #[test]
+    fn wiring_engine_preview_vs_apply_missing_airflow_mirror_and_ddl_directives() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut settings = VaultspeedSettings::default();
+        settings
+            .environments
+            .get_mut(&Environment::LDV)
+            .unwrap()
+            .dataset_env = "rel1ldv".into();
+        let project = Project::with_config(dir.path(), settings).unwrap();
+
+        // 1. pipelines_for rejects USE/SET in DDL while accepting them in ETL.
+        let pipes = pipelines_for(&project, Environment::LDV).unwrap();
+        assert!(
+            pipes
+                .ddl
+                .statements("USE other_db; CREATE TABLE t (id INT);")
+                .is_err()
+        );
+        assert!(
+            pipes
+                .etl
+                .statements("USE other_db; INSERT INTO t VALUES (1);")
+                .is_ok()
+        );
+
+        // 2. Stage an FMC zip.
+        let release_dir = project.layout.release_dir();
+        std::fs::create_dir_all(&release_dir).unwrap();
+        let fmc_zip = release_dir.join("100_FMC.zip");
+        std::fs::write(
+            &fmc_zip,
+            zip_with_entries(&[(
+                "100_src_fmc.py",
+                "from airflow import DAG\ndefault_args = {\"owner\": \"vs\"}\nwith DAG('x', default_args=default_args) as dag:\n    pass\n",
+            )]),
+        )
+        .unwrap();
+
+        // Preview leaves the zip staged and succeeds without Airflow transport.
+        let offline_infra =
+            Infrastructure::offline(&project, Environment::LDV, RunMode::Preview).unwrap();
+        let preview_report = engine(
+            &project,
+            &RunOptions {
+                environment: Environment::LDV,
+                mode: RunMode::Preview,
+                only: None,
+                git_sha: None,
+            },
+            &offline_infra,
+        )
+        .unwrap()
+        .run()
+        .unwrap();
+        assert!(!preview_report.has_failures());
+        assert!(fmc_zip.is_file());
+        assert!(!project.layout.deployed_dir().exists());
+
+        // 3. Apply without infra.airflow fails DAG publication via MissingTransportPublisher and keeps the zip staged.
+        // Also make vaultspeed/ledger/LDV.jsonl a directory so JsonlMirror fails to open and warns without aborting.
+        let jsonl_path = project.jsonl_ledger_path(Environment::LDV);
+        std::fs::create_dir_all(&jsonl_path).unwrap();
+        let session: Arc<dyn SqlSession> = Arc::new(StubSqlSession::default());
+        let apply_ledger = ledger(
+            &project,
+            LedgerOptions {
+                environment: Environment::LDV,
+                session: Some(&session),
+                mode: RunMode::Apply,
+            },
+        )
+        .unwrap();
+        let apply_infra = Infrastructure {
+            session: Some(session),
+            ledger: apply_ledger,
+            singlestore_host: "s2-rel1ldv.example.com".into(),
+            airflow: None,
+        };
+        let apply_report = engine(
+            &project,
+            &RunOptions {
+                environment: Environment::LDV,
+                mode: RunMode::Apply,
+                only: None,
+                git_sha: None,
+            },
+            &apply_infra,
+        )
+        .unwrap()
+        .run()
+        .unwrap();
+        assert!(apply_report.has_failures());
+        assert!(!apply_report.sources[0].dags[0].published);
+        assert!(
+            apply_report.sources[0]
+                .errors
+                .iter()
+                .any(|e| e.contains("missing transport")),
+            "expected missing Airflow transport error in {:?}",
+            apply_report.sources[0].errors
+        );
+        assert!(
+            fmc_zip.is_file(),
+            "zip must stay staged when DAG publication fails"
+        );
     }
 }

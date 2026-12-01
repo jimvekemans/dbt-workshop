@@ -4,6 +4,7 @@
     "exclude-resource-types": "exclude-resource-type",
     "format": "output",
     "fusion-upgrade": "v2-upgrade",
+    "models": "select",
     "resource-types": "resource-type",
     "run-cache-mode": "state-mode",
     "use-index": "write-index"

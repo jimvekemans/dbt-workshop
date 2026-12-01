@@ -2,11 +2,12 @@ use std::any::{Any, TypeId, type_name};
 use std::collections::HashMap;
 use std::fmt;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use std::thread::{self, ThreadId};
 
 use thiserror::Error;
 
-use crate::{Config, CoreError, Environment, ProjectLayout};
+use crate::{Config, CoreError, Environment, ProjectLayout, Runner};
 
 /// A service could not be created (or was never registered).
 #[derive(Debug, Clone, Error)]
@@ -35,7 +36,8 @@ type Factory = Box<dyn Fn(&Context) -> Result<AnyValue, ServiceError> + Send + S
 
 enum SlotState {
     Empty,
-    Initialising,
+    /// The factory runs on this thread.
+    Initialising(ThreadId),
     Ready(AnyValue),
     Failed(ServiceError),
 }
@@ -44,6 +46,78 @@ struct Slot {
     name: String,
     factory: Factory,
     state: Mutex<SlotState>,
+    /// Signalled whenever the state leaves `Initialising`.
+    settled: Condvar,
+}
+
+/// Which thread waits for which: `waiter -> (owner, service)` while `waiter` waits for the service `owner` is
+/// creating. A thread that would wait for a thread that (through others) waits for it is in a cycle and gets an error
+/// instead of a deadlock.
+#[derive(Default)]
+struct Waits(Mutex<HashMap<ThreadId, (ThreadId, TypeId)>>);
+
+impl Waits {
+    fn lock(&self) -> MutexGuard<'_, HashMap<ThreadId, (ThreadId, TypeId)>> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Records that `waiter` waits for `owner` to create `service`; `false` (nothing recorded) when `owner` already
+    /// waits, directly or through other threads, for `waiter`.
+    fn start(&self, waiter: ThreadId, owner: ThreadId, service: TypeId) -> bool {
+        let mut waits = self.lock();
+        let mut current = Some(owner);
+        for _ in 0..=waits.len() {
+            match current {
+                Some(thread) if thread == waiter => return false,
+                Some(thread) => current = waits.get(&thread).map(|(next, _)| *next),
+                None => break,
+            }
+        }
+        waits.insert(waiter, (owner, service));
+        true
+    }
+
+    fn stop(&self, waiter: ThreadId) {
+        self.lock().remove(&waiter);
+    }
+
+    /// `service` settled: nobody waits for it any more.
+    fn settled(&self, service: TypeId) {
+        self.lock()
+            .retain(|_, (_, waited_for)| *waited_for != service);
+    }
+}
+
+/// The creation of one service by the current thread. It settles the slot: [`Creation::finish`] with the result, or,
+/// when the factory unwinds, back to `Empty` (the next request runs the factory again), waking every waiter.
+struct Creation<'a> {
+    context: &'a Context,
+    service: TypeId,
+    slot: &'a Slot,
+    finished: bool,
+}
+
+impl Creation<'_> {
+    fn settle(&self, state: SlotState) {
+        let mut current = lock(self.slot);
+        *current = state;
+        self.context.waits.settled(self.service);
+        drop(current);
+        self.slot.settled.notify_all();
+    }
+
+    fn finish(mut self, state: SlotState) {
+        self.finished = true;
+        self.settle(state);
+    }
+}
+
+impl Drop for Creation<'_> {
+    fn drop(&mut self) {
+        if !self.finished {
+            self.settle(SlotState::Empty);
+        }
+    }
 }
 
 /// What every module command receives: the environment, the project, the configuration and lazily created
@@ -58,8 +132,9 @@ pub struct Context {
     project: Option<ProjectLayout>,
     cwd: PathBuf,
     config: Config,
-    in_ci: bool,
+    runner: Runner,
     slots: HashMap<TypeId, Slot>,
+    waits: Waits,
 }
 
 impl fmt::Debug for Context {
@@ -82,8 +157,9 @@ impl Context {
                 project: None,
                 cwd: PathBuf::from("."),
                 config,
-                in_ci: false,
+                runner: Runner::Local,
                 slots: HashMap::new(),
+                waits: Waits::default(),
             },
         }
     }
@@ -103,9 +179,14 @@ impl Context {
         &self.cwd
     }
 
-    /// Whether this runs in GitLab CI (`CI_PROJECT_DIR` is set).
+    /// Where the process runs (set by the composition root, usually [`Runner::detect`]).
+    pub const fn runner(&self) -> Runner {
+        self.runner
+    }
+
+    /// Whether this runs in GitLab CI ([`Runner::Ci`]).
     pub const fn in_ci(&self) -> bool {
-        self.in_ci
+        self.runner.is_ci()
     }
 
     /// The dbt project, or an error naming where it was looked for.
@@ -128,13 +209,21 @@ impl Context {
     pub fn assets_dir(&self) -> PathBuf {
         self.config
             .core
-            .resolve_assets_dir(self.project.as_ref().map(|p| p.root.as_path()), self.in_ci)
+            .resolve_assets_dir(self.project.as_ref().map(|p| p.root.as_path()), self.runner)
     }
 
-    /// The CA certificate configured for the current environment; `None` when `ca_certificate` is empty (no TLS
-    /// and no Vault certificate, as in a local stack).
+    /// The SingleStore CA certificate of the current environment (`VDP_SSL_CA`); `None` when `ca_certificate` is empty
+    /// (no TLS, as in a local stack).
     pub fn ca_certificate(&self) -> Option<PathBuf> {
         let name = self.config.environment(self.environment).ca_certificate;
+        (!name.trim().is_empty()).then(|| self.assets_dir().join(name))
+    }
+
+    /// The Vault CA certificate of the current environment: `vault_ca_certificate`, else `ca_certificate`
+    /// ([`crate::EnvironmentSettings::vault_ca_file`]); `None` when both are empty.
+    pub fn vault_ca_certificate(&self) -> Option<PathBuf> {
+        let settings = self.config.environment(self.environment);
+        let name = settings.vault_ca_file();
         (!name.trim().is_empty()).then(|| self.assets_dir().join(name))
     }
 
@@ -144,34 +233,55 @@ impl Context {
     ///
     /// [`ServiceError`] when no provider for `T` is registered, when its factory failed (the failure is cached and returned
     /// again on later calls), or when the services depend on each other in a cycle.
+    ///
+    /// A thread asking for a service another thread is creating waits for that result. A factory that panics leaves
+    /// the service uncreated: the next request runs it again.
     pub fn service<T: Any + Send + Sync + Clone>(&self) -> Result<T, ServiceError> {
-        let slot = self.slots.get(&TypeId::of::<T>()).ok_or_else(|| {
+        let service = TypeId::of::<T>();
+        let slot = self.slots.get(&service).ok_or_else(|| {
             ServiceError::of::<T>("not available in this build or command (no provider registered)")
         })?;
-        {
-            let mut state = lock(slot);
+        let me = thread::current().id();
+        let cycle = || ServiceError::of::<T>("dependency cycle between services");
+        let mut state = lock(slot);
+        loop {
             match &*state {
                 SlotState::Ready(value) => return Ok(downcast::<T>(value)),
                 SlotState::Failed(error) => return Err(error.clone()),
-                SlotState::Initialising => {
-                    return Err(ServiceError::of::<T>("dependency cycle between services"));
+                SlotState::Initialising(owner) if *owner == me => return Err(cycle()),
+                SlotState::Initialising(owner) => {
+                    if !self.waits.start(me, *owner, service) {
+                        return Err(cycle());
+                    }
+                    state = slot
+                        .settled
+                        .wait(state)
+                        .unwrap_or_else(PoisonError::into_inner);
+                    self.waits.stop(me);
                 }
-                SlotState::Empty => *state = SlotState::Initialising,
+                SlotState::Empty => {
+                    *state = SlotState::Initialising(me);
+                    break;
+                }
             }
         }
         // The lock is released while the factory runs, so it can resolve other services.
-        let result = (slot.factory)(self);
-        let mut state = lock(slot);
-        match result {
+        drop(state);
+        let creation = Creation {
+            context: self,
+            service,
+            slot,
+            finished: false,
+        };
+        match (slot.factory)(self) {
             Ok(value) => {
                 let typed = downcast::<T>(&value);
-                *state = SlotState::Ready(value);
-                drop(state);
+                creation.finish(SlotState::Ready(value));
                 crate::milestone::initialized_debug(&slot.name, "service initialized");
                 Ok(typed)
             }
             Err(error) => {
-                *state = SlotState::Failed(error.clone());
+                creation.finish(SlotState::Failed(error.clone()));
                 Err(error)
             }
         }
@@ -183,10 +293,8 @@ impl Context {
     }
 }
 
-fn lock(slot: &Slot) -> std::sync::MutexGuard<'_, SlotState> {
-    slot.state
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
+fn lock(slot: &Slot) -> MutexGuard<'_, SlotState> {
+    slot.state.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 fn downcast<T: Any + Clone>(value: &AnyValue) -> T {
@@ -273,10 +381,10 @@ impl ContextBuilder {
         self
     }
 
-    /// Sets whether the process runs in CI.
+    /// Sets where the process runs (default [`Runner::Local`]; the composition root passes [`Runner::detect`]).
     #[must_use]
-    pub fn in_ci(mut self, in_ci: bool) -> Self {
-        self.context.in_ci = in_ci;
+    pub const fn runner(mut self, runner: Runner) -> Self {
+        self.context.runner = runner;
         self
     }
 
@@ -305,6 +413,7 @@ impl ContextBuilder {
                 name: name.into(),
                 factory,
                 state: Mutex::new(SlotState::Empty),
+                settled: Condvar::new(),
             },
         );
         self
@@ -390,6 +499,43 @@ mod tests {
         );
     }
 
+    /// `ca_certificate()` is the SingleStore CA, `vault_ca_certificate()` the Vault one: different for `CBT`, the same
+    /// file elsewhere, and both `None` when nothing is configured.
+    #[test]
+    fn the_vault_ca_and_the_database_ca_are_resolved_separately() {
+        let assets = PathBuf::from("/assets");
+        let config = Config::from_documents(vec![(
+            "test.toml".into(),
+            format!(
+                "[core]\nassets_dir = {:?}\n[environments.qa-1]\nca_certificate = \"\"\n",
+                assets.display().to_string()
+            )
+            .parse()
+            .unwrap(),
+        )])
+        .unwrap();
+        let qa = config.environment_named("qa-1").unwrap();
+        let context = |env| Context::builder(config.clone()).environment(env).build();
+
+        let cbt = context(Environment::CBT);
+        assert_eq!(
+            cbt.ca_certificate(),
+            Some(assets.join("root_intermediate_nonprod.cert"))
+        );
+        assert_eq!(
+            cbt.vault_ca_certificate(),
+            Some(assets.join("root_intermediate_prod.cert"))
+        );
+        for env in [Environment::LDV, Environment::PRD] {
+            let ctx = context(env);
+            assert_eq!(ctx.vault_ca_certificate(), ctx.ca_certificate(), "{env}");
+            assert!(ctx.ca_certificate().is_some(), "{env}");
+        }
+        let qa = context(qa);
+        assert_eq!(qa.ca_certificate(), None);
+        assert_eq!(qa.vault_ca_certificate(), None);
+    }
+
     #[test]
     fn cycles_are_reported_instead_of_deadlocking() {
         let context = Context::builder(Config::default())
@@ -399,94 +545,95 @@ mod tests {
         assert!(error.to_string().contains("cycle"), "{error}");
     }
 
+    /// A second thread asking for a service another thread is creating waits for it instead of seeing a "cycle".
     #[test]
-    fn service_init_emits_structured_initialized_milestone_once() {
-        use std::fmt::Debug;
+    fn a_second_thread_waits_for_a_service_being_created() {
+        use std::sync::mpsc;
+        use std::time::Duration;
 
-        use tracing::Subscriber;
-        use tracing::field::{Field, Visit};
-        use tracing_subscriber::layer::{Context as LayerContext, Layer, SubscriberExt as _};
-
-        #[derive(Default)]
-        struct FieldVisitor {
-            milestone: Option<String>,
-            subject: Option<String>,
-            message: Option<String>,
-        }
-
-        impl Visit for FieldVisitor {
-            fn record_str(&mut self, field: &Field, value: &str) {
-                match field.name() {
-                    "milestone" => self.milestone = Some(value.to_owned()),
-                    "subject" => self.subject = Some(value.to_owned()),
-                    "message" => self.message = Some(value.to_owned()),
-                    _ => {}
-                }
-            }
-
-            fn record_debug(&mut self, field: &Field, value: &dyn Debug) {
-                if field.name() == "message" {
-                    self.message = Some(format!("{value:?}"));
-                }
-            }
-        }
-
-        type CapturedMilestones = Arc<Mutex<Vec<(tracing::Level, String, String, String)>>>;
-        struct MilestoneLayer(CapturedMilestones);
-
-        impl<S: Subscriber> Layer<S> for MilestoneLayer {
-            fn on_event(&self, event: &tracing::Event<'_>, _ctx: LayerContext<'_, S>) {
-                let mut visitor = FieldVisitor::default();
-                event.record(&mut visitor);
-                if let Some(milestone) = visitor.milestone {
-                    self.0
-                        .lock()
-                        .unwrap_or_else(std::sync::PoisonError::into_inner)
-                        .push((
-                            *event.metadata().level(),
-                            milestone,
-                            visitor.subject.unwrap_or_default(),
-                            visitor.message.unwrap_or_default(),
-                        ));
-                }
-            }
-        }
-
-        let captured = Arc::new(Mutex::new(Vec::new()));
-        let subscriber = tracing_subscriber::registry().with(MilestoneLayer(Arc::clone(&captured)));
+        let calls = Arc::new(AtomicUsize::new(0));
+        let counter = calls.clone();
+        let (entered_tx, entered_rx) = mpsc::channel::<()>();
+        let (release_tx, release_rx) = mpsc::channel::<()>();
+        let entered_tx = Mutex::new(entered_tx);
+        let release_rx = Mutex::new(release_rx);
         let context = Context::builder(Config::default())
-            .provide(|_| Ok(Name("vdp".into())))
-            .provide(|ctx| {
-                let name = ctx.service::<Name>()?;
-                Ok(Arc::new(Hello(name.0)) as Arc<dyn Greeter>)
+            .provide(move |_| {
+                counter.fetch_add(1, Ordering::SeqCst);
+                entered_tx.lock().unwrap().send(()).unwrap();
+                release_rx.lock().unwrap().recv().unwrap();
+                Ok(Name("vdp".into()))
             })
             .build();
-
-        tracing::subscriber::with_default(subscriber, || {
-            let _ = context.service::<Arc<dyn Greeter>>().unwrap();
-            let _ = context.service::<Arc<dyn Greeter>>().unwrap();
+        std::thread::scope(|scope| {
+            let first = scope.spawn(|| context.service::<Name>().map(|n| n.0));
+            entered_rx.recv().unwrap();
+            let (done_tx, done_rx) = mpsc::channel();
+            let context = &context;
+            let second = scope.spawn(move || {
+                let result = context.service::<Name>().map(|n| n.0);
+                done_tx.send(()).unwrap();
+                result
+            });
+            // While the first thread is inside the factory, the second one must not return.
+            let early = done_rx.recv_timeout(Duration::from_millis(200)).is_ok();
+            release_tx.send(()).unwrap();
+            let first = first.join().unwrap();
+            let second = second.join().unwrap();
+            assert!(!early, "the second thread returned early: {second:?}");
+            assert_eq!(first.unwrap(), "vdp");
+            assert_eq!(second.unwrap(), "vdp");
         });
+        assert_eq!(calls.load(Ordering::SeqCst), 1, "created once");
+    }
 
-        let events = captured
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .clone();
-        assert_eq!(
-            events,
-            vec![
-                (
-                    tracing::Level::DEBUG,
-                    "initialized".into(),
-                    "name".into(),
-                    "service initialized".into()
-                ),
-                (
-                    tracing::Level::DEBUG,
-                    "initialized".into(),
-                    "greeter".into(),
-                    "service initialized".into()
-                ),
-            ]
-        );
+    /// Two threads that each create one service of a cycle get a cycle error instead of waiting for each other.
+    #[test]
+    fn a_cycle_across_threads_is_reported_instead_of_deadlocking() {
+        use std::sync::Barrier;
+
+        #[derive(Clone, Debug)]
+        struct Other;
+        let barrier = Arc::new(Barrier::new(2));
+        let (b1, b2) = (barrier.clone(), barrier);
+        let context = Context::builder(Config::default())
+            .provide(move |ctx| {
+                b1.wait();
+                ctx.service::<Other>().map(|_| Name("x".into()))
+            })
+            .provide(move |ctx| {
+                b2.wait();
+                ctx.service::<Name>().map(|_| Other)
+            })
+            .build();
+        std::thread::scope(|scope| {
+            let name = scope.spawn(|| context.service::<Name>().err());
+            let other = scope.spawn(|| context.service::<Other>().err());
+            let name = name.join().unwrap().expect("an error");
+            let other = other.join().unwrap().expect("an error");
+            assert!(name.to_string().contains("cycle"), "{name}");
+            assert!(other.to_string().contains("cycle"), "{other}");
+        });
+    }
+
+    /// A factory that panics leaves the slot empty: the next request runs the factory again.
+    #[test]
+    fn a_panicking_factory_does_not_leave_the_service_initialising() {
+        let calls = Arc::new(AtomicUsize::new(0));
+        let counter = calls.clone();
+        let context = Context::builder(Config::default())
+            .provide(move |_| {
+                assert!(
+                    counter.fetch_add(1, Ordering::SeqCst) > 0,
+                    "first call panics"
+                );
+                Ok(Name("vdp".into()))
+            })
+            .build();
+        let panicked =
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| context.service::<Name>()));
+        assert!(panicked.is_err());
+        assert_eq!(context.service::<Name>().unwrap().0, "vdp");
+        assert_eq!(calls.load(Ordering::SeqCst), 2);
     }
 }

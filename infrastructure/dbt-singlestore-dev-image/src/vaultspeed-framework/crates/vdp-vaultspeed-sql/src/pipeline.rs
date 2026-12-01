@@ -10,6 +10,17 @@ use crate::{
     split::has_sql, use_database,
 };
 
+/// Whether top-level session directives (`USE`, `SET`) are allowed in scripts of a pipeline.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum SessionDirectivePolicy {
+    /// Allow `USE` and `SET` (PML scripts, ETL scripts).
+    #[default]
+    Allow,
+    /// Refuse top-level `USE` and `SET` (DDL scripts: each group is executed independently and
+    /// re-ordered, so session state would not honour file order).
+    Reject,
+}
+
 /// How the files of one artifact kind become statements: split, preprocess, rewrite,
 /// classify, fingerprint.
 #[derive(Debug, Clone)]
@@ -18,6 +29,7 @@ pub struct ArtifactPipeline {
     preprocessors: Vec<Arc<dyn SqlPreprocessor>>,
     rewriter: Arc<dyn SqlRewriter>,
     default_database: Option<String>,
+    session_directives: SessionDirectivePolicy,
 }
 
 impl ArtifactPipeline {
@@ -32,7 +44,15 @@ impl ArtifactPipeline {
             preprocessors,
             rewriter,
             default_database: None,
+            session_directives: SessionDirectivePolicy::Allow,
         }
+    }
+
+    /// Configures whether top-level `USE` and `SET` directives are allowed or rejected.
+    #[must_use]
+    pub const fn with_session_directives(mut self, policy: SessionDirectivePolicy) -> Self {
+        self.session_directives = policy;
+        self
     }
 
     /// The database in effect when a script does not say (the environment's database): unqualified
@@ -54,12 +74,14 @@ impl ArtifactPipeline {
     ///
     /// # Errors
     ///
-    /// [`SqlError::UnsupportedDirective`] when a raw statement starts with the client directive `DELIMITER` or `SOURCE`, which is not SQL.
+    /// [`SqlError::UnsupportedDirective`] when a raw statement starts with `DELIMITER` or `SOURCE`;
+    /// [`SqlError::UnsupportedSessionDirective`] when [`SessionDirectivePolicy::Reject`] is active and a
+    /// raw statement starts with `USE` or `SET`.
     pub fn statements(&self, script: &str) -> Result<Vec<Statement>, SqlError> {
         let mut statements = Vec::new();
         let mut database = self.default_database.clone();
         for raw in self.splitter.split(script) {
-            reject_client_directives(raw)?;
+            reject_directives(raw, self.session_directives)?;
             let mut effective = raw.to_owned();
             for preprocessor in &self.preprocessors {
                 effective = preprocessor.apply(&effective).into_owned();
@@ -87,7 +109,7 @@ impl ArtifactPipeline {
     }
 }
 
-fn reject_client_directives(raw: &str) -> Result<(), SqlError> {
+fn reject_directives(raw: &str, policy: SessionDirectivePolicy) -> Result<(), SqlError> {
     let first_word = tokenize(raw)
         .into_iter()
         .find(|t| !t.is_trivia())
@@ -95,6 +117,14 @@ fn reject_client_directives(raw: &str) -> Result<(), SqlError> {
     match first_word {
         Some(word) if word.is_word("DELIMITER") || word.is_word("SOURCE") => {
             Err(SqlError::UnsupportedDirective {
+                directive: word.text.to_owned(),
+            })
+        }
+        Some(word)
+            if policy == SessionDirectivePolicy::Reject
+                && (word.is_word("USE") || word.is_word("SET")) =>
+        {
+            Err(SqlError::UnsupportedSessionDirective {
                 directive: word.text.to_owned(),
             })
         }
@@ -169,6 +199,7 @@ mod tests {
         assert_eq!(name(2).as_deref(), Some("other.y"));
         let StatementKind::Alter {
             op: AlterOp::Rename { to },
+            ..
         } = &statements[0].kind
         else {
             panic!("expected rename");
@@ -185,12 +216,28 @@ mod tests {
     }
 
     #[test]
-    fn rejects_delimiter_directives() {
+    fn rejects_delimiter_and_ddl_session_directives() {
         let pipeline =
             ArtifactPipeline::new(Arc::new(RoutineAwareSplitter), vec![], Arc::new(NoRewrite));
         assert!(matches!(
             pipeline.statements("DELIMITER //\nSELECT 1;"),
             Err(SqlError::UnsupportedDirective { .. })
         ));
+
+        let ddl =
+            ddl_pipeline(RuleSet::empty()).with_session_directives(SessionDirectivePolicy::Reject);
+        assert!(matches!(
+            ddl.statements("USE other;\nCREATE TABLE t (a INT);"),
+            Err(SqlError::UnsupportedSessionDirective { directive }) if directive.eq_ignore_ascii_case("USE")
+        ));
+        assert!(matches!(
+            ddl.statements("SET sql_mode = '';\nCREATE TABLE t (a INT);"),
+            Err(SqlError::UnsupportedSessionDirective { directive }) if directive.eq_ignore_ascii_case("SET")
+        ));
+        // SET inside a stored procedure is part of the CREATE PROCEDURE body and stays allowed.
+        assert!(
+            ddl.statements("CREATE PROCEDURE p() AS BEGIN SET @x = 1; END;")
+                .is_ok()
+        );
     }
 }

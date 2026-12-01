@@ -2,7 +2,7 @@
 
 use std::process::Output;
 
-use super::{GitCli, failure};
+use super::{GitCli, failure, revision};
 use crate::{
     Applied, ApplyOptions, Choice, Conflict, ConflictKind, ConflictPath, GitError, OnConflict,
     Operation, Strategy, Vcs,
@@ -21,6 +21,7 @@ impl GitCli {
         options: ApplyOptions,
     ) -> Result<Applied, GitError> {
         let op = operation.command();
+        let hash = revision(hash)?;
         self.require_writable_head(op)?;
         let mut args = vec![op];
         match operation {
@@ -36,7 +37,7 @@ impl GitCli {
         if let Some(message) = message {
             args.extend(["-m", message]);
         }
-        args.push(hash);
+        args.extend(["--end-of-options", hash]);
         let output = self.output(&args)?;
         if output.status.success() {
             return Ok(Applied::Committed);

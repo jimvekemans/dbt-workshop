@@ -47,8 +47,8 @@ impl OpenSshShell {
         self
     }
 
-    fn arguments(&self, command: &str) -> Vec<String> {
-        let mut args = self.endpoint.common_options();
+    fn arguments(&self, base: &[String], command: &str) -> Vec<String> {
+        let mut args = base.to_vec();
         args.extend(["-p".into(), self.endpoint.port.to_string()]);
         args.push(self.endpoint.destination());
         args.push("--".into());
@@ -68,8 +68,9 @@ impl RemoteShell for OpenSshShell {
 
     fn run(&self, command: &str) -> Result<CommandOutput, SshError> {
         tracing::debug!(target = %self.describe(), %command, "running remote command");
+        let (options, _key_file) = self.endpoint.command_options()?;
         let output = Command::new(&self.program)
-            .args(self.arguments(command))
+            .args(self.arguments(&options, command))
             .output()
             .map_err(|source| SshError::Spawn {
                 program: self.program.display().to_string(),
@@ -113,17 +114,21 @@ mod tests {
             host: "af.example".into(),
             port: 2222,
             identity_file: Some("/tmp/key".into()),
+            private_key: None,
             known_hosts: Some("/etc/ssh/known".into()),
         }
     }
 
     #[test]
-    fn host_keys_are_checked_strictly() {
-        let args = OpenSshShell::new(endpoint()).arguments("true");
+    fn host_keys_are_checked_strictly_with_timeouts() {
+        let ep = endpoint();
+        let args = OpenSshShell::new(ep.clone()).arguments(&ep.base_options(), "true");
         assert_eq!(
             args.join(" "),
-            "-o BatchMode=yes -o StrictHostKeyChecking=yes -i /tmp/key -o IdentitiesOnly=yes \
-             -o UserKnownHostsFile=/etc/ssh/known -p 2222 airflow@af.example -- true"
+            "-o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 \
+             -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -i /tmp/key \
+             -o IdentitiesOnly=yes -o UserKnownHostsFile=/etc/ssh/known -p 2222 \
+             airflow@af.example -- true"
         );
     }
 

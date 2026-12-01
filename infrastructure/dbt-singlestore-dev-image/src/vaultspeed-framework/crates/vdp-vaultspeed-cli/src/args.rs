@@ -1,10 +1,12 @@
 //! Command line of `vdp-vaultspeed`: `vdp`'s global options and commands, plus `vaultspeed`.
 
+use std::ffi::OsString;
 use std::path::PathBuf;
 
 use clap::{ArgMatches, Args, FromArgMatches, Parser, Subcommand};
+use vdp_cli::args::Command as CoreCommand;
 use vdp_cli::args::GlobalArgs;
-use vdp_release_ui_cli::args::Command as CoreCommand;
+use vdp_cli::runtime::LogProfile;
 
 use crate::help;
 
@@ -30,11 +32,37 @@ pub struct Cli {
 impl Cli {
     /// `dbt` output is the engine's own: the wrapper logs less.
     pub const fn is_wrapper(&self) -> bool {
-        matches!(&self.command, Command::Core(core) if core.is_wrapper())
+        matches!(&self.command, Command::Core(CoreCommand::Dbt { .. }))
+    }
+
+    /// How this command logs: [`LogProfile::Wrapper`] for `dbt`, whose output is dbt's own.
+    pub const fn log_profile(&self) -> LogProfile {
+        if self.is_wrapper() {
+            LogProfile::Wrapper
+        } else {
+            LogProfile::Command
+        }
+    }
+
+    /// Parses `argv` (program name first) so that everything after the `dbt` command reaches dbt exactly as typed
+    /// (see [`vdp_cli::args::parse_faithful`]).
+    ///
+    /// # Errors
+    ///
+    /// clap's error for arguments it refuses.
+    pub fn try_parse_faithful<I, T>(argv: I) -> Result<Self, clap::Error>
+    where
+        I: IntoIterator<Item = T>,
+        T: Into<OsString> + Clone,
+    {
+        vdp_cli::args::parse_faithful(argv, |cli: &mut Self| match &mut cli.command {
+            Command::Core(core) => core.dbt_args_mut(),
+            Command::Vaultspeed(_) => None,
+        })
     }
 }
 
-/// `vaultspeed`, or any command of `vdp-release-ui` (`vdp`'s, and `release serve`).
+/// `vaultspeed`, or any command of `vdp`.
 ///
 /// Written out instead of `#[command(flatten)]`: `vdp`'s command enum ends in an external subcommand (the hand-off
 /// of `vdp vaultspeed ...`), and clap's derive for a flattened enum would route every subcommand name into
@@ -43,7 +71,7 @@ impl Cli {
 pub enum Command {
     /// VaultSpeed deployments: PML and generations to SingleStore and Airflow
     Vaultspeed(VaultspeedArgs),
-    /// Every command of `vdp-release-ui`: those of `vdp`, and `release serve` (which gets the VaultSpeed extension).
+    /// Every command of `vdp`. The release hub (`release serve`, with the VaultSpeed extension) is `vdp-release-ui`'s.
     Core(CoreCommand),
 }
 
@@ -70,18 +98,6 @@ impl FromArgMatches for Command {
 impl Subcommand for Command {
     fn augment_subcommands(command: clap::Command) -> clap::Command {
         CoreCommand::augment_subcommands(command)
-            .mut_subcommand("release", |release| {
-                release.mut_subcommand("serve", |serve| {
-                    // Here the hub also serves the VaultSpeed releases.
-                    let long = serve
-                        .get_long_about()
-                        .map(ToString::to_string)
-                        .unwrap_or_default();
-                    serve
-                        .long_about(format!("{long}\n\n{}", help::SERVE_EXTENSION_NOTE))
-                        .after_long_help(help::SERVE_AFTER_LONG_HELP)
-                })
-            })
             .subcommand(VaultspeedArgs::augment_args(clap::Command::new(VAULTSPEED)))
     }
 
@@ -108,6 +124,7 @@ pub struct VaultspeedArgs {
         long,
         global = true,
         env = "VDP_VAULTSPEED_DIR",
+        hide_env_values = true,
         value_name = "DIR",
         long_help = help::FRAMEWORK_DIR_LONG
     )]
@@ -125,13 +142,13 @@ pub enum VaultspeedCommand {
         long_about = help::DEPLOY_LONG_ABOUT,
         after_long_help = help::DEPLOY_AFTER_LONG_HELP
     )]
-    Deploy(VaultspeedRunArgs),
+    Deploy(VaultspeedDeployArgs),
     /// Show what `deploy` would do, changing nothing (same as `deploy --preview`)
     #[command(
         long_about = help::PLAN_LONG_ABOUT,
         after_long_help = help::PLAN_AFTER_LONG_HELP
     )]
-    Plan(VaultspeedRunArgs),
+    Plan(VaultspeedPlanArgs),
     /// Ledger maintenance
     #[command(subcommand, long_about = help::LEDGER_LONG_ABOUT)]
     Ledger(VaultspeedLedgerCommand),
@@ -146,20 +163,12 @@ pub enum VaultspeedCommand {
     History(VaultspeedHistoryArgs),
 }
 
-/// The options of `deploy` and `plan`.
+/// Options shared by `deploy` and `plan`.
 #[derive(Debug, Clone, PartialEq, Eq, Args)]
-pub struct VaultspeedRunArgs {
-    /// Use only the JSONL ledger and no database or Vault (needs --preview)
-    #[arg(long, long_help = help::RUN_OFFLINE_LONG)]
-    pub offline: bool,
-
+pub struct VaultspeedCommonRunArgs {
     /// Only these generations; staged PML always runs
     #[arg(long, num_args = 1.., value_name = "GENERATION", long_help = help::RUN_FILES_LONG)]
     pub files: Option<Vec<String>>,
-
-    /// Plan and render without changing anything
-    #[arg(long, visible_alias = "dry-run", long_help = help::RUN_PREVIEW_LONG)]
-    pub preview: bool,
 
     /// Print every group's decision and every DAG diff
     #[arg(long, long_help = help::RUN_EXPLAIN_LONG)]
@@ -172,6 +181,36 @@ pub struct VaultspeedRunArgs {
     /// Also write a JUnit XML report (for GitLab test reports)
     #[arg(long, value_name = "FILE", long_help = help::RUN_JUNIT_LONG)]
     pub junit: Option<PathBuf>,
+
+    /// Also write the statements that would run to this SQL file
+    #[arg(long, value_name = "FILE", long_help = help::RUN_SQL_OUT_LONG)]
+    pub sql_out: Option<PathBuf>,
+}
+
+/// The options of `deploy`.
+#[derive(Debug, Clone, PartialEq, Eq, Args)]
+pub struct VaultspeedDeployArgs {
+    /// Use only the JSONL ledger and no database or Vault (needs --preview)
+    #[arg(long, requires = "preview", long_help = help::RUN_OFFLINE_LONG)]
+    pub offline: bool,
+
+    /// Plan and render without changing anything
+    #[arg(long, visible_alias = "dry-run", long_help = help::RUN_PREVIEW_LONG)]
+    pub preview: bool,
+
+    #[command(flatten)]
+    pub common: VaultspeedCommonRunArgs,
+}
+
+/// The options of `plan`.
+#[derive(Debug, Clone, PartialEq, Eq, Args)]
+pub struct VaultspeedPlanArgs {
+    /// Use only the JSONL ledger and no database or Vault
+    #[arg(long, long_help = help::PLAN_OFFLINE_LONG)]
+    pub offline: bool,
+
+    #[command(flatten)]
+    pub common: VaultspeedCommonRunArgs,
 }
 
 /// `vaultspeed ledger ...`: ledger maintenance.
@@ -250,6 +289,7 @@ pub enum VaultspeedDagsCommand {
         #[arg(
             long,
             env = "SINGLESTORE_HOST",
+            hide_env_values = true,
             value_name = "HOST",
             long_help = help::DAGS_RENDER_HOST_LONG
         )]
@@ -326,7 +366,7 @@ mod tests {
             "--log-json",
             "/tmp/vs.json",
             "vaultspeed",
-            "plan",
+            "deploy",
             "--preview",
         ])
         .unwrap();
@@ -394,6 +434,36 @@ mod tests {
             vdp_cli::runtime::exit_code("vdp-vaultspeed", Err(anyhow::anyhow!("boom"))),
             2
         );
+    }
+
+    /// Everything after `dbt` is dbt's, exactly as typed (also options `vdp` knows, such as `--target`); options
+    /// before it are `vdp`'s. Other commands parse as before.
+    #[test]
+    fn dbt_gets_its_arguments_as_typed() {
+        let cli = Cli::try_parse_faithful([
+            "vdp-vaultspeed",
+            "--env",
+            "ABT",
+            "dbt",
+            "--target",
+            "prd",
+            "-q",
+            "build",
+        ])
+        .unwrap();
+        assert_eq!(cli.global.environment, Some(Environment::ABT));
+        assert!(!cli.global.quiet, "-q after dbt is dbt's");
+        assert_eq!(cli.log_profile(), LogProfile::Wrapper);
+        let Command::Core(CoreCommand::Dbt { args }) = cli.command else {
+            panic!("expected dbt");
+        };
+        assert_eq!(args, ["--target", "prd", "-q", "build"]);
+
+        let vs = Cli::try_parse_faithful(["vdp-vaultspeed", "vaultspeed", "plan", "--env", "CBT"])
+            .unwrap();
+        assert_eq!(vs.global.environment, Some(Environment::CBT));
+        assert_eq!(vs.log_profile(), LogProfile::Command);
+        assert!(matches!(vs.command, Command::Vaultspeed(_)));
     }
 
     #[test]
@@ -544,5 +614,77 @@ mod tests {
         assert!(about.starts_with("VaultSpeed deployments"), "{about}");
         let long = vaultspeed.get_long_about().expect("long_about").to_string();
         assert!(long.contains("$TARGET_BRANCH"), "{long}");
+    }
+
+    #[test]
+    fn deploy_offline_requires_preview_and_plan_rejects_preview() {
+        assert!(
+            Cli::try_parse_from(["vdp-vaultspeed", "vaultspeed", "deploy", "--offline"]).is_err(),
+            "deploy --offline without --preview must be rejected"
+        );
+        assert!(
+            Cli::try_parse_from(["vdp-vaultspeed", "vaultspeed", "plan", "--preview"]).is_err(),
+            "plan --preview must be rejected"
+        );
+        let deploy = Cli::try_parse_from([
+            "vdp-vaultspeed",
+            "vaultspeed",
+            "deploy",
+            "--offline",
+            "--preview",
+            "--sql-out",
+            "out.sql",
+        ])
+        .unwrap();
+        let Command::Vaultspeed(VaultspeedArgs {
+            command: VaultspeedCommand::Deploy(args),
+            ..
+        }) = deploy.command
+        else {
+            panic!("expected deploy");
+        };
+        assert!(args.offline);
+        assert!(args.preview);
+        assert_eq!(args.common.sql_out, Some(PathBuf::from("out.sql")));
+
+        let plan = Cli::try_parse_from([
+            "vdp-vaultspeed",
+            "vaultspeed",
+            "plan",
+            "--offline",
+            "--sql-out",
+            "plan.sql",
+        ])
+        .unwrap();
+        let Command::Vaultspeed(VaultspeedArgs {
+            command: VaultspeedCommand::Plan(args),
+            ..
+        }) = plan.command
+        else {
+            panic!("expected plan");
+        };
+        assert!(args.offline);
+        assert_eq!(args.common.sql_out, Some(PathBuf::from("plan.sql")));
+    }
+
+    #[test]
+    fn sensitive_env_args_hide_env_values() {
+        let root = built();
+        let vs = root.find_subcommand(VAULTSPEED).unwrap();
+        let framework_dir = vs
+            .get_arguments()
+            .find(|a| a.get_id() == "framework_dir")
+            .unwrap();
+        assert!(framework_dir.is_hide_env_values_set());
+        let render = vs
+            .find_subcommand("dags")
+            .unwrap()
+            .find_subcommand("render")
+            .unwrap();
+        let host = render
+            .get_arguments()
+            .find(|a| a.get_id() == "host")
+            .unwrap();
+        assert!(host.is_hide_env_values_set());
     }
 }

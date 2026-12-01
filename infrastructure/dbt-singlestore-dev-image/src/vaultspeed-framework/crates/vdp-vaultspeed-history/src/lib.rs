@@ -31,7 +31,7 @@ use std::fmt;
 use std::path::Path;
 use std::sync::{Mutex, MutexGuard};
 
-use duckdb::Connection;
+use duckdb::{AccessMode, Config, Connection};
 use vdp_vaultspeed_domain::{ChangeEvent, ChangeRecorder, HistoryError};
 
 pub use model::{ObjectRow, ObjectStatus, StatementRow};
@@ -95,6 +95,22 @@ impl DuckDbHistory {
         Self::init(Connection::open(path)?)
     }
 
+    /// Opens an existing history file in read-only mode so query commands never contend with a
+    /// concurrent writer or fail on read-only permissions.
+    ///
+    /// # Errors
+    ///
+    /// [`DuckDbHistoryError::Db`] when DuckDB cannot open the file; [`DuckDbHistoryError::SchemaTooNew`]
+    /// when the file was written by a newer build.
+    pub fn open_read_only(path: &Path) -> Result<Self, DuckDbHistoryError> {
+        let config = Config::default().access_mode(AccessMode::ReadOnly)?;
+        let conn = Connection::open_with_flags(path, config)?;
+        check_schema_version(&conn)?;
+        Ok(Self {
+            conn: Mutex::new(conn),
+        })
+    }
+
     /// A throw-away history in memory, for tests.
     ///
     /// # Errors
@@ -108,23 +124,7 @@ impl DuckDbHistory {
         conn.execute_batch(
             "CREATE TABLE IF NOT EXISTS meta (key VARCHAR PRIMARY KEY, value VARCHAR NOT NULL);",
         )?;
-        let found: Option<i64> = conn
-            .query_row(
-                "SELECT CAST(value AS BIGINT) FROM meta WHERE key = 'schema_version'",
-                [],
-                |row| row.get(0),
-            )
-            .ok();
-        match found {
-            Some(found) if found > SCHEMA_VERSION => {
-                return Err(DuckDbHistoryError::SchemaTooNew {
-                    found,
-                    supported: SCHEMA_VERSION,
-                });
-            }
-            // Older versions would be migrated here, step by step, before the idempotent schema pass.
-            Some(_) | None => {}
-        }
+        check_schema_version(&conn)?;
         conn.execute_batch(SCHEMA_SQL)?;
         conn.execute(
             "INSERT INTO meta VALUES ('schema_version', ?) \
@@ -139,6 +139,25 @@ impl DuckDbHistory {
     fn lock(&self) -> Result<MutexGuard<'_, Connection>, DuckDbHistoryError> {
         self.conn.lock().map_err(|_| DuckDbHistoryError::Poisoned)
     }
+}
+
+fn check_schema_version(conn: &Connection) -> Result<(), DuckDbHistoryError> {
+    let found: Option<i64> = conn
+        .query_row(
+            "SELECT CAST(value AS BIGINT) FROM meta WHERE key = 'schema_version'",
+            [],
+            |row| row.get(0),
+        )
+        .ok();
+    if let Some(found) = found
+        && found > SCHEMA_VERSION
+    {
+        return Err(DuckDbHistoryError::SchemaTooNew {
+            found,
+            supported: SCHEMA_VERSION,
+        });
+    }
+    Ok(())
 }
 
 impl ChangeRecorder for DuckDbHistory {

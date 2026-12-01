@@ -8,12 +8,14 @@ use vdp_dbt::artifacts::Manifest;
 
 use crate::catalog::Catalog;
 use crate::editor::TableEntry;
+use crate::files::SourceFiles;
 use crate::index::SourceIndex;
 use crate::{SourcesError, SourcesSettings, generated};
 
 pub use vdp_core::FileStatus;
 
-/// What the refresh did per database.
+/// What the refresh did per database. Under a preview adapter ([`crate::RunMode::Preview`]) `Written` is what would
+/// have been written; `status` compares the rendered file with the one on disk either way.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Refreshed {
     Written {
@@ -40,7 +42,8 @@ pub struct RefreshOptions<'a> {
     pub settings: &'a SourcesSettings,
     pub catalog: &'a dyn Catalog,
     pub databases: &'a [String],
-    pub dry_run: bool,
+    /// Where the regenerated files go: [`crate::DiskFiles`], or [`crate::PreviewFiles`] to only record them.
+    pub files: &'a dyn SourceFiles,
 }
 
 impl std::fmt::Debug for RefreshOptions<'_> {
@@ -51,19 +54,19 @@ impl std::fmt::Debug for RefreshOptions<'_> {
             .field("settings", &self.settings)
             .field("catalog", &"<catalog>")
             .field("databases", &self.databases)
-            .field("dry_run", &self.dry_run)
+            .field("run_mode", &self.files.run_mode())
             .finish()
     }
 }
 
 /// Step 1: every table of every configured database into its generated file (named after the source:
-/// `sources_landing.yml` for `dev_landing` under `[sources.database_prefix]`), skipping writes when `dry_run` is
-/// true.
+/// `sources_landing.yml` for `dev_landing` under `[sources.database_prefix]`), written through `options.files`.
 ///
 /// # Errors
 ///
 /// [`SourcesError::Catalog`] when the catalog cannot be read; [`SourcesError::Io`] when a file cannot be read or written;
-/// [`SourcesError::Yaml`] when an existing generated file cannot be parsed.
+/// [`SourcesError::Yaml`] when an existing generated file cannot be parsed or is not shaped like a source file;
+/// [`SourcesError::Render`] when a file would not read back as what was rendered (it is not written).
 pub fn refresh(options: RefreshOptions<'_>) -> Result<Vec<Refreshed>, SourcesError> {
     let RefreshOptions {
         project_root,
@@ -71,7 +74,7 @@ pub fn refresh(options: RefreshOptions<'_>) -> Result<Vec<Refreshed>, SourcesErr
         settings,
         catalog,
         databases,
-        dry_run,
+        files,
     } = options;
     let generated_dir = project_root.join(&settings.generated_dir);
     let index = SourceIndex::scan(model_paths)?;
@@ -110,17 +113,19 @@ pub fn refresh(options: RefreshOptions<'_>) -> Result<Vec<Refreshed>, SourcesErr
             &target,
             generated::TablesUpdate {
                 tables: &tables,
-                include_columns: settings.include_columns,
+                columns: settings.columns(),
             },
-        );
-        let rendered = doc.emit();
+        )
+        .map_err(|detail| SourcesError::Yaml {
+            path: file.clone(),
+            detail,
+        })?;
+        let rendered = generated::render(&file, &doc)?;
         let status = FileStatus::diff(&file, &rendered).map_err(|source| SourcesError::Io {
             path: file.clone(),
             source,
         })?;
-        if !dry_run {
-            generated::write(&file, &doc)?;
-        }
+        files.write(&file, &rendered)?;
         report.push(Refreshed::Written {
             database: database.clone(),
             file,
@@ -132,33 +137,51 @@ pub fn refresh(options: RefreshOptions<'_>) -> Result<Vec<Refreshed>, SourcesErr
 }
 
 /// Inputs for [`trim`].
-#[derive(Debug, Clone, Copy)]
+#[derive(Clone, Copy)]
 pub struct TrimOptions<'a> {
     pub project_root: &'a Path,
     pub settings: &'a SourcesSettings,
     pub manifest: &'a Manifest,
     pub databases: &'a [String],
+    /// Where the trimmed files are written and the empty ones removed: [`crate::DiskFiles`], or
+    /// [`crate::PreviewFiles`] to only record that.
+    pub files: &'a dyn SourceFiles,
 }
 
-/// What trimming did per generated file.
+impl std::fmt::Debug for TrimOptions<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TrimOptions")
+            .field("project_root", &self.project_root)
+            .field("settings", &self.settings)
+            .field("manifest", &"<manifest>")
+            .field("databases", &self.databases)
+            .field("run_mode", &self.files.run_mode())
+            .finish()
+    }
+}
+
+/// What trimming did per generated file (under a preview adapter: what it would do).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Trimmed {
     Kept { file: PathBuf, tables: usize },
     Deleted { file: PathBuf },
 }
 
-/// Step 3: keep only referenced tables in the generated files of `databases`; delete files left empty.
+/// Step 3: keep only referenced tables in the generated files of `databases`; delete files left empty (both through
+/// `options.files`).
 ///
 /// # Errors
 ///
 /// [`SourcesError::Io`] when a generated file cannot be read, written or deleted; [`SourcesError::Yaml`] when it cannot be
-/// parsed.
+/// parsed or is not shaped like a source file (such a file is left alone, never deleted); [`SourcesError::Render`] when
+/// it would not read back as what was rendered.
 pub fn trim(options: TrimOptions<'_>) -> Result<Vec<Trimmed>, SourcesError> {
     let TrimOptions {
         project_root,
         settings,
         manifest,
         databases,
+        files,
     } = options;
     let generated_dir = project_root.join(&settings.generated_dir);
     let referenced: BTreeSet<(String, String)> = crate::referenced_sources(manifest);
@@ -169,17 +192,18 @@ pub fn trim(options: TrimOptions<'_>) -> Result<Vec<Trimmed>, SourcesError> {
         let Some(doc) = generated::load(&file)? else {
             continue;
         };
-        match generated::trim(doc, &referenced) {
+        let trimmed = generated::trim(doc, &referenced).map_err(|detail| SourcesError::Yaml {
+            path: file.clone(),
+            detail,
+        })?;
+        match trimmed {
             Some(doc) => {
                 let tables = referenced.iter().filter(|(s, _)| *s == name).count();
-                generated::write(&file, &doc)?;
+                generated::write(files, &file, &doc)?;
                 report.push(Trimmed::Kept { file, tables });
             }
             None => {
-                std::fs::remove_file(&file).map_err(|source| SourcesError::Io {
-                    path: file.clone(),
-                    source,
-                })?;
+                files.remove(&file)?;
                 report.push(Trimmed::Deleted { file });
             }
         }

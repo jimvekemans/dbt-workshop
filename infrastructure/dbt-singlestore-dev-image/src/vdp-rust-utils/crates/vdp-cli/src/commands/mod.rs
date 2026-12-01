@@ -21,7 +21,7 @@ mod sources;
 #[cfg(feature = "sql")]
 mod sql;
 
-use anyhow::Result;
+use anyhow::{Context as _, Result};
 use vdp_core::Outcome;
 
 use vdp_core::Context;
@@ -68,7 +68,7 @@ pub fn run_command(global: &GlobalArgs, command: Command) -> Result<Outcome> {
     if let Command::Dbt { args } = command {
         return dbt::wrapper(global, &args);
     }
-    let cwd = std::env::current_dir()?;
+    let cwd = std::env::current_dir().context("reading the current directory")?;
     let ctx = bootstrap::context(global, &cwd)?;
     dispatch(&ctx, command)
 }

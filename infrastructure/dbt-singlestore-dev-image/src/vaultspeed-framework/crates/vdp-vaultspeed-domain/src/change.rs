@@ -106,6 +106,7 @@ impl ChangeEvent {
         match &self.kind {
             StatementKind::Alter {
                 op: crate::AlterOp::Rename { to },
+                ..
             } => Some(to),
             _ => None,
         }
@@ -120,6 +121,7 @@ impl ChangeEvent {
                     | crate::AlterOp::ModifyColumn { column, .. }
                     | crate::AlterOp::ChangeColumn { column }
                     | crate::AlterOp::DropColumn { column },
+                ..
             } => Some(column),
             _ => None,
         }

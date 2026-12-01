@@ -4,9 +4,9 @@ use std::sync::Arc;
 
 use vdp_git::Vcs;
 use vdp_release::{
-    AnalysisKind, ConflictReport, Conflicts, PatchFlow, PatchOptions, PromoteOptions, Promotion,
-    ReleaseFlow, ReleaseOptions, ScopeAction, ScopeCheck, apply_options, check_scope, local_name,
-    remote_ref,
+    AnalysisKind, ChangelogCommit, ConflictReport, Conflicts, ExistingRelease, LocalBranch, Losses,
+    PatchFlow, PatchOptions, PromoteOptions, Promotion, Prompt, ReleaseFlow, ReleaseOptions,
+    RunMode, ScopeAction, ScopeCheck, apply_options, check_scope, local_name, remote_ref,
 };
 
 use super::{Actor, Hub, Stored};
@@ -47,7 +47,8 @@ impl Hub {
         actor: Actor,
     ) -> Result<Job, HubError> {
         let stored = self.executable(&create.analysis_id, AnalysisKind::Release, &actor)?;
-        let branch = self.rules.release_target(
+        // `release_to_cut`: never a branch of its own for an emergency (EDROP) fix version.
+        let branch = self.rules.release_to_cut(
             &create
                 .branch
                 .clone()
@@ -63,19 +64,30 @@ impl Hub {
                 action: ScopeAction::Release { recreate: true },
             },
         )?;
+        // The hub never prompts (the preview is the confirmation), always starts from the analysed source head
+        // and always ends the branch with its changelog. A preview refuses an existing branch exactly like the run,
+        // so the page sends `force` with the preview of a recreate too.
         let options = ReleaseOptions {
             branch,
-            force: create.force.unwrap_or(false),
-            dry_run: create.dry_run.unwrap_or(false),
-            interactive: false,
-            resume: false,
+            mode: RunMode::from_dry_run(create.dry_run.unwrap_or(false)),
+            existing: if create.force.unwrap_or(false) {
+                ExistingRelease::Recreate
+            } else {
+                ExistingRelease::Refuse
+            },
+            prompt: Prompt::Never,
+            local: LocalBranch::Recreate,
             expect: create.expect.clone(),
-            accept_losses: create.accept_losses.unwrap_or(false),
-            changelog: true,
+            losses: Losses::accepted_when(create.accept_losses.unwrap_or(false)),
+            changelog: ChangelogCommit::Write,
         };
         let title = format!(
             "{}release {}",
-            if options.dry_run { "dry run: " } else { "" },
+            if options.mode.is_preview() {
+                "dry run: "
+            } else {
+                ""
+            },
             options.branch
         );
         let apply = apply_options(
@@ -134,10 +146,10 @@ impl Hub {
                 action: ScopeAction::Patch,
             },
         )?;
-        let dry_run = create.dry_run.unwrap_or(false);
+        let mode = RunMode::from_dry_run(create.dry_run.unwrap_or(false));
         let title = format!(
             "{}patch {}",
-            if dry_run { "dry run: " } else { "" },
+            if mode.is_preview() { "dry run: " } else { "" },
             stored.branch
         );
         let apply = apply_options(
@@ -159,14 +171,14 @@ impl Hub {
                     options: apply,
                     resolve: Some(&resolve),
                 },
-                changelog: true,
+                changelog: ChangelogCommit::Write,
             }
             .run(
                 &stored.analysis,
                 &stored.selection,
                 &PatchOptions {
-                    dry_run,
-                    interactive: false,
+                    mode,
+                    prompt: Prompt::Never,
                 },
             );
             hub.tidy(&git, log);
@@ -205,13 +217,17 @@ impl Hub {
             kind: create.kind.unwrap_or_default().kind(),
             dry_run: create.dry_run.unwrap_or(false),
             expect_main: create.expect_main.clone(),
+            expect_release: create.expect_release.clone(),
             accept_rollback: create.accept_rollback.unwrap_or(false),
             accept_losses: create.accept_losses.unwrap_or(false),
         };
-        let dry_run = options.dry_run;
         let title = format!(
             "{}promote {branch} to {}",
-            if dry_run { "dry run: " } else { "" },
+            if options.run_mode().is_preview() {
+                "dry run: "
+            } else {
+                ""
+            },
             local_name(&self.config.release.to)
         );
         let hub = Arc::clone(self);

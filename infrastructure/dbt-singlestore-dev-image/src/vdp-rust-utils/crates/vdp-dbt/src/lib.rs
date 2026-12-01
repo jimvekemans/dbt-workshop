@@ -35,12 +35,13 @@ pub mod missing;
 pub mod profile;
 mod project;
 mod settings;
+mod signals;
 pub mod wrapper;
 
-pub use engine::{Completed, DbtEngine, Invocation, SubprocessDbt};
+pub use engine::{Completed, DbtEngine, Invocation, Output, SubprocessDbt};
 pub use error::DbtError;
 pub use flags::Grammar;
 pub use locate::locate_engine;
 pub use missing::{MissingSource, missing_sources};
 pub use project::DbtProject;
-pub use settings::DbtSettings;
+pub use settings::{DbtSettings, GrammarSource};

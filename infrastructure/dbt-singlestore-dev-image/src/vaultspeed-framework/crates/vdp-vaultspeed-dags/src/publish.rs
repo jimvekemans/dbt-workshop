@@ -159,6 +159,21 @@ impl DagPublisher for SftpPublisher {
     }
 }
 
+/// Fails publication when an apply run encounters DAGs to upload without a configured Airflow
+/// transport, instead of silently reporting them as published.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct MissingTransportPublisher;
+
+impl DagPublisher for MissingTransportPublisher {
+    fn describe(&self) -> String {
+        "Airflow (missing transport)".into()
+    }
+
+    fn publish(&self, _bundle: &PublishBundle) -> Result<(), DagError> {
+        Err(DagError::MissingTransport)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::sync::Mutex;

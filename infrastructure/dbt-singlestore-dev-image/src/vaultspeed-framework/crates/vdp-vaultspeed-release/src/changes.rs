@@ -17,6 +17,8 @@ fn is_zip(path: &str) -> bool {
         .is_some_and(|e| e.eq_ignore_ascii_case("zip"))
 }
 
+/// The entries of the zip at `rev:path`; none when `rev` exists but has no file at `path` (a zip added or deleted
+/// between the two states). A revision that does not exist is an error, not an empty zip.
 fn entries(vcs: &dyn Vcs, rev: &str, path: &str) -> Result<Vec<SourceFile>, VsError> {
     match vcs.show_bytes(rev, path)? {
         None => Ok(Vec::new()),
@@ -37,7 +39,8 @@ fn size(file: &SourceFile) -> u64 {
 ///
 /// # Errors
 ///
-/// [`VsError::Zip`] when a zip cannot be read; [`VsError::Git`] when a git operation fails (including a rejected push).
+/// [`VsError::Zip`] when a zip cannot be read; [`VsError::Git`] when `from` or `to` is not a revision of the clone or a
+/// git operation fails.
 pub fn file_change(vcs: &dyn Vcs, request: &FileDiffRequest<'_>) -> Result<FileDiff, VsError> {
     let FileDiffRequest {
         from,
@@ -102,7 +105,8 @@ pub struct EntryDiffRequest<'a> {
 ///
 /// # Errors
 ///
-/// [`VsError::Zip`] when a zip cannot be read; [`VsError::Git`] when a git operation fails (including a rejected push).
+/// [`VsError::Zip`] when a zip cannot be read; [`VsError::Git`] when `from` or `to` is not a revision of the clone or a
+/// git operation fails.
 pub fn entry_change(vcs: &dyn Vcs, request: &EntryDiffRequest<'_>) -> Result<FileDiff, VsError> {
     let EntryDiffRequest {
         from,
@@ -317,5 +321,87 @@ mod tests {
         .unwrap();
         assert_eq!(plain.entries, []);
         assert!(plain.diff.contains("+select 1;"), "{}", plain.diff);
+    }
+
+    /// A zip that is new between the two states has only added entries (the path is missing at `from`, which
+    /// exists); a state that is not a revision of the clone is an error, not an empty zip.
+    #[test]
+    fn a_new_zip_is_all_added_and_an_unknown_revision_is_an_error() {
+        let dir = tempfile::tempdir().unwrap();
+        let repo = dir.path();
+        git(repo, &["init", "-q", "-b", "main"]);
+        std::fs::write(repo.join("readme.md"), "x\n").unwrap();
+        git(repo, &["add", "-A"]);
+        git(repo, &["commit", "-q", "-m", "Start"]);
+        let from = git(repo, &["rev-parse", "HEAD"]);
+        let zip = "vaultspeed/staging/release/701_DDL.zip";
+        std::fs::create_dir_all(repo.join("vaultspeed/staging/release")).unwrap();
+        std::fs::write(
+            repo.join(zip),
+            zip_with(&[("DDL/a.sql", "CREATE TABLE a (id INT);\n")]),
+        )
+        .unwrap();
+        git(repo, &["add", "-A"]);
+        git(repo, &["commit", "-q", "-m", "Added 701_DDL"]);
+        let to = git(repo, &["rev-parse", "HEAD"]);
+        let vcs = GitCli::new(repo);
+
+        let added = file_change(
+            &vcs,
+            &FileDiffRequest {
+                from: &from,
+                to: &to,
+                path: zip,
+                limit: 1 << 20,
+            },
+        )
+        .unwrap();
+        let by_name: Vec<(&str, &str)> = added
+            .entries
+            .iter()
+            .map(|e| (e.name.as_str(), e.status.as_str()))
+            .collect();
+        assert_eq!(by_name, [("DDL/a.sql", "added")]);
+        let entry = entry_change(
+            &vcs,
+            &EntryDiffRequest {
+                from: &from,
+                to: &to,
+                path: zip,
+                entry: "DDL/a.sql",
+                limit: 1 << 20,
+            },
+        )
+        .unwrap();
+        assert!(
+            entry.diff.contains("+CREATE TABLE a (id INT);"),
+            "{}",
+            entry.diff
+        );
+
+        let unknown = "0123456789abcdef0123456789abcdef01234567";
+        let error = file_change(
+            &vcs,
+            &FileDiffRequest {
+                from: unknown,
+                to: &to,
+                path: zip,
+                limit: 1 << 20,
+            },
+        )
+        .unwrap_err();
+        assert!(matches!(error, VsError::Git(_)), "{error:?}");
+        let error = entry_change(
+            &vcs,
+            &EntryDiffRequest {
+                from: &from,
+                to: "origin/no-such-branch",
+                path: zip,
+                entry: "DDL/a.sql",
+                limit: 1 << 20,
+            },
+        )
+        .unwrap_err();
+        assert!(matches!(error, VsError::Git(_)), "{error:?}");
     }
 }

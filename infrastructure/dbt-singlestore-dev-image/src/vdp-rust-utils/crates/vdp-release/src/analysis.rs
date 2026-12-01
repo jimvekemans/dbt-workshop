@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
-use vdp_git::{Commit, Vcs};
+use vdp_git::{Commit, Follow, Vcs};
 use vdp_jira::{FixVersion, IssueTracker, Ticket, browse_url};
 
 use crate::policy::{Classification, ReleasePolicy};
@@ -266,6 +266,14 @@ struct Draft {
     also: Vec<String>,
 }
 
+/// The refs a history is read between: both sides since their merge-base.
+#[derive(Clone, Copy)]
+struct HistoryRange<'a> {
+    merge_base: &'a str,
+    source: &'a str,
+    compare: &'a str,
+}
+
 /// Both sides' commits since the merge-base, scanned.
 struct History {
     mainline: Vec<Commit>,
@@ -382,7 +390,11 @@ impl Analyser<'_> {
             "merge-base of {compare} and {source}: {}",
             &merge_base[..merge_base.len().min(12)]
         )));
-        let history = self.history(&merge_base, &source, &compare)?;
+        let history = self.history(&HistoryRange {
+            merge_base: &merge_base,
+            source: &source,
+            compare: &compare,
+        })?;
         let (order, mut drafts) = history.drafts()?;
         let compare_reverts = group_reverts(&history.compare_commits, &history.state);
 
@@ -439,15 +451,15 @@ impl Analyser<'_> {
     }
 
     /// The commits of both sides since the merge-base, scanned.
-    fn history(
-        &self,
-        merge_base: &str,
-        source: &str,
-        compare: &str,
-    ) -> Result<History, ReleaseError> {
+    fn history(&self, range: &HistoryRange<'_>) -> Result<History, ReleaseError> {
+        let HistoryRange {
+            merge_base,
+            source,
+            compare,
+        } = *range;
         let prefix = &self.ticket_prefix;
-        let mainline = self.vcs.log(merge_base, source, true)?;
-        let all = self.vcs.log(merge_base, source, false)?;
+        let mainline = self.vcs.log(merge_base, source, Follow::FirstParent)?;
+        let all = self.vcs.log(merge_base, source, Follow::AllParents)?;
         let names = ScanNames {
             source: self.rules.source.clone(),
             main: self.rules.main.clone(),
@@ -461,7 +473,7 @@ impl Analyser<'_> {
         });
         // Everything the compare branch has since the merge-base, through any parent (main gets its tickets
         // through release-branch merges), with each ticket's net revert state.
-        let compare_commits = self.vcs.log(merge_base, compare, false)?;
+        let compare_commits = self.vcs.log(merge_base, compare, Follow::AllParents)?;
         let state = compare_state(&compare_commits, prefix);
         (self.progress)(Progress::Step(format!(
             "{} merges with a ticket on {source}, {} ticket(s) reverted on {compare}",

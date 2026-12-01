@@ -3,9 +3,18 @@ use std::path::{Path, PathBuf};
 
 use vdp_core::{Context, ServiceError};
 use vdp_secrets::{
-    ChainProvider, DotenvProvider, EnvProvider, SecretProvider, SecretString, VaultClient,
+    ChainProvider, DotenvProvider, EnvProvider, KvMount, SecretProvider, SecretString, VaultClient,
     VaultKvProvider, first_of,
 };
+
+/// Whether the secret chain logs in to Vault (see [`crate::args::GlobalArgs::vault`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum VaultUse {
+    /// Read the `vault:` sources of the precedence.
+    Login,
+    /// `--no-vault`: leave the `vault:` sources out.
+    Skip,
+}
 
 /// What happened with Vault while resolving secrets.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -53,7 +62,8 @@ impl SecretProvider for ResolvedSecrets {
 
 /// Where a module's secrets come from: the precedence list, the dotenv file and the directory with the CA
 /// certificates. dbt modules use `[secrets].precedence`, `[core].dotenv` and `[core].assets_dir`; VaultSpeed
-/// deployments their own (`[vaultspeed]`). Vault itself (URL, AppRole, CA name, mount) is shared.
+/// deployments their own (`[vaultspeed]`). Vault itself (URL, AppRole, Vault CA name, mount) is shared; the Vault CA
+/// file is looked up in `assets_dir`.
 #[derive(Debug, Clone)]
 pub struct SecretSources {
     /// For messages: which setting the precedence came from.
@@ -114,15 +124,16 @@ fn parse_sources(ctx: &Context, sources: &SecretSources) -> Result<Vec<Source>, 
 /// Resolves the secret chain for the context's environment.
 ///
 /// Mirrors the environment setup of the Python utilities: the AppRole credentials come from the dotenv file
-/// or the environment (`KEYVAULT_ROLE_ID`, else the environment-specific variable), Vault is read with the CA of
-/// the environment, and a Vault failure only warns unless `[secrets].vault_required` is set.
+/// or the environment (`KEYVAULT_ROLE_ID`, else the environment-specific variable), Vault (OpenBao or HashiCorp Vault)
+/// is read with the environment's Vault CA ([`vdp_core::EnvironmentSettings::vault_ca_file`]), and a Vault failure only
+/// warns unless `[secrets].vault_required` is set.
 ///
 /// # Errors
 ///
 /// [`ServiceError`] when a configured secret source is unknown or its dotenv file cannot be read, or when Vault cannot
 /// be read and `[secrets].vault_required` is set. Without that setting a Vault failure only warns.
-pub fn resolve_secrets(ctx: &Context, use_vault: bool) -> Result<ResolvedSecrets, ServiceError> {
-    resolve_secrets_from(ctx, use_vault, &SecretSources::for_project(ctx))
+pub fn resolve_secrets(ctx: &Context, vault: VaultUse) -> Result<ResolvedSecrets, ServiceError> {
+    resolve_secrets_from(ctx, vault, &SecretSources::for_project(ctx))
 }
 
 /// [`resolve_secrets`] with a module's own sources.
@@ -132,10 +143,10 @@ pub fn resolve_secrets(ctx: &Context, use_vault: bool) -> Result<ResolvedSecrets
 /// As [`resolve_secrets`].
 pub fn resolve_secrets_from(
     ctx: &Context,
-    use_vault: bool,
+    vault: VaultUse,
     origins: &SecretSources,
 ) -> Result<ResolvedSecrets, ServiceError> {
-    resolve_secrets_with(ctx, use_vault, origins, |path| {
+    resolve_secrets_with(ctx, vault, origins, |path| {
         DotenvProvider::load(path)
             .map_err(|e| ServiceError::new("secrets", vdp_core::display_chain(&e)))
     })
@@ -143,7 +154,7 @@ pub fn resolve_secrets_from(
 
 fn resolve_secrets_with(
     ctx: &Context,
-    use_vault: bool,
+    vault: VaultUse,
     origins: &SecretSources,
     mut load_dotenv_file: impl FnMut(&Path) -> Result<DotenvProvider, ServiceError>,
 ) -> Result<ResolvedSecrets, ServiceError> {
@@ -173,7 +184,7 @@ fn resolve_secrets_with(
             Vec::new(),
             VaultStatus::Skipped("no vault source configured".into()),
         )
-    } else if !use_vault {
+    } else if vault == VaultUse::Skip {
         (Vec::new(), VaultStatus::Skipped("--no-vault".into()))
     } else {
         let local = ChainProvider::new(vec![Box::new(load_dotenv()?), Box::new(EnvProvider)]);
@@ -212,6 +223,23 @@ fn resolve_secrets_with(
 
 type VaultProviders = Vec<(String, Box<dyn SecretProvider>)>;
 
+/// The Vault CA file `name` in `assets_dir` when it exists. A configured name whose file is missing logs a warning
+/// naming the path (Vault is then reached with the system's root certificates); an empty name configures none.
+fn vault_ca(assets_dir: &Path, name: &str) -> Option<PathBuf> {
+    if name.trim().is_empty() {
+        return None;
+    }
+    let ca = assets_dir.join(name);
+    if ca.is_file() {
+        return Some(ca);
+    }
+    tracing::warn!(
+        path = %ca.display(),
+        "the Vault CA certificate does not exist; Vault is reached with the system's root certificates"
+    );
+    None
+}
+
 enum VaultFailure {
     /// No AppRole credentials anywhere: a developer without Vault access, not an error.
     NoCredentials(String),
@@ -236,8 +264,9 @@ fn read_vault(
         .ok_or_else(|| missing("role id", &settings.role_id_vars))?;
     let secret_id = first_of(local, &names(&settings.secret_id_vars))
         .ok_or_else(|| missing("secret id", &settings.secret_id_vars))?;
-    let ca = assets_dir.join(&settings.ca_certificate);
-    let ca = ca.is_file().then_some(ca);
+    // The Vault CA, which differs from the SingleStore one for CBT; a file that does not exist means the system roots,
+    // which is said, because the TLS error that may follow does not name the missing file.
+    let ca = vault_ca(assets_dir, settings.vault_ca_file());
     let client = VaultClient::login_approle(&vdp_secrets::AppRoleCredentials {
         url: &settings.vault_url,
         role_id: &role_id,
@@ -248,7 +277,7 @@ fn read_vault(
     let mount = &ctx.config().secrets.vault_mount;
     let mut providers = Vec::with_capacity(paths.len());
     for path in paths {
-        let provider = VaultKvProvider::load(&client, mount, std::slice::from_ref(path))
+        let provider = VaultKvProvider::load(&client, KvMount(mount), std::slice::from_ref(path))
             .map_err(|e| VaultFailure::Failed(vdp_core::display_chain(&e)))?;
         providers.push((path.clone(), Box::new(provider) as Box<dyn SecretProvider>));
     }
@@ -359,7 +388,7 @@ mod tests {
             assets_dir: dir.path().to_path_buf(),
         };
         let reads = AtomicUsize::new(0);
-        let resolved = resolve_secrets_with(&ctx, true, &origins, |path| {
+        let resolved = resolve_secrets_with(&ctx, VaultUse::Login, &origins, |path| {
             reads.fetch_add(1, Ordering::SeqCst);
             DotenvProvider::load(path)
                 .map_err(|e| ServiceError::new("secrets", vdp_core::display_chain(&e)))
@@ -381,7 +410,7 @@ mod tests {
             assets_dir: dir.path().to_path_buf(),
         };
         let reads = AtomicUsize::new(0);
-        let resolved = resolve_secrets_with(&ctx, true, &origins, |path| {
+        let resolved = resolve_secrets_with(&ctx, VaultUse::Login, &origins, |path| {
             reads.fetch_add(1, Ordering::SeqCst);
             DotenvProvider::load(path)
                 .map_err(|e| ServiceError::new("secrets", vdp_core::display_chain(&e)))
@@ -413,7 +442,7 @@ mod tests {
                 dotenv: Some(dotenv),
                 assets_dir: dir.path().to_path_buf(),
             };
-            let resolved = resolve_secrets_from(&ctx, true, &origins).unwrap();
+            let resolved = resolve_secrets_from(&ctx, VaultUse::Login, &origins).unwrap();
             (resolved, fake.revoke_count(), fake.call_count())
         };
 
@@ -432,6 +461,125 @@ mod tests {
         );
         assert_eq!(revokes, 0);
         assert_eq!(calls, 0);
+    }
+
+    /// Vault is logged in to with the Vault CA (`vault_ca_certificate`, else `ca_certificate`), never with the database
+    /// CA when the two differ (CBT). Every CA file here is not PEM, so the client names the file it was given and fails
+    /// before any request.
+    #[test]
+    fn vault_login_uses_the_vault_ca_certificate() {
+        let run = |env: vdp_core::Environment, environments: &str| -> (VaultStatus, usize) {
+            let fake = FakeVault::start(200);
+            let dir = tempfile::tempdir().unwrap();
+            for name in [
+                "db.cert",
+                "bao.cert",
+                "root_intermediate_nonprod.cert",
+                "root_intermediate_prod.cert",
+            ] {
+                std::fs::write(dir.path().join(name), "not a certificate\n").unwrap();
+            }
+            let dotenv = dir.path().join(".env");
+            std::fs::write(&dotenv, "KEYVAULT_ROLE_ID=r\nKEYVAULT_SECRET_ID=s\n").unwrap();
+            let toml = environments.replace("{url}", &fake.url);
+            let config =
+                Config::from_documents(vec![("test.toml".into(), toml.parse().unwrap())]).unwrap();
+            let ctx = Context::builder(config).environment(env).build();
+            let origins = SecretSources {
+                origin: "[secrets].precedence",
+                precedence: vec!["vault:vdp/airflow".into(), "dotenv".into()],
+                dotenv: Some(dotenv),
+                assets_dir: dir.path().to_path_buf(),
+            };
+            let resolved = resolve_secrets_from(&ctx, VaultUse::Login, &origins).unwrap();
+            (resolved.vault, fake.call_count())
+        };
+        let unavailable = |status: VaultStatus| match status {
+            VaultStatus::Unavailable(reason) => reason,
+            other => panic!("expected a failed login, got {other:?}"),
+        };
+
+        // A Vault CA of its own wins over the database CA.
+        let (status, calls) = run(
+            vdp_core::Environment::LDV,
+            "[environments.LDV]\nvault_url = \"{url}\"\nca_certificate = \"db.cert\"\n\
+             vault_ca_certificate = \"bao.cert\"\n",
+        );
+        let reason = unavailable(status);
+        assert!(
+            reason.contains("bao.cert") && !reason.contains("db.cert"),
+            "{reason}"
+        );
+        assert_eq!(calls, 0);
+
+        // Empty: the database CA is the Vault CA too.
+        let (status, _) = run(
+            vdp_core::Environment::LDV,
+            "[environments.LDV]\nvault_url = \"{url}\"\nca_certificate = \"db.cert\"\n",
+        );
+        let reason = unavailable(status);
+        assert!(reason.contains("db.cert"), "{reason}");
+
+        // CBT's defaults: the production CA for Vault, although its database CA is the non-production one.
+        let (status, _) = run(
+            vdp_core::Environment::CBT,
+            "[environments.CBT]\nvault_url = \"{url}\"\n",
+        );
+        let reason = unavailable(status);
+        assert!(
+            reason.contains("root_intermediate_prod.cert") && !reason.contains("nonprod"),
+            "{reason}"
+        );
+    }
+
+    /// A configured Vault CA that is missing is named in a warning (the TLS error that may follow does not name it);
+    /// none configured is silent.
+    #[test]
+    fn a_missing_vault_ca_file_is_named_in_a_warning() {
+        use std::fmt::Debug;
+
+        use tracing::field::{Field, Visit};
+        use tracing_subscriber::layer::{Context as LayerContext, Layer, SubscriberExt as _};
+
+        #[derive(Default)]
+        struct Fields(Vec<String>);
+
+        impl Visit for Fields {
+            fn record_debug(&mut self, field: &Field, value: &dyn Debug) {
+                self.0.push(format!("{}={value:?}", field.name()));
+            }
+        }
+
+        struct Warnings(Arc<Mutex<Vec<String>>>);
+
+        impl<S: tracing::Subscriber> Layer<S> for Warnings {
+            fn on_event(&self, event: &tracing::Event<'_>, _ctx: LayerContext<'_, S>) {
+                if *event.metadata().level() == tracing::Level::WARN {
+                    let mut fields = Fields::default();
+                    event.record(&mut fields);
+                    self.0.lock().unwrap().push(fields.0.join(" "));
+                }
+            }
+        }
+
+        let dir = tempfile::tempdir().unwrap();
+        let warnings = Arc::new(Mutex::new(Vec::new()));
+        let subscriber = tracing_subscriber::registry().with(Warnings(Arc::clone(&warnings)));
+        let (missing, none, present) = tracing::subscriber::with_default(subscriber, || {
+            let missing = vault_ca(dir.path(), "bao.cert");
+            let none = vault_ca(dir.path(), "");
+            std::fs::write(dir.path().join("bao.cert"), "").unwrap();
+            (missing, none, vault_ca(dir.path(), "bao.cert"))
+        });
+        assert_eq!((missing, none), (None, None));
+        assert_eq!(present, Some(dir.path().join("bao.cert")));
+        let warnings = warnings.lock().unwrap();
+        assert_eq!(warnings.len(), 1, "{warnings:?}");
+        let path = dir.path().join("bao.cert").display().to_string();
+        assert!(
+            warnings[0].contains(&path) && warnings[0].contains("system's root certificates"),
+            "{warnings:?}"
+        );
     }
 
     /// `{env}` is the lower-case canonical name (`ldv`), `{env_short}` the short one (`dev`), also for the `dev` alias.

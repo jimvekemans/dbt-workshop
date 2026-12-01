@@ -6,7 +6,7 @@ use crate::ledger::LedgerReader;
 use crate::planner::Planner;
 use crate::sources::{
     DeployedSnapshot, DiscoveredSource, SnapshotEntry, SourceDiscovery, SourceHandler,
-    SourceLifecycle, SourceOutcome, open_reader,
+    SourceLifecycle, SourceOutcome, open_reader, source_sort_key,
 };
 use chrono::Utc;
 use vdp_vaultspeed_domain::{
@@ -32,7 +32,7 @@ pub struct EngineParts {
     /// Must read the same ledger the runner writes to.
     pub ledger: Arc<dyn LedgerReader>,
     pub failure: FailurePolicies,
-    /// The `deployed/` mirror of executed SQL; the engine ignores it in preview.
+    /// The `deployed/` mirror of executed SQL.
     pub snapshot: Option<DeployedSnapshot>,
     pub dags: Option<DagStage>,
 }
@@ -43,19 +43,26 @@ pub struct EngineParts {
 #[derive(Debug)]
 pub struct Engine {
     parts: EngineParts,
-    /// The `deployed/` mirror. Only an applying engine has one: a preview never writes it.
-    mirror: Option<DeployedSnapshot>,
 }
 
 impl Engine {
-    /// Creates the engine; a preview engine drops the `deployed/` mirror, so it never writes it.
-    pub fn new(mut parts: EngineParts) -> Self {
-        let mirror = if parts.mode.is_preview() {
-            None
-        } else {
-            parts.snapshot.take()
-        };
-        Self { parts, mirror }
+    /// Creates the engine from its wired parts.
+    pub const fn new(parts: EngineParts) -> Self {
+        Self { parts }
+    }
+
+    /// Creates an empty [`RunReport`] pre-populated with this engine's run identity and mode.
+    #[must_use]
+    pub fn new_report(&self) -> RunReport {
+        let p = &self.parts;
+        RunReport {
+            run_id: p.context.run_id.clone(),
+            environment: p.environment,
+            mode: p.mode,
+            started_at: Utc::now(),
+            finished_at: None,
+            sources: Vec::new(),
+        }
     }
 
     /// Runs every discovered source in priority order. Each source is prepared only after the previous
@@ -66,16 +73,20 @@ impl Engine {
     /// [`EngineError::Discovery`] when sources cannot be discovered; [`EngineError::Plan`] when a source cannot be planned
     /// (ledger read, catalog probe, no policy decided a group); [`EngineError::Execution`] when the ledger cannot be written.
     pub fn run(&self) -> Result<RunReport, EngineError> {
-        let p = &self.parts;
-        let mut report = RunReport {
-            run_id: p.context.run_id.clone(),
-            environment: p.environment,
-            mode: p.mode,
-            started_at: Utc::now(),
-            finished_at: None,
-            sources: Vec::new(),
-        };
+        let mut report = self.new_report();
+        self.run_into(&mut report)?;
+        Ok(report)
+    }
 
+    /// Runs like [`Engine::run`], writing finished and partial source reports directly into
+    /// `report` so callers still retain what executed before a fatal [`EngineError::Execution`]
+    /// halted the run.
+    ///
+    /// # Errors
+    ///
+    /// As [`Engine::run`].
+    pub fn run_into(&self, report: &mut RunReport) -> Result<(), EngineError> {
+        let p = &self.parts;
         if p.mode.is_preview() {
             vdp_core::milestone::preview(
                 "vaultspeed",
@@ -88,17 +99,24 @@ impl Engine {
             );
         }
 
+        let res = self.run_sources(report);
+        report.finished_at = Some(Utc::now());
+        res
+    }
+
+    fn run_sources(&self, report: &mut RunReport) -> Result<(), EngineError> {
         for source in &self.discover_sources()? {
             let prepared = self.prepare_source(source)?;
-            let executed = self.execute_source(prepared)?;
-            report.sources.push(executed.report);
-            if executed.halts_run {
+            let mut source_report = SourceReport::new(source.kind.label());
+            let exec_res = self.execute_source_into(prepared, &mut source_report);
+            report.sources.push(source_report);
+            let halts_run = exec_res?;
+            if halts_run {
                 tracing::error!(source = %source.kind, "run halted by failure policy");
                 break;
             }
         }
-        report.finished_at = Some(Utc::now());
-        Ok(report)
+        Ok(())
     }
 
     /// Everything the discoveries found, in the order the sources must run.
@@ -116,7 +134,9 @@ impl Engine {
             sources.extend(discovery.discover()?);
         }
         guard.disarm();
-        sources.sort_by_key(|a| a.priority);
+        sources.sort_by(|a, b| {
+            (a.priority, source_sort_key(&a.kind)).cmp(&(b.priority, source_sort_key(&b.kind)))
+        });
         tracing::info!(count = sources.len(), "sources discovered");
         Ok(sources)
     }
@@ -150,6 +170,7 @@ impl Engine {
                     .planner
                     .plan(&source.kind, content.groups, p.ledger.as_ref())?,
                 dags: content.dags,
+                loaded_files: content.loaded_files,
             },
             Err(error) => Preparation::Unloadable {
                 message: vdp_core::display_chain(&error),
@@ -171,6 +192,16 @@ impl Engine {
     /// [`EngineError::Execution`] when the ledger cannot be written (the run stops rather than leave changes unrecorded).
     /// Statement failures are not errors: they are in the report.
     pub fn execute_source(&self, prepared: PreparedSource) -> Result<ExecutedSource, EngineError> {
+        let mut report = SourceReport::new(prepared.source.kind.label());
+        let halts_run = self.execute_source_into(prepared, &mut report)?;
+        Ok(ExecutedSource { report, halts_run })
+    }
+
+    fn execute_source_into(
+        &self,
+        prepared: PreparedSource,
+        report: &mut SourceReport,
+    ) -> Result<bool, EngineError> {
         let p = &self.parts;
         let PreparedSource {
             source,
@@ -178,23 +209,35 @@ impl Engine {
             preparation,
             mut guard,
         } = prepared;
-        let mut report = SourceReport::new(source.kind.label());
 
-        let (plan, dags) = match preparation {
-            Preparation::Planned { plan, dags } => (plan, dags),
+        let (plan, dags, loaded_files) = match preparation {
+            Preparation::Planned {
+                plan,
+                dags,
+                loaded_files,
+            } => (plan, dags, loaded_files),
             Preparation::Unloadable { message } => {
                 report.errors.push(message.clone());
                 let halts_run = policy == FailurePolicy::HaltRun;
                 if halts_run {
                     report.halted = Some(format!("run halted: {message}"));
                 }
-                self.housekeep(&source, &mut report);
-                return Ok(ExecutedSource { report, halts_run });
+                self.housekeep(&source, &BTreeSet::new(), report);
+                return Ok(halts_run);
             }
         };
 
-        let run = p.runner.run(&plan, &p.context, policy)?;
-        report.groups = run.groups;
+        let halt = match p
+            .runner
+            .run_into(&plan, &p.context, policy, &mut report.groups)
+        {
+            Ok(halt) => halt,
+            Err(error) => {
+                self.write_snapshot(&plan, &report.groups, &mut report.errors);
+                report.halted = Some(vdp_core::display_chain(&error));
+                return Err(error.into());
+            }
+        };
         let skipped = report
             .groups
             .iter()
@@ -207,7 +250,7 @@ impl Engine {
             );
         }
         let mut halts_run = false;
-        if let Some(halt) = run.halt {
+        if let Some(halt) = halt {
             halts_run = halt.scope == HaltScope::Run;
             report.halted = Some(halt.to_string());
         }
@@ -218,21 +261,21 @@ impl Engine {
             && !dags.is_empty()
             && report.halted.is_none()
         {
-            let (dags, error) = stage.process(&dags, p.mode);
+            let (dags, error) = stage.process(&dags);
             report.dags = dags;
             report.errors.extend(error);
         }
 
-        self.housekeep(&source, &mut report);
+        self.housekeep(&source, &loaded_files, report);
         if !report.has_failures() && report.halted.is_none() {
             guard.complete(format!("source {} completed", source.kind));
         }
-        Ok(ExecutedSource { report, halts_run })
+        Ok(halts_run)
     }
 
     /// Mirrors executed SQL to `deployed/`, one file per job, in execution order.
     fn write_snapshot(&self, plan: &SourcePlan, groups: &[GroupReport], errors: &mut Vec<String>) {
-        let Some(snapshot) = &self.mirror else {
+        let Some(snapshot) = &self.parts.snapshot else {
             return;
         };
         let mut files: BTreeMap<(ArtifactKind, RelPath, JobName), Vec<&str>> = BTreeMap::new();
@@ -265,11 +308,16 @@ impl Engine {
         }
     }
 
-    fn housekeep(&self, source: &DiscoveredSource, report: &mut SourceReport) {
+    fn housekeep(
+        &self,
+        source: &DiscoveredSource,
+        loaded_files: &BTreeSet<RelPath>,
+        report: &mut SourceReport,
+    ) {
         let outcome = SourceOutcome {
             source,
             succeeded: !report.has_failures() && report.halted.is_none(),
-            completed_files: completed_files(&report.groups),
+            completed_files: completed_files(&report.groups, loaded_files),
         };
         for lifecycle in self
             .parts
@@ -277,7 +325,7 @@ impl Engine {
             .iter()
             .filter(|l| l.supports(&source.kind))
         {
-            match lifecycle.complete(&outcome, self.parts.mode) {
+            match lifecycle.complete(&outcome) {
                 Ok(notes) => report.housekeeping.extend(notes),
                 Err(error) => report.errors.push(format!(
                     "housekeeping failed: {}",
@@ -289,10 +337,11 @@ impl Engine {
 }
 
 /// Files whose every group completed: executed without failure, or skipped because the
-/// change is already in effect or deliberately excluded.
-fn completed_files(groups: &[GroupReport]) -> BTreeSet<RelPath> {
+/// change is already in effect or deliberately excluded, plus loaded files (such as empty
+/// or deduplicated scripts) that produced no groups and were not incomplete.
+fn completed_files(groups: &[GroupReport], loaded_files: &BTreeSet<RelPath>) -> BTreeSet<RelPath> {
     let mut incomplete = BTreeSet::new();
-    let mut seen = BTreeSet::new();
+    let mut seen = loaded_files.clone();
     for group in groups {
         let path = RelPath::new(&group.rel_path);
         let done = match &group.decision {
@@ -899,19 +948,26 @@ mod tests {
                 ),
                 Arc::new(GenerationHandler::new(GenerationKind::Fmc).with_dags("")),
             ];
-            parts.lifecycles = vec![Arc::new(PmlLifecycle::new(staging.deployed().join("PML")))];
-            parts.snapshot = Some(DeployedSnapshot::new(
-                staging.deployed(),
-                BTreeMap::from([(ArtifactKind::Ddl, SnapshotMode::Overwrite)]),
-            ));
+            let pml_dir = staging.deployed().join("PML");
+            parts.lifecycles = vec![Arc::new(if mode.is_preview() {
+                PmlLifecycle::preview(pml_dir)
+            } else {
+                PmlLifecycle::new(pml_dir)
+            })];
+            parts.snapshot = (!mode.is_preview()).then(|| {
+                DeployedSnapshot::new(
+                    staging.deployed(),
+                    BTreeMap::from([(ArtifactKind::Ddl, SnapshotMode::Overwrite)]),
+                )
+            });
             parts
         }
 
-        fn with_dags(parts: &mut EngineParts, publisher: &Arc<RecordingPublisher>) {
+        fn with_dags(parts: &mut EngineParts, publisher: Option<Arc<dyn DagPublisher>>) {
             parts.dags = Some(DagStage::new(DagStageParts {
                 pipeline: DagAlterationPipeline::new(vec![], vec![]),
                 namer: Arc::new(KeepName),
-                publisher: publisher.clone(),
+                publisher,
                 context: DagContext {
                     environment: Environment::LDV,
                     dataset_env: "rel1ldv".into(),
@@ -1346,7 +1402,10 @@ mod tests {
                     Arc::new(MemoryLedger::new()),
                     &settings,
                 );
-                with_dags(&mut parts, &publisher);
+                with_dags(
+                    &mut parts,
+                    (!mode.is_preview()).then(|| publisher.clone() as Arc<dyn DagPublisher>),
+                );
                 (staging, publisher, run(parts))
             };
 

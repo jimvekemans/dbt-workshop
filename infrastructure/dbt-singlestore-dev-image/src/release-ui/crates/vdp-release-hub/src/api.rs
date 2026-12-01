@@ -7,6 +7,8 @@ use vdp_release::{
     Analysis, AnalysisKind, OnConflictChoice, OriginState, PromotionKind, StrategyChoice,
 };
 
+use vdp_secrets::SecretString;
+
 use crate::jobs::Job;
 
 /// The clone.
@@ -48,22 +50,88 @@ pub struct GitIdentity {
 pub struct Readiness {
     pub ready: bool,
     pub detail: Option<String>,
+    /// Where the credentials in use come from. The UI can always save its own: they go before the server's.
+    pub credentials: CredentialSource,
+    /// The account, when it is the user's email: of credentials saved from the UI (the git identity's email when
+    /// they were saved), or of a token or password in the server's secrets that came without an account.
+    pub account: Option<String>,
+    /// What the integration's server said when the credentials were last tried on it. `refused` makes `ready`
+    /// false, with the reason in `detail`.
+    pub check: CredentialCheck,
 }
 
 impl Readiness {
     /// A ready state for `Ok`, else a not-ready state carrying the error text as detail.
-    pub fn from_result(result: Result<(), String>) -> Self {
-        match result {
-            Ok(()) => Self {
-                ready: true,
-                detail: None,
-            },
-            Err(detail) => Self {
-                ready: false,
-                detail: Some(detail),
-            },
+    pub fn from_result(
+        result: Result<(), String>,
+        credentials: CredentialSource,
+        account: Option<String>,
+    ) -> Self {
+        let (ready, detail) = match result {
+            Ok(()) => (true, None),
+            Err(detail) => (false, Some(detail)),
+        };
+        Self {
+            ready,
+            detail,
+            credentials,
+            account,
+            check: CredentialCheck::Unchecked,
         }
     }
+}
+
+/// What a server said about an integration's credentials when they were tried on it: when they are put in place (at
+/// start, saved from the UI, bound to the user) and on `POST /credentials/<service>/check`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[serde(rename_all = "lowercase")]
+pub enum CredentialCheck {
+    /// The server accepted them.
+    Accepted,
+    /// The server refused them (wrong, expired or revoked).
+    Refused,
+    /// The server could not be asked: the credentials may still be fine.
+    Unreachable,
+    /// Nothing was tried: there are no credentials, or this integration cannot check them.
+    Unchecked,
+}
+
+/// Where the credentials of an integration (Jira, SMTP) come from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[serde(rename_all = "lowercase")]
+pub enum CredentialSource {
+    /// The server's secrets (Vault, the dotenv file, the environment). The UI can save credentials that go before
+    /// them; removing those returns here.
+    Server,
+    /// Saved from the UI (`PUT /credentials/<service>`), kept on the server.
+    Saved,
+    /// None yet: the UI may save them.
+    Missing,
+}
+
+/// `PUT /credentials/jira`: the API token of the Jira account; it goes before a token of the server's secrets. The account is
+/// the email of the git identity commits are made with (the signed-in person's, else the clone's). Kept on the
+/// server; never part of a response or a log line.
+#[derive(Debug, Clone, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[serde(deny_unknown_fields)]
+pub struct JiraCredentials {
+    /// The account's API token (Atlassian: Account settings, Security, API tokens).
+    #[cfg_attr(feature = "ts", ts(type = "string"))]
+    pub token: SecretString,
+}
+
+/// `PUT /credentials/smtp`: the password of the SMTP account announcements are sent with; it goes before a password
+/// of the server's secrets. The account is the git identity's email, as for Jira. Kept on the server; never part of a response or a
+/// log line.
+#[derive(Debug, Clone, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[serde(deny_unknown_fields)]
+pub struct SmtpCredentials {
+    #[cfg_attr(feature = "ts", ts(type = "string"))]
+    pub password: SecretString,
 }
 
 /// The defaults the UI proposes.
@@ -76,6 +144,9 @@ pub struct Defaults {
     pub branch_prefix: String,
     pub ticket_prefix: String,
     pub recipients: Vec<String>,
+    /// The Airflow DAG a new release may get DROP-specific steps in (`[release_hub].release_dag`); `null`: the hub
+    /// offers no such step.
+    pub release_dag: Option<String>,
 }
 
 /// `GET /status`.
@@ -85,10 +156,20 @@ pub struct Status {
     pub version: String,
     /// `gitlab`: sign in with a GitLab token; `none`: no sign-in (local use).
     pub auth: String,
-    /// Who is signed in (with `auth: gitlab`).
+    /// Who the request acts as (with `auth: gitlab`): the person who signed in, else the owner of the GitLab token
+    /// in the server's secrets.
     pub user: Option<crate::auth::SessionUser>,
+    /// `user` is the owner of the server's GitLab token (the hub signed in by itself); nobody signed in here.
+    pub server_user: bool,
+    /// Why the hub's own sign-in with the server's GitLab token last failed (`null`: there is no such token, or
+    /// it works): GitLab refused it, or cannot be reached.
+    pub server_sign_in: Option<String>,
     pub repo: RepoStatus,
+    /// Who commits without sign-in: the clone's own identity, else the one the hub took over at start.
     pub identity: Option<GitIdentity>,
+    /// `identity` is the git identity of the user who started the hub (their git config), as the clone has none of
+    /// its own; `PUT /identity` sets one for the clone.
+    pub identity_inherited: bool,
     pub jira: Readiness,
     pub smtp: Readiness,
     pub active_job: Option<Job>,
@@ -211,7 +292,8 @@ pub struct ReleaseCreate {
     #[serde(default)]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub dry_run: Option<bool>,
-    /// Recreate the branch and push with a lease on what origin has.
+    /// Recreate the branch and push with a lease on what origin has. A preview of a branch origin already has is
+    /// refused without it, as the run is: send it with the preview of a recreate too.
     #[serde(default)]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub force: Option<bool>,
@@ -247,6 +329,52 @@ pub struct PatchCreate {
     #[serde(default)]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub strategy: Option<StrategyChoice>,
+}
+
+/// `GET /release-branches/{branch}/dag`: the release DAG (`[release_hub].release_dag`) as origin has it on a
+/// release branch. A new release may get DROP-specific steps in it before it is promoted.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct ReleaseDag {
+    pub branch: String,
+    /// The file, relative to the repository.
+    pub path: String,
+    /// The branch head the content was read at: send it back as `expect`.
+    pub head: String,
+    /// `None`: the branch has no such file (saving creates it).
+    pub content: Option<String>,
+    /// Whether it may be changed here: only on a new release, not once main has it (a patch).
+    pub editable: bool,
+    /// Why not, when not.
+    pub reason: Option<String>,
+}
+
+/// `PUT /release-branches/{branch}/dag`: commit the edited DAG on the release branch and push it.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[serde(deny_unknown_fields)]
+pub struct ReleaseDagUpdate {
+    /// The whole file.
+    pub content: String,
+    /// The `head` the editor loaded the file at: refused if the branch moved since.
+    pub expect: String,
+    /// The commit message. Default: `Release DAG steps <DROP>`.
+    #[serde(default)]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub message: Option<String>,
+}
+
+/// What a DAG edit did.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct DagEdit {
+    pub branch: String,
+    pub path: String,
+    /// The branch head before the edit.
+    pub origin_head: String,
+    /// The new commit; `None`: the file was already like that, nothing was committed.
+    pub commit: Option<String>,
+    pub pushed: bool,
 }
 
 /// `GET /jobs/{id}/conflict?path=`: the three versions of a conflicting file.
@@ -302,6 +430,10 @@ pub struct PromotionCreate {
     #[serde(default)]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub expect_main: Option<String>,
+    /// The preview's `release_head`: executing refuses if the release branch on origin moved since.
+    #[serde(default)]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub expect_release: Option<String>,
     /// Promoting an older release than main has (a rollback) was shown and accepted.
     #[serde(default)]
     #[cfg_attr(feature = "ts", ts(optional))]
@@ -333,12 +465,13 @@ pub struct AnnouncementSent {
 }
 
 /// `POST /session`.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[serde(deny_unknown_fields)]
 pub struct SignIn {
     /// A personal GitLab access token (scopes: read_api, write_repository).
-    pub token: String,
+    #[cfg_attr(feature = "ts", ts(type = "string"))]
+    pub token: SecretString,
 }
 
 /// An error body.

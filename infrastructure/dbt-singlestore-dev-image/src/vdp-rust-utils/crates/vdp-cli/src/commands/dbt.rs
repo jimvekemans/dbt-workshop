@@ -53,7 +53,7 @@ fn multicall_globals_from(get: impl Fn(&str) -> Option<OsString>) -> Result<Glob
 /// be built, or dbt cannot be started. dbt's own failure is not an error: it is the exit code of the returned
 /// [`Outcome`].
 pub fn wrapper(global: &GlobalArgs, args: &[OsString]) -> Result<Outcome> {
-    let cwd = std::env::current_dir()?;
+    let cwd = std::env::current_dir().context("reading the current directory")?;
     let project = bootstrap::locate_project(global.project_dir.as_deref(), &cwd);
     let config = Config::load(&bootstrap::config_files(
         project.as_ref(),

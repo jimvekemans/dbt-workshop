@@ -39,6 +39,20 @@ pub enum Delivery {
     },
 }
 
+/// What a server said when credentials were tried on it (an SMTP login, a Jira API call): the status of a token or
+/// password, as opposed to its mere presence.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Verification {
+    /// The server accepted them.
+    Accepted,
+    /// The server answered and refused them (wrong, expired or revoked); the text says what it said.
+    Refused(String),
+    /// The server could not be asked (unreachable, a timeout, an answer that says nothing about the credentials).
+    Unreachable(String),
+    /// Nothing was tried: there are no credentials to check, or this implementation cannot check.
+    Unchecked,
+}
+
 /// Sends announcements.
 pub trait Mailer: Send + Sync + Debug {
     /// Whether [`Mailer::send`] can deliver, and if not, why.
@@ -47,6 +61,11 @@ pub trait Mailer: Send + Sync + Debug {
     ///
     /// The reason as text when the mailer cannot deliver (for example, no SMTP host configured).
     fn readiness(&self) -> Result<(), String>;
+
+    /// Tries the account on the mail server without sending anything. The default cannot check.
+    fn verify(&self) -> Verification {
+        Verification::Unchecked
+    }
 
     /// Sends `announcement` to `recipients`.
     ///
@@ -148,6 +167,28 @@ impl Mailer for SmtpMailer {
         Ok(())
     }
 
+    /// Connects, upgrades the connection as configured and logs in (lettre does all three for a connection test),
+    /// then says `NOOP` and leaves. A permanent SMTP answer (5xx, for example `535` for a wrong password) is a
+    /// refusal; everything else that goes wrong says nothing about the account.
+    fn verify(&self) -> Verification {
+        if self.readiness().is_err() {
+            return Verification::Unchecked;
+        }
+        let server = format!("{}:{}", self.settings.smtp_host, self.settings.smtp_port);
+        let transport = match self.transport() {
+            Ok(transport) => transport,
+            Err(e) => return Verification::Unreachable(format!("{server}: {e}")),
+        };
+        match transport.test_connection() {
+            Ok(true) => Verification::Accepted,
+            Ok(false) => Verification::Unreachable(format!("{server} did not answer")),
+            Err(e) if e.is_permanent() => {
+                Verification::Refused(format!("{server} refused the login: {e}"))
+            }
+            Err(e) => Verification::Unreachable(format!("{server}: {e}")),
+        }
+    }
+
     fn send(
         &self,
         announcement: &Announcement,
@@ -183,5 +224,102 @@ impl Mailer for SmtpMailer {
             .map_err(|e| NotifyError::Smtp(e.to_string()))?;
         tracing::info!(count = recipients.len(), "announcement sent");
         Ok(Delivery::Sent { recipients })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::{BufRead, BufReader, Write};
+    use std::net::TcpListener;
+
+    use vdp_secrets::MapProvider;
+
+    use super::*;
+
+    /// An SMTP server for one connection that accepts or refuses the login; returns its port.
+    fn smtp_server(accept_login: bool) -> u16 {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            let (stream, _) = listener.accept().unwrap();
+            let mut reader = BufReader::new(stream.try_clone().unwrap());
+            let mut stream = stream;
+            let mut say = |text: &str| stream.write_all(text.as_bytes()).is_ok();
+            say("220 test ESMTP\r\n");
+            let mut line = String::new();
+            while reader.read_line(&mut line).is_ok_and(|n| n > 0) {
+                let command = line.trim_end().to_uppercase();
+                let more = if command.starts_with("EHLO") {
+                    say("250-test\r\n250 AUTH PLAIN\r\n")
+                } else if command.starts_with("AUTH") {
+                    say(if accept_login {
+                        "235 2.7.0 accepted\r\n"
+                    } else {
+                        "535 5.7.8 username and password not accepted\r\n"
+                    })
+                } else if command.starts_with("QUIT") {
+                    say("221 bye\r\n");
+                    false
+                } else {
+                    say("250 ok\r\n")
+                };
+                if !more {
+                    break;
+                }
+                line.clear();
+            }
+        });
+        port
+    }
+
+    fn mailer(port: u16, with_account: bool) -> SmtpMailer {
+        let settings = NotifySettings {
+            smtp_host: "127.0.0.1".into(),
+            smtp_port: port,
+            security: SmtpSecurity::None,
+            from: "person1@example.com".into(),
+            timeout_secs: 5,
+            ..NotifySettings::default()
+        };
+        let mut secrets = MapProvider::new("test");
+        if with_account {
+            secrets.insert("SMTP_USER", "person1@example.com");
+            secrets.insert("SMTP_PASSWORD", "s3cret");
+        }
+        SmtpMailer::new(settings, &secrets)
+    }
+
+    #[test]
+    fn verifying_logs_in_and_tells_a_refused_password_from_an_unreachable_server() {
+        assert_eq!(
+            mailer(smtp_server(true), true).verify(),
+            Verification::Accepted
+        );
+
+        let refused = mailer(smtp_server(false), true).verify();
+        assert!(
+            matches!(&refused, Verification::Refused(why) if why.contains("refused the login") && !why.contains("s3cret")),
+            "{refused:?}"
+        );
+
+        // Nobody listens there: that says nothing about the password.
+        let closed = TcpListener::bind("127.0.0.1:0")
+            .unwrap()
+            .local_addr()
+            .unwrap()
+            .port();
+        let unreachable = mailer(closed, true).verify();
+        assert!(
+            matches!(unreachable, Verification::Unreachable(_)),
+            "{unreachable:?}"
+        );
+    }
+
+    #[test]
+    fn a_mailer_that_is_not_ready_has_nothing_to_verify() {
+        let settings = NotifySettings::default();
+        let without_account = SmtpMailer::new(settings, &MapProvider::new("none"));
+        assert!(without_account.readiness().is_err());
+        assert_eq!(without_account.verify(), Verification::Unchecked);
     }
 }

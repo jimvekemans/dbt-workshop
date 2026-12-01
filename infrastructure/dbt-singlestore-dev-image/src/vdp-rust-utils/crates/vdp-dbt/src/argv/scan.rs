@@ -161,7 +161,7 @@ pub fn scan(args: &[OsString], grammar: &Grammar) -> Scan {
             let mut offset = 1;
             for c in token[1..].chars() {
                 offset += c.len_utf8();
-                let Some(spec) = scope.short(c) else {
+                let Some(spec) = grammar.short(scope, c) else {
                     out.unknown.push(i);
                     break;
                 };

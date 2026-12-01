@@ -25,6 +25,9 @@ pub enum SshError {
     #[error("missing secret: {0}")]
     MissingSecret(String),
 
+    #[error("invalid SSH endpoint: {0}")]
+    InvalidEndpoint(String),
+
     #[error("remote command on {target} exited with {status}: {detail}")]
     Remote {
         target: String,

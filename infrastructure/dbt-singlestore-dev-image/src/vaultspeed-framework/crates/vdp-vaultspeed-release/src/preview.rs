@@ -8,10 +8,9 @@ use std::sync::{Arc, Mutex};
 
 use serde::{Deserialize, Serialize};
 use vdp_vaultspeed::VaultspeedSettings;
-use vdp_vaultspeed::ledger::{JsonlLedger, Ledger, LegacyImporter, MemoryLedger};
-use vdp_vaultspeed::report::{ConsoleSink, ReportSink};
+use vdp_vaultspeed::report::{ConsoleSink, ConsoleVerbosity, ReportSink};
 use vdp_vaultspeed::wiring::{self, Infrastructure, Project, RunOptions};
-use vdp_vaultspeed_domain::{Decision, Environment, RunId, RunMode, RunReport, StatementOutcome};
+use vdp_vaultspeed_domain::{Decision, Environment, RunMode, RunReport, StatementOutcome};
 
 use crate::VsError;
 
@@ -62,30 +61,6 @@ fn plan_error(e: impl std::error::Error) -> VsError {
     VsError::Plan(vdp_vaultspeed_domain::display_chain(&e))
 }
 
-/// The ledger the environment branch carries: its JSONL mirror, else its legacy `deployed/` state imported in
-/// memory. Keys are qualified with the environment's database, as `wiring::ledger` does, so legacy unqualified
-/// keys match.
-fn preview_ledger(
-    project: &Project,
-    environment: Environment,
-) -> Result<(Arc<dyn Ledger>, &'static str), VsError> {
-    let jsonl = project.jsonl_ledger_path(environment);
-    if jsonl.is_file() {
-        let database = &project.config.environment(environment).database;
-        let ledger = JsonlLedger::snapshot_in(&jsonl, database).map_err(plan_error)?;
-        return Ok((Arc::new(ledger), "jsonl"));
-    }
-    let memory = Arc::new(MemoryLedger::new());
-    LegacyImporter::default()
-        .import(
-            &project.layout.deployed_dir(),
-            &RunId::from_string("legacy-preview"),
-            memory.as_ref(),
-        )
-        .map_err(plan_error)?;
-    Ok((memory, "legacy"))
-}
-
 /// Plans what is staged in `work_tree` for `environment`.
 ///
 /// # Errors
@@ -97,7 +72,7 @@ pub fn plan_preview(
     environment: Environment,
 ) -> Result<PlanPreview, VsError> {
     let project = Project::with_config(work_tree, settings.clone()).map_err(plan_error)?;
-    let (ledger, kind) = preview_ledger(&project, environment)?;
+    let (ledger, kind) = wiring::preview_ledger(&project, environment).map_err(plan_error)?;
     let infra = Infrastructure {
         session: None,
         ledger,
@@ -115,7 +90,7 @@ pub fn plan_preview(
         .run()
         .map_err(plan_error)?;
     let buffer = Buffer::default();
-    ConsoleSink::new(false, Box::new(buffer.clone()))
+    ConsoleSink::new(ConsoleVerbosity::Summary, Box::new(buffer.clone()))
         .write(&report)
         .map_err(plan_error)?;
     let text = String::from_utf8_lossy(
@@ -175,7 +150,7 @@ pub fn plan_preview(
         .collect();
     Ok(PlanPreview {
         environment: environment.to_string(),
-        ledger: kind.into(),
+        ledger: kind.as_str().into(),
         sources,
         text,
     })

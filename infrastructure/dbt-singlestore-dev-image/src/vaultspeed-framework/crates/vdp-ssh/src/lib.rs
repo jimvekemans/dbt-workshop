@@ -31,6 +31,7 @@
 //!     host: "airflow.example.com".into(),
 //!     port: 22,
 //!     identity_file: None,
+//!     private_key: None,
 //!     known_hosts: None,
 //! });
 //! let output = shell.run("uptime")?;

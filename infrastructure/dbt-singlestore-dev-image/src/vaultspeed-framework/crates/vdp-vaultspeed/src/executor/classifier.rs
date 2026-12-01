@@ -51,12 +51,14 @@ impl ErrorClassifier for MySqlErrorClassifier {
             (&statement.kind, code),
             (
                 StatementKind::Alter {
-                    op: AlterOp::AddColumn { .. }
+                    op: AlterOp::AddColumn { .. },
+                    ..
                 },
                 Self::DUPLICATE_COLUMN
             ) | (
                 StatementKind::Alter {
-                    op: AlterOp::DropColumn { .. }
+                    op: AlterOp::DropColumn { .. },
+                    ..
                 },
                 Self::CANT_DROP_FIELD
             ) | (

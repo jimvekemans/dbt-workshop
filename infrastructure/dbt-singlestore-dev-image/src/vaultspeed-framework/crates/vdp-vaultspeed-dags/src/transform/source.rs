@@ -12,20 +12,33 @@ impl SourceResolver {
         }
     }
 
-    /// A configured source that appears as a token of the file name wins; otherwise the
-    /// `VaultSpeed` naming convention `<gen>_FL_DAG_<source>_<load>_...` is used.
+    /// A configured source that appears as a contiguous `_`-token window wins (longest match first);
+    /// otherwise the `VaultSpeed` naming convention `<gen>_FL_DAG_<source>_<load>_...` is used.
     pub fn resolve(&self, file_name: &str) -> Option<String> {
         let stem = file_name
             .rsplit_once('.')
             .map_or(file_name, |(stem, _)| stem);
         let tokens: Vec<String> = stem.split('_').map(str::to_lowercase).collect();
-        if let Some(known) = tokens.iter().find(|t| self.known.contains(t)) {
-            return Some(known.clone());
+        let mut best: Option<(usize, String)> = None;
+        for start in 0..tokens.len() {
+            for end in (start + 1..=tokens.len()).rev() {
+                let candidate = tokens[start..end].join("_");
+                if self.known.contains(&candidate) {
+                    let span = end - start;
+                    if best.as_ref().is_none_or(|(best_span, _)| span > *best_span) {
+                        best = Some((span, candidate));
+                    }
+                    break;
+                }
+            }
+        }
+        if let Some((_, known)) = best {
+            return Some(known);
         }
         tokens
             .windows(2)
             .find(|w| w[0] == "dag")
-            .and_then(|_| tokens.iter().skip_while(|t| *t != "dag").nth(1).cloned())
+            .map(|w| w[1].clone())
             .filter(|t| !t.is_empty() && !t.bytes().all(|b| b.is_ascii_digit()))
     }
 }
@@ -36,12 +49,18 @@ mod tests {
 
     #[test]
     fn resolves_known_sources_then_naming_convention() {
-        let resolver = SourceResolver::new(["AMI", "REFKADER"]);
+        let resolver = SourceResolver::new(["AMI", "REFKADER", "sap", "sap_hr"]);
         assert_eq!(
             resolver
                 .resolve("1134_FL_DAG_refkader_incr_20251023.py")
                 .as_deref(),
             Some("refkader")
+        );
+        assert_eq!(
+            resolver
+                .resolve("700_FL_DAG_sap_hr_init_20250101.py")
+                .as_deref(),
+            Some("sap_hr")
         );
         assert_eq!(
             resolver

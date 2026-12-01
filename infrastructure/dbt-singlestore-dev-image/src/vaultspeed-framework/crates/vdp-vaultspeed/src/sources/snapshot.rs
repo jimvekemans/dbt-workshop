@@ -43,26 +43,28 @@ impl DeployedSnapshot {
         }
     }
 
-    /// The mode for `artifact` ([`SnapshotMode::Append`] when none is configured).
-    pub fn mode(&self, artifact: ArtifactKind) -> SnapshotMode {
-        self.modes
-            .get(&artifact)
-            .copied()
-            .unwrap_or(SnapshotMode::Append)
+    /// The configured mode for `artifact`, or `None` when snapshots for that artifact are
+    /// disabled.
+    pub fn mode(&self, artifact: ArtifactKind) -> Option<SnapshotMode> {
+        self.modes.get(&artifact).copied()
     }
 
-    /// Writes the statements executed for one job file and returns the path written.
+    /// Writes the statements executed for one job file and returns the path written, or `Ok(None)`
+    /// when snapshot mirroring is disabled for that artifact kind.
     ///
     /// # Errors
     ///
     /// [`SourceError::Io`] when a file cannot be read or written.
-    pub fn write(&self, entry: SnapshotEntry<'_>) -> Result<PathBuf, SourceError> {
+    pub fn write(&self, entry: SnapshotEntry<'_>) -> Result<Option<PathBuf>, SourceError> {
         let SnapshotEntry {
             artifact,
             rel_dir,
             job,
             statements,
         } = entry;
+        let Some(mode) = self.mode(artifact) else {
+            return Ok(None);
+        };
         let dir = self
             .deployed_dir
             .join(artifact.as_str())
@@ -72,7 +74,7 @@ impl DeployedSnapshot {
         let mut body = statements.join(";\n\n");
         body.push_str(";\n");
 
-        match self.mode(artifact) {
+        match mode {
             SnapshotMode::Overwrite => fs::write(&path, body).map_err(SourceError::io(&path))?,
             SnapshotMode::Append => {
                 let mut file = OpenOptions::new()
@@ -84,7 +86,7 @@ impl DeployedSnapshot {
                     .map_err(SourceError::io(&path))?;
             }
         }
-        Ok(path)
+        Ok(Some(path))
     }
 }
 
@@ -119,6 +121,7 @@ mod tests {
                 job: &job,
                 statements: &["v2"],
             })
+            .unwrap()
             .unwrap();
         assert_eq!(fs::read_to_string(path).unwrap(), "v2;\n");
 
@@ -138,7 +141,20 @@ mod tests {
                 job: &ddl_job,
                 statements: &["a2"],
             })
+            .unwrap()
             .unwrap();
         assert_eq!(fs::read_to_string(path).unwrap(), "\na1;\n\na2;\n");
+        assert!(snapshot.mode(ArtifactKind::Pml).is_none());
+        assert_eq!(
+            snapshot
+                .write(SnapshotEntry {
+                    artifact: ArtifactKind::Pml,
+                    rel_dir: &RelPath::new(""),
+                    job: &ddl_job,
+                    statements: &["SELECT 1"],
+                })
+                .unwrap(),
+            None
+        );
     }
 }

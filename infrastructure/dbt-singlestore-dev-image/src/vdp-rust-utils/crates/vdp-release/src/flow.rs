@@ -4,36 +4,32 @@ use std::collections::BTreeSet;
 use std::fmt::Debug;
 
 use serde::{Deserialize, Serialize};
-use vdp_git::{Applied, PushMode, Vcs};
+use vdp_git::{Applied, Existing, PushMode, Vcs};
 
 use crate::changelog::{self, Changelog};
 use crate::conflicts::{self, Conflicts, ResolutionAction};
 
 use crate::analysis::Analysis;
+use crate::options::{ChangelogCommit, ExistingRelease, LocalBranch, Losses, Prompt, RunMode};
 use crate::{BranchRules, OriginState, ReleaseError, ReleaseOnly, origin_state, release_only};
 
 /// How to execute.
-#[allow(
-    clippy::struct_excessive_bools,
-    reason = "independent switches, as the CLI flags"
-)]
 #[derive(Debug, Clone)]
 pub struct ReleaseOptions {
     /// The release branch, e.g. `release/2026_DROP05`.
     pub branch: String,
-    /// Replace an existing local branch and force-push (with lease).
-    pub force: bool,
-    pub dry_run: bool,
-    pub interactive: bool,
-    /// Continue on an existing local branch (the CLI: re-run after resolving a conflict by hand). Otherwise the
-    /// local branch is always recreated from the analysed source head.
-    pub resume: bool,
+    pub mode: RunMode,
+    /// The branch exists on origin: refuse, or replace it (push with lease).
+    pub existing: ExistingRelease,
+    pub prompt: Prompt,
+    /// The branch exists locally: recreate it from the analysed source head, or continue on it.
+    pub local: LocalBranch,
     /// What the preview saw on origin for this branch: refused if origin moved since, and the push leases on it.
     pub expect: Option<OriginState>,
-    /// Recreating drops commits only the old branch has: they were listed and accepted.
-    pub accept_losses: bool,
+    /// Recreating drops commits only the old branch has: refuse, or they were listed and accepted.
+    pub losses: Losses,
     /// Commit `changelog/<fix version>.md` as the branch's last commit.
-    pub changelog: bool,
+    pub changelog: ChangelogCommit,
 }
 
 /// A changelog file as committed (or, in a dry run, as it would be).
@@ -184,7 +180,14 @@ pub struct Outcome {
 }
 
 /// The git actions of a release with `revert` as the selection: reverts newest first, then the compare
-/// branch's reverts of out-of-scope tickets, oldest first and once per commit.
+/// branch's reverts of tickets that end up out of the release, oldest first and once per commit.
+///
+/// A compare branch revert undoes a merge from before the merge-base (an earlier release reverted it), which the
+/// source still has. It is carried when a ticket it names ends up excluded, so an excluded ticket has all its
+/// changes out, its merges since the merge-base and its earlier ones; it is not carried when the ticket ends up
+/// included, so an included ticket has all of them in. A ticket merged since the merge-base ends up excluded
+/// when `revert` has it (the release manager's selection); a ticket only reverted on the compare branch cannot
+/// be selected, so the policy decides ([`crate::TicketEntry::reverted_by_policy`]).
 pub fn release_steps(analysis: &Analysis, revert: &BTreeSet<String>) -> Vec<Step> {
     let mut merges: Vec<(&str, &crate::CommitInfo)> = analysis
         .tickets
@@ -201,23 +204,29 @@ pub fn release_steps(analysis: &Analysis, revert: &BTreeSet<String>) -> Vec<Step
             subject: merge.subject.clone(),
         })
         .collect();
-    for revert_commit in &analysis.compare_reverts {
-        // Out of scope by policy, and not already reverted from the source by this selection.
-        let wanted = revert_commit.tickets.iter().any(|id| {
-            !revert.contains(id)
-                && analysis
-                    .ticket(id)
-                    .is_some_and(|t| t.reverted_by_policy(analysis.keep_empty))
-        });
-        if wanted {
-            steps.push(Step::CherryPick {
-                tickets: revert_commit.tickets.clone(),
-                commit: revert_commit.commit.hash.clone(),
-                subject: revert_commit.commit.subject.clone(),
-            });
-        }
-    }
+    let carried = analysis.compare_reverts.iter().filter(|revert_commit| {
+        revert_commit
+            .tickets
+            .iter()
+            .any(|id| ends_up_excluded(analysis, revert, id))
+    });
+    steps.extend(carried.map(|revert_commit| Step::CherryPick {
+        tickets: revert_commit.tickets.clone(),
+        commit: revert_commit.commit.hash.clone(),
+        subject: revert_commit.commit.subject.clone(),
+    }));
     steps
+}
+
+/// Whether ticket `id` ends up out of the release: a ticket merged since the merge-base is out when the
+/// selection reverts it (the release manager decides); a ticket only reverted on the compare branch cannot be
+/// selected, so the policy decides.
+fn ends_up_excluded(analysis: &Analysis, revert: &BTreeSet<String>, id: &str) -> bool {
+    match analysis.ticket(id) {
+        Some(ticket) if !ticket.merges.is_empty() => revert.contains(id),
+        Some(ticket) => ticket.reverted_by_policy(analysis.keep_empty),
+        None => false,
+    }
 }
 
 /// Runs steps that change the work tree.
@@ -225,7 +234,7 @@ pub(crate) struct StepRunner<'a> {
     pub vcs: &'a dyn Vcs,
     pub confirm: &'a dyn Fn(&Step, usize, usize) -> bool,
     pub progress: &'a dyn Fn(&str),
-    pub interactive: bool,
+    pub prompt: Prompt,
     pub conflicts: Conflicts<'a>,
     /// For conflict reports: the analysis and the selection being executed.
     pub analysis: &'a Analysis,
@@ -237,7 +246,7 @@ impl StepRunner<'_> {
         let total = steps.len();
         let mut done = Vec::with_capacity(total);
         for (index, step) in steps.into_iter().enumerate() {
-            if self.interactive && !(self.confirm)(&step, index + 1, total) {
+            if self.prompt == Prompt::EachStep && !(self.confirm)(&step, index + 1, total) {
                 (self.progress)(&format!("skipped: {}", step.describe()));
                 done.push((step, StepOutcome::Skipped));
                 continue;
@@ -291,58 +300,12 @@ impl StepRunner<'_> {
                     ),
                 ),
                 Applied::Conflicted(conflict) => {
-                    let Some(resolve) = self.conflicts.resolve else {
-                        let _ = self.vcs.abort_op(operation);
-                        return Err(ReleaseError::Apply {
-                            action: step.describe(),
-                            detail: format!(
-                                "conflicts in {}",
-                                conflict
-                                    .paths
-                                    .iter()
-                                    .map(|p| p.path.as_str())
-                                    .collect::<Vec<_>>()
-                                    .join(", ")
-                            ),
-                        });
-                    };
-                    let report =
-                        conflicts::report(self.vcs, self.analysis, self.selection, step, &conflict);
-                    (self.progress)(&format!(
-                        "{}: conflict in {} file(s); waiting for a decision",
-                        step.describe(),
-                        report.files.len()
-                    ));
-                    let resolution = resolve(&report);
-                    match resolution.action {
-                        ResolutionAction::Abort => {
-                            self.vcs.abort_op(operation).map_err(failed)?;
-                            return Err(ReleaseError::Aborted(format!(
-                                "stopped at {}; nothing was pushed",
-                                step.describe()
-                            )));
-                        }
-                        ResolutionAction::SkipStep => {
-                            self.vcs.skip_op(operation).map_err(failed)?;
-                            (self.progress)(&format!(
-                                "{}: left out (the branch keeps this ticket as it is)",
-                                step.describe()
-                            ));
-                            return Ok(StepOutcome::Skipped);
-                        }
-                        ResolutionAction::Continue => {
-                            for (path, choice) in &resolution.choices {
-                                self.vcs
-                                    .resolve_path(path, (*choice).into())
-                                    .map_err(failed)?;
-                                decided.push(format!("{path}: {choice:?}").to_lowercase());
-                            }
-                            applied = self
-                                .vcs
-                                .continue_op(operation, step.commit())
-                                .map_err(failed)?;
+                    match self.decide(step, &conflict, &mut decided)? {
+                        Decided::Continued(next) => {
+                            applied = next;
                             continue;
                         }
+                        Decided::Skipped => return Ok(StepOutcome::Skipped),
                     }
                 }
             };
@@ -350,6 +313,91 @@ impl StepRunner<'_> {
             return Ok(outcome);
         }
     }
+
+    /// Puts a conflict to the release manager and carries out the decision.
+    fn decide(
+        &self,
+        step: &Step,
+        conflict: &vdp_git::Conflict,
+        decided: &mut Vec<String>,
+    ) -> Result<Decided, ReleaseError> {
+        let failed = |e: vdp_git::GitError| ReleaseError::Apply {
+            action: step.describe(),
+            detail: vdp_core::display_chain(&e),
+        };
+        let operation = conflicts::operation(step);
+        let Some(resolve) = self.conflicts.resolve else {
+            let _ = self.vcs.abort_op(operation);
+            return Err(ReleaseError::Apply {
+                action: step.describe(),
+                detail: format!(
+                    "conflicts in {}",
+                    conflict
+                        .paths
+                        .iter()
+                        .map(|p| p.path.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                ),
+            });
+        };
+        let input = conflicts::ReportInput {
+            vcs: self.vcs,
+            analysis: self.analysis,
+            selection: self.selection,
+            progress: self.progress,
+        };
+        let report = conflicts::report(&input, step, conflict);
+        (self.progress)(&format!(
+            "{}: conflict in {} file(s); waiting for a decision",
+            step.describe(),
+            report.files.len()
+        ));
+        let resolution = resolve(&report);
+        match resolution.action {
+            ResolutionAction::Abort => {
+                self.vcs.abort_op(operation).map_err(failed)?;
+                Err(ReleaseError::Aborted(format!(
+                    "stopped at {}; nothing was pushed",
+                    step.describe()
+                )))
+            }
+            ResolutionAction::SkipStep => {
+                self.vcs.skip_op(operation).map_err(failed)?;
+                (self.progress)(&format!(
+                    "{}: left out (the branch keeps this ticket as it is)",
+                    step.describe()
+                ));
+                Ok(Decided::Skipped)
+            }
+            ResolutionAction::Continue => {
+                if let Some(path) = conflicts::outside(&resolution, conflict) {
+                    self.vcs.abort_op(operation).map_err(failed)?;
+                    return Err(ReleaseError::Invalid(format!(
+                        "{path} is not one of the conflicting files of {}; nothing was pushed",
+                        step.describe()
+                    )));
+                }
+                for (path, choice) in &resolution.choices {
+                    self.vcs
+                        .resolve_path(path, (*choice).into())
+                        .map_err(failed)?;
+                    decided.push(format!("{path}: {choice:?}").to_lowercase());
+                }
+                let next = self
+                    .vcs
+                    .continue_op(operation, step.commit())
+                    .map_err(failed)?;
+                Ok(Decided::Continued(next))
+            }
+        }
+    }
+}
+
+/// What a conflict decision left: the operation went on (with its new state), or the step was left out.
+enum Decided {
+    Continued(Applied),
+    Skipped,
 }
 
 /// The release flow over its ports.
@@ -374,18 +422,10 @@ impl Debug for ReleaseFlow<'_> {
     }
 }
 
-/// Refuses to act on an analysis whose refs have moved since.
-pub(crate) fn check_fresh(
-    vcs: &dyn Vcs,
-    analysis: &Analysis,
-    progress: &dyn Fn(&str),
-) -> Result<(), ReleaseError> {
-    if let Err(error) = vcs.fetch_all() {
-        progress(&format!(
-            "fetch failed (continuing with local refs): {}",
-            vdp_core::display_chain(&error)
-        ));
-    }
+/// Fetches, then refuses to act on an analysis whose refs have moved since. A failed fetch is an error: a
+/// flow must not write, or preview, on refs that may be stale.
+pub(crate) fn check_fresh(vcs: &dyn Vcs, analysis: &Analysis) -> Result<(), ReleaseError> {
+    vcs.fetch_all()?;
     let gone = |name: &str| {
         ReleaseError::Stale(format!(
             "{name} no longer exists (deleted or renamed since the analysis); analyse again"
@@ -406,16 +446,26 @@ pub(crate) fn check_fresh(
     Ok(())
 }
 
+/// The refusal both modes share: a work tree with uncommitted changes.
+pub(crate) fn check_clean(vcs: &dyn Vcs) -> Result<(), ReleaseError> {
+    if vcs.is_dirty()? {
+        return Err(ReleaseError::Refused(
+            "the work tree has uncommitted changes; commit or stash them first".into(),
+        ));
+    }
+    Ok(())
+}
+
 impl ReleaseFlow<'_> {
     /// Origin's branch now: refused when it moved since the preview; what recreating it would lose.
     fn origin(
         &self,
         analysis: &Analysis,
-        branch: &str,
         options: &ReleaseOptions,
         outcome: &mut Outcome,
     ) -> Result<OriginState, ReleaseError> {
-        let origin = origin_state(self.vcs, branch)?;
+        let branch = outcome.branch.clone();
+        let origin = origin_state(self.vcs, &branch)?;
         if let Some(expected) = &options.expect
             && expected.head != origin.head
         {
@@ -428,7 +478,7 @@ impl ReleaseFlow<'_> {
                 self.vcs,
                 &crate::ReleaseOnlyRequest {
                     source: &analysis.source_head,
-                    head: branch,
+                    head: &branch,
                     ticket_prefix: &self.rules.ticket_prefix,
                 },
             )?;
@@ -437,7 +487,40 @@ impl ReleaseFlow<'_> {
         Ok(origin)
     }
 
-    /// The dry run: the steps, what would be lost, the changelog.
+    /// Every refusal, for both modes. A preview fails where the run would, except for what the release manager
+    /// accepts after seeing the preview (dropped commits): the preview lists those and names the acceptance
+    /// the run needs.
+    fn check_refusals(
+        &self,
+        origin: &OriginState,
+        outcome: &Outcome,
+        options: &ReleaseOptions,
+    ) -> Result<(), ReleaseError> {
+        let branch = &outcome.branch;
+        if origin.head.is_some() && options.existing == ExistingRelease::Refuse {
+            return Err(ReleaseError::Refused(format!(
+                "{branch} exists on origin: recreate it (replaces it, with a lease) or patch it"
+            )));
+        }
+        check_clean(self.vcs)?;
+        if !outcome.losses.is_empty() && options.losses == Losses::Refuse {
+            match options.mode {
+                RunMode::Apply => {
+                    return Err(ReleaseError::Refused(format!(
+                        "recreating {branch} drops {} commit(s) only it has; accept that explicitly",
+                        outcome.losses.len()
+                    )));
+                }
+                RunMode::Preview => (self.progress)(&format!(
+                    "[dry run] recreating {branch} drops {} commit(s) only it has: the run needs them accepted (accept_losses)",
+                    outcome.losses.len()
+                )),
+            }
+        }
+        Ok(())
+    }
+
+    /// The preview: the steps, what would be lost, the changelog.
     fn plan(
         &self,
         analysis: &Analysis,
@@ -446,9 +529,10 @@ impl ReleaseFlow<'_> {
         outcome: &mut Outcome,
     ) {
         let branch = outcome.branch.clone();
-        if outcome.origin.as_ref().is_some_and(|o| o.head.is_some()) {
+        if let Some(head) = outcome.origin.as_ref().and_then(|o| o.head.as_deref()) {
             (self.progress)(&format!(
-                "[dry run] {branch} exists on origin: executing needs \"recreate\" (push with lease)"
+                "[dry run] would recreate {branch} (push with a lease on {})",
+                &head[..head.len().min(12)]
             ));
         }
         for lost in &outcome.losses {
@@ -464,14 +548,14 @@ impl ReleaseFlow<'_> {
             .into_iter()
             .map(|s| (s, StepOutcome::Planned))
             .collect();
-        if options.changelog {
-            let log = changelog::for_release(
+        if options.changelog == ChangelogCommit::Write {
+            let log = changelog::for_release(&changelog::ChangelogInput {
                 analysis,
-                &branch,
-                &outcome.steps,
-                &releaser(self.vcs),
-                &changelog::today(),
-            );
+                branch: &branch,
+                steps: &outcome.steps,
+                by: &releaser(self.vcs),
+                date: &changelog::today(),
+            });
             outcome.changelog = Some(ChangelogFile {
                 path: changelog::path(&log.release),
                 content: log.render(),
@@ -481,54 +565,58 @@ impl ReleaseFlow<'_> {
     }
 
     /// Cuts the release branch for `analysis`: reverts the tickets in `revert` (newest first), carries over the compare
-    /// branch's reverts, optionally commits the changelog, validates and pushes. With `options.dry_run` it only plans.
+    /// branch's reverts, optionally commits the changelog, validates and pushes. In [`RunMode::Preview`] it applies
+    /// the same refusals and only plans.
     ///
     /// # Errors
     ///
-    /// [`ReleaseError::Invalid`] when the branch is not a release branch or the selection is invalid;
-    /// [`ReleaseError::Stale`] when a ref moved or disappeared since the analysis or origin's branch moved since the preview;
-    /// [`ReleaseError::Refused`] when the branch exists on origin and `force` is off, dropped commits were not accepted, or
-    /// the work tree is dirty; [`ReleaseError::Apply`] when a step fails; [`ReleaseError::Aborted`] when the release manager
-    /// stops at a conflict; [`ReleaseError::Validation`] when the validation hook fails (nothing is pushed);
-    /// [`ReleaseError::Git`] when another git operation fails (including a rejected push).
+    /// [`ReleaseError::Invalid`] when the branch is not a release branch, names an emergency fix version, or the selection
+    /// is invalid; [`ReleaseError::Stale`] when a ref moved or disappeared since the analysis or origin's branch moved since
+    /// the preview; [`ReleaseError::Refused`] when the branch exists on origin and is not to be recreated, dropped commits
+    /// were not accepted (not in a preview), or the work tree is dirty; [`ReleaseError::Apply`] when a step fails;
+    /// [`ReleaseError::Aborted`] when the release manager stops at a conflict; [`ReleaseError::Validation`] when the
+    /// validation hook fails (nothing is pushed); [`ReleaseError::Git`] when the fetch or another git operation fails
+    /// (including a rejected push).
     pub fn run(
         &self,
         analysis: &Analysis,
         revert: &BTreeSet<String>,
         options: &ReleaseOptions,
     ) -> Result<Outcome, ReleaseError> {
-        let branch = self.rules.release_target(&options.branch)?;
+        let branch = self.rules.release_to_cut(&options.branch)?;
         analysis.validate_selection(revert)?;
         let steps = release_steps(analysis, revert);
         let mut outcome = Outcome {
-            branch: branch.clone(),
-            dry_run: options.dry_run,
+            branch,
+            dry_run: options.mode.is_preview(),
             ..Outcome::default()
         };
-        check_fresh(self.vcs, analysis, self.progress)?;
-        let origin = self.origin(analysis, &branch, options, &mut outcome)?;
-        if options.dry_run {
-            self.plan(analysis, steps, options, &mut outcome);
-            return Ok(outcome);
+        check_fresh(self.vcs, analysis)?;
+        let origin = self.origin(analysis, options, &mut outcome)?;
+        self.check_refusals(&origin, &outcome, options)?;
+        match options.mode {
+            RunMode::Preview => {
+                self.plan(analysis, steps, options, &mut outcome);
+                Ok(outcome)
+            }
+            RunMode::Apply => self.apply(analysis, revert, steps, options, outcome),
         }
-        if origin.head.is_some() && !options.force {
-            return Err(ReleaseError::Refused(format!(
-                "{branch} exists on origin: recreate it (replaces it, with a lease) or patch it"
-            )));
-        }
-        if !outcome.losses.is_empty() && !options.accept_losses {
-            return Err(ReleaseError::Refused(format!(
-                "recreating {branch} drops {} commit(s) only it has; accept that explicitly",
-                outcome.losses.len()
-            )));
-        }
-        if self.vcs.is_dirty()? {
-            return Err(ReleaseError::Refused(
-                "the work tree has uncommitted changes; commit or stash them first".into(),
-            ));
-        }
+    }
+
+    /// The writes: the branch, the steps, the changelog, the validation and the push.
+    fn apply(
+        &self,
+        analysis: &Analysis,
+        revert: &BTreeSet<String>,
+        steps: Vec<Step>,
+        options: &ReleaseOptions,
+        mut outcome: Outcome,
+    ) -> Result<Outcome, ReleaseError> {
+        let branch = outcome.branch.clone();
         let exists = self.vcs.branch_exists(&branch)?;
-        if exists && options.resume && !options.force {
+        let resume =
+            options.local == LocalBranch::Resume && options.existing == ExistingRelease::Refuse;
+        if exists && resume {
             (self.progress)(&format!("branch {branch} exists; continuing on it"));
             self.vcs.checkout(&branch)?;
         } else {
@@ -536,27 +624,32 @@ impl ReleaseFlow<'_> {
                 "creating {} from {}",
                 branch, analysis.request.source
             ));
+            let existing = if exists {
+                Existing::Replace
+            } else {
+                Existing::Refuse
+            };
             self.vcs
-                .create_branch(&branch, &analysis.source_head, exists)?;
+                .create_branch(&branch, &analysis.source_head, existing)?;
         }
         let runner = StepRunner {
             vcs: self.vcs,
             confirm: self.confirm,
             progress: self.progress,
-            interactive: options.interactive,
+            prompt: options.prompt,
             conflicts: self.conflicts,
             analysis,
             selection: revert,
         };
         outcome.steps = runner.run(steps)?;
-        if options.changelog {
-            let log = changelog::for_release(
+        if options.changelog == ChangelogCommit::Write {
+            let log = changelog::for_release(&changelog::ChangelogInput {
                 analysis,
-                &branch,
-                &outcome.steps,
-                &releaser(self.vcs),
-                &changelog::today(),
-            );
+                branch: &branch,
+                steps: &outcome.steps,
+                by: &releaser(self.vcs),
+                date: &changelog::today(),
+            });
             let file = commit_changelog(self.vcs, &log, Some(&analysis.request.compare))?;
             (self.progress)(&format!("changelog committed: {}", file.path));
             outcome.changelog = Some(file);
@@ -567,9 +660,9 @@ impl ReleaseFlow<'_> {
             outcome.validated = true;
         }
         // Exactly what origin had at the start (or "must not exist"): nobody's push in between is overwritten.
-        let mode = PushMode::Expect(origin.head.clone());
+        let expected = outcome.origin.as_ref().and_then(|o| o.head.clone());
         (self.progress)(&format!("pushing {branch}"));
-        self.vcs.push(&branch, mode)?;
+        self.vcs.push(&branch, PushMode::Expect(expected))?;
         outcome.pushed = true;
         Ok(outcome)
     }

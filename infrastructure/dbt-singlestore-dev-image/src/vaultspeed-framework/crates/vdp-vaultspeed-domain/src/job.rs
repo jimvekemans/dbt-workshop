@@ -63,9 +63,22 @@ impl OrderKey {
     }
 
     /// Reads up to three leading numeric segments of `stem` (at most four digits each, and only when another segment follows);
-    /// the segment equal to `generation` is removed.
+    /// the segment equal to `generation` is removed (even when `generation` has five or more digits).
     pub fn from_file_stem(stem: &str, generation: Option<GenerationId>) -> Self {
         let mut segments = stem.split('_').peekable();
+        if let Some(gen_id) = generation
+            && segments
+                .peek()
+                .is_some_and(|s| is_numeric(s) && s.parse::<u32>().ok() == Some(gen_id.get()))
+        {
+            // Consume the generation prefix even if it has >= 5 digits (e.g. `10000_05_...`),
+            // only when another segment follows.
+            let first = segments.next();
+            if segments.peek().is_none() {
+                return Self(Vec::new());
+            }
+            let _ = first;
+        }
         let mut parts = Vec::new();
         while parts.len() < Self::MAX_SEGMENTS {
             match segments.next() {
@@ -166,5 +179,17 @@ mod tests {
         // The Python implementation used `str.replace("30", "")` which mangled `302` into `2`.
         let key = OrderKey::from_file_stem("302_001_x", Some(GenerationId::new(30)));
         assert_eq!(key.parts(), &[302, 1]);
+    }
+
+    #[test]
+    fn order_key_handles_five_digit_generations() {
+        let key =
+            OrderKey::from_file_stem("10000_05_GENERATE_DDL_DV", Some(GenerationId::new(10000)));
+        assert_eq!(key.parts(), &[5]);
+        let no_order = OrderKey::from_file_stem(
+            "10000_GENERATE_PROC_edw_proc_20250114",
+            Some(GenerationId::new(10000)),
+        );
+        assert_eq!(no_order, OrderKey::default());
     }
 }

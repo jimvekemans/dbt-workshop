@@ -3,7 +3,7 @@
 use std::collections::{BTreeSet, HashMap};
 
 use serde::{Deserialize, Serialize};
-use vdp_git::{Commit, Vcs};
+use vdp_git::{Commit, Follow, Vcs};
 use vdp_jira::FixVersion;
 
 use crate::analysis::CommitInfo;
@@ -63,8 +63,9 @@ pub fn release_only(
     let head = remote_ref(request.head);
     let ticket_prefix = request.ticket_prefix;
     let base = vcs.merge_base(&source, &head)?;
-    let on_source = compare_state(&vcs.log(&base, &source, false)?, ticket_prefix).present;
-    let commits = vcs.log(&base, &head, false)?;
+    let on_source =
+        compare_state(&vcs.log(&base, &source, Follow::AllParents)?, ticket_prefix).present;
+    let commits = vcs.log(&base, &head, Follow::AllParents)?;
     let known: HashMap<&str, &Commit> = commits.iter().map(|c| (c.hash.as_str(), c)).collect();
     let missing: BTreeSet<String> = vcs
         .cherry(&source, &head)?
@@ -112,13 +113,14 @@ pub enum ScopeAction {
     Promote,
 }
 
-/// Refuses actions on release branches outside the newest two (and recreating a promoted one, or cutting a
-/// release older than the newest).
+/// Refuses actions on release branches outside the newest two (and recreating a promoted one, cutting a
+/// release older than the newest, or cutting one for an emergency fix version). The newest two are ranked on
+/// DROP versions only: an EDROP branch on origin never shifts them.
 ///
 /// # Errors
 ///
 /// [`ReleaseError::Invalid`] when `branch` is not a release branch, the action is on a release outside the newest two,
-/// recreates a promoted release or cuts one older than the newest; [`ReleaseError::Git`] when the branches cannot be
+/// recreates a promoted release, cuts one older than the newest or cuts one for an emergency fix version; [`ReleaseError::Git`] when the branches cannot be
 /// listed.
 pub fn check_scope(vcs: &dyn Vcs, check: &ScopeCheck<'_>) -> Result<(), ReleaseError> {
     let ScopeCheck {
@@ -126,7 +128,10 @@ pub fn check_scope(vcs: &dyn Vcs, check: &ScopeCheck<'_>) -> Result<(), ReleaseE
         branch,
         action,
     } = *check;
-    let branch = rules.release_target(branch)?;
+    let branch = match action {
+        ScopeAction::Release { .. } => rules.release_to_cut(branch)?,
+        ScopeAction::Patch | ScopeAction::Promote => rules.release_target(branch)?,
+    };
     let branches = release_branches(vcs, &rules.prefix, &rules.main)?;
     let existing = branches.iter().find(|b| b.name == branch);
     match (action, existing) {

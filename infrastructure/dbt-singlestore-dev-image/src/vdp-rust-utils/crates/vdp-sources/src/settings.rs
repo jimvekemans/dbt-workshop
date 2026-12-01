@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use crate::editor::Columns;
+
 /// `[sources]`: source file maintenance.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, default)]
@@ -11,12 +13,23 @@ pub struct SourcesSettings {
     /// Write column names into source tables.
     pub include_columns: bool,
     /// `name` (alphabetical, as the Python utilities did) or `ordinal` (table order).
-    pub column_order: String,
+    pub column_order: ColumnOrder,
     /// For projects whose databases carry the environment in their name (`dev_landing`, `val_landing`): how the
     /// databases vdp reads map to what source files say. Unset (the built-in default): a source's database is the
     /// physical name.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub database_prefix: Option<DatabasePrefix>,
+}
+
+/// How the columns of a table are ordered (`[sources].column_order`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ColumnOrder {
+    /// Alphabetical, as the Python utilities did.
+    #[default]
+    Name,
+    /// The order of the columns in the table.
+    Ordinal,
 }
 
 /// `[sources.database_prefix]`: a database `<physical><rest>` is written as the source `<rest>` with database and
@@ -61,7 +74,7 @@ impl Default for SourcesSettings {
             .map(String::from)
             .to_vec(),
             include_columns: true,
-            column_order: "name".into(),
+            column_order: ColumnOrder::Name,
             database_prefix: None,
         }
     }
@@ -78,6 +91,15 @@ fn normalized(text: &str) -> String {
 impl SourcesSettings {
     /// The name of the config section these settings are read from (`[sources]`).
     pub const SECTION: &'static str = "sources";
+
+    /// Whether table entries list their columns (`include_columns`).
+    pub fn columns(&self) -> Columns {
+        if self.include_columns {
+            Columns::Include
+        } else {
+            Columns::Omit
+        }
+    }
 
     /// The source a physical database is written as: `dev_landing` is `landing` with database
     /// `{{ … }}_landing` under [`DatabasePrefix`]; otherwise name and database are the physical name.
@@ -158,5 +180,29 @@ mod tests {
             None
         );
         assert_eq!(defaults.target_for("dev_landing").database, "dev_landing");
+    }
+
+    fn from_toml(text: &str) -> Result<SourcesSettings, vdp_core::CoreError> {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("vdp.toml");
+        std::fs::write(&file, text).unwrap();
+        vdp_core::Config::load(&[vdp_core::ConfigFile::required(file)])
+            .unwrap()
+            .section(SourcesSettings::SECTION)
+    }
+
+    #[test]
+    fn column_order_reads_the_documented_values_and_refuses_others() {
+        let ordinal = from_toml("[sources]\ncolumn_order = \"ordinal\"\n").unwrap();
+        assert_eq!(ordinal.column_order, ColumnOrder::Ordinal);
+        let name = from_toml("[sources]\ncolumn_order = \"name\"\n").unwrap();
+        assert_eq!(name.column_order, ColumnOrder::Name);
+        assert_eq!(from_toml("").unwrap().column_order, ColumnOrder::Name);
+        // A typo used to sort by name silently.
+        let error = from_toml("[sources]\ncolumn_order = \"ordinl\"\n")
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("column_order"), "{error}");
+        assert!(error.contains("ordinl"), "{error}");
     }
 }

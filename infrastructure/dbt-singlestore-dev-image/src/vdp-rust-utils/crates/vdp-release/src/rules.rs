@@ -65,12 +65,33 @@ impl BranchRules {
         Ok(branch)
     }
 
+    /// The local name of a release branch to cut (create or recreate): a [`Self::release_target`] whose suffix is
+    /// not an emergency fix version. EDROP tickets go into a patch of an existing release; an EDROP branch would
+    /// also rank above every DROP of its year.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::release_target`]; also [`ReleaseError::Invalid`] when the suffix is an emergency fix version.
+    pub fn release_to_cut(&self, name: &str) -> Result<String, ReleaseError> {
+        let branch = self.release_target(name)?;
+        let version = branch
+            .strip_prefix(&self.prefix)
+            .and_then(|suffix| suffix.parse::<vdp_jira::FixVersion>().ok());
+        match version {
+            Some(version) if version.emergency => Err(ReleaseError::Invalid(format!(
+                "{branch}: {version} is an emergency fix version; EDROP tickets go into a patch of an existing release, never into a release branch of their own"
+            ))),
+            _ => Ok(branch),
+        }
+    }
+
     /// The git-layer guard: the source branch is protected; release branches and main are the only writable
-    /// branches.
+    /// branches; no branch is ever deleted.
     pub fn guard(&self) -> WriteGuard {
         WriteGuard {
             protected: vec![self.source.clone()],
             writable: vec![self.prefix.clone(), self.main.clone()],
+            deletable: Vec::new(),
         }
     }
 
@@ -155,6 +176,23 @@ mod tests {
         ] {
             assert!(rules.release_target(name).is_err(), "{name}");
         }
+    }
+
+    #[test]
+    fn emergency_versions_are_never_cut() {
+        let rules = rules();
+        assert_eq!(
+            rules.release_to_cut("release/2026_DROP05").unwrap(),
+            "release/2026_DROP05"
+        );
+        let error = rules.release_to_cut("release/2026_EDROP01").unwrap_err();
+        assert!(
+            error.to_string().contains("patch of an existing release"),
+            "{error}"
+        );
+        assert!(rules.release_to_cut("dev").is_err());
+        // Patching or promoting goes through `release_target`, which still accepts the name.
+        assert!(rules.release_target("release/2026_EDROP01").is_ok());
     }
 
     #[test]

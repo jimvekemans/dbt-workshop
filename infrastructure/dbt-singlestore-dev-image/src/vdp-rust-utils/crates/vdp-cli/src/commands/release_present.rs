@@ -118,17 +118,50 @@ pub(super) fn print_outcome(outcome: &vdp_release::Outcome) {
     }
 }
 
+/// An answer to `Proceed? [Y/n]`.
+#[derive(Debug, PartialEq, Eq)]
+pub(super) enum Answer {
+    /// Enter, `y` or `yes`.
+    Yes,
+    /// Anything else that was typed.
+    No,
+    /// Nothing could be read: end of input (stdin closed or empty, as in CI or cron) or a read error.
+    Missing(String),
+}
+
+/// Reads one answer line from `input`. End of input is [`Answer::Missing`], never the default yes.
+pub(super) fn read_answer(input: &mut dyn BufRead) -> Answer {
+    let mut answer = String::new();
+    match input.read_line(&mut answer) {
+        Ok(0) => Answer::Missing("end of input".into()),
+        Ok(_) if matches!(answer.trim().to_lowercase().as_str(), "" | "y" | "yes") => Answer::Yes,
+        Ok(_) => Answer::No,
+        Err(error) => Answer::Missing(error.to_string()),
+    }
+}
+
+/// `--interactive`: asks on stdin before step `index` of `total`. A step without an answer is not confirmed, and
+/// the run stops right there with exit code 2: skipping every step and pushing the branch would be as wrong as
+/// applying every step unasked. Nothing has been pushed at that point; the local branch keeps the steps before it.
 pub(super) fn confirm(step: &Step, index: usize, total: usize) -> bool {
     print!(
         "[{index:02}/{total:02}] {}. Proceed? [Y/n] ",
         step.describe()
     );
     let _ = std::io::stdout().flush();
-    let mut answer = String::new();
-    if std::io::stdin().lock().read_line(&mut answer).is_err() {
-        return false;
+    match read_answer(&mut std::io::stdin().lock()) {
+        Answer::Yes => true,
+        Answer::No => false,
+        Answer::Missing(reason) => {
+            println!();
+            eprintln!(
+                "vdp: error: --interactive: no answer could be read from stdin ({reason}) for step \
+                 {index} of {total}; it was not applied and the run stops here. Nothing was pushed; the \
+                 local branch keeps the steps before it."
+            );
+            std::process::exit(2);
+        }
     }
-    matches!(answer.trim().to_lowercase().as_str(), "" | "y" | "yes")
 }
 
 pub(super) fn print_promotion(done: &Promoted, rules: &BranchRules, to: &str) {
@@ -220,6 +253,28 @@ pub(super) fn print_jira_advance(record: &AdvanceRecord) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn end_of_input_is_no_answer_and_piped_answers_still_work() {
+        assert!(
+            matches!(read_answer(&mut "".as_bytes()), Answer::Missing(r) if r == "end of input")
+        );
+        let mut piped = "y\n\nn\nYES\nmaybe\n".as_bytes();
+        let answers: Vec<Answer> = (0..6).map(|_| read_answer(&mut piped)).collect();
+        assert_eq!(
+            answers,
+            [
+                Answer::Yes,
+                Answer::Yes,
+                Answer::No,
+                Answer::Yes,
+                Answer::No,
+                Answer::Missing("end of input".into()),
+            ]
+        );
+        // A last answer without a newline still counts.
+        assert_eq!(read_answer(&mut "y".as_bytes()), Answer::Yes);
+    }
 
     #[test]
     fn jira_advance_preview_line_matches_golden_format() {

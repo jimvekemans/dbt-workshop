@@ -20,13 +20,17 @@ mod snapshot;
 
 pub use discovery::{
     DiscoveredSource, PmlDiscovery, ReleaseZipDiscovery, SourceDiscovery, SourceLocation,
+    source_sort_key,
 };
 pub use error::SourceError;
 pub use file::SourceFile;
 pub use grouping::{DropCreatePairing, GroupingStrategy, PerFileGrouping};
 pub use handler::{DagFiles, GenerationHandler, PmlHandler, SourceContent, SourceHandler};
 pub use layout::StagingLayout;
-pub use lifecycle::{PmlLifecycle, SourceLifecycle, SourceOutcome, ZipArchiveLifecycle};
+pub use lifecycle::{
+    ArchiveOnFailure, LifecycleMode, PmlLifecycle, SourceLifecycle, SourceOutcome,
+    ZipArchiveLifecycle,
+};
 pub use loader::{ArtifactLoader, LoadInput};
 pub use reader::{ArtifactReader, DirectoryReader, ZipArchiveReader, load_path, open_reader};
 pub use snapshot::{DeployedSnapshot, SnapshotEntry, SnapshotMode};

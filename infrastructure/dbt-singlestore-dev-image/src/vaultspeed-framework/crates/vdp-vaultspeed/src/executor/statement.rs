@@ -12,6 +12,15 @@ pub trait StatementExecutor: Send + Sync + Debug {
     ///
     /// [`DbError`] when the database rejects the statement.
     fn execute(&self, sql: &str) -> Result<Option<i64>, DbError>;
+
+    /// Switches the connection's active database before running statements from another file.
+    ///
+    /// # Errors
+    ///
+    /// [`DbError`] when the database rejects the `USE` statement.
+    fn use_database(&self, _database: &str) -> Result<(), DbError> {
+        Ok(())
+    }
 }
 
 /// Executes against a live database session.
@@ -30,6 +39,13 @@ impl SessionExecutor {
 impl StatementExecutor for SessionExecutor {
     fn execute(&self, sql: &str) -> Result<Option<i64>, DbError> {
         self.session.execute_counted(sql)
+    }
+
+    fn use_database(&self, database: &str) -> Result<(), DbError> {
+        let quoted = database.replace('`', "``");
+        self.session
+            .execute_counted(&format!("USE `{quoted}`"))
+            .map(|_| ())
     }
 }
 

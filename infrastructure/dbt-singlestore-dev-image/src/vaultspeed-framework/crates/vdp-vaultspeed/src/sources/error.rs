@@ -44,6 +44,16 @@ pub enum SourceError {
 
     #[error("no handler supports source {0}")]
     Unsupported(String),
+
+    #[error("source {source_name} contains `{path}`, which no configured section claimed")]
+    UnclaimedFile { source_name: String, path: String },
+
+    #[error(
+        "archive target {} already exists and differs from staged {}",
+        archived.display(),
+        staged.display()
+    )]
+    ArchiveConflict { staged: PathBuf, archived: PathBuf },
 }
 
 impl SourceError {

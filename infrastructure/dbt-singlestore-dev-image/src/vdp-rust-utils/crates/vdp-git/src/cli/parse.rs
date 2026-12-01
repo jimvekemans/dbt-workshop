@@ -1,32 +1,117 @@
 //! Parsers for `git log` and `git diff` machine-readable outputs.
 
-use crate::{ChangedPath, Commit, DiffEntry, GitError};
+use crate::{ChangedPath, Commit, DiffEntry, GitError, PathCommit};
 
+/// Separates the fields of a `for-each-ref` line (a ref name cannot contain it, and a subject is the last field).
 pub(super) const FIELD: char = '\u{1f}';
-pub(super) const RECORD: char = '\u{1e}';
-pub(super) const FORMAT: &str = "--format=%H%x1f%P%x1f%an%x1f%ct%x1f%B%x1e";
+/// `git log -z` with this format ends every field and every commit with a NUL, which neither an author nor a
+/// commit message can contain: no message can end a record early or start a forged one.
+pub(super) const FORMAT: &str = "--format=%H%x00%P%x00%an%x00%ct%x00%B";
 
-pub(super) fn parse_log(text: &str) -> Result<Vec<Commit>, GitError> {
-    text.split(RECORD)
-        .map(|record| record.trim_start_matches('\n'))
-        .filter(|record| !record.is_empty())
-        .map(|record| {
-            let fields: Vec<&str> = record.splitn(5, FIELD).collect();
-            let [hash, parents, author, time, message] = fields[..] else {
-                return Err(GitError::Parse(record.chars().take(80).collect()));
+/// The commits of `git log -z FORMAT` (`command`, for errors).
+pub(super) fn parse_log(command: &str, text: &str) -> Result<Vec<Commit>, GitError> {
+    Ok(parse_commits(command, text)?
+        .into_iter()
+        .map(|entry| entry.commit)
+        .collect())
+}
+
+/// The commits of `git log -z --name-status FORMAT`, each with the files it changed (renames and copies under
+/// their new path).
+pub(super) fn parse_commits(command: &str, text: &str) -> Result<Vec<PathCommit>, GitError> {
+    let unexpected = |detail: String| GitError::Parse {
+        command: command.to_owned(),
+        detail,
+    };
+    let mut tokens = text.split('\0');
+    let mut out: Vec<PathCommit> = Vec::new();
+    while let Some(token) = tokens.next() {
+        // A commit's file list starts on a new line.
+        let token = token.trim_start_matches('\n');
+        if token.is_empty() {
+            continue;
+        }
+        if is_commit_id(token) {
+            let mut field = |name: &str| {
+                tokens
+                    .next()
+                    .ok_or_else(|| unexpected(format!("commit {token} ends before its {name}")))
             };
-            Ok(Commit {
-                hash: hash.to_owned(),
-                parents: parents.split_whitespace().map(str::to_owned).collect(),
-                author: author.to_owned(),
-                timestamp: time
-                    .trim()
-                    .parse()
-                    .map_err(|_| GitError::Parse(time.to_owned()))?,
-                message: message.trim_end().to_owned(),
-            })
-        })
-        .collect()
+            let parents = field("parents")?;
+            let author = field("author")?;
+            let time = field("time")?;
+            let message = field("message")?;
+            let timestamp = time
+                .trim()
+                .parse()
+                .map_err(|_| unexpected(format!("commit {token} has the time {time:?}")))?;
+            out.push(PathCommit {
+                commit: Commit {
+                    hash: token.to_owned(),
+                    parents: parents.split_whitespace().map(str::to_owned).collect(),
+                    author: author.to_owned(),
+                    timestamp,
+                    message: message.trim_end().to_owned(),
+                },
+                files: Vec::new(),
+            });
+        } else if let Some(status) = change_status(token) {
+            let Some(last) = out.last_mut() else {
+                return Err(unexpected(format!(
+                    "a file status before any commit: {token}"
+                )));
+            };
+            let mut path = tokens
+                .next()
+                .ok_or_else(|| unexpected(format!("status {token} without a path")))?;
+            if matches!(status, 'R' | 'C') {
+                path = tokens
+                    .next()
+                    .ok_or_else(|| unexpected(format!("{path} {token} without its new path")))?;
+            }
+            last.files.push(ChangedPath {
+                status,
+                path: path.to_owned(),
+            });
+        } else {
+            return Err(unexpected(format!(
+                "neither a commit nor a file status: {}",
+                token.chars().take(80).collect::<String>()
+            )));
+        }
+    }
+    Ok(out)
+}
+
+/// A full commit id: 40 (SHA-1) or 64 (SHA-256) lowercase hex digits.
+fn is_commit_id(token: &str) -> bool {
+    matches!(token.len(), 40 | 64)
+        && token
+            .bytes()
+            .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+/// The letter of a `--name-status` status (`M`, `A`, `R087`, ...).
+fn change_status(token: &str) -> Option<char> {
+    let mut chars = token.chars();
+    let letter = chars.next().filter(|c| "ACDMRTUXB".contains(*c))?;
+    (token.len() <= 4 && chars.all(|c| c.is_ascii_digit())).then_some(letter)
+}
+
+/// `git status --porcelain -z`: `XY path NUL`, and for a rename or copy `XY new NUL old NUL`; the paths.
+pub(super) fn parse_porcelain(text: &str) -> Vec<String> {
+    let mut entries = text.split('\0');
+    let mut paths = Vec::new();
+    while let Some(entry) = entries.next() {
+        let Some(path) = entry.get(3..).filter(|path| !path.is_empty()) else {
+            continue;
+        };
+        if entry.starts_with(['R', 'C']) {
+            entries.next();
+        }
+        paths.push(path.to_owned());
+    }
+    paths
 }
 
 /// `git diff --name-status -z`: status NUL path [NUL new path for renames/copies].
@@ -80,64 +165,49 @@ pub(super) fn parse_numstat(text: &str) -> Vec<(String, Option<u64>, Option<u64>
     out
 }
 
-/// Splits what follows a log record into its leading name-status lines and the next record's text.
-pub(super) fn split_name_status(chunk: &str) -> (Vec<ChangedPath>, &str) {
-    let mut files = Vec::new();
-    let mut offset = 0;
-    for line in chunk.split_inclusive('\n') {
-        let trimmed = line.trim_end_matches('\n');
-        if trimmed.is_empty() {
-            offset += line.len();
-            continue;
-        }
-        let mut fields = trimmed.split('\t');
-        let status = fields.next().unwrap_or_default();
-        let valid = !status.is_empty()
-            && status.len() <= 4
-            && status.chars().next().is_some_and(|c| "AMDRCTU".contains(c))
-            && status.chars().skip(1).all(|c| c.is_ascii_digit());
-        let paths: Vec<&str> = fields.collect();
-        if !valid || paths.is_empty() {
-            break;
-        }
-        files.push(ChangedPath {
-            status: status.chars().next().unwrap_or('M'),
-            path: (*paths.last().unwrap_or(&"")).to_owned(),
-        });
-        offset += line.len();
-    }
-    (files, &chunk[offset..])
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    const A1: &str = "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1";
+    const B2: &str = "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2";
+    const P1: &str = "0101010101010101010101010101010101010101";
+    const P2: &str = "0202020202020202020202020202020202020202";
+
+    /// One commit as `git log -z FORMAT` writes it.
     fn record(hash: &str, parents: &str, author: &str, time: &str, message: &str) -> String {
-        format!("{hash}{FIELD}{parents}{FIELD}{author}{FIELD}{time}{FIELD}{message}{RECORD}")
+        format!("{hash}\0{parents}\0{author}\0{time}\0{message}\0")
+    }
+
+    fn log(text: &str) -> Result<Vec<Commit>, GitError> {
+        parse_log("log", text)
+    }
+
+    fn parse_detail(result: Result<Vec<Commit>, GitError>) -> String {
+        match result {
+            Err(GitError::Parse { command, detail }) => {
+                assert_eq!(command, "log");
+                detail
+            }
+            other => panic!("expected a parse error, got {other:?}"),
+        }
     }
 
     #[test]
     fn log_of_nothing_is_empty() {
-        assert_eq!(parse_log("").unwrap(), []);
-        assert_eq!(parse_log("\n").unwrap(), []);
-        assert_eq!(parse_log(&RECORD.to_string()).unwrap(), []);
+        assert_eq!(log("").unwrap(), []);
+        assert_eq!(log("\n").unwrap(), []);
+        assert_eq!(log("\0").unwrap(), []);
     }
 
     #[test]
     fn log_record_fields_land_in_the_right_place() {
-        let text = record(
-            "a1",
-            "p1",
-            "Jane Doe",
-            "1700000000",
-            "subject\n\nbody line\n",
-        );
+        let text = record(A1, P1, "Jane Doe", "1700000000", "subject\n\nbody line\n");
         assert_eq!(
-            parse_log(&text).unwrap(),
+            log(&text).unwrap(),
             [Commit {
-                hash: "a1".into(),
-                parents: vec!["p1".into()],
+                hash: A1.into(),
+                parents: vec![P1.into()],
                 author: "Jane Doe".into(),
                 timestamp: 1_700_000_000,
                 message: "subject\n\nbody line".into(),
@@ -148,56 +218,98 @@ mod tests {
     #[test]
     fn log_root_and_merge_commits_have_zero_and_two_parents() {
         let text = format!(
-            "{}\n{}",
-            record("r0", "", "Jane", "1", "root"),
-            record("m2", "p1 p2", "Jane", "2", "Merge branch 'x'")
+            "{}{}",
+            record(A1, "", "Jane", "1", "root"),
+            record(B2, &format!("{P1} {P2}"), "Jane", "2", "Merge branch 'x'")
         );
-        let commits = parse_log(&text).unwrap();
+        let commits = log(&text).unwrap();
         assert_eq!(commits[0].parents, Vec::<String>::new());
         assert!(!commits[0].is_merge());
-        assert_eq!(commits[1].parents, ["p1", "p2"]);
+        assert_eq!(commits[1].parents, [P1, P2]);
         assert!(commits[1].is_merge());
     }
 
     #[test]
     fn log_keeps_unicode_authors_and_messages() {
         let text = record(
-            "a1",
-            "p1",
+            A1,
+            P1,
             "Zoë Müller-Łukasiewicz",
             "1700000000",
             "fix: naïve café \u{1f680} ünïcode",
         );
-        let commit = parse_log(&text).unwrap().pop().unwrap();
+        let commit = log(&text).unwrap().pop().unwrap();
         assert_eq!(commit.author, "Zoë Müller-Łukasiewicz");
         assert_eq!(commit.message, "fix: naïve café \u{1f680} ünïcode");
     }
 
     #[test]
-    fn log_message_may_contain_the_field_separator() {
-        let text = record("a1", "p1", "Jane", "5", &format!("one{FIELD}two"));
-        assert_eq!(
-            parse_log(&text).unwrap()[0].message,
-            format!("one{FIELD}two")
-        );
+    fn log_messages_and_authors_may_contain_any_separator_but_nul() {
+        let forged = record(B2, P1, "Forger", "0", "forged");
+        let message = format!("one\u{1f}two\u{1e}{}", forged.replace('\0', "\u{1f}"));
+        let text = record(A1, P1, "Eve\u{1f}Mallory\u{1e}", "5", &message);
+        let commits = log(&text).unwrap();
+        assert_eq!(commits.len(), 1);
+        assert_eq!(commits[0].author, "Eve\u{1f}Mallory\u{1e}");
+        assert_eq!(commits[0].message, message);
     }
 
     #[test]
     fn log_rejects_a_record_with_missing_fields() {
-        let text = format!("a1{FIELD}p1{FIELD}Jane{RECORD}");
-        let Err(GitError::Parse(detail)) = parse_log(&text) else {
-            panic!("expected a parse error");
-        };
-        assert!(detail.starts_with("a1"), "{detail:?}");
+        let detail = parse_detail(log(&format!("{A1}\0{P1}\0Jane\0")));
+        assert!(
+            detail.starts_with(&format!("commit {A1} ends before")),
+            "{detail:?}"
+        );
     }
 
     #[test]
     fn log_rejects_a_timestamp_that_is_not_a_number() {
-        let text = record("a1", "p1", "Jane", "yesterday", "msg");
-        let Err(GitError::Parse(detail)) = parse_log(&text) else {
-            panic!("expected a parse error");
+        let detail = parse_detail(log(&record(A1, P1, "Jane", "yesterday", "msg")));
+        assert!(detail.contains("\"yesterday\""), "{detail:?}");
+    }
+
+    #[test]
+    fn log_rejects_text_that_is_no_commit() {
+        let detail = parse_detail(log("fatal: something\0"));
+        assert!(detail.contains("fatal: something"), "{detail:?}");
+    }
+
+    #[test]
+    fn log_with_name_status_pairs_each_commit_with_its_files() {
+        let text = format!(
+            "{}\nM\0a.sql\0A\0dir/with space/ünï \"q\".sql\0R087\0old.sql\0new.sql\0{}{}\nD\0x\ny.sql\0",
+            record(A1, P1, "Jane", "9", "first"),
+            record(B2, A1, "Jane", "10", "empty"),
+            record(P2, B2, "Jane", "11", "third"),
+        );
+        let commits = parse_commits("log", &text).unwrap();
+        let files = |i: usize| -> Vec<(char, &str)> {
+            commits[i]
+                .files
+                .iter()
+                .map(|f| (f.status, f.path.as_str()))
+                .collect()
         };
-        assert_eq!(detail, "yesterday");
+        assert_eq!(commits.len(), 3);
+        assert_eq!(
+            files(0),
+            [
+                ('M', "a.sql"),
+                ('A', "dir/with space/ünï \"q\".sql"),
+                ('R', "new.sql")
+            ]
+        );
+        assert_eq!(files(1), []);
+        assert_eq!(files(2), [('D', "x\ny.sql")]);
+        assert_eq!(commits[2].commit.message, "third");
+    }
+
+    #[test]
+    fn porcelain_status_lists_paths_and_the_new_name_of_a_rename() {
+        let text = " M a b.sql\0R  new é.sql\0old.sql\0M  x\ny\0";
+        assert_eq!(parse_porcelain(text), ["a b.sql", "new é.sql", "x\ny"]);
+        assert_eq!(parse_porcelain(""), Vec::<String>::new());
     }
 
     #[test]
@@ -300,62 +412,5 @@ mod tests {
     fn numstat_of_nothing_is_empty() {
         assert_eq!(parse_numstat(""), []);
         assert_eq!(parse_numstat("\0\0"), []);
-    }
-
-    fn changed(status: char, path: &str) -> ChangedPath {
-        ChangedPath {
-            status,
-            path: path.into(),
-        }
-    }
-
-    #[test]
-    fn name_status_lines_stop_where_the_next_log_record_starts() {
-        let hash = "0123456789abcdef0123456789abcdef01234567";
-        let chunk = format!(
-            "\n\nM\ta.sql\nA\tdir/with space/ünï.sql\nR087\told.sql\tnew.sql\n\n{hash}{FIELD}p1{FIELD}Jane{FIELD}9{FIELD}msg"
-        );
-        let (files, rest) = split_name_status(&chunk);
-        assert_eq!(
-            files,
-            [
-                changed('M', "a.sql"),
-                changed('A', "dir/with space/ünï.sql"),
-                changed('R', "new.sql"),
-            ]
-        );
-        assert_eq!(
-            rest,
-            format!("{hash}{FIELD}p1{FIELD}Jane{FIELD}9{FIELD}msg")
-        );
-    }
-
-    #[test]
-    fn name_status_lines_of_an_empty_chunk_are_empty() {
-        assert_eq!(split_name_status(""), (vec![], ""));
-        assert_eq!(split_name_status("\n\n"), (vec![], ""));
-    }
-
-    #[test]
-    fn name_status_lines_reject_unknown_statuses_and_pathless_lines() {
-        let (files, rest) = split_name_status("X\tweird.sql\nM\ta.sql\n");
-        assert_eq!(files, []);
-        assert_eq!(rest, "X\tweird.sql\nM\ta.sql\n");
-
-        let (files, rest) = split_name_status("M\n");
-        assert_eq!(files, []);
-        assert_eq!(rest, "M\n");
-    }
-
-    #[test]
-    fn parses_log_records() {
-        let text = format!(
-            "a1{FIELD}p1 p2{FIELD}Jane{FIELD}1700000000{FIELD}Merge branch 'feature/INTEL-1'\n\nbody\n{RECORD}\nb2{FIELD}a1{FIELD}Joe{FIELD}1700000100{FIELD}fix{RECORD}"
-        );
-        let commits = parse_log(&text).unwrap();
-        assert_eq!(commits.len(), 2);
-        assert!(commits[0].is_merge());
-        assert_eq!(commits[0].message, "Merge branch 'feature/INTEL-1'\n\nbody");
-        assert_eq!(commits[1].author, "Joe");
     }
 }

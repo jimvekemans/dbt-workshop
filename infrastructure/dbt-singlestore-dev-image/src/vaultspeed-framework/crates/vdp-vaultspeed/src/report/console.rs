@@ -9,23 +9,31 @@ use vdp_vaultspeed_domain::{Decision, RunReport, SkipReason, SourceReport, State
 
 use crate::report::{ReportError, ReportSink};
 
-/// Human-readable summary. With `explain`, every group's decision is listed and DAG
-/// diffs are printed.
+/// How much detail [`ConsoleSink`] prints.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ConsoleVerbosity {
+    #[default]
+    Summary,
+    Explain,
+}
+
+/// Human-readable summary. With [`ConsoleVerbosity::Explain`], every group's decision is listed
+/// and DAG diffs are printed.
 pub struct ConsoleSink {
-    explain: bool,
+    verbosity: ConsoleVerbosity,
     out: Mutex<Box<dyn Write + Send>>,
 }
 
 impl ConsoleSink {
-    /// Writes to standard output; with `explain`, every decision and the DAG diffs are listed.
-    pub fn stdout(explain: bool) -> Self {
-        Self::new(explain, Box::new(io::stdout()))
+    /// Writes to standard output at the requested verbosity.
+    pub fn stdout(verbosity: ConsoleVerbosity) -> Self {
+        Self::new(verbosity, Box::new(io::stdout()))
     }
 
-    /// Writes to `out`; with `explain`, every decision and the DAG diffs are listed.
-    pub fn new(explain: bool, out: Box<dyn Write + Send>) -> Self {
+    /// Writes to `out` at the requested verbosity.
+    pub fn new(verbosity: ConsoleVerbosity, out: Box<dyn Write + Send>) -> Self {
         Self {
-            explain,
+            verbosity,
             out: Mutex::new(out),
         }
     }
@@ -79,7 +87,7 @@ impl ConsoleSink {
                 Decision::Skip(reason) => *skips.entry(skip_label(reason)).or_default() += 1,
                 Decision::Refuse { .. } => refused += 1,
             }
-            if self.explain {
+            if self.verbosity == ConsoleVerbosity::Explain {
                 let _ = writeln!(
                     text,
                     "  [{}] {} - {}",
@@ -121,7 +129,7 @@ impl ConsoleSink {
                 "  DAG {} -> {}: {status}",
                 dag.source_file, dag.target_file
             );
-            if self.explain
+            if self.verbosity == ConsoleVerbosity::Explain
                 && let Some(diff) = &dag.diff
             {
                 text.push_str(diff);
@@ -142,7 +150,7 @@ impl ConsoleSink {
 impl std::fmt::Debug for ConsoleSink {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("ConsoleSink")
-            .field("explain", &self.explain)
+            .field("verbosity", &self.verbosity)
             .finish_non_exhaustive()
     }
 }
@@ -165,12 +173,14 @@ impl ReportSink for ConsoleSink {
             .out
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        out.write_all(text.as_bytes())
-            .and_then(|()| out.flush())
-            .map_err(|source| ReportError::Io {
+        if let Err(source) = out.write_all(text.as_bytes()).and_then(|()| out.flush())
+            && source.kind() != io::ErrorKind::BrokenPipe
+        {
+            return Err(ReportError::Io {
                 path: PathBuf::from("<stdout>"),
                 source,
-            })?;
+            });
+        }
         Ok(Vec::new())
     }
 }
@@ -207,7 +217,7 @@ mod tests {
     #[test]
     fn renders_header_and_empty_totals_with_panel_and_table() {
         let capture = Capture::default();
-        let sink = ConsoleSink::new(false, Box::new(capture.clone()));
+        let sink = ConsoleSink::new(ConsoleVerbosity::Summary, Box::new(capture.clone()));
         let report = RunReport {
             run_id: RunId::from_string("run-1"),
             environment: Environment::LDV,
@@ -282,7 +292,8 @@ mod tests {
             finished_at: None,
             sources: vec![src],
         };
-        let rendered = ConsoleSink::new(false, Box::new(io::sink())).render(&report);
+        let rendered =
+            ConsoleSink::new(ConsoleVerbosity::Summary, Box::new(io::sink())).render(&report);
         let expected = concat!(
             "╭─ VSAF ───────────────────────────────────────────────────────────────────────────────╮\n",
             "│ run run-2 on ABT - APPLY                                                             │\n",
@@ -342,7 +353,8 @@ mod tests {
             finished_at: None,
             sources: vec![src],
         };
-        let rendered = ConsoleSink::new(false, Box::new(io::sink())).render(&report);
+        let rendered =
+            ConsoleSink::new(ConsoleVerbosity::Summary, Box::new(io::sink())).render(&report);
         let expected = concat!(
             "╭─ VSAF ───────────────────────────────────────────────────────────────────────────────╮\n",
             "│ run run-3 on ABT - APPLY                                                             │\n",
@@ -412,7 +424,8 @@ mod tests {
             finished_at: None,
             sources: vec![src],
         };
-        let rendered = ConsoleSink::new(false, Box::new(io::sink())).render(&report);
+        let rendered =
+            ConsoleSink::new(ConsoleVerbosity::Summary, Box::new(io::sink())).render(&report);
         let expected = concat!(
             "╭─ VSAF ───────────────────────────────────────────────────────────────────────────────╮\n",
             "│ run run-4 on ABT - APPLY                                                             │\n",
@@ -438,5 +451,29 @@ mod tests {
                 assert_eq!(line.chars().count(), 88, "line not 88 cols: {line}");
             }
         }
+    }
+
+    #[test]
+    fn broken_pipe_on_stdout_is_ignored() {
+        struct ClosedPipe;
+        impl Write for ClosedPipe {
+            fn write(&mut self, _: &[u8]) -> io::Result<usize> {
+                Err(io::Error::new(io::ErrorKind::BrokenPipe, "broken pipe"))
+            }
+            fn flush(&mut self) -> io::Result<()> {
+                Ok(())
+            }
+        }
+        let report = RunReport {
+            run_id: RunId::from_string("run-pipe"),
+            environment: Environment::LDV,
+            mode: RunMode::Preview,
+            started_at: Utc.with_ymd_and_hms(2026, 1, 1, 0, 0, 0).unwrap(),
+            finished_at: None,
+            sources: Vec::new(),
+        };
+        ConsoleSink::new(ConsoleVerbosity::Summary, Box::new(ClosedPipe))
+            .write(&report)
+            .unwrap();
     }
 }

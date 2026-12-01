@@ -1,7 +1,7 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
-use crate::{Fingerprint, RunId};
+use crate::{Fingerprint, RecordedKind, RunId};
 
 /// Result of a statement as remembered by the ledger.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -79,26 +79,28 @@ pub struct LedgerEntry {
     pub renamed_to: Option<String>,
 }
 
-/// `StatementKind::label()` of `ALTER TABLE ... RENAME TO ...`.
-const RENAME_LABEL: &str = "ALTER TABLE RENAME";
-
 impl LedgerEntry {
+    /// Semantic kind parsed from [`LedgerEntry::statement_kind`].
+    pub fn recorded_kind(&self) -> RecordedKind {
+        RecordedKind::parse(&self.statement_kind)
+    }
+
     /// Whether this entry is a table rename.
     pub fn is_rename(&self) -> bool {
-        self.statement_kind == RENAME_LABEL
+        self.recorded_kind() == RecordedKind::Rename
     }
 
     /// Whether this entry ended the existence of the object living under definition key `key`: a DROP, or a
     /// rename *away* from `key` (a rename recorded under its target does not end the target).
     pub fn ends_definition_of(&self, key: &str) -> bool {
-        self.statement_kind.starts_with("DROP")
+        self.recorded_kind() == RecordedKind::Drop
             || (self.is_rename() && self.object_key.as_deref() == Some(key))
     }
 
     /// Whether this entry started an object living under definition key `key`: a CREATE, or a rename *into*
     /// `key`.
     pub fn begins_definition_of(&self, key: &str) -> bool {
-        self.statement_kind.starts_with("CREATE")
+        self.recorded_kind() == RecordedKind::Create
             || (self.is_rename() && self.renamed_to.as_deref() == Some(key))
     }
 

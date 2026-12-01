@@ -37,6 +37,14 @@ pub struct HubSettings {
     pub gitlab_project: String,
     /// Where pushes go. Empty: the project's HTTPS URL.
     pub push_url: String,
+    /// The secret with a personal GitLab token of the person who runs the hub. When it has a value (and `auth` is
+    /// `gitlab`), the hub signs in with it by itself: nobody types a token, and everyone who reaches the hub acts
+    /// as that person. For a hub of your own (bound to loopback); leave the secret unset on a shared hub.
+    pub token_secret: String,
+    /// The Airflow DAG a new release may get DROP-specific steps in, relative to the repository: the UI asks after
+    /// cutting a release, shows the file in an editor and commits the change on the release branch. Empty: no
+    /// such step.
+    pub release_dag: String,
     /// The settings of the extensions, by segment (`[release_hub.vaultspeed]`): only the extension knows what
     /// they mean, see [`HubSettings::extension`].
     #[serde(flatten)]
@@ -61,6 +69,8 @@ impl Default for HubSettings {
             gitlab_url: String::new(),
             gitlab_project: String::new(),
             push_url: String::new(),
+            token_secret: "GITLAB_PAT".into(),
+            release_dag: "airflow/dags/dbt_release.py".into(),
             extensions: BTreeMap::new(),
         }
     }

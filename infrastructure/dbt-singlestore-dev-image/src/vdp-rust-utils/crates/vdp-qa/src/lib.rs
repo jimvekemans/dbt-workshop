@@ -30,6 +30,23 @@ use serde::{Deserialize, Serialize};
 use vdp_db::{DbError, SqlSession};
 use vdp_dbt::artifacts::{Manifest, Node};
 
+/// What can go wrong in [`latest_timings`].
+#[derive(Debug, thiserror::Error)]
+pub enum QaError {
+    /// `[qa].run_results_table` (after the `{env}`/`{env_short}` substitution) is not `table` or `db.table`.
+    #[error(
+        "[qa].run_results_table: `{table}` is not a table name (`table` or `db.table`, each part ASCII letters, \
+         digits, `_` or `$`)"
+    )]
+    InvalidTable {
+        /// The rendered value.
+        table: String,
+    },
+    /// The query failed.
+    #[error(transparent)]
+    Db(#[from] DbError),
+}
+
 /// `[qa]`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, default)]
@@ -247,11 +264,15 @@ fn python_json(value: &serde_json::Value) -> String {
     }
 }
 
-/// Execution times of the latest run, by unique id.
+/// Execution times of the latest run, by unique id, from `table` (`[qa].run_results_table`, rendered).
+///
+/// Rows without a text id are skipped. A `NULL` execution time counts as 0 seconds (the model did not run); a text
+/// execution time that is not a number skips the row with a warning naming the unique id.
 ///
 /// # Errors
 ///
-/// [`DbError`] when the query fails. Rows without a text id are skipped.
+/// [`QaError::InvalidTable`] when `table` is not `table` or `db.table` (checked with [`vdp_sql::quote_table`], before
+/// any query); [`QaError::Db`] when the query fails.
 #[allow(
     clippy::cast_precision_loss,
     reason = "execution times in seconds are far below 2^52"
@@ -259,12 +280,10 @@ fn python_json(value: &serde_json::Value) -> String {
 pub fn latest_timings(
     session: &dyn SqlSession,
     table: &str,
-) -> Result<HashMap<String, f64>, DbError> {
-    let quoted = table
-        .split('.')
-        .map(|p| format!("`{}`", p.replace('`', "")))
-        .collect::<Vec<_>>()
-        .join(".");
+) -> Result<HashMap<String, f64>, QaError> {
+    let quoted = vdp_sql::quote_table(table).map_err(|_| QaError::InvalidTable {
+        table: table.to_owned(),
+    })?;
     let sql = format!(
         "SELECT unique_id, execution_time FROM {quoted} \
          WHERE run_started_at = (SELECT MAX(run_started_at) FROM {quoted})"
@@ -279,7 +298,16 @@ pub fn latest_timings(
                 vdp_db::SqlValue::Float(f) => f,
                 vdp_db::SqlValue::Int(i) => i as f64,
                 vdp_db::SqlValue::UInt(u) => u as f64,
-                vdp_db::SqlValue::Text(t) => t.parse().unwrap_or(0.0),
+                vdp_db::SqlValue::Text(t) => match t.parse() {
+                    Ok(seconds) => seconds,
+                    Err(_) => {
+                        tracing::warn!(
+                            unique_id = %id,
+                            "the execution time is not a number; the model is left out of the timings"
+                        );
+                        return None;
+                    }
+                },
                 vdp_db::SqlValue::Null => 0.0,
             };
             Some((id, seconds))
@@ -290,7 +318,7 @@ pub fn latest_timings(
 /// Writes the candidates as the Python CSV (same columns).
 pub fn candidates_csv(candidates: &[Candidate]) -> String {
     let quote = |s: &str| {
-        if s.contains([',', '"', '\n']) {
+        if s.contains([',', '"', '\n', '\r']) {
             format!("\"{}\"", s.replace('"', "\"\""))
         } else {
             s.to_owned()
@@ -332,9 +360,33 @@ pub fn by_directory(candidates: &[Candidate]) -> BTreeMap<String, usize> {
 mod tests {
     use super::*;
 
-    /// Records the SQL it is asked and answers one run.
+    /// Records the SQL it is asked and answers with its rows.
     #[derive(Debug)]
-    struct RunResults(std::sync::Mutex<Vec<String>>);
+    struct RunResults {
+        asked: std::sync::Mutex<Vec<String>>,
+        rows: Vec<Vec<vdp_db::SqlValue>>,
+    }
+
+    impl RunResults {
+        /// One run: `model.p.t1` took 12.5 seconds.
+        fn one_run() -> Self {
+            Self::answering(vec![vec![
+                vdp_db::SqlValue::Text("model.p.t1".into()),
+                vdp_db::SqlValue::Float(12.5),
+            ]])
+        }
+
+        fn answering(rows: Vec<Vec<vdp_db::SqlValue>>) -> Self {
+            Self {
+                asked: std::sync::Mutex::new(Vec::new()),
+                rows,
+            }
+        }
+
+        fn asked(&self) -> Vec<String> {
+            self.asked.lock().unwrap().clone()
+        }
+    }
 
     impl SqlSession for RunResults {
         fn execute(&self, _: &str) -> Result<(), DbError> {
@@ -348,11 +400,8 @@ mod tests {
             sql: &str,
             _: &[vdp_db::SqlValue],
         ) -> Result<Vec<Vec<vdp_db::SqlValue>>, DbError> {
-            self.0.lock().unwrap().push(sql.to_owned());
-            Ok(vec![vec![
-                vdp_db::SqlValue::Text("model.p.t1".into()),
-                vdp_db::SqlValue::Float(12.5),
-            ]])
+            self.asked.lock().unwrap().push(sql.to_owned());
+            Ok(self.rows.clone())
         }
     }
 
@@ -382,15 +431,80 @@ mod tests {
             short.run_results_table_for("ABT", "val"),
             "val_vdp_mgmt.dbt_run_results"
         );
-        let session = RunResults(std::sync::Mutex::new(Vec::new()));
+        let session = RunResults::one_run();
         let timings = latest_timings(&session, &table).unwrap();
         assert!((timings["model.p.t1"] - 12.5).abs() < f64::EPSILON);
-        let sql = session.0.lock().unwrap().join("\n");
+        let sql = session.asked().join("\n");
         assert!(
             sql.contains("FROM `dev_vdp_mgmt`.`dbt_run_results`"),
             "{sql}"
         );
         assert!(!sql.contains("FROM `vdp_mgmt`"), "{sql}");
+    }
+
+    /// A run-results table that is not `table` or `db.table` is refused before any query, with the config key and
+    /// the value in the message (it used to lose its backticks and be formatted into the SQL).
+    #[test]
+    fn an_invalid_run_results_table_is_refused_without_a_query() {
+        for bad in [
+            "vdp_mgmt.dbt_run_results` WHERE 1=1; DROP TABLE x; --",
+            "`vdp_mgmt`.`dbt_run_results`",
+            "vdp_mgmt.dbt run results",
+            "a.b.c",
+            "vdp_mgmt.",
+            "",
+        ] {
+            let session = RunResults::one_run();
+            let err = latest_timings(&session, bad).unwrap_err();
+            let message = err.to_string();
+            assert!(message.contains("[qa].run_results_table"), "{message}");
+            assert!(message.contains(bad), "{message}");
+            assert!(session.asked().is_empty(), "{bad:?} reached the database");
+        }
+    }
+
+    /// An execution time that is text but not a number is skipped (with a warning), not counted as 0 seconds; a
+    /// `NULL` time (the model did not run) still counts as 0.
+    #[test]
+    fn an_unparseable_execution_time_is_skipped_and_null_is_zero() {
+        let session = RunResults::answering(vec![
+            vec![
+                vdp_db::SqlValue::Text("model.p.garbled".into()),
+                vdp_db::SqlValue::Text("twelve".into()),
+            ],
+            vec![
+                vdp_db::SqlValue::Text("model.p.skipped".into()),
+                vdp_db::SqlValue::Null,
+            ],
+            vec![
+                vdp_db::SqlValue::Text("model.p.decimal".into()),
+                vdp_db::SqlValue::Text("1.5".into()),
+            ],
+        ]);
+        let timings = latest_timings(&session, "vdp_mgmt.dbt_run_results").unwrap();
+        assert!(!timings.contains_key("model.p.garbled"), "{timings:?}");
+        assert!(timings["model.p.skipped"].abs() < f64::EPSILON);
+        assert!((timings["model.p.decimal"] - 1.5).abs() < f64::EPSILON);
+        assert_eq!(timings.len(), 2);
+    }
+
+    /// The records end in CRLF, so a field with a bare carriage return must be quoted too.
+    #[test]
+    fn a_field_with_a_carriage_return_is_quoted() {
+        let candidate = Candidate {
+            model_name: "v\rx".into(),
+            file_path: "models/v.sql".into(),
+            affected_downstream_count: 1,
+            total_downstream_time_seconds: 1.0,
+            downstream_timings_json: r#"{"t": 1.0}"#.into(),
+            dbt_selector: "v t".into(),
+        };
+        let csv = candidates_csv(&[candidate]);
+        let record = csv.split_once("\r\n").unwrap().1;
+        assert!(
+            record.starts_with("\"v\rx\",models/v.sql,1,1.0,"),
+            "{record:?}"
+        );
     }
 
     fn manifest() -> Manifest {

@@ -17,7 +17,8 @@ fn command(program: &Path, dir: &Path, no_vault: &str) -> Command {
     command
 }
 
-/// What `vdp env doctor` says about Vault.
+/// What `vdp env doctor` says about Vault: the line of the check named `vault` (`<ok|FAIL> <name:22> <detail>`), not
+/// `vault ca certificate`.
 fn vault_line(dir: &Path, no_vault: &str) -> String {
     let out = command(Path::new(VDP), dir, no_vault)
         .args(["env", "doctor"])
@@ -26,7 +27,7 @@ fn vault_line(dir: &Path, no_vault: &str) -> String {
     let stdout = String::from_utf8_lossy(&out.stdout).into_owned();
     stdout
         .lines()
-        .find(|line| line.contains(" vault "))
+        .find(|line| line.get(5..28).map(str::trim_end) == Some("vault"))
         .unwrap_or_else(|| {
             panic!(
                 "no vault line for {no_vault:?}:\n{stdout}\n{}",

@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::fmt;
 use std::path::PathBuf;
 use std::time::Duration;
@@ -79,13 +79,12 @@ pub struct ConnectionSettings {
     pub ca_certificate: Option<PathBuf>,
     pub client_certificate: Option<ClientCertificate>,
     pub connect_timeout: Duration,
-    /// Non-synonym keys preserved by [`ConnectionSettings::from_map`] and [`ConnectionSettings::from_secrets`].
-    pub extra: BTreeMap<String, String>,
 }
 
 const DEFAULT_PORT: u16 = 3306;
 const DEFAULT_CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
 
+/// Every key name (after the prefix) that names a setting, upper-case; only these keys are read.
 const PROBED_SYNONYMS: [&str; 12] = [
     "HOST", "SERVER", "URL", "USER", "USERNAME", "PASS", "PASSWORD", "PWD", "DBNAME", "DB",
     "DATABASE", "PORT",
@@ -104,13 +103,12 @@ impl ConnectionSettings {
             ca_certificate: None,
             client_certificate: None,
             connect_timeout: DEFAULT_CONNECT_TIMEOUT,
-            extra: BTreeMap::new(),
         }
     }
 
     /// Parses connection settings from an arbitrary key-value map using case-insensitive synonyms
     /// (`host`/`server`/`url`, `user`/`username`, `pass`/`password`/`pwd`, `dbname`/`db`/`database`,
-    /// `port`), preserving unknown keys in [`ConnectionSettings::extra`].
+    /// `port`). Other keys are ignored: their values are not copied.
     ///
     /// # Errors
     ///
@@ -125,10 +123,11 @@ impl ConnectionSettings {
     {
         let normalized = entries
             .into_iter()
-            .map(|(k, v)| {
-                let key = k.as_ref().to_owned();
-                let val = v.as_ref().to_owned();
-                (key.clone(), key, val)
+            .filter(|(k, _)| is_synonym(k.as_ref()))
+            .map(|(k, v)| LayerEntry {
+                key: k.as_ref().to_owned(),
+                name: k.as_ref().to_owned(),
+                value: SecretString::from(v.as_ref()),
             })
             .collect::<Vec<_>>();
         let parsed = parse_single_layer(&normalized, false, false)?;
@@ -163,6 +162,10 @@ impl ConnectionSettings {
 }
 
 /// Builder returned by [`ConnectionSettings::from_secrets`].
+///
+/// Only the synonym keys (`HOST`/`SERVER`/`URL`, `USER`/`USERNAME`, `PASS`/`PASSWORD`/`PWD`, `DBNAME`/`DB`/`DATABASE`,
+/// `PORT`, case-insensitive, after the prefix) are read from the secret layers; every other secret stays where it is.
+/// Precedence is by synonym first and by layer second: see [`ConnectionSettingsBuilder::build`].
 #[derive(Debug)]
 pub struct ConnectionSettingsBuilder<'a> {
     secrets: &'a dyn SecretProvider,
@@ -225,7 +228,14 @@ impl ConnectionSettingsBuilder<'_> {
         self
     }
 
-    /// Reads the settings from the secret layers, the highest layer winning for each setting.
+    /// Reads the settings from the secret layers.
+    ///
+    /// Each setting takes the first synonym, in the order of its list (`host`, `server`, `url`; `user`, `username`;
+    /// `pass`, `password`, `pwd`; `dbname`, `db`, `database`; `port`), that any layer holds, and of that synonym the
+    /// value of the highest layer that holds it (layers in the precedence order of
+    /// [`SecretProvider::layers`], first wins). Synonym order comes before layer order: with `PASS` in a lower layer
+    /// and `PASSWORD` in a higher one, the password is the lower layer's `PASS`. Two different values for synonyms of one setting in the
+    /// same layer are an error; across layers they are not.
     ///
     /// # Errors
     ///
@@ -235,14 +245,10 @@ impl ConnectionSettingsBuilder<'_> {
         let ignore_db = self.database_override.is_some();
         let ignore_port = self.port_override.is_some();
         let mut layer_entries = Vec::new();
-        let mut combined_extra = BTreeMap::new();
 
         for layer in self.secrets.layers() {
             let entries = collect_layer_entries(layer, &self.prefix);
-            let parsed = parse_single_layer(&entries, ignore_db, ignore_port)?;
-            for (k, v) in parsed.extra {
-                combined_extra.entry(k).or_insert(v);
-            }
+            parse_single_layer(&entries, ignore_db, ignore_port)?;
             layer_entries.push(entries);
         }
 
@@ -260,7 +266,6 @@ impl ConnectionSettingsBuilder<'_> {
             } else {
                 resolve_synonym_across_layers(&layer_entries, &["port"])
             },
-            extra: combined_extra,
         };
 
         let mut settings = finalize_settings(
@@ -277,32 +282,54 @@ impl ConnectionSettingsBuilder<'_> {
     }
 }
 
+/// One found value per setting: the key it came from (for messages) and its value, kept secret because the
+/// password is one of them. Deliberately without `Debug`.
 #[derive(Default)]
 struct ParsedSlots {
-    host: Option<(String, String)>,
-    user: Option<(String, String)>,
-    password: Option<(String, String)>,
-    database: Option<(String, String)>,
-    port: Option<(String, String)>,
-    extra: BTreeMap<String, String>,
+    host: Option<(String, SecretString)>,
+    user: Option<(String, SecretString)>,
+    password: Option<(String, SecretString)>,
+    database: Option<(String, SecretString)>,
+    port: Option<(String, SecretString)>,
 }
 
-fn collect_layer_entries(
-    layer: &dyn SecretProvider,
-    prefix: &str,
-) -> Vec<(String, String, String)> {
+/// A synonym key of one layer: `key` as the layer spells it (for messages), `name` without the prefix (the synonym)
+/// and the value, kept secret. Deliberately without `Debug`.
+struct LayerEntry {
+    key: String,
+    name: String,
+    value: SecretString,
+}
+
+/// Whether `name` (without the prefix) is one of the synonyms, case-insensitively.
+fn is_synonym(name: &str) -> bool {
+    let name = name.trim();
+    PROBED_SYNONYMS
+        .iter()
+        .any(|synonym| synonym.eq_ignore_ascii_case(name))
+}
+
+/// The part of `key` after `prefix` when `key` starts with it (case-insensitive) and has more; `None` otherwise,
+/// also when `prefix.len()` falls inside a multi-byte character of `key`.
+fn strip_prefix_ignore_case<'k>(key: &'k str, prefix: &str) -> Option<&'k str> {
+    let head = key.get(..prefix.len())?;
+    let rest = key.get(prefix.len()..)?;
+    (head.eq_ignore_ascii_case(prefix) && !rest.is_empty()).then_some(rest)
+}
+
+/// The synonym keys of `layer` under `prefix`. Other keys are skipped without reading their values.
+fn collect_layer_entries(layer: &dyn SecretProvider, prefix: &str) -> Vec<LayerEntry> {
     let mut seen = BTreeSet::new();
     let mut entries = Vec::new();
     for key in layer.keys() {
-        let matches_prefix = prefix.is_empty()
-            || (key.len() > prefix.len() && key[..prefix.len()].eq_ignore_ascii_case(prefix));
-        if !matches_prefix {
+        let Some(name) = strip_prefix_ignore_case(&key, prefix).filter(|name| is_synonym(name))
+        else {
             continue;
-        }
-        let stripped = key[prefix.len()..].to_owned();
+        };
+        let name = name.to_owned();
         seen.insert(key.clone());
         if let Some(value) = layer.get(&key) {
-            entries.push((key, stripped, value.expose_secret().to_owned()));
+            entries.push(LayerEntry { key, name, value });
         }
     }
     // Providers such as EnvProvider intentionally return no keys from `keys()`, so probe canonical synonyms.
@@ -318,7 +345,11 @@ fn collect_layer_entries(
             }
             if let Some(value) = layer.get(&candidate) {
                 seen.insert(candidate.clone());
-                entries.push((candidate, syn.to_owned(), value.expose_secret().to_owned()));
+                entries.push(LayerEntry {
+                    key: candidate,
+                    name: syn.to_owned(),
+                    value,
+                });
             }
         }
     }
@@ -326,78 +357,60 @@ fn collect_layer_entries(
 }
 
 fn parse_single_layer(
-    entries: &[(String, String, String)],
+    entries: &[LayerEntry],
     ignore_database: bool,
     ignore_port: bool,
 ) -> Result<ParsedSlots, SettingsError> {
     let mut slots = ParsedSlots::default();
-    for (display_key, lookup_key, value) in entries {
-        match lookup_key.trim().to_ascii_lowercase().as_str() {
-            "host" | "server" | "url" => {
-                assign_synonym(&mut slots.host, "host", display_key.clone(), value.clone())?;
-            }
-            "user" | "username" => {
-                assign_synonym(&mut slots.user, "user", display_key.clone(), value.clone())?;
-            }
-            "pass" | "password" | "pwd" => assign_synonym(
-                &mut slots.password,
-                "password",
-                display_key.clone(),
-                value.clone(),
-            )?,
-            "dbname" | "db" | "database" if !ignore_database => assign_synonym(
-                &mut slots.database,
-                "database",
-                display_key.clone(),
-                value.clone(),
-            )?,
-            "port" if !ignore_port => {
-                assign_synonym(&mut slots.port, "port", display_key.clone(), value.clone())?;
-            }
-            "dbname" | "db" | "database" | "port" => {}
-            _ => {
-                slots.extra.insert(lookup_key.clone(), value.clone());
-            }
-        }
+    for entry in entries {
+        let (slot, field) = match entry.name.trim().to_ascii_lowercase().as_str() {
+            "host" | "server" | "url" => (&mut slots.host, "host"),
+            "user" | "username" => (&mut slots.user, "user"),
+            "pass" | "password" | "pwd" => (&mut slots.password, "password"),
+            "dbname" | "db" | "database" if !ignore_database => (&mut slots.database, "database"),
+            "port" if !ignore_port => (&mut slots.port, "port"),
+            _ => continue,
+        };
+        assign_synonym(slot, field, entry)?;
     }
     Ok(slots)
 }
 
+/// The value of the first of `aliases` that any layer holds, the highest layer first: synonym order before layer
+/// order.
 fn resolve_synonym_across_layers(
-    layers: &[Vec<(String, String, String)>],
+    layers: &[Vec<LayerEntry>],
     aliases: &[&str],
-) -> Option<(String, String)> {
-    for alias in aliases {
-        for entries in layers {
-            if let Some((display_key, _, val)) = entries
+) -> Option<(String, SecretString)> {
+    aliases.iter().find_map(|alias| {
+        layers.iter().find_map(|entries| {
+            entries
                 .iter()
-                .find(|(_, lookup_key, _)| lookup_key.trim().to_ascii_lowercase() == *alias)
-            {
-                return Some((display_key.clone(), val.clone()));
-            }
-        }
-    }
-    None
+                .find(|entry| entry.name.trim().eq_ignore_ascii_case(alias))
+                .map(|entry| (entry.key.clone(), entry.value.clone()))
+        })
+    })
 }
 
 fn assign_synonym(
-    slot: &mut Option<(String, String)>,
+    slot: &mut Option<(String, SecretString)>,
     field: &'static str,
-    display_key: String,
-    value: String,
+    entry: &LayerEntry,
 ) -> Result<(), SettingsError> {
-    if let Some((prev_key, prev_val)) = slot {
-        if *prev_val != value {
-            return Err(SettingsError::ConflictingSynonyms {
+    match slot {
+        Some((prev_key, prev_val)) if prev_val.expose_secret() != entry.value.expose_secret() => {
+            Err(SettingsError::ConflictingSynonyms {
                 field,
                 first_key: prev_key.clone(),
-                second_key: display_key,
-            });
+                second_key: entry.key.clone(),
+            })
         }
-    } else {
-        *slot = Some((display_key, value));
+        Some(_) => Ok(()),
+        None => {
+            *slot = Some((entry.key.clone(), entry.value.clone()));
+            Ok(())
+        }
     }
-    Ok(())
 }
 
 fn format_synonym_list(prefix: &str, names: &[&str]) -> String {
@@ -423,14 +436,21 @@ fn finalize_settings(
     port_override: Option<u16>,
     database_override: Option<String>,
 ) -> Result<ConnectionSettings, SettingsError> {
-    let (_, host) = slots.host.ok_or_else(|| SettingsError::MissingRequired {
-        field: "host",
-        keys: format_synonym_list(prefix, &["host", "server", "url"]),
-    })?;
-    let (_, user) = slots.user.ok_or_else(|| SettingsError::MissingRequired {
-        field: "user",
-        keys: format_synonym_list(prefix, &["user", "username"]),
-    })?;
+    let plain = |(_, value): (String, SecretString)| value.expose_secret().to_owned();
+    let host = slots
+        .host
+        .map(plain)
+        .ok_or_else(|| SettingsError::MissingRequired {
+            field: "host",
+            keys: format_synonym_list(prefix, &["host", "server", "url"]),
+        })?;
+    let user = slots
+        .user
+        .map(plain)
+        .ok_or_else(|| SettingsError::MissingRequired {
+            field: "user",
+            keys: format_synonym_list(prefix, &["user", "username"]),
+        })?;
     let (_, password) = slots
         .password
         .ok_or_else(|| SettingsError::MissingRequired {
@@ -440,17 +460,21 @@ fn finalize_settings(
     let port = match port_override {
         Some(port) => port,
         None => match slots.port {
-            Some((key, raw)) => raw
-                .trim()
-                .parse::<u16>()
-                .map_err(|_| SettingsError::InvalidPort { key, value: raw })?,
+            Some((key, raw)) => {
+                let raw = raw.expose_secret();
+                raw.trim()
+                    .parse::<u16>()
+                    .map_err(|_| SettingsError::InvalidPort {
+                        key,
+                        value: raw.to_owned(),
+                    })?
+            }
             None => DEFAULT_PORT,
         },
     };
     let mut settings = ConnectionSettings::new(host, port, user);
-    settings.password = Some(SecretString::from(password));
-    settings.database = database_override.or_else(|| slots.database.map(|(_, v)| v));
-    settings.extra = slots.extra;
+    settings.password = Some(password);
+    settings.database = database_override.or_else(|| slots.database.map(plain));
     Ok(settings)
 }
 
@@ -463,7 +487,6 @@ impl fmt::Debug for ConnectionSettings {
             .field("ca_certificate", &self.ca_certificate)
             .field("client_certificate", &self.client_certificate)
             .field("connect_timeout", &self.connect_timeout)
-            .field("extra_keys", &self.extra.keys().collect::<Vec<_>>())
             .finish_non_exhaustive()
     }
 }
@@ -499,11 +522,14 @@ mod tests {
         let rendered = format!("{mapped:?}");
         assert!(!rendered.contains("s3cr3t-pw"));
         assert!(!rendered.contains("never-in-debug"));
-        assert!(rendered.contains("api_secret"));
+        assert!(
+            !rendered.contains("api_secret"),
+            "other keys are not kept: {rendered}"
+        );
     }
 
     #[test]
-    fn from_map_accepts_every_synonym_case_insensitively_and_preserves_extra_keys() {
+    fn from_map_accepts_every_synonym_case_insensitively_and_ignores_other_keys() {
         let host_variants = [
             ("host", "h1"),
             ("server", "h2"),
@@ -550,8 +576,6 @@ mod tests {
             .unwrap();
             assert_eq!(s.database.as_deref(), Some(dv));
             assert_eq!(s.port, 3307);
-            assert_eq!(s.extra.get("pool_size").map(String::as_str), Some("8"));
-            assert_eq!(s.extra.get("custom_flag").map(String::as_str), Some("on"));
         }
     }
 
@@ -625,7 +649,53 @@ mod tests {
         assert_eq!(settings.password.unwrap().expose_secret(), "secret");
         assert_eq!(settings.database.as_deref(), Some("edw_db"));
         assert_eq!(settings.tls, TlsMode::VerifyFull);
-        assert!(!settings.extra.contains_key("OTHER_KEY"));
+    }
+
+    #[test]
+    fn only_synonym_keys_are_read_from_the_secrets() {
+        use vdp_secrets::SecretProvider;
+
+        /// Holds other tools' secrets next to the connection; reading one of them fails the test.
+        #[derive(Debug)]
+        struct Guarded;
+
+        impl SecretProvider for Guarded {
+            fn name(&self) -> String {
+                "guarded".into()
+            }
+
+            fn get(&self, key: &str) -> Option<SecretString> {
+                let value = match key {
+                    "HOST" => "h.example",
+                    "user" => "u",
+                    "Password" => "p",
+                    "PORT" => "3310",
+                    "GITLAB_TOKEN" | "JIRA_TOKEN" => {
+                        panic!("read a secret that is not a connection setting: {key}")
+                    }
+                    // Probed synonyms that this layer does not hold.
+                    _ => return None,
+                };
+                Some(SecretString::from(value))
+            }
+
+            fn keys(&self) -> Vec<String> {
+                [
+                    "GITLAB_TOKEN",
+                    "HOST",
+                    "user",
+                    "Password",
+                    "JIRA_TOKEN",
+                    "PORT",
+                ]
+                .map(String::from)
+                .to_vec()
+            }
+        }
+
+        let settings = ConnectionSettings::from_secrets(&Guarded).build().unwrap();
+        assert_eq!(settings.endpoint(), "u@h.example:3310/");
+        assert_eq!(settings.password.unwrap().expose_secret(), "p");
     }
 
     #[test]
@@ -685,6 +755,22 @@ mod tests {
             .unwrap();
         assert_eq!(fixed.database.as_deref(), Some("edw_db"));
         assert_eq!(fixed.port, 3308);
+    }
+
+    #[test]
+    fn a_key_with_a_multi_byte_character_across_the_prefix_end_does_not_match() {
+        // `É` takes bytes 6 and 7, so byte 7 (the length of `SOURCE_`) is inside it.
+        let provider = MapProvider::new("vault")
+            .with("SOURCEÉX", "unrelated")
+            .with("É", "short")
+            .with("SOURCE_HOST", "h.example")
+            .with("SOURCE_USER", "u")
+            .with("SOURCE_PASS", "p");
+        let settings = ConnectionSettings::from_secrets(&provider)
+            .prefix("SOURCE_")
+            .build()
+            .unwrap();
+        assert_eq!(settings.host, "h.example");
     }
 
     #[test]

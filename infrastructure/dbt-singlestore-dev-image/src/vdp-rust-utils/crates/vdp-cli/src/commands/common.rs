@@ -7,25 +7,40 @@ use std::sync::Arc;
 #[cfg(any(feature = "sources", feature = "qa"))]
 use anyhow::Result;
 use vdp_core::Context;
-use vdp_dbt::{DbtEngine, DbtProject, Invocation};
+use vdp_dbt::{DbtEngine, DbtProject, Invocation, Output};
 
 use crate::bootstrap::DbtSelection;
 
-/// `dbt parse` in the project, captured; with `json` the log is in `--log-format json`.
+/// The log format of a captured `dbt parse`.
 #[cfg(any(feature = "sources", feature = "qa"))]
-pub(crate) fn parse(ctx: &Context, project: &DbtProject, json: bool) -> Result<vdp_dbt::Completed> {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum LogFormat {
+    /// dbt's default text log.
+    Text,
+    /// `--log-format json`: one JSON event per line, for reading dbt's findings (undefined sources).
+    #[cfg(feature = "sources")]
+    Json,
+}
+
+/// `dbt parse` in the project, captured, with its log in `format`.
+#[cfg(any(feature = "sources", feature = "qa"))]
+pub(crate) fn parse(
+    ctx: &Context,
+    project: &DbtProject,
+    format: LogFormat,
+) -> Result<vdp_dbt::Completed> {
     let engine = ctx.service::<Arc<dyn DbtEngine>>()?;
     let selection = ctx.service::<DbtSelection>()?;
-    let base: &[&str] = if json {
-        &["parse", "--log-format", "json"]
-    } else {
-        &["parse"]
+    let base: &[&str] = match format {
+        #[cfg(feature = "sources")]
+        LogFormat::Json => &["parse", "--log-format", "json"],
+        LogFormat::Text => &["parse"],
     };
     let args = selection.args(&project.root, base);
     Ok(engine.invoke(&Invocation {
         args,
         cwd: Some(project.root.clone()),
-        capture: true,
+        output: Output::Captured,
     })?)
 }
 
@@ -78,7 +93,7 @@ pub fn run_dbt_validation(
         .invoke(&Invocation {
             args,
             cwd: Some(dir.to_owned()),
-            capture: true,
+            output: Output::Captured,
         })
         .map_err(|e| vdp_core::display_chain(&e))?;
     if done.success() {

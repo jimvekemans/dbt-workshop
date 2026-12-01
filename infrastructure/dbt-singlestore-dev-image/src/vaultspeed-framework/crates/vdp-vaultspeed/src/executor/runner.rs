@@ -7,6 +7,7 @@ use crate::history::NoHistory;
 use crate::ledger::{LedgerError, LedgerWriter};
 use chrono::{DateTime, Utc};
 use thiserror::Error;
+use vdp_db::DbError;
 use vdp_vaultspeed_domain::{
     AlterOp, ChangeEvent, ChangeOutcome, ChangeRecorder, Decision, GroupReport, LedgerEntry,
     LedgerOutcome, ObjectKey, PlannedGroup, RunId, SkipReason, SourcePlan, Statement,
@@ -50,11 +51,25 @@ impl fmt::Display for Halt {
     }
 }
 
+/// Details of a failed ledger write during execution, boxed inside [`ExecError::Ledger`].
+#[derive(Debug, Error)]
+#[error(
+    "cannot record {outcome} outcome for {group_id} (`{statement}`) in the ledger, \
+     stopping to avoid unrecorded changes: {source}"
+)]
+pub struct LedgerFailure {
+    pub group_id: String,
+    pub statement: String,
+    pub outcome: String,
+    #[source]
+    pub source: LedgerError,
+}
+
 /// Fatal runner errors. Statement failures are not errors: they are reported.
 #[derive(Debug, Error)]
 pub enum ExecError {
-    #[error("cannot record to the ledger, stopping to avoid unrecorded changes")]
-    Ledger(#[from] LedgerError),
+    #[error(transparent)]
+    Ledger(#[from] Box<LedgerFailure>),
 }
 
 /// Identity of the run, stamped onto ledger entries.
@@ -81,6 +96,7 @@ pub struct PlanRunner {
     ledger: Arc<dyn LedgerWriter>,
     history: Arc<dyn ChangeRecorder>,
     skip_dependents: bool,
+    default_database: Option<String>,
 }
 
 /// What happened to one statement, as far as the object history is concerned.
@@ -137,7 +153,16 @@ impl PlanRunner {
             ledger: parts.ledger,
             history: Arc::new(NoHistory),
             skip_dependents: parts.skip_dependents,
+            default_database: None,
         }
+    }
+
+    /// Sets the default database to switch back to before executing each new file.
+    #[must_use]
+    pub fn with_default_database(mut self, database: impl Into<String>) -> Self {
+        let db = database.into();
+        self.default_database = (!db.is_empty()).then_some(db);
+        self
     }
 
     /// Reports every statement of every group to `history` (the object history). Without it nothing is
@@ -162,9 +187,28 @@ impl PlanRunner {
         ctx: &RunContext,
         policy: FailurePolicy,
     ) -> Result<SourceRun, ExecError> {
-        let mut reports = Vec::new();
+        let mut groups = Vec::new();
+        let halt = self.run_into(plan, ctx, policy, &mut groups)?;
+        Ok(SourceRun { groups, halt })
+    }
+
+    /// Executes the plan like [`PlanRunner::run`], pushing each finished [`GroupReport`] directly
+    /// into `reports`. When an [`ExecError::Ledger`] halts execution mid-group, `reports` already
+    /// holds earlier groups plus a partial report showing the statements that ran before the error.
+    ///
+    /// # Errors
+    ///
+    /// [`ExecError::Ledger`] when an entry cannot be recorded in the ledger.
+    pub fn run_into(
+        &self,
+        plan: &SourcePlan,
+        ctx: &RunContext,
+        policy: FailurePolicy,
+        reports: &mut Vec<GroupReport>,
+    ) -> Result<Option<Halt>, ExecError> {
         let mut halt: Option<Halt> = None;
         let mut failed_objects: HashSet<String> = HashSet::new();
+        let mut active_file: Option<String> = None;
 
         for (phase, planned) in plan.groups() {
             let decision = if halt.is_some() {
@@ -180,19 +224,24 @@ impl PlanRunner {
                 phase: &phase.name,
                 decision: &shown,
             };
-            let statements = match &decision {
-                Decision::Execute(_) => self.execute_group(&site)?,
+            let mut statements = Vec::with_capacity(planned.group.statements.len());
+            let exec_result = match &decision {
+                Decision::Execute(_) => {
+                    self.execute_group(&site, &mut statements, &mut active_file)
+                }
                 Decision::Skip(SkipReason::Satisfied { evidence }) => {
-                    self.record_satisfied(&site, evidence)?
+                    self.record_satisfied(&site, evidence, &mut statements)
                 }
                 Decision::Skip(_) => {
                     self.idle_group(&site, ChangeOutcome::Skipped);
-                    not_run(&planned.group.statements)
+                    statements = not_run(&planned.group.statements);
+                    Ok(())
                 }
                 // Nothing runs and nothing is recorded; the group fails so a person looks.
                 Decision::Refuse { reason } => {
                     self.idle_group(&site, ChangeOutcome::Refused);
-                    refused(&planned.group.statements, reason)
+                    statements = refused(&planned.group.statements, reason);
+                    Ok(())
                 }
             };
             let report = GroupReport {
@@ -220,11 +269,9 @@ impl PlanRunner {
                 }
             }
             reports.push(report);
+            exec_result?;
         }
-        Ok(SourceRun {
-            groups: reports,
-            halt,
-        })
+        Ok(halt)
     }
 
     fn effective_decision(
@@ -245,81 +292,190 @@ impl PlanRunner {
         planned.decision.clone()
     }
 
-    fn execute_group(&self, site: &Site<'_>) -> Result<Vec<StatementReport>, ExecError> {
+    fn ensure_default_database(
+        &self,
+        site: &Site<'_>,
+        reports: &mut Vec<StatementReport>,
+        active_file: &mut Option<String>,
+    ) -> bool {
+        let Some(db) = self.default_database.as_deref() else {
+            return true;
+        };
         let planned = site.planned;
-        let mut reports = Vec::with_capacity(planned.group.statements.len());
+        let has_work =
+            (0..planned.group.statements.len()).any(|i| !planned.skip_statements.contains(&i));
+        if !has_work {
+            return true;
+        }
+        let file = rel_path(planned);
+        if active_file.as_deref() == Some(file.as_str()) {
+            return true;
+        }
+        match self.executor.use_database(db) {
+            Ok(()) => {
+                *active_file = Some(file);
+                true
+            }
+            Err(error) => {
+                self.record_db_switch_failure(site, db, &error, reports);
+                false
+            }
+        }
+    }
+
+    fn record_db_switch_failure(
+        &self,
+        site: &Site<'_>,
+        database: &str,
+        error: &DbError,
+        reports: &mut Vec<StatementReport>,
+    ) {
+        let message = format!(
+            "failed to switch default database `{database}`: {}",
+            error.message
+        );
+        tracing::error!(
+            group = %site.planned.group.id,
+            %database,
+            %error,
+            "database switch failed"
+        );
+        let mut reported_failure = false;
+        for (index, statement) in site.planned.group.statements.iter().enumerate() {
+            if site.planned.skip_statements.contains(&index) {
+                self.emit(site, index, statement, Facts::idle(ChangeOutcome::Skipped));
+                reports.push(report(statement, StatementOutcome::NotRun));
+                continue;
+            }
+            if reported_failure {
+                self.emit(site, index, statement, Facts::idle(ChangeOutcome::NotRun));
+                reports.push(report(statement, StatementOutcome::NotRun));
+            } else {
+                reported_failure = true;
+                let mut facts = Facts::idle(ChangeOutcome::Failed);
+                facts.error_code = error.code;
+                facts.error_message = Some(message.clone());
+                self.emit(site, index, statement, facts);
+                reports.push(report(
+                    statement,
+                    StatementOutcome::Failed {
+                        code: error.code,
+                        message: message.clone(),
+                    },
+                ));
+            }
+        }
+    }
+
+    fn run_statement(
+        &self,
+        planned: &PlannedGroup,
+        statement: &Statement,
+    ) -> (StatementOutcome, Facts) {
+        let run_time = Utc::now();
+        let timer = Instant::now();
+        let result = self.executor.execute(&statement.effective);
+        let duration_ms = u64::try_from(timer.elapsed().as_millis()).unwrap_or(u64::MAX);
+        let mut facts = Facts {
+            outcome: ChangeOutcome::Applied,
+            rows_affected: None,
+            error_code: None,
+            error_message: None,
+            ledger_sequence: None,
+            run_time,
+            duration_ms: Some(duration_ms),
+        };
+        let outcome = match result {
+            Ok(rows) => {
+                facts.rows_affected = rows;
+                StatementOutcome::Applied
+            }
+            Err(error) => {
+                facts.error_code = error.code;
+                facts.error_message = Some(error.message.clone());
+                match self.classifier.classify(statement, &error) {
+                    ErrorVerdict::Satisfied(evidence) => {
+                        facts.outcome = ChangeOutcome::Satisfied;
+                        StatementOutcome::Satisfied { evidence }
+                    }
+                    ErrorVerdict::Failure => {
+                        facts.outcome = ChangeOutcome::Failed;
+                        tracing::error!(group = %planned.group.id, %error, "statement failed");
+                        StatementOutcome::Failed {
+                            code: error.code,
+                            message: error.message,
+                        }
+                    }
+                }
+            }
+        };
+        (outcome, facts)
+    }
+
+    fn execute_group(
+        &self,
+        site: &Site<'_>,
+        reports: &mut Vec<StatementReport>,
+        active_file: &mut Option<String>,
+    ) -> Result<(), ExecError> {
+        if !self.ensure_default_database(site, reports, active_file) {
+            return Ok(());
+        }
+        let planned = site.planned;
         let mut failed = false;
         for (index, statement) in planned.group.statements.iter().enumerate() {
+            if planned.skip_statements.contains(&index) {
+                self.emit(site, index, statement, Facts::idle(ChangeOutcome::Skipped));
+                reports.push(report(statement, StatementOutcome::NotRun));
+                continue;
+            }
             if failed {
                 self.emit(site, index, statement, Facts::idle(ChangeOutcome::NotRun));
                 reports.push(report(statement, StatementOutcome::NotRun));
                 continue;
             }
-            let run_time = Utc::now();
-            let timer = Instant::now();
-            let result = self.executor.execute(&statement.effective);
-            let duration_ms = u64::try_from(timer.elapsed().as_millis()).unwrap_or(u64::MAX);
-            let mut facts = Facts {
-                outcome: ChangeOutcome::Applied,
-                rows_affected: None,
-                error_code: None,
-                error_message: None,
-                ledger_sequence: None,
-                run_time,
-                duration_ms: Some(duration_ms),
-            };
-            let outcome = match result {
-                Ok(rows) => {
-                    facts.rows_affected = rows;
-                    StatementOutcome::Applied
-                }
-                Err(error) => {
-                    facts.error_code = error.code;
-                    facts.error_message = Some(error.message.clone());
-                    match self.classifier.classify(statement, &error) {
-                        ErrorVerdict::Satisfied(evidence) => {
-                            facts.outcome = ChangeOutcome::Satisfied;
-                            StatementOutcome::Satisfied { evidence }
-                        }
-                        ErrorVerdict::Failure => {
-                            failed = true;
-                            facts.outcome = ChangeOutcome::Failed;
-                            tracing::error!(group = %planned.group.id, %error, "statement failed");
-                            StatementOutcome::Failed {
-                                code: error.code,
-                                message: error.message,
-                            }
-                        }
-                    }
-                }
-            };
+            let (outcome, mut facts) = self.run_statement(planned, statement);
+            if matches!(outcome, StatementOutcome::Failed { .. }) {
+                failed = true;
+            }
             let recorded = self.record(site, statement, &outcome);
             facts.ledger_sequence = recorded.as_ref().ok().copied().flatten();
             self.emit(site, index, statement, facts);
-            recorded?;
             reports.push(report(statement, outcome));
+            if let Err(err) = recorded {
+                fill_not_run(planned, index + 1, reports);
+                return Err(err);
+            }
         }
-        Ok(reports)
+        Ok(())
     }
 
     fn record_satisfied(
         &self,
         site: &Site<'_>,
         evidence: &vdp_vaultspeed_domain::Evidence,
-    ) -> Result<Vec<StatementReport>, ExecError> {
+        reports: &mut Vec<StatementReport>,
+    ) -> Result<(), ExecError> {
         let outcome = StatementOutcome::Satisfied {
             evidence: evidence.clone(),
         };
-        let mut reports = Vec::new();
         for (index, statement) in site.planned.group.statements.iter().enumerate() {
+            if site.planned.skip_statements.contains(&index) {
+                self.emit(site, index, statement, Facts::idle(ChangeOutcome::Skipped));
+                reports.push(report(statement, StatementOutcome::NotRun));
+                continue;
+            }
             let mut facts = Facts::idle(ChangeOutcome::Satisfied);
             let recorded = self.record(site, statement, &outcome);
             facts.ledger_sequence = recorded.as_ref().ok().copied().flatten();
             self.emit(site, index, statement, facts);
-            recorded?;
             reports.push(report(statement, outcome.clone()));
+            if let Err(err) = recorded {
+                fill_not_run(site.planned, index + 1, reports);
+                return Err(err);
+            }
         }
-        Ok(reports)
+        Ok(())
     }
 
     /// Reports the statements of a group that did not run (skipped, refused) to the history.
@@ -337,33 +493,46 @@ impl PlanRunner {
         statement: &Statement,
         outcome: &StatementOutcome,
     ) -> Result<Option<u64>, ExecError> {
-        let (outcome, detail) = match outcome {
-            StatementOutcome::Applied => (LedgerOutcome::Applied, None),
-            StatementOutcome::Satisfied { evidence } => {
-                (LedgerOutcome::Satisfied, Some(evidence.to_string()))
-            }
+        let (outcome, detail, outcome_name) = match outcome {
+            StatementOutcome::Applied => (LedgerOutcome::Applied, None, "applied"),
+            StatementOutcome::Satisfied { evidence } => (
+                LedgerOutcome::Satisfied,
+                Some(evidence.to_string()),
+                "satisfied",
+            ),
             StatementOutcome::Failed { code, message } => (
                 LedgerOutcome::Failed,
                 Some(code.map_or_else(|| message.clone(), |c| format!("({c}) {message}"))),
+                "failed",
             ),
             StatementOutcome::NotRun => return Ok(None),
         };
-        let recorded = self.ledger.record(LedgerEntry {
-            sequence: 0,
-            run_id: site.ctx.run_id.clone(),
-            recorded_at: Utc::now(),
-            source: site.plan.source.label().to_owned(),
-            job: site.planned.group.info.job.to_string(),
-            rel_path: rel_path(site.planned),
-            object_key: statement.object_key().map(|k| k.to_string()),
-            statement_kind: statement.kind.label(),
-            raw_fp: Some(statement.raw_fp),
-            effective_fp: statement.effective_fp,
-            outcome,
-            detail,
-            git_sha: site.ctx.git_sha.clone(),
-            renamed_to: renamed_to(statement),
-        })?;
+        let recorded = self
+            .ledger
+            .record(LedgerEntry {
+                sequence: 0,
+                run_id: site.ctx.run_id.clone(),
+                recorded_at: Utc::now(),
+                source: site.plan.source.label().to_owned(),
+                job: site.planned.group.info.job.to_string(),
+                rel_path: rel_path(site.planned),
+                object_key: statement.object_key().map(|k| k.to_string()),
+                statement_kind: statement.kind.label(),
+                raw_fp: Some(statement.raw_fp),
+                effective_fp: statement.effective_fp,
+                outcome,
+                detail,
+                git_sha: site.ctx.git_sha.clone(),
+                renamed_to: renamed_to(statement),
+            })
+            .map_err(|source| {
+                ExecError::Ledger(Box::new(LedgerFailure {
+                    group_id: site.planned.group.id.to_string(),
+                    statement: summarize_sql(&statement.effective, 120),
+                    outcome: outcome_name.to_owned(),
+                    source,
+                }))
+            })?;
         Ok(Some(recorded.sequence))
     }
 
@@ -413,8 +582,34 @@ fn renamed_to(statement: &Statement) -> Option<String> {
     match &statement.kind {
         StatementKind::Alter {
             op: AlterOp::Rename { to },
+            ..
         } => Some(ObjectKey::definition(to.clone()).to_string()),
         _ => None,
+    }
+}
+
+fn summarize_sql(sql: &str, max_chars: usize) -> String {
+    let mut collapsed = String::new();
+    for word in sql.split_whitespace() {
+        if !collapsed.is_empty() {
+            collapsed.push(' ');
+        }
+        collapsed.push_str(word);
+        if collapsed.chars().count() > max_chars {
+            break;
+        }
+    }
+    if collapsed.chars().count() <= max_chars {
+        return collapsed;
+    }
+    let mut out: String = collapsed.chars().take(max_chars).collect();
+    out.push_str("...");
+    out
+}
+
+fn fill_not_run(planned: &PlannedGroup, from_index: usize, reports: &mut Vec<StatementReport>) {
+    for statement in planned.group.statements.iter().skip(from_index) {
+        reports.push(report(statement, StatementOutcome::NotRun));
     }
 }
 
@@ -470,7 +665,8 @@ fn not_run(statements: &[Statement]) -> Vec<StatementReport> {
 
 #[cfg(test)]
 mod tests {
-    use vdp_db::DbError;
+    use std::sync::Mutex;
+
     use vdp_vaultspeed_domain::{
         ArtifactKind, GroupId, JobInfo, JobName, Layer, OrderKey, PlanPhase, RelPath, SourceKind,
         StatementGroup,
@@ -548,16 +744,19 @@ mod tests {
             PlannedGroup {
                 group: running,
                 decision: Decision::Execute(vdp_vaultspeed_domain::ExecuteReason::New),
+                skip_statements: Vec::new(),
             },
             PlannedGroup {
                 group: group("CREATE TABLE s.u (a INT)", 1),
                 decision: Decision::Skip(SkipReason::AlreadyApplied { sequence: 9 }),
+                skip_statements: Vec::new(),
             },
             PlannedGroup {
                 group: group("CREATE TABLE s.v (a INT)", 2),
                 decision: Decision::Refuse {
                     reason: "no".into(),
                 },
+                skip_statements: Vec::new(),
             },
         ];
         let plan = SourcePlan {
@@ -649,6 +848,7 @@ mod tests {
                 groups: vec![PlannedGroup {
                     group: group("INSERT INTO s.t SELECT 1", 0),
                     decision: Decision::Execute(vdp_vaultspeed_domain::ExecuteReason::New),
+                    skip_statements: Vec::new(),
                 }],
             }],
         };
@@ -659,5 +859,276 @@ mod tests {
         };
         let run = runner.run(&plan, &ctx, FailurePolicy::HaltRun).unwrap();
         assert!(!run.groups[0].failed());
+    }
+
+    fn group_in(path: &str, sql: &str, ordinal: usize) -> StatementGroup {
+        let statements = ArtifactPipeline::new(
+            Arc::new(vdp_vaultspeed_sql::RoutineAwareSplitter),
+            vec![],
+            Arc::new(NoRewrite),
+        )
+        .statements(sql)
+        .unwrap();
+        let rel = RelPath::new(path);
+        StatementGroup {
+            id: GroupId::new("PML", &rel, ordinal),
+            info: JobInfo {
+                artifact: ArtifactKind::Ddl,
+                job: JobName::from_file_stem(path),
+                rel_path: rel,
+                layer: Layer::NotApplicable,
+                order: OrderKey::new(vec![1]),
+            },
+            ordinal,
+            statements,
+        }
+    }
+
+    #[test]
+    fn switches_default_database_once_per_file_and_stops_file_when_use_fails() {
+        #[derive(Debug)]
+        struct LogExec {
+            fail_use: bool,
+            log: Mutex<Vec<String>>,
+        }
+        impl StatementExecutor for LogExec {
+            fn execute(&self, sql: &str) -> Result<Option<i64>, DbError> {
+                self.log.lock().unwrap().push(format!("EXEC:{sql}"));
+                Ok(None)
+            }
+            fn use_database(&self, database: &str) -> Result<(), DbError> {
+                self.log.lock().unwrap().push(format!("USE:{database}"));
+                if self.fail_use {
+                    Err(DbError {
+                        code: Some(1049),
+                        message: "Unknown database".into(),
+                    })
+                } else {
+                    Ok(())
+                }
+            }
+        }
+
+        let exec = Arc::new(LogExec {
+            fail_use: false,
+            log: Mutex::new(Vec::new()),
+        });
+        let runner = PlanRunner::new(PlanRunnerParts {
+            executor: exec.clone(),
+            classifier: Arc::new(NoClassification),
+            ledger: Arc::new(MemoryLedger::new()),
+            skip_dependents: false,
+        })
+        .with_default_database("edw");
+
+        let plan = SourcePlan {
+            source: SourceKind::Pml,
+            phases: vec![PlanPhase {
+                name: "p".into(),
+                groups: vec![
+                    PlannedGroup {
+                        group: group_in("a.sql", "INSERT INTO s.t SELECT 1;", 0),
+                        decision: Decision::Execute(vdp_vaultspeed_domain::ExecuteReason::New),
+                        skip_statements: Vec::new(),
+                    },
+                    PlannedGroup {
+                        group: group_in("a.sql", "INSERT INTO s.t SELECT 2;", 1),
+                        decision: Decision::Execute(vdp_vaultspeed_domain::ExecuteReason::New),
+                        skip_statements: Vec::new(),
+                    },
+                    PlannedGroup {
+                        group: group_in("skip.sql", "INSERT INTO s.t SELECT 3;", 0),
+                        decision: Decision::Skip(SkipReason::AlreadyApplied { sequence: 1 }),
+                        skip_statements: Vec::new(),
+                    },
+                    PlannedGroup {
+                        group: group_in("b.sql", "INSERT INTO s.t SELECT 4;", 0),
+                        decision: Decision::Execute(vdp_vaultspeed_domain::ExecuteReason::New),
+                        skip_statements: Vec::new(),
+                    },
+                ],
+            }],
+        };
+        let ctx = RunContext {
+            run_id: RunId::from_string("r-db"),
+            environment: "LDV".into(),
+            git_sha: None,
+        };
+        let run = runner.run(&plan, &ctx, FailurePolicy::HaltRun).unwrap();
+        assert!(run.halt.is_none());
+        assert_eq!(
+            *exec.log.lock().unwrap(),
+            vec![
+                "USE:edw",
+                "EXEC:INSERT INTO s.t SELECT 1",
+                "EXEC:INSERT INTO s.t SELECT 2",
+                "USE:edw",
+                "EXEC:INSERT INTO s.t SELECT 4",
+            ]
+        );
+
+        let failing_exec = Arc::new(LogExec {
+            fail_use: true,
+            log: Mutex::new(Vec::new()),
+        });
+        let fail_ledger = Arc::new(MemoryLedger::new());
+        let fail_runner = PlanRunner::new(PlanRunnerParts {
+            executor: failing_exec.clone(),
+            classifier: Arc::new(NoClassification),
+            ledger: fail_ledger.clone(),
+            skip_dependents: false,
+        })
+        .with_default_database("missing_db");
+        let run = fail_runner
+            .run(&plan, &ctx, FailurePolicy::HaltRun)
+            .unwrap();
+        assert!(run.halt.is_some());
+        assert!(run.groups[0].failed());
+        assert_eq!(*failing_exec.log.lock().unwrap(), vec!["USE:missing_db"]);
+        assert!(fail_ledger.entries().unwrap().is_empty());
+    }
+
+    #[test]
+    fn skips_listed_statement_indices_when_executing_and_recording_satisfied() {
+        #[derive(Debug, Default)]
+        struct Exec(Mutex<Vec<String>>);
+        impl StatementExecutor for Exec {
+            fn execute(&self, sql: &str) -> Result<Option<i64>, DbError> {
+                self.0.lock().unwrap().push(sql.to_owned());
+                Ok(None)
+            }
+        }
+        let exec = Arc::new(Exec::default());
+        let ledger = Arc::new(MemoryLedger::new());
+        let history = Arc::new(MemoryHistory::new());
+        let runner = PlanRunner::new(PlanRunnerParts {
+            executor: exec.clone(),
+            classifier: Arc::new(NoClassification),
+            ledger: ledger.clone(),
+            skip_dependents: false,
+        })
+        .with_history(history.clone());
+
+        let plan = SourcePlan {
+            source: SourceKind::Pml,
+            phases: vec![PlanPhase {
+                name: "ddl".into(),
+                groups: vec![
+                    PlannedGroup {
+                        group: group_in(
+                            "a.sql",
+                            "DROP TABLE IF EXISTS s.t;\nCREATE TABLE s.t (a INT);",
+                            0,
+                        ),
+                        decision: Decision::Execute(vdp_vaultspeed_domain::ExecuteReason::New),
+                        skip_statements: vec![0],
+                    },
+                    PlannedGroup {
+                        group: group_in(
+                            "b.sql",
+                            "DROP TABLE IF EXISTS s.u;\nCREATE TABLE s.u (a INT);",
+                            0,
+                        ),
+                        decision: Decision::Skip(SkipReason::Satisfied {
+                            evidence: vdp_vaultspeed_domain::Evidence::TablePresent {
+                                table: "s.u".into(),
+                            },
+                        }),
+                        skip_statements: vec![0],
+                    },
+                ],
+            }],
+        };
+        let ctx = RunContext {
+            run_id: RunId::from_string("r-skip"),
+            environment: "LDV".into(),
+            git_sha: None,
+        };
+        let run = runner.run(&plan, &ctx, FailurePolicy::Continue).unwrap();
+        assert_eq!(*exec.0.lock().unwrap(), vec!["CREATE TABLE s.t (a INT)"]);
+        assert_eq!(
+            run.groups[0].statements[0].outcome,
+            StatementOutcome::NotRun
+        );
+        assert_eq!(
+            run.groups[0].statements[1].outcome,
+            StatementOutcome::Applied
+        );
+        assert_eq!(
+            run.groups[1].statements[0].outcome,
+            StatementOutcome::NotRun
+        );
+        assert!(matches!(
+            run.groups[1].statements[1].outcome,
+            StatementOutcome::Satisfied { .. }
+        ));
+        let entries = ledger.entries().unwrap();
+        assert_eq!(entries.len(), 2);
+        let outcomes: Vec<_> = history.events().iter().map(|e| e.outcome).collect();
+        assert_eq!(
+            outcomes,
+            vec![
+                ChangeOutcome::Skipped,
+                ChangeOutcome::Applied,
+                ChangeOutcome::Skipped,
+                ChangeOutcome::Satisfied,
+            ]
+        );
+    }
+
+    #[test]
+    fn ledger_failure_preserves_partial_group_report_and_names_failing_statement() {
+        #[derive(Debug)]
+        struct FailAfterOne(Mutex<usize>);
+        impl LedgerWriter for FailAfterOne {
+            fn record(&self, mut entry: LedgerEntry) -> Result<LedgerEntry, LedgerError> {
+                let mut count = self.0.lock().unwrap();
+                *count += 1;
+                if *count >= 2 {
+                    return Err(LedgerError::MalformedRow("disk full".into()));
+                }
+                entry.sequence = *count as u64;
+                Ok(entry)
+            }
+        }
+        let runner = PlanRunner::new(PlanRunnerParts {
+            executor: Arc::new(Fake),
+            classifier: Arc::new(NoClassification),
+            ledger: Arc::new(FailAfterOne(Mutex::new(0))),
+            skip_dependents: false,
+        });
+        let plan = SourcePlan {
+            source: SourceKind::Pml,
+            phases: vec![PlanPhase {
+                name: "p".into(),
+                groups: vec![PlannedGroup {
+                    group: group_in(
+                        "t.sql",
+                        "INSERT INTO s.t SELECT 1;\nINSERT INTO s.t SELECT 2;\nINSERT INTO s.t SELECT 3;",
+                        0,
+                    ),
+                    decision: Decision::Execute(vdp_vaultspeed_domain::ExecuteReason::New),
+                    skip_statements: Vec::new(),
+                }],
+            }],
+        };
+        let ctx = RunContext {
+            run_id: RunId::from_string("r-err"),
+            environment: "LDV".into(),
+            git_sha: None,
+        };
+        let mut reports = Vec::new();
+        let err = runner
+            .run_into(&plan, &ctx, FailurePolicy::HaltRun, &mut reports)
+            .unwrap_err();
+        assert_eq!(reports.len(), 1);
+        assert_eq!(reports[0].statements.len(), 3);
+        assert_eq!(reports[0].statements[0].outcome, StatementOutcome::Applied);
+        assert_eq!(reports[0].statements[1].outcome, StatementOutcome::Applied);
+        assert_eq!(reports[0].statements[2].outcome, StatementOutcome::NotRun);
+        let msg = err.to_string();
+        assert!(msg.contains("PML:t.sql#0"), "{msg}");
+        assert!(msg.contains("applied"), "{msg}");
+        assert!(msg.contains("INSERT INTO s.t SELECT 2"), "{msg}");
     }
 }

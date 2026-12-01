@@ -16,11 +16,13 @@ pub struct DbtProject {
     pub model_paths: Vec<PathBuf>,
     pub seed_paths: Vec<PathBuf>,
     pub macro_paths: Vec<PathBuf>,
+    /// Where dbt writes its artifacts: `$DBT_TARGET_PATH` (relative to the project), else `target-path` of
+    /// `dbt_project.yml` (dbt v2 accepts only `target` there), else `target`.
     pub target_path: PathBuf,
 }
 
 impl DbtProject {
-    /// Reads the `dbt_project.yml` of the project at `root`.
+    /// Reads the `dbt_project.yml` of the project at `root`; `$DBT_TARGET_PATH` moves the target path, as in dbt.
     ///
     /// # Errors
     ///
@@ -31,10 +33,24 @@ impl DbtProject {
             path: path.clone(),
             detail: e.to_string(),
         })?;
-        Self::parse(root, &text).map_err(|detail| DbtError::Project { path, detail })
+        let target_path_variable = std::env::var_os("DBT_TARGET_PATH")
+            .filter(|v| !v.is_empty())
+            .map(PathBuf::from);
+        Self::parse_with(root, &text, target_path_variable.as_deref())
+            .map_err(|detail| DbtError::Project { path, detail })
     }
 
+    #[cfg(test)]
     fn parse(root: &Path, text: &str) -> Result<Self, String> {
+        Self::parse_with(root, text, None)
+    }
+
+    /// `target_path_variable` is `$DBT_TARGET_PATH`; dbt's `--target-path` flag is not known here.
+    fn parse_with(
+        root: &Path,
+        text: &str,
+        target_path_variable: Option<&Path>,
+    ) -> Result<Self, String> {
         let doc: Value = dbt_yaml::from_str(text).map_err(|e| e.to_string())?;
         let string = |key: &str| doc.get(key).and_then(Value::as_str).map(str::to_owned);
         let name = string("name").ok_or("no `name`")?;
@@ -55,7 +71,10 @@ impl DbtProject {
             model_paths: paths("model-paths", "models"),
             seed_paths: paths("seed-paths", "seeds"),
             macro_paths: paths("macro-paths", "macros"),
-            target_path: root.join(string("target-path").unwrap_or_else(|| "target".into())),
+            target_path: match target_path_variable {
+                Some(variable) => root.join(variable),
+                None => root.join(string("target-path").unwrap_or_else(|| "target".into())),
+            },
             name,
             profile,
         })
@@ -84,6 +103,26 @@ mod tests {
             [PathBuf::from("/p/models"), PathBuf::from("/p/extra")]
         );
         assert_eq!(project.seed_paths, [PathBuf::from("/p/seeds")]);
+        assert_eq!(
+            project.manifest_path(),
+            PathBuf::from("/p/target/manifest.json")
+        );
+    }
+
+    /// dbt writes its artifacts under `$DBT_TARGET_PATH` (relative to the project) when it is set.
+    #[test]
+    fn dbt_target_path_moves_the_manifest() {
+        let text = "name: x\n";
+        let project =
+            DbtProject::parse_with(Path::new("/p"), text, Some(Path::new("out"))).unwrap();
+        assert_eq!(
+            project.manifest_path(),
+            PathBuf::from("/p/out/manifest.json")
+        );
+        let project =
+            DbtProject::parse_with(Path::new("/p"), text, Some(Path::new("/abs"))).unwrap();
+        assert_eq!(project.manifest_path(), PathBuf::from("/abs/manifest.json"));
+        let project = DbtProject::parse_with(Path::new("/p"), text, None).unwrap();
         assert_eq!(
             project.manifest_path(),
             PathBuf::from("/p/target/manifest.json")

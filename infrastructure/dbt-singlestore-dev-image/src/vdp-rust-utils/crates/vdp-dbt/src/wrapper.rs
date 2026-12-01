@@ -14,14 +14,16 @@ use vdp_secrets::{ExposeSecret, SecretProvider, SecretString};
 use crate::argv::{self, Scan};
 use crate::flags::{Grammar, cache};
 use crate::guard::{self, Verdict};
-use crate::{DbtEngine, DbtError, DbtSettings, Invocation, SubprocessDbt, missing_sources};
+use crate::{
+    DbtEngine, DbtError, DbtSettings, GrammarSource, Invocation, Output, SubprocessDbt,
+    missing_sources,
+};
 
 /// The grammar to read argv with, per `[dbt].grammar`.
 pub fn grammar_for(binary: &Path, settings: &DbtSettings) -> Grammar {
-    if settings.grammar == "embedded" {
-        Grammar::embedded()
-    } else {
-        cache::for_binary(binary)
+    match settings.grammar {
+        GrammarSource::Embedded => Grammar::embedded(),
+        GrammarSource::Engine => cache::for_binary(binary),
     }
 }
 
@@ -35,19 +37,14 @@ pub fn is_offline(scan: &Scan, settings: &DbtSettings) -> bool {
 }
 
 /// The variables dbt gets on top of the inherited environment: `[dbt].env` defaults (unless already set),
-/// `VDP_ENV`, `VDP_SSL_CA` (the environment's CA, for `ssl_ca:` in profiles.yml) and every secret the dotenv
-/// file and Vault provide.
+/// `VDP_ENV`, `VDP_SSL_CA` (the environment's SingleStore CA, `ca_certificate`, for `ssl_ca:` in profiles.yml) and
+/// every secret the dotenv file and Vault provide.
 pub fn child_env(
     ctx: &Context,
     settings: &DbtSettings,
     secrets: Option<&dyn SecretProvider>,
 ) -> Vec<(String, SecretString)> {
-    let mut env: Vec<(String, SecretString)> = settings
-        .env
-        .iter()
-        .filter(|(key, _)| std::env::var_os(key).is_none())
-        .map(|(k, v)| (k.clone(), SecretString::from(v.clone())))
-        .collect();
+    let mut env = env_defaults(settings, &|key| std::env::var_os(key).is_some());
     env.push((
         "VDP_ENV".into(),
         SecretString::from(ctx.environment().to_string()),
@@ -62,6 +59,19 @@ pub fn child_env(
         env.extend(vdp_secrets::child_env(secrets));
     }
     env
+}
+
+/// The `[dbt].env` defaults that are not set already (`is_set` answers for the inherited environment).
+fn env_defaults(
+    settings: &DbtSettings,
+    is_set: &dyn Fn(&str) -> bool,
+) -> Vec<(String, SecretString)> {
+    settings
+        .env
+        .iter()
+        .filter(|(key, _)| !is_set(key))
+        .map(|(k, v)| (k.clone(), SecretString::from(v.clone())))
+        .collect()
 }
 
 /// Everything the wrapper decided before running dbt.
@@ -119,26 +129,24 @@ pub fn prepare(ctx: PrepareContext<'_>) -> Prepared {
 ///
 /// # Errors
 ///
-/// [`DbtError::Grammar`] when the `[dbt]` config section is invalid; [`DbtError::Spawn`] when dbt cannot be started;
-/// [`DbtError::Signals`] when the interactive run cannot install its signal handlers.
+/// [`DbtError::Settings`] when the `[dbt]` config section is invalid; [`DbtError::Secrets`] when the command needs
+/// secrets (it is not offline, see [`is_offline`]) and they cannot be resolved (for example Vault is required and
+/// unreachable, or the dotenv file cannot be read); [`DbtError::Spawn`] when dbt cannot be started;
+/// [`DbtError::Signals`] when the run cannot install its signal handlers.
 /// A refused command and dbt's own failures are not errors: they come back as the [`Outcome`] (an exit code).
 pub fn run(ctx: &Context, request: RunRequest<'_>) -> Result<Outcome, DbtError> {
     let RunRequest { binary, args, scan } = request;
-    let settings: DbtSettings = ctx
-        .config()
-        .section(DbtSettings::SECTION)
-        .map_err(|e| DbtError::Grammar(vdp_core::display_chain(&e)))?;
+    let settings = settings_of(ctx)?;
     let offline = is_offline(scan, &settings);
+    // dbt never runs with whatever the shell holds instead of the secrets: a service user would be refused as
+    // unknown, and `[secrets].vault_required` would mean nothing.
     let secrets = if offline {
         None
     } else {
-        match ctx.service::<std::sync::Arc<dyn SecretProvider>>() {
-            Ok(secrets) => Some(secrets),
-            Err(error) => {
-                tracing::warn!(error = %vdp_core::display_chain(&error), "running dbt without the VDP secrets");
-                None
-            }
-        }
+        Some(
+            ctx.service::<std::sync::Arc<dyn SecretProvider>>()
+                .map_err(|source| DbtError::Secrets { source })?,
+        )
     };
     let secrets_ref = secrets.as_deref();
 
@@ -176,7 +184,7 @@ pub fn run(ctx: &Context, request: RunRequest<'_>) -> Result<Outcome, DbtError> 
     let done = engine.invoke(&Invocation {
         args: prepared.args,
         cwd: None,
-        capture: false,
+        output: Output::Terminal,
     })?;
 
     if !done.success()
@@ -190,12 +198,31 @@ pub fn run(ctx: &Context, request: RunRequest<'_>) -> Result<Outcome, DbtError> 
 
 /// `dbt.log` of this invocation: `--log-path`, else `$DBT_LOG_PATH`, else `<project>/logs`.
 fn log_file(ctx: &Context, args: &[OsString], scan: &Scan) -> Option<PathBuf> {
+    log_file_in(ctx, args, scan, std::env::var_os("DBT_LOG_PATH"))
+}
+
+fn log_file_in(
+    ctx: &Context,
+    args: &[OsString],
+    scan: &Scan,
+    log_path_variable: Option<OsString>,
+) -> Option<PathBuf> {
     let dir = scan
         .value(args, "log-path")
         .map(|p| ctx.cwd().join(p))
-        .or_else(|| std::env::var_os("DBT_LOG_PATH").map(|p| ctx.cwd().join(p)))
+        .or_else(|| log_path_variable.map(|p| ctx.cwd().join(p)))
         .or_else(|| ctx.project_opt().map(|p| p.root.join("logs")))?;
     Some(dir.join("dbt.log"))
+}
+
+/// The `[dbt]` section.
+fn settings_of(ctx: &Context) -> Result<DbtSettings, DbtError> {
+    ctx.config()
+        .section(DbtSettings::SECTION)
+        .map_err(|e| DbtError::Settings {
+            section: DbtSettings::SECTION,
+            detail: vdp_core::display_chain(&e),
+        })
 }
 
 fn hint_missing_sources(log: &Path, start: u64) {
@@ -225,16 +252,13 @@ fn hint_missing_sources(log: &Path, start: u64) {
 ///
 /// # Errors
 ///
-/// [`DbtError::Grammar`] when the `[dbt]` config section is invalid.
+/// [`DbtError::Settings`] when the `[dbt]` config section is invalid.
 pub fn module_engine(
     ctx: &Context,
     binary: PathBuf,
     secrets: Option<&dyn SecretProvider>,
 ) -> Result<SubprocessDbt, DbtError> {
-    let settings: DbtSettings = ctx
-        .config()
-        .section(DbtSettings::SECTION)
-        .map_err(|e| DbtError::Grammar(vdp_core::display_chain(&e)))?;
+    let settings = settings_of(ctx)?;
     Ok(SubprocessDbt::new(
         binary,
         child_env(ctx, &settings, secrets),
@@ -263,5 +287,42 @@ mod tests {
         let env = child_env(&ctx, &DbtSettings::default(), None);
         assert_eq!(value(&env, "VDP_ENV"), Some("LDV"));
         assert_eq!(value(&env, "DBT_DEPLOY_TARGET"), None);
+    }
+
+    fn context_without_secrets() -> Context {
+        Context::builder(Config::default())
+            .provide_named("secret provider", |_: &Context| {
+                Err::<std::sync::Arc<dyn SecretProvider>, _>(vdp_core::ServiceError::new(
+                    "secrets",
+                    "Vault is required ([secrets].vault_required) and cannot be reached",
+                ))
+            })
+            .build()
+    }
+
+    fn run_true(ctx: &Context, words: &[&str]) -> Result<Outcome, DbtError> {
+        let args: Vec<OsString> = words.iter().map(OsString::from).collect();
+        let scan = argv::scan(&args, &Grammar::embedded());
+        run(
+            ctx,
+            RunRequest {
+                binary: Path::new("true"),
+                args: &args,
+                scan: &scan,
+            },
+        )
+    }
+
+    /// `[secrets].vault_required = true` makes the secrets service fail: dbt must not run with whatever the shell
+    /// holds instead.
+    #[test]
+    fn dbt_does_not_run_when_the_secrets_cannot_be_resolved() {
+        let ctx = context_without_secrets();
+        let error = run_true(&ctx, &["parse"]).unwrap_err();
+        assert!(matches!(error, DbtError::Secrets { .. }), "{error:?}");
+        let chain = vdp_core::display_chain(&error);
+        assert!(chain.contains("vault_required"), "{chain}");
+        // Offline commands need no secrets and still run.
+        assert!(matches!(run_true(&ctx, &["help"]), Ok(Outcome::Exit(0))));
     }
 }

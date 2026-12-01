@@ -8,6 +8,7 @@ use crate::SqlError;
 
 /// One rule as written in `QUERY_MODIFICATIONS.json`.
 #[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct RuleSpec {
     #[serde(default)]
     pub(crate) reason: String,
@@ -45,14 +46,27 @@ impl RewriteRule {
                 source: Box::new(source),
             })
         };
+        let pattern = compile(&spec.regex_pattern)?;
+        if let Some(groups) = &spec.exclusion_groups {
+            let max_group = pattern.captures_len().saturating_sub(1);
+            if let Some(&bad) = groups.iter().find(|&&g| g > max_group) {
+                return Err(SqlError::InvalidRuleGroup {
+                    rule: id,
+                    detail: format!(
+                        "exclusion group {bad} out of range (pattern defines {max_group} group(s))"
+                    ),
+                });
+            }
+        }
+        let replacement = python::replacement_checked(&spec.replacement, &pattern, &id)?;
         Ok(Self {
-            pattern: compile(&spec.regex_pattern)?,
+            pattern,
             exclusions: spec
                 .exclusions
                 .iter()
                 .map(|e| compile(e))
                 .collect::<Result<_, _>>()?,
-            replacement: python::replacement(&spec.replacement),
+            replacement,
             reason: spec.reason.clone(),
             exclusion_groups: spec.exclusion_groups.clone(),
             id,

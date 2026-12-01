@@ -29,9 +29,10 @@ impl DagTransformer for EnsureImport {
     }
 
     fn edits(&self, doc: &DagDocument, _: &DagContext) -> Result<Vec<TextEdit>, DagError> {
+        let mut cursor = doc.root().walk();
         let imports: Vec<_> = doc
-            .descendants()
-            .into_iter()
+            .root()
+            .children(&mut cursor)
             .filter(|n| n.kind() == "import_from_statement" || n.kind() == "import_statement")
             .collect();
         let module_of = |node: tree_sitter::Node<'_>| {
@@ -60,5 +61,36 @@ impl DagTransformer for EnsureImport {
             Some(node) => TextEdit::insert(node.end_byte(), format!("\n{line}")),
             None => TextEdit::insert(0, format!("{line}\n")),
         }])
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use vdp_vaultspeed_domain::Environment;
+
+    use super::*;
+
+    fn ctx() -> DagContext {
+        DagContext {
+            environment: Environment::LDV,
+            dataset_env: "rel1ldv".into(),
+            database: "edw".into(),
+            singlestore_host: "localhost".into(),
+            singlestore_port: 3306,
+        }
+    }
+
+    #[test]
+    fn ignores_indented_imports_inside_functions() {
+        let src = "def helper():\n    from airflow.datasets import Dataset\n\nx = 1\n";
+        let doc = DagDocument::parse("dag.py", src).unwrap();
+        let tr = EnsureImport::new("airflow.datasets", "Dataset", "airflow");
+        let edits = tr.edits(&doc, &ctx()).unwrap();
+        let updated = doc.with_edits(edits, tr.id()).unwrap();
+        assert!(
+            updated
+                .text()
+                .starts_with("from airflow.datasets import Dataset\n")
+        );
     }
 }

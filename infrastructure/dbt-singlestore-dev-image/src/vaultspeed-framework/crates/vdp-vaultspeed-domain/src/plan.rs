@@ -7,6 +7,10 @@ use crate::{Decision, SourceKind, StatementGroup};
 pub struct PlannedGroup {
     pub group: StatementGroup,
     pub decision: Decision,
+    /// Statement indices within `group` already applied (or voided by nothing) when the group
+    /// partially re-runs after an earlier mid-group failure.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub skip_statements: Vec<usize>,
 }
 
 /// An ordered batch of groups that must complete before the next phase starts.

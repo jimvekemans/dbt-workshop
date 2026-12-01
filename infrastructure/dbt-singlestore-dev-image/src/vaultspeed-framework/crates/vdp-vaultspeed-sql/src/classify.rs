@@ -79,10 +79,11 @@ pub fn classify_in(sql: &str, database: Option<&str>) -> Classification {
         return classification;
     };
     let qualify = |object: &mut ObjectRef| {
-        let lives_in_database = !matches!(
-            object.object_type,
-            ObjectType::Database | ObjectType::Index | ObjectType::Other
-        );
+        let lives_in_database = match object.object_type {
+            ObjectType::Database | ObjectType::Other => false,
+            ObjectType::Index => object.name.contains('.'),
+            _ => true,
+        };
         if lives_in_database && object.schema.is_none() {
             *object = ObjectRef::new(object.object_type, Some(database), &object.name);
         }
@@ -92,6 +93,7 @@ pub fn classify_in(sql: &str, database: Option<&str>) -> Classification {
     }
     if let StatementKind::Alter {
         op: AlterOp::Rename { to },
+        ..
     } = &mut classification.kind
     {
         qualify(to);
@@ -143,13 +145,18 @@ fn classify_create(cursor: &mut Cursor<'_>) -> Classification {
         return Classification::other();
     };
     let if_not_exists = cursor.eat_words(&["IF", "NOT", "EXISTS"]);
+    let target = if object == ObjectType::Index {
+        cursor.index_target()
+    } else {
+        cursor.object(object)
+    };
     Classification {
         kind: StatementKind::Create {
             object,
             or_replace,
             if_not_exists,
         },
-        target: cursor.object(object),
+        target,
     }
 }
 
@@ -159,9 +166,14 @@ fn classify_drop(cursor: &mut Cursor<'_>) -> Classification {
         return Classification::other();
     };
     let if_exists = cursor.eat_words(&["IF", "EXISTS"]);
+    let target = if object == ObjectType::Index {
+        cursor.index_target()
+    } else {
+        cursor.object(object)
+    };
     Classification {
         kind: StatementKind::Drop { object, if_exists },
-        target: cursor.object(object),
+        target,
     }
 }
 
@@ -178,7 +190,7 @@ fn classify_alter(cursor: &mut Cursor<'_>) -> Classification {
         AlterOp::Other
     };
     Classification {
-        kind: StatementKind::Alter { op },
+        kind: StatementKind::Alter { object, op },
         target: Some(target),
     }
 }
@@ -361,6 +373,39 @@ impl<'a> Cursor<'a> {
             .map(|(schema, name)| ObjectRef::new(object_type, schema.as_deref(), &name))
     }
 
+    /// Parses `<index_name> [... ON [schema.]table]` so identical index names on different tables
+    /// receive distinct keys (`table.index`).
+    fn index_target(&mut self) -> Option<ObjectRef> {
+        let (idx_schema, idx_name) = self.qualified_name()?;
+        while let Some(token) = self.peek().copied() {
+            if token.kind == TokenKind::Semicolon
+                || (token.kind == TokenKind::Punct && token.text == "(")
+            {
+                break;
+            }
+            if token.is_word("ON") {
+                self.pos += 1;
+                if let Some((tbl_schema, tbl_name)) = self.qualified_name() {
+                    let schema = tbl_schema.or(idx_schema);
+                    let table = ObjectRef::new(ObjectType::Table, None, &tbl_name).name;
+                    let index = ObjectRef::new(ObjectType::Index, None, &idx_name).name;
+                    return Some(ObjectRef::new(
+                        ObjectType::Index,
+                        schema.as_deref(),
+                        &format!("{table}.{index}"),
+                    ));
+                }
+                break;
+            }
+            self.pos += 1;
+        }
+        Some(ObjectRef::new(
+            ObjectType::Index,
+            idx_schema.as_deref(),
+            &idx_name,
+        ))
+    }
+
     fn has_top_level_comma(&self) -> bool {
         let mut depth = 0_i32;
         for token in &self.tokens[self.pos..] {
@@ -497,6 +542,7 @@ mod tests {
         assert_eq!(
             c.kind,
             StatementKind::Alter {
+                object: ObjectType::Table,
                 op: AlterOp::AddColumn {
                     column: "gemigreerd_naar_axon".into(),
                     data_type: "decimal(2)".into()
@@ -506,7 +552,7 @@ mod tests {
         let c = classify("ALTER TABLE t ADD c VARCHAR(10) NOT NULL DEFAULT 'x'");
         assert!(matches!(
             c.kind,
-            StatementKind::Alter { op: AlterOp::AddColumn { ref data_type, .. } } if data_type == "varchar(10)"
+            StatementKind::Alter { op: AlterOp::AddColumn { ref data_type, .. }, .. } if data_type == "varchar(10)"
         ));
     }
 
@@ -515,6 +561,7 @@ mod tests {
         let c = classify("ALTER TABLE `edw_dv_rdv`.`sat_a`\n\tRENAME TO `sat_a_v382`");
         let StatementKind::Alter {
             op: AlterOp::Rename { to },
+            ..
         } = c.kind
         else {
             panic!("expected rename, got {:?}", c.kind);
@@ -528,6 +575,7 @@ mod tests {
         assert_eq!(target(&c), "edw.x");
         let StatementKind::Alter {
             op: AlterOp::Rename { to },
+            ..
         } = c.kind
         else {
             panic!("expected rename");
@@ -555,22 +603,28 @@ mod tests {
         assert_eq!(
             classify("ALTER TABLE t COMMENT 'DV_NAME: edw, x'").kind,
             StatementKind::Alter {
+                object: ObjectType::Table,
                 op: AlterOp::Comment
             }
         );
         assert_eq!(
             classify("ALTER TABLE t ADD COLUMN a INT, ADD COLUMN b INT").kind,
             StatementKind::Alter {
+                object: ObjectType::Table,
                 op: AlterOp::Multiple
             }
         );
         assert_eq!(
             classify("ALTER TABLE t ADD INDEX i (a)").kind,
-            StatementKind::Alter { op: AlterOp::Other }
+            StatementKind::Alter {
+                object: ObjectType::Table,
+                op: AlterOp::Other
+            }
         );
         assert_eq!(
             classify("ALTER TABLE t MODIFY COLUMN `a` VARCHAR(90) NULL").kind,
             StatementKind::Alter {
+                object: ObjectType::Table,
                 op: AlterOp::ModifyColumn {
                     column: "a".into(),
                     data_type: "varchar(90)".into()
@@ -580,9 +634,32 @@ mod tests {
         assert_eq!(
             classify("ALTER TABLE t DROP COLUMN `a`").kind,
             StatementKind::Alter {
+                object: ObjectType::Table,
                 op: AlterOp::DropColumn { column: "a".into() }
             }
         );
+        assert_eq!(
+            classify("ALTER VIEW s.v AS SELECT 1").kind.label(),
+            "ALTER VIEW"
+        );
+    }
+
+    #[test]
+    fn indexes_are_scoped_to_their_table() {
+        let c1 = classify("CREATE INDEX ix_a ON s.t1 (a)");
+        let c2 = classify("CREATE INDEX ix_a ON s.t2 (a)");
+        assert_eq!(target(&c1), "s.t1.ix_a");
+        assert_eq!(target(&c2), "s.t2.ix_a");
+        assert_ne!(c1.target, c2.target);
+
+        let drop1 = classify("DROP INDEX ix_a ON s.t1");
+        assert_eq!(drop1.target, c1.target);
+
+        let qualified = classify_in(
+            "CREATE UNIQUE INDEX ix_b USING BTREE ON `T3` (`a`)",
+            Some("EDW"),
+        );
+        assert_eq!(target(&qualified), "edw.t3.ix_b");
     }
 
     #[test]

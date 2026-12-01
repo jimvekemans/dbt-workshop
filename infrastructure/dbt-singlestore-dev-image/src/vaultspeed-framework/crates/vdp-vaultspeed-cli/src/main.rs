@@ -1,23 +1,21 @@
 use std::process::ExitCode;
 
-use clap::{CommandFactory as _, Parser as _};
+use clap::CommandFactory as _;
 use vdp_cli::args::Command as Core;
 use vdp_cli::{bootstrap, runtime};
 use vdp_core::Outcome;
-use vdp_release_ui_cli::args::Command as UiCommand;
 use vdp_vaultspeed_cli::args::{Cli, Command};
 use vdp_vaultspeed_cli::commands::vaultspeed;
-use vdp_vaultspeed_cli::hub;
 
 fn main() -> ExitCode {
-    let cli = Cli::parse();
+    let cli = Cli::try_parse_faithful(std::env::args_os()).unwrap_or_else(|error| error.exit());
     let global = cli.global.clone();
-    let is_wrapper = cli.is_wrapper();
+    let log_profile = cli.log_profile();
     runtime::run(
         runtime::RunContext {
             program: "vdp-vaultspeed",
             global: &global,
-            is_wrapper,
+            log_profile,
         },
         || run(cli),
     )
@@ -32,12 +30,26 @@ fn run(cli: Cli) -> anyhow::Result<Outcome> {
     match command {
         Command::Vaultspeed(args) => {
             // `$TARGET_BRANCH` (the framework's CI) names the environment when `--env` does not.
-            global.environment = vaultspeed::environment_override(&global)?;
-            let ctx = bootstrap::context(&global, &std::env::current_dir()?)?;
+            let env_override = vaultspeed::environment_override(&global)?;
+            global.environment = env_override.environment;
+            let ctx = bootstrap::context(&global, &std::env::current_dir()?).map_err(|error| {
+                if let Some(raw) = &env_override.from_target_branch
+                    && error.chain().any(|cause| {
+                        matches!(
+                            cause.downcast_ref::<vdp_core::CoreError>(),
+                            Some(vdp_core::CoreError::UnknownEnvironment { .. })
+                        )
+                    })
+                {
+                    error.context(format!("$TARGET_BRANCH (`{raw}`)"))
+                } else {
+                    error
+                }
+            })?;
             vaultspeed::run(&ctx, &global, &args)
         }
         // `vdp`'s hand-offs to other binaries (`vdp vaultspeed ...`) are not commands here.
-        Command::Core(UiCommand::Core(Core::External(external))) => Cli::command()
+        Command::Core(Core::External(external)) => Cli::command()
             .error(
                 clap::error::ErrorKind::InvalidSubcommand,
                 format!(
@@ -48,9 +60,7 @@ fn run(cli: Cli) -> anyhow::Result<Outcome> {
                 ),
             )
             .exit(),
-        // `release serve` gets the VaultSpeed extension; every other command is `vdp`'s.
-        Command::Core(command) => {
-            vdp_release_ui_cli::run_command(&global, command, &hub::extensions)
-        }
+        // Every other command is `vdp`'s own.
+        Command::Core(command) => vdp_cli::commands::run_command(&global, command),
     }
 }

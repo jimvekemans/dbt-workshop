@@ -95,6 +95,7 @@ fn lifespan_follows_renames() {
     );
     f.ok(
         StatementKind::Alter {
+            object: ObjectType::Table,
             op: AlterOp::AddColumn {
                 column: "b".into(),
                 data_type: "INT".into(),
@@ -105,6 +106,7 @@ fn lifespan_follows_renames() {
     );
     f.ok(
         StatementKind::Alter {
+            object: ObjectType::Table,
             op: AlterOp::Rename { to: table("x_old") },
         },
         &x,
@@ -211,6 +213,7 @@ fn untracked_origin_when_first_seen_is_not_a_create() {
     let mut f = Feed::new();
     f.ok(
         StatementKind::Alter {
+            object: ObjectType::Table,
             op: AlterOp::Comment,
         },
         &table("old"),
@@ -353,4 +356,62 @@ fn a_satisfied_drop_of_nothing_invents_no_object() {
         ),
         1
     );
+}
+
+#[test]
+fn open_read_only_reads_existing_history() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("readonly.duckdb");
+    {
+        let mut f = Feed {
+            history: DuckDbHistory::open(&path).unwrap(),
+            tick: 0,
+        };
+        f.ok(
+            create(ObjectType::Table),
+            &table("ro"),
+            "CREATE TABLE edw.ro (a INT)",
+        );
+    }
+    let ro = DuckDbHistory::open_read_only(&path).unwrap();
+    assert_eq!(ro.objects(ENV, None).unwrap().len(), 1);
+    assert_eq!(ro.lifespan(ENV, "edw.ro").unwrap().len(), 1);
+}
+
+#[test]
+fn lifespan_prefers_live_object_currently_under_identifier() {
+    let mut f = Feed::new();
+    f.ok(
+        create(ObjectType::Table),
+        &table("other"),
+        "CREATE TABLE edw.other (a INT)",
+    );
+    f.ok(
+        create(ObjectType::Table),
+        &table("x"),
+        "CREATE TABLE edw.x (a INT)",
+    );
+    f.ok(
+        StatementKind::Alter {
+            object: ObjectType::Table,
+            op: AlterOp::Rename {
+                to: table("x_archived"),
+            },
+        },
+        &table("x"),
+        "ALTER TABLE edw.x RENAME TO edw.x_archived",
+    );
+    f.ok(
+        StatementKind::Alter {
+            object: ObjectType::Table,
+            op: AlterOp::Rename { to: table("x") },
+        },
+        &table("other"),
+        "ALTER TABLE edw.other RENAME TO edw.x",
+    );
+
+    assert_eq!(f.history.lifespans(ENV, "edw.x").unwrap().len(), 2);
+    let life = f.history.lifespan(ENV, "edw.x").unwrap();
+    assert_eq!(life[0].object_id, Some(1));
+    assert!(life[0].raw_sql.contains("CREATE TABLE edw.other"));
 }

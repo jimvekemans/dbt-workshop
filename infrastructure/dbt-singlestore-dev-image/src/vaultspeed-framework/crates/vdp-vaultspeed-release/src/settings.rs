@@ -30,6 +30,9 @@ pub struct VsReleaseSettings {
     pub logs_dir: String,
     /// Paths a commit on `main` may never touch: main stays the neutral skeleton.
     pub skeleton_excluded: Vec<String>,
+    /// Spring cleaning: a zip branch is outdated when its zip is this many generations (zip numbers) or more behind
+    /// the newest one.
+    pub outdated_after: u64,
 }
 
 impl Default for VsReleaseSettings {
@@ -58,6 +61,7 @@ impl Default for VsReleaseSettings {
             ]
             .map(String::from)
             .to_vec(),
+            outdated_after: 200,
         }
     }
 }
@@ -76,6 +80,79 @@ pub struct VsRules {
 /// `2026_DROP25` or `2026_DROP25.1` (the `.n` numbers VaultSpeed releases within one DROP).
 fn drop_pattern() -> Regex {
     Regex::new(r"^(\d{4}_E?DROP\d{1,2})(\.\d{1,3})?$").expect("valid pattern")
+}
+
+/// Whether `branch` is a safe git branch name free of whitespace, control chars, traversal (`..`),
+/// and git revision syntax (`^`, `~`, `:`, `?`, `*`, `[`, `\`, `@{`).
+pub fn is_valid_branch_name(branch: &str) -> bool {
+    if branch.is_empty()
+        || branch.trim() != branch
+        || branch.starts_with(['-', '.', '/'])
+        || branch.ends_with(['.', '/'])
+        || branch.contains("..")
+        || branch.contains("//")
+        || branch.contains("@{")
+        || branch.chars().any(|c| {
+            c.is_whitespace()
+                || c.is_control()
+                || matches!(c, '^' | '~' | ':' | '?' | '*' | '[' | '\\')
+        })
+    {
+        return false;
+    }
+    branch.split('/').all(|seg| {
+        !seg.is_empty()
+            && !seg.starts_with('.')
+            && !std::path::Path::new(seg)
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("lock"))
+    })
+}
+
+/// Validates and normalizes a repository-relative POSIX path, rejecting leading `/`, `\`,
+/// empty segments (`//`), control chars, or `..` parent traversal.
+///
+/// # Errors
+///
+/// [`VsError::Invalid`] when the path is empty, absolute, malformed, or uses `..`.
+pub fn normalize_repo_path(path: &str) -> Result<String, VsError> {
+    let trimmed = path.trim();
+    if trimmed.is_empty() {
+        return Err(VsError::Invalid("repository path must not be empty".into()));
+    }
+    if trimmed.starts_with('/') {
+        return Err(VsError::Invalid(format!(
+            "repository path `{trimmed}` must be relative"
+        )));
+    }
+    if trimmed.contains('\\') || trimmed.chars().any(char::is_control) {
+        return Err(VsError::Invalid(format!(
+            "repository path `{trimmed}` contains invalid characters"
+        )));
+    }
+    let mut parts = Vec::new();
+    for segment in trimmed.split('/') {
+        match segment {
+            "" => {
+                return Err(VsError::Invalid(format!(
+                    "repository path `{trimmed}` contains an empty path segment"
+                )));
+            }
+            "." => {}
+            ".." => {
+                return Err(VsError::Invalid(format!(
+                    "repository path `{trimmed}` must not contain `..`"
+                )));
+            }
+            s => parts.push(s),
+        }
+    }
+    if parts.is_empty() {
+        return Err(VsError::Invalid(format!(
+            "repository path `{trimmed}` must not be empty"
+        )));
+    }
+    Ok(parts.join("/"))
 }
 
 impl VsRules {
@@ -106,15 +183,17 @@ impl VsRules {
             .map(|i| self.settings.environments[i].as_str())
     }
 
-    /// Whether `branch` is a zip branch (it starts with the zip prefix and has something after it).
+    /// Whether `branch` is a zip branch (valid branch name starting with the zip prefix).
     pub fn is_zip_branch(&self, branch: &str) -> bool {
-        branch.starts_with(&self.settings.zip_prefix)
+        is_valid_branch_name(branch)
+            && branch.starts_with(&self.settings.zip_prefix)
             && branch.len() > self.settings.zip_prefix.len()
     }
 
-    /// Whether `branch` is a release branch (it starts with the release prefix and has something after it).
+    /// Whether `branch` is a release branch (valid branch name starting with the release prefix).
     pub fn is_release_branch(&self, branch: &str) -> bool {
-        branch.starts_with(&self.settings.release_prefix)
+        is_valid_branch_name(branch)
+            && branch.starts_with(&self.settings.release_prefix)
             && branch.len() > self.settings.release_prefix.len()
     }
 
@@ -141,7 +220,8 @@ impl VsRules {
     }
 
     /// What the tools may write: release branches, the environments and main (for the skeleton). Zip branches
-    /// are VaultSpeed's and are never written.
+    /// are VaultSpeed's and are never written. What they may delete on origin (spring cleaning): zip branches and
+    /// release branches, never main or an environment.
     pub fn guard(&self) -> WriteGuard {
         let mut writable = vec![self.settings.release_prefix.clone()];
         writable.extend(self.settings.environments.iter().cloned());
@@ -149,7 +229,23 @@ impl VsRules {
         WriteGuard {
             protected: Vec::new(),
             writable,
+            deletable: vec![
+                self.settings.zip_prefix.clone(),
+                self.settings.release_prefix.clone(),
+            ],
         }
+    }
+
+    /// `Err` when spring cleaning may not delete `branch`: only zip branches and release branches go.
+    ///
+    /// # Errors
+    ///
+    /// [`VsError::Refused`] when `branch` is `main`, an environment or anything else that is not a zip or release
+    /// branch.
+    pub fn check_deletable(&self, branch: &str) -> Result<(), VsError> {
+        self.guard()
+            .check_delete(branch)
+            .map_err(|e| VsError::Refused(e.to_string()))
     }
 
     /// The message GitLab gives a merge request, which the framework's CI deploy rule reacts to.
@@ -163,24 +259,28 @@ impl VsRules {
         first.starts_with("Merge branch") || first.starts_with("Auto-merge")
     }
 
-    /// `Err` when a commit on `main` would touch a path that belongs to the environments.
+    /// `Err` when a commit on `main` would touch a path that belongs to the environments or fails
+    /// repository path validation.
     ///
     /// # Errors
     ///
-    /// [`VsError::Refused`] when a path starts with one of the excluded skeleton prefixes.
+    /// [`VsError::Invalid`] when a path fails normalization (`..`, leading `/`); [`VsError::Refused`] when
+    /// a normalized path falls under one of the excluded skeleton prefixes.
     pub fn check_skeleton<'a>(
         &self,
         paths: impl IntoIterator<Item = &'a str>,
     ) -> Result<(), VsError> {
-        let excluded: Vec<&str> = paths
-            .into_iter()
-            .filter(|p| {
-                self.settings
-                    .skeleton_excluded
-                    .iter()
-                    .any(|x| p.starts_with(x.as_str()))
-            })
-            .collect();
+        let mut excluded = Vec::new();
+        for raw in paths {
+            let norm = normalize_repo_path(raw)?;
+            let blocked = self.settings.skeleton_excluded.iter().any(|prefix| {
+                let prefix_trimmed = prefix.trim_end_matches('/');
+                norm == prefix_trimmed || norm.starts_with(prefix.as_str())
+            });
+            if blocked {
+                excluded.push(norm);
+            }
+        }
         if excluded.is_empty() {
             Ok(())
         } else {
@@ -232,6 +332,21 @@ mod tests {
     }
 
     #[test]
+    fn only_zip_and_release_branches_are_deleted() {
+        let rules = rules();
+        for ok in ["release/1182_FMC", "feature/2026_DROP25.1"] {
+            assert!(rules.check_deletable(ok).is_ok(), "{ok}");
+        }
+        for refused in ["main", "LDV", "PRD", "dev", "release/", "feature/", "x"] {
+            assert!(
+                matches!(rules.check_deletable(refused), Err(VsError::Refused(_))),
+                "{refused}"
+            );
+        }
+        assert_eq!(rules.settings.outdated_after, 200);
+    }
+
+    #[test]
     fn environments_order_and_skeleton() {
         let rules = rules();
         assert_eq!(rules.lower("CBT"), Some("ABT"));
@@ -254,5 +369,25 @@ mod tests {
                 .check_skeleton(["vaultspeed/deployed/archive/1_FMC.zip"])
                 .is_err()
         );
+        assert!(
+            rules
+                .check_skeleton(["./vaultspeed/deployed/archive/1_FMC.zip"])
+                .is_err()
+        );
+        assert!(
+            rules
+                .check_skeleton(["vaultspeed/staging/../deployed/archive/1_FMC.zip"])
+                .is_err()
+        );
+        assert!(normalize_repo_path("/abs/path").is_err());
+        assert_eq!(
+            normalize_repo_path("./config/vaultspeed.json").unwrap(),
+            "config/vaultspeed.json"
+        );
+        assert!(!rules.is_release_branch("feature/X^2"));
+        assert!(!rules.is_zip_branch("release/a..b"));
+        assert!(!rules.is_zip_branch("release/.dot"));
+        assert!(!is_valid_branch_name("-dash"));
+        assert!(rules.is_release_branch("feature/2026_DROP25.1"));
     }
 }

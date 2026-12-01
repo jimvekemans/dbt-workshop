@@ -38,6 +38,7 @@ impl DagTransformer for MappingTaskOutlets {
     }
 
     fn edits(&self, doc: &DagDocument, ctx: &DagContext) -> Result<Vec<TextEdit>, DagError> {
+        warn_mismatched_operators(doc, &self.task_variable, &self.operator);
         let prefixes = self
             .prefixes
             .iter()
@@ -98,6 +99,7 @@ impl DagTransformer for LoadSuccessOutlet {
     }
 
     fn edits(&self, doc: &DagDocument, ctx: &DagContext) -> Result<Vec<TextEdit>, DagError> {
+        warn_mismatched_operators(doc, &self.task_variable, &self.operator);
         let targets: Vec<_> = doc
             .call_assignments(&self.task_variable, &self.operator)
             .into_iter()
@@ -120,5 +122,36 @@ impl DagTransformer for LoadSuccessOutlet {
                 TextEdit::insert(open, format!("{indent}outlets=Dataset(\"{uri}\"),"))
             })
             .collect())
+    }
+}
+
+fn warn_mismatched_operators(doc: &DagDocument, variable: &str, expected_operator: &str) {
+    for node in doc.descendants() {
+        if node.kind() != "assignment" {
+            continue;
+        }
+        let Some(left) = node.child_by_field_name("left") else {
+            continue;
+        };
+        let Some(right) = node.child_by_field_name("right") else {
+            continue;
+        };
+        if left.kind() != "identifier" || doc.node_text(left) != variable || right.kind() != "call"
+        {
+            continue;
+        }
+        let Some(callee) = right.child_by_field_name("function") else {
+            continue;
+        };
+        let found = doc.node_text(callee);
+        if found != expected_operator {
+            tracing::warn!(
+                dag = doc.name(),
+                variable,
+                expected = expected_operator,
+                found,
+                "task uses unexpected operator; skipping outlet injection"
+            );
+        }
     }
 }

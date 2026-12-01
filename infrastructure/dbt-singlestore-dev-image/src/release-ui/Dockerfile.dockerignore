@@ -1,0 +1,15 @@
+**/.git
+**/target
+**/node_modules
+release-ui/frontend/build
+release-ui/frontend/.svelte-kit
+release-ui/.run
+release-ui/.cargo
+release-ui/dbt-vdp
+release-ui/secrets
+sqlfmt
+dbt-bouncer
+**/.claude
+**/.agents
+**/.env
+*.swp

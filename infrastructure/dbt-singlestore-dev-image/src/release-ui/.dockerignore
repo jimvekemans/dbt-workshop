@@ -1,1 +1,13 @@
-target/
+# Keep the build context small: only what the Dockerfile copies is needed (Cargo files, crates/, frontend/,
+# vaultspeed-framework/). Anything below that is built in the image.
+**/.git
+**/target
+**/node_modules
+frontend/build
+frontend/.svelte-kit
+/.run
+/.cargo
+/dbt-vdp
+/secrets
+**/.env
+*.swp

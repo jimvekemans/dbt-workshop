@@ -3,36 +3,41 @@
 //!
 //! The release UI's composition root: it parses `vdp`'s global options and commands, adds `release serve` below
 //! `release`, and wires the release hub ([`vdp_release_hub`]) to the services of [`vdp_cli::bootstrap::context`]
-//! (Jira, the secret chain, the dbt engine, SMTP through [`vdp_notify`]). The library holds what the `vdp-release-ui`
-//! binary runs; another binary that serves the hub with more repositories (`vdp-vaultspeed`) builds on it.
+//! (Jira, the secret chain, the dbt engine, SMTP through [`vdp_notify`]) and to the VaultSpeed extension
+//! (`vdp-vaultspeed-hub`, over the framework crates of the `vaultspeed-framework` submodule). The library holds what
+//! the `vdp-release-ui` binary runs.
 //!
 //! # Responsibilities
 //!
 //! - [`args`]: [`args::Cli`] and [`args::Command`] (`release serve`, or any command of `vdp`), and the options of
 //!   `release serve` ([`args::ServeArgs`]).
-//! - [`hub`]: [`hub::serve`] starts the hub with the extensions an [`hub::ExtensionFactory`] builds;
-//!   [`hub::no_extensions`] is the factory of `vdp-release-ui` itself.
-//! - [`run_command`]: runs a [`args::Command`] for a binary that supplies its own extension factory.
+//! - [`hub`]: [`hub::serve`] starts the hub with the extensions an [`hub::ExtensionFactory`] builds.
+//! - [`vaultspeed`]: [`vaultspeed::extensions`], the factory of `vdp-release-ui`: the VaultSpeed releases, unless
+//!   `[release_hub.vaultspeed].enabled` is off.
+//! - [`run_command`]: runs a [`args::Command`] with an extension factory.
 //!
 //! Every command other than `release serve` is `vdp`'s own and runs through [`vdp_cli::commands::run_command`].
 //!
 //! # Example
 //!
 //! ```
-//! use clap::Parser;
 //! use vdp_release_ui_cli::args::{Cli, Command};
 //!
-//! let cli = Cli::try_parse_from(["vdp-release-ui", "release", "serve", "--port", "8765"])?;
+//! let cli = Cli::try_parse_faithful(["vdp-release-ui", "release", "serve", "--port", "8765"])?;
 //! assert!(matches!(cli.command, Command::ReleaseServe(ref serve) if serve.port == Some(8765)));
 //! // Every command of `vdp` is accepted too, the release flows included.
-//! let cli = Cli::try_parse_from(["vdp-release-ui", "release", "analyse", "--json"])?;
+//! let cli = Cli::try_parse_faithful(["vdp-release-ui", "release", "analyse", "--fixversion", "2026_DROP05"])?;
 //! assert!(matches!(cli.command, Command::Core(_)));
+//! // Everything after `dbt` is dbt's, exactly as typed.
+//! let cli = Cli::try_parse_faithful(["vdp-release-ui", "dbt", "--target", "prd", "build"])?;
+//! assert!(cli.is_wrapper());
 //! # Ok::<(), clap::Error>(())
 //! ```
 
 pub mod args;
 mod help;
 pub mod hub;
+pub mod vaultspeed;
 
 use anyhow::Result;
 use vdp_cli::args::GlobalArgs;

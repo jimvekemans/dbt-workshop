@@ -18,7 +18,7 @@ S        ?=
 help: ## list the targets
 	@grep -E '^[a-z_-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/^([a-z_-]+):.*## (.*)/  make \1\t\2/'
 	@echo "Extra arguments: make <target> S=<args>, e.g. make logs S=airflow-dev"
-	@echo "Rust workspaces: make rust-<target> W=<vdp-rust-utils|release-ui|vaultspeed-framework|all>, default all"
+	@echo "Rust workspaces: make rust-<target> W=<vdp-rust-utils|vaultspeed-framework|release-ui|all>, default all"
 
 up: ## build and start the stack (S=services to limit)
 	$(COMPOSE) up -d --build $(S)
@@ -61,13 +61,13 @@ test: ## Airflow util tests (host pytest) and a compose config check
 	$(COMPOSE) --profile manager config -q
 
 # --- Rust workspaces ---------------------------------------------------------------------------------------------------
-# The three Cargo workspaces under infrastructure/dbt-singlestore-dev-image/src/ (vdp-rust-utils, release-ui,
-# vaultspeed-framework) are checked in a toolchain container (infrastructure/rust-check), so the host needs no Rust.
+# The three Cargo workspaces under infrastructure/dbt-singlestore-dev-image/src/ (vdp-rust-utils, vaultspeed-framework,
+# release-ui) are checked in a toolchain container (infrastructure/rust-check), so the host needs no Rust.
 # The container works in /src/<workspace> with the whole src/ folder mounted, because the workspaces depend on each other
 # by path. It runs as the host user (no root-owned files); build output and the cargo registry live in named volumes,
 # never in the repository. W picks the workspace (default: all), CARGO_BUILD_JOBS limits the compile parallelism.
 RUST_SRC     := $(INFRA)/dbt-singlestore-dev-image/src
-RUST_ALL     := vdp-rust-utils release-ui vaultspeed-framework
+RUST_ALL     := vdp-rust-utils vaultspeed-framework release-ui
 # the toolchain version is kept in one place: the ARG of the dev image Dockerfile
 RUST_VERSION := $(shell sed -n 's/^ARG RUST_VERSION=//p' $(INFRA)/dbt-singlestore-dev-image/Dockerfile)
 RUST_IMAGE   := workshop-rust-check:$(RUST_VERSION)

@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 use vdp_git::{Commit, RemoteBranch, Vcs};
@@ -126,39 +127,78 @@ pub struct Status {
     pub zips: Vec<ZipRow>,
 }
 
-/// Jira answers per ticket, kept until [`TicketCache::clear`].
+const OUTAGE_COOLDOWN: Duration = Duration::from_mins(1);
+
+#[derive(Debug, Default)]
+struct TicketCacheState {
+    tickets: HashMap<String, TicketSummary>,
+    outage: Option<(Instant, String)>,
+}
+
+/// Jira answers per ticket, kept until [`TicketCache::clear`]. Fatal Jira failures
+/// (`Auth` / `Transport`) trip a 60-second cooldown so one outage fails fast across all tickets.
 #[derive(Debug, Default)]
 pub struct TicketCache {
-    tickets: Mutex<HashMap<String, TicketSummary>>,
+    state: Mutex<TicketCacheState>,
 }
 
 impl TicketCache {
-    /// Forgets every cached ticket.
+    /// Forgets every cached ticket and clears any active outage cooldown.
     pub fn clear(&self) {
-        self.lock().clear();
+        let mut state = self.lock();
+        state.tickets.clear();
+        state.outage = None;
     }
 
     /// The summary of ticket `key`. A summary comes from the cache or from `tracker`; a lookup that fails, or no tracker, gives
-    /// a summary whose `error` says why, and that is not cached.
+    /// a summary whose `error` says why, and that is not cached (unless a fatal outage cooldown is active).
     pub fn get(&self, tracker: Option<&dyn IssueTracker>, key: &str) -> TicketSummary {
-        if let Some(found) = self.lock().get(key) {
-            return found.clone();
+        {
+            let mut state = self.lock();
+            if let Some(found) = state.tickets.get(key) {
+                return found.clone();
+            }
+            if let Some((since, reason)) = &state.outage {
+                if since.elapsed() < OUTAGE_COOLDOWN {
+                    return TicketSummary {
+                        key: key.to_owned(),
+                        summary: String::new(),
+                        status: String::new(),
+                        fix_versions: Vec::new(),
+                        error: Some(reason.clone()),
+                    };
+                }
+                state.outage = None;
+            }
         }
-        let summary = match tracker.map(|t| t.ticket(key)) {
-            Some(Ok(ticket)) => TicketSummary {
-                key: key.to_owned(),
-                summary: ticket.summary,
-                status: ticket.status,
-                fix_versions: ticket.fix_versions,
-                error: None,
-            },
-            Some(Err(error)) => TicketSummary {
-                key: key.to_owned(),
-                summary: String::new(),
-                status: String::new(),
-                fix_versions: Vec::new(),
-                error: Some(vdp_vaultspeed_domain::display_chain(&error)),
-            },
+        let fetched = tracker.map(|t| t.ticket(key));
+        let mut state = self.lock();
+        match fetched {
+            Some(Ok(ticket)) => {
+                state.outage = None;
+                let summary = TicketSummary {
+                    key: key.to_owned(),
+                    summary: ticket.summary,
+                    status: ticket.status,
+                    fix_versions: ticket.fix_versions,
+                    error: None,
+                };
+                state.tickets.insert(key.to_owned(), summary.clone());
+                summary
+            }
+            Some(Err(error)) => {
+                let reason = vdp_vaultspeed_domain::display_chain(&error);
+                if error.is_fatal() {
+                    state.outage = Some((Instant::now(), reason.clone()));
+                }
+                TicketSummary {
+                    key: key.to_owned(),
+                    summary: String::new(),
+                    status: String::new(),
+                    fix_versions: Vec::new(),
+                    error: Some(reason),
+                }
+            }
             None => TicketSummary {
                 key: key.to_owned(),
                 summary: String::new(),
@@ -166,16 +206,11 @@ impl TicketCache {
                 fix_versions: Vec::new(),
                 error: Some("Jira is not configured".into()),
             },
-        };
-        // Errors are not kept: the next status asks again.
-        if summary.error.is_none() {
-            self.lock().insert(key.to_owned(), summary.clone());
         }
-        summary
     }
 
-    fn lock(&self) -> std::sync::MutexGuard<'_, HashMap<String, TicketSummary>> {
-        self.tickets
+    fn lock(&self) -> std::sync::MutexGuard<'_, TicketCacheState> {
+        self.state
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
@@ -330,18 +365,21 @@ impl Inventory<'_> {
     }
 
     /// Release branches (`feature/<DROP>`): their zips and PML, and where they were merged.
-    fn releases(&mut self) -> Result<Vec<ReleaseState>, VsError> {
+    fn releases(
+        &mut self,
+        environments: &[EnvironmentState],
+    ) -> Result<Vec<ReleaseState>, VsError> {
         let s = &self.rules.settings;
         let mut releases = Vec::new();
         for branch in self.vcs.remote_branches(&s.release_prefix)? {
             let rev = origin(&branch.name);
             let zips = zips_in(self.vcs, &rev, &s.staging_dir)?;
-            let merged_into = s
-                .environments
-                .iter()
-                .filter(|env| self.vcs.is_ancestor(&rev, &origin(env)).unwrap_or(false))
-                .cloned()
-                .collect();
+            let mut merged_into = Vec::new();
+            for env in environments {
+                if self.vcs.is_ancestor(&rev, &origin(&env.name))? {
+                    merged_into.push(env.name.clone());
+                }
+            }
             for zip in &zips {
                 if let Some(row) = self.rows.get_mut(zip) {
                     row.releases.push(branch.name.clone());
@@ -364,35 +402,28 @@ impl Inventory<'_> {
         zips: &ZipCache,
         tickets: &TicketCache,
         tracker: Option<&dyn IssueTracker>,
-    ) {
+    ) -> Result<(), VsError> {
         let prefix = &self.rules.settings.ticket_prefix;
         for (zip, (rev, path)) in &self.source_of {
             let Some(row) = self.rows.get_mut(zip) else {
                 continue;
             };
-            match zips.get(
+            let info = zips.get(
                 self.vcs,
                 ZipLookup {
                     rev,
                     path,
                     ticket_prefix: prefix,
                 },
-            ) {
-                Ok(info) => {
-                    row.vs_release = info.vs_release;
-                    row.tickets = info
-                        .tickets
-                        .iter()
-                        .map(|key| tickets.get(tracker, key))
-                        .collect();
-                }
-                Err(error) => tracing::warn!(
-                    %zip,
-                    error = %vdp_vaultspeed_domain::display_chain(&error),
-                    "cannot read the zip"
-                ),
-            }
+            )?;
+            row.vs_release = info.vs_release;
+            row.tickets = info
+                .tickets
+                .iter()
+                .map(|key| tickets.get(tracker, key))
+                .collect();
         }
+        Ok(())
     }
 }
 
@@ -440,8 +471,8 @@ pub fn status(vcs: &dyn Vcs, inputs: StatusInputs<'_>) -> Result<Status, VsError
     for env in rules.environments() {
         environments.extend(inventory.environment(env)?);
     }
-    let releases = inventory.releases()?;
-    inventory.annotate(zips, tickets, tracker);
+    let releases = inventory.releases(&environments)?;
+    inventory.annotate(zips, tickets, tracker)?;
     let mut rows: Vec<ZipRow> = inventory.rows.into_values().collect();
     rows.sort_by(|a, b| b.number.cmp(&a.number).then_with(|| a.name.cmp(&b.name)));
     Ok(Status {
@@ -464,4 +495,74 @@ pub fn proposed_for(status: &Status, fix_version: &str) -> BTreeSet<String> {
         })
         .map(|z| z.name.clone())
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    use vdp_jira::{JiraError, Ticket, Transition};
+
+    use super::*;
+
+    #[derive(Debug)]
+    struct FailingTracker {
+        fatal: bool,
+        calls: AtomicUsize,
+    }
+
+    impl IssueTracker for FailingTracker {
+        fn ticket(&self, key: &str) -> Result<Ticket, JiraError> {
+            self.calls.fetch_add(1, Ordering::SeqCst);
+            if self.fatal {
+                Err(JiraError::Transport {
+                    url: "https://jira.example.com".into(),
+                    detail: "connection refused".into(),
+                })
+            } else {
+                Err(JiraError::Request {
+                    url: format!("https://jira.example.com/{key}"),
+                    detail: "not found".into(),
+                })
+            }
+        }
+        fn transitions(&self, _: &str) -> Result<Vec<Transition>, JiraError> {
+            Ok(Vec::new())
+        }
+        fn transition(&self, _: &str, _: &str) -> Result<(), JiraError> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn fatal_jira_failure_short_circuits_subsequent_keys_until_cleared() {
+        let cache = TicketCache::default();
+        let fatal = FailingTracker {
+            fatal: true,
+            calls: AtomicUsize::new(0),
+        };
+        let t1 = cache.get(Some(&fatal), "INTEL-1");
+        let t2 = cache.get(Some(&fatal), "INTEL-2");
+        let t3 = cache.get(Some(&fatal), "INTEL-3");
+        assert!(t1.error.as_deref().unwrap().contains("connection refused"));
+        assert_eq!(t1.error, t2.error);
+        assert_eq!(t1.error, t3.error);
+        assert_eq!(fatal.calls.load(Ordering::SeqCst), 1);
+
+        cache.clear();
+        let _ = cache.get(Some(&fatal), "INTEL-4");
+        assert_eq!(fatal.calls.load(Ordering::SeqCst), 2);
+    }
+
+    #[test]
+    fn non_fatal_jira_failure_does_not_trip_outage_cooldown() {
+        let cache = TicketCache::default();
+        let transient = FailingTracker {
+            fatal: false,
+            calls: AtomicUsize::new(0),
+        };
+        let _ = cache.get(Some(&transient), "INTEL-1");
+        let _ = cache.get(Some(&transient), "INTEL-2");
+        assert_eq!(transient.calls.load(Ordering::SeqCst), 2);
+    }
 }

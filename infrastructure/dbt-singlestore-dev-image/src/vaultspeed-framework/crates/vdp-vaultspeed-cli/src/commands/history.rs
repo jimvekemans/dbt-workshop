@@ -9,7 +9,20 @@ use vdp_core::{Context, Outcome};
 use vdp_vaultspeed::VaultspeedSettings;
 use vdp_vaultspeed_history::{DuckDbHistory, ObjectRow, ObjectStatus, StatementRow};
 
+use super::write_stdout;
 use crate::args::{StatusFilter, VaultspeedHistoryArgs, VaultspeedHistoryCommand};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ObjectScope {
+    Latest,
+    All,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum OutputFormat {
+    Table,
+    Json,
+}
 
 /// The history file: `--path`, else `[vaultspeed.history].path` in the framework checkout (`--framework-dir`,
 /// else `[vaultspeed].project_dir`), relative to the current directory.
@@ -50,15 +63,25 @@ pub fn run(
             path.display()
         );
     }
-    let history = DuckDbHistory::open(&path)
+    let history = DuckDbHistory::open_read_only(&path)
         .with_context(|| format!("opening the object history {}", path.display()))?;
     let environment = ctx.environment().to_string();
+    let format = if args.json {
+        OutputFormat::Json
+    } else {
+        OutputFormat::Table
+    };
     match &args.command {
         VaultspeedHistoryCommand::Object { identifier, all } => {
-            object(&history, &environment, identifier, *all, args.json)
+            let scope = if *all {
+                ObjectScope::All
+            } else {
+                ObjectScope::Latest
+            };
+            object(&history, &environment, identifier, scope, format)
         }
         VaultspeedHistoryCommand::Objects { status } => {
-            objects(&history, &environment, *status, args.json)
+            objects(&history, &environment, *status, format)
         }
     }
 }
@@ -67,19 +90,22 @@ fn object(
     history: &DuckDbHistory,
     environment: &str,
     identifier: &str,
-    all: bool,
-    json: bool,
+    scope: ObjectScope,
+    format: OutputFormat,
 ) -> Result<Outcome> {
-    if all {
+    if scope == ObjectScope::All {
         let lifespans = history.lifespans(environment, identifier)?;
-        print_objects(&lifespans, json)?;
+        print_objects(&lifespans, format)?;
         return Ok(found(!lifespans.is_empty(), environment, identifier));
     }
     let statements = history.lifespan(environment, identifier)?;
-    if json {
-        println!("{}", serde_json::to_string_pretty(&statements)?);
-    } else if !statements.is_empty() {
-        print!("{}", statements_table(&statements));
+    let rendered = match format {
+        OutputFormat::Json => format!("{}\n", serde_json::to_string_pretty(&statements)?),
+        OutputFormat::Table if !statements.is_empty() => statements_table(&statements),
+        OutputFormat::Table => String::new(),
+    };
+    if !rendered.is_empty() {
+        let _ = write_stdout(&rendered)?;
     }
     Ok(found(!statements.is_empty(), environment, identifier))
 }
@@ -96,22 +122,23 @@ fn objects(
     history: &DuckDbHistory,
     environment: &str,
     status: Option<StatusFilter>,
-    json: bool,
+    format: OutputFormat,
 ) -> Result<Outcome> {
     let status = status.map(|s| match s {
         StatusFilter::Live => ObjectStatus::Live,
         StatusFilter::Dropped => ObjectStatus::Dropped,
     });
-    print_objects(&history.objects(environment, status)?, json)?;
+    print_objects(&history.objects(environment, status)?, format)?;
     Ok(Outcome::Success)
 }
 
-fn print_objects(objects: &[ObjectRow], json: bool) -> Result<()> {
-    if json {
-        println!("{}", serde_json::to_string_pretty(objects)?);
-    } else if !objects.is_empty() {
-        print!("{}", objects_table(objects));
-    }
+fn print_objects(objects: &[ObjectRow], format: OutputFormat) -> Result<()> {
+    let rendered = match format {
+        OutputFormat::Json => format!("{}\n", serde_json::to_string_pretty(objects)?),
+        OutputFormat::Table if !objects.is_empty() => objects_table(objects),
+        OutputFormat::Table => return Ok(()),
+    };
+    let _ = write_stdout(&rendered)?;
     Ok(())
 }
 

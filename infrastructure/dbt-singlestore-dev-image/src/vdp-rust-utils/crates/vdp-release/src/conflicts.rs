@@ -184,15 +184,55 @@ fn step_tickets(step: &Step) -> Vec<String> {
     }
 }
 
+/// The first path `resolution` decides that is not one of the conflict's files.
+pub(crate) fn outside<'r>(resolution: &'r Resolution, conflict: &Conflict) -> Option<&'r str> {
+    resolution
+        .choices
+        .keys()
+        .find(|path| !conflict.paths.iter().any(|p| &p.path == *path))
+        .map(String::as_str)
+}
+
+/// What [`report`] reads: the run's analysis and selection, and where it says why a list is empty.
+pub(crate) struct ReportInput<'a> {
+    pub vcs: &'a dyn Vcs,
+    pub analysis: &'a Analysis,
+    pub selection: &'a BTreeSet<String>,
+    pub progress: &'a dyn Fn(&str),
+}
+
+/// The tickets whose source merges changed `path`. When git cannot tell, the conflict is still put to the
+/// release manager (the files are what they decide on), and the progress log says why no ticket is named.
+fn touched_by(input: &ReportInput<'_>, by_merge: &BTreeMap<&str, &str>, path: &str) -> Vec<String> {
+    let analysis = input.analysis;
+    match input
+        .vcs
+        .touching(&analysis.merge_base, &analysis.source_head, path)
+    {
+        Ok(hashes) => hashes
+            .iter()
+            .filter_map(|hash| by_merge.get(hash.as_str()).map(|t| (*t).to_owned()))
+            .collect::<BTreeSet<String>>()
+            .into_iter()
+            .collect(),
+        Err(error) => {
+            (input.progress)(&format!(
+                "{path}: cannot tell which tickets changed it ({}); the conflict report names none and suggests nothing for it",
+                vdp_core::display_chain(&error)
+            ));
+            Vec::new()
+        }
+    }
+}
+
 /// What the release manager needs to decide: the files, the tickets that touched them, and selection
 /// changes that avoid the conflict.
-pub(crate) fn report(
-    vcs: &dyn Vcs,
-    analysis: &Analysis,
-    selection: &BTreeSet<String>,
-    step: &Step,
-    conflict: &Conflict,
-) -> ConflictReport {
+pub(crate) fn report(input: &ReportInput<'_>, step: &Step, conflict: &Conflict) -> ConflictReport {
+    let ReportInput {
+        analysis,
+        selection,
+        ..
+    } = *input;
     // Mainline merge commit → ticket.
     let by_merge: BTreeMap<&str, &str> = analysis
         .tickets
@@ -213,14 +253,7 @@ pub(crate) fn report(
     let mut files = Vec::new();
     let mut suggestions: Vec<Suggestion> = Vec::new();
     for path in &conflict.paths {
-        let touched: Vec<String> = vcs
-            .touching(&analysis.merge_base, &analysis.source_head, &path.path)
-            .unwrap_or_default()
-            .iter()
-            .filter_map(|hash| by_merge.get(hash.as_str()).map(|t| (*t).to_owned()))
-            .collect::<BTreeSet<String>>()
-            .into_iter()
-            .collect();
+        let touched = touched_by(input, &by_merge, &path.path);
         for other in touched.iter().filter(|t| !mine.contains(t)) {
             let later = mine
                 .iter()

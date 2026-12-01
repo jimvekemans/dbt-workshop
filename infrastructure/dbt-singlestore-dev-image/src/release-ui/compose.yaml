@@ -1,0 +1,39 @@
+# The release hub in Docker: `make setup` (build + start), `make clean` / `make clean-all` (see the Makefile).
+# The settings below come from the Makefile (BIND, PORT, DOCKER_DIR, ...); the defaults let a plain
+# `docker compose up -d --build` work too, provided .run/docker/hub.toml exists (the Makefile writes it; ssh keys come from its ssh.yaml).
+name: release-ui
+
+services:
+  release-ui:
+    build:
+      context: ..
+      dockerfile: release-ui/Dockerfile
+      args:
+        HUB_UID: ${HUB_UID:-1000}
+        HUB_GID: ${HUB_GID:-1000}
+        BUILD_JOBS: ${CARGO_BUILD_JOBS:-}
+        NODE_IMAGE: ${NODE_IMAGE:-node:24-slim}
+    image: release-ui:local
+    container_name: release-ui
+    restart: unless-stopped
+    environment:
+      VDP_CONFIG: /config/hub.toml
+    # Secrets for the hub, one KEY=value per line (references/config.md). Optional. For a hub of your own:
+    #   GITLAB_PAT=...      the hub signs in to GitLab with it by itself (commits and pushes are yours)
+    #   JIRA_TOKEN=...      your Jira API token; the account is your GitLab e-mail unless JIRA_USER is set
+    #   SMTP_PASSWORD=...   your mail (app) password; the account is your GitLab e-mail unless SMTP_USER is set
+    env_file:
+      - path: ${DOCKER_DIR:-.run/docker}/secrets.env
+        required: false
+    ports:
+      # Plain HTTP and a GitLab token at sign-in: loopback unless you decide otherwise (BIND=0.0.0.0).
+      - "${BIND:-127.0.0.1}:${PORT:-8765}:8765"
+    volumes:
+      - ${DOCKER_DIR:-.run/docker}/hub.toml:/config/hub.toml:ro
+      # The ssh keys and known_hosts of the host user are added by `make setup` (ssh.yaml, next to hub.toml).
+      - data:/data
+
+volumes:
+  # The two clones (dbt-vdp, vaultspeed), the stored analyses, jobs and saved credentials.
+  data:
+    name: release_ui_data

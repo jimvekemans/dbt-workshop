@@ -1,11 +1,11 @@
 //! Branch reset flow moving a writable branch back to an earlier ancestor commit.
 
 use serde::{Deserialize, Serialize};
-use vdp_git::PushMode;
+use vdp_git::{Follow, PushMode};
 
-use super::{FlowContext, check_lease};
-use crate::VsError;
+use super::{FlowContext, check_lease, require_clean};
 use crate::status::CommitRef;
+use crate::{VsError, VsRules};
 
 /// Which branch to reset and the commit it goes back to.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -27,6 +27,10 @@ pub struct ResetOutcome {
     pub target: CommitRef,
     /// The commits the reset drops, oldest first.
     pub losses: Vec<CommitRef>,
+    /// Whether resetting an environment branch to this commit leaves a merge commit at HEAD that
+    /// would re-trigger a CI deploy on push.
+    #[serde(default)]
+    pub triggers_deploy: bool,
     pub pushed: bool,
 }
 
@@ -48,8 +52,10 @@ pub fn reset_branch(
         vcs,
         rules,
         expect,
+        expect_sources: _,
         control,
     } = *ctx;
+    require_clean(vcs)?;
     vcs.fetch_all()?;
     let branch = request.branch.as_str();
     rules.guard().check(branch)?;
@@ -69,15 +75,19 @@ pub fn reset_branch(
         )));
     }
     let losses: Vec<CommitRef> = vcs
-        .log(&target, &origin_head, false)?
+        .log(&target, &origin_head, Follow::AllParents)?
         .iter()
         .map(CommitRef::from)
         .collect();
+    let target_commit = vcs.commit(&target)?;
+    let triggers_deploy =
+        rules.is_environment(branch) && VsRules::triggers_deploy(&target_commit.message);
     let mut outcome = ResetOutcome {
         branch: branch.to_owned(),
         origin_head: origin_head.clone(),
-        target: CommitRef::from(&vcs.commit(&target)?),
+        target: CommitRef::from(&target_commit),
         losses,
+        triggers_deploy,
         pushed: false,
     };
     if control.dry_run {

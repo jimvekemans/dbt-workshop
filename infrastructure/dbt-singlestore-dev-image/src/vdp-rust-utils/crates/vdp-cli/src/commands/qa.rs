@@ -10,7 +10,7 @@ use vdp_dbt::DbtProject;
 use vdp_dbt::artifacts::Manifest;
 use vdp_qa::QaSettings;
 
-use super::common::{parse, print_dbt_errors};
+use super::common::{LogFormat, parse, print_dbt_errors};
 use crate::args::QaCommand;
 
 /// The project's manifest, from `dbt parse` when there is none yet.
@@ -18,7 +18,7 @@ fn manifest(ctx: &Context) -> Result<Manifest> {
     let project = ctx.service::<Arc<DbtProject>>()?;
     let path = project.manifest_path();
     if !path.is_file() {
-        let done = parse(ctx, &project, false)?;
+        let done = parse(ctx, &project, LogFormat::Text)?;
         if !done.success() {
             print_dbt_errors(&done);
             bail!("dbt parse failed");
@@ -67,7 +67,8 @@ pub(super) fn qa(ctx: &Context, command: &QaCommand) -> Result<Outcome> {
             let path = out
                 .clone()
                 .unwrap_or_else(|| PathBuf::from("dbt_view_candidates.csv"));
-            std::fs::write(&path, vdp_qa::candidates_csv(&candidates))?;
+            std::fs::write(&path, vdp_qa::candidates_csv(&candidates))
+                .with_context(|| format!("writing {}", path.display()))?;
             for c in candidates.iter().take(10) {
                 println!(
                     "{:>8.2}s  {:<40} {} downstream",

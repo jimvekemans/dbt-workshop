@@ -1,6 +1,6 @@
 //! Extension host bridge scoping extension rights lookups under a registered segment.
 
-use super::{Actor, Hub};
+use super::{Access, Actor, Hub};
 use crate::auth::GitLab;
 use crate::error::HubError;
 use crate::extension::{ActorRequest, ExtensionHost, Need};
@@ -22,10 +22,10 @@ impl ExtensionHost for Host<'_> {
         let hub = self.hub;
         let Some(hub_gitlab) = &hub.config.gitlab else {
             // No sign-in (local use): the clone's identity, pushing to origin.
-            return hub.actor(session, false);
+            return hub.actor(session, Access::Read);
         };
-        let session = session
-            .and_then(|id| hub.sessions.get(id))
+        let session = hub
+            .session(session)
             .ok_or_else(|| HubError::Unauthorized("sign in with your GitLab token".into()))?;
         let right = session
             .user
@@ -71,8 +71,8 @@ impl ExtensionHost for Host<'_> {
         let Some(hub_gitlab) = &hub.config.gitlab else {
             return Ok(None);
         };
-        let session = session
-            .and_then(|id| hub.sessions.get(id))
+        let session = hub
+            .session(session)
             .ok_or_else(|| HubError::Unauthorized("sign in with your GitLab token".into()))?;
         project.unwrap_or(hub_gitlab).pipeline(session.token(), sha)
     }

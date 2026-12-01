@@ -24,7 +24,7 @@ pub use phasing::{
 };
 pub use policy::{
     AlwaysRunPolicy, DecisionContext, ExclusionPolicy, IdempotencyPolicy, OnceOnlyPolicy,
-    ReplaceablePolicy, StandaloneDrops,
+    PolicyVerdict, ReplaceablePolicy, StandaloneDrops,
 };
 pub use probe::{CatalogProbe, ProbeError, ProbeVerdict};
 

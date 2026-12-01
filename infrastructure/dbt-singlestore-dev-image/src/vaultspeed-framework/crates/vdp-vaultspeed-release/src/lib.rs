@@ -1,7 +1,7 @@
 //! VaultSpeed releases on the vaultspeed-automation-framework repository.
 //!
 //! A domain orchestrator over the [`vdp_git::Vcs`] port, used by the CLI and by the VaultSpeed side of the release hub
-//! (`vdp-vaultspeed-hub`).
+//! (`vdp-vaultspeed-hub`, in the release-ui repository).
 //!
 //! The branch model (the team's, kept by every flow here):
 //! - `main` is the neutral skeleton: the framework without DAGs or SQL state. It only ever gets skeleton changes.
@@ -14,9 +14,11 @@
 //! # Responsibilities
 //!
 //! - [`status`]: where every zip is deployed, from the remote-tracking refs.
-//! - [`flows`]: build releases, merge them into environments, make direct fixes and reset branches, each previewed first
-//!   and executed with a lease.
+//! - [`flows`]: build releases, merge them into environments, make direct fixes, reset branches and delete branches
+//!   that are done, each previewed first and executed with a lease.
 //! - [`preview`]: plan what CI would deploy for what is staged.
+//! - [`cleanup`]: spring cleaning: which zip and release branches have served their purpose, and why
+//!   ([`flows::delete_branches`] removes the chosen ones from origin).
 //! - [`VsRules`] and [`EnvironmentCommits`]: the branch rules and the guard that keeps environment content where it is.
 //! - [`changes`] and [`zips`]: file and zip-entry diffs between two states, and reading a generation zip from git.
 //!
@@ -34,6 +36,8 @@
 //! ```
 
 pub mod changes;
+/// Spring cleaning: which branches on origin have served their purpose.
+pub mod cleanup;
 mod error;
 pub mod flows;
 mod guard;
@@ -46,4 +50,4 @@ pub mod zips;
 
 pub use error::VsError;
 pub use guard::{CommitCheck, EnvironmentCommits};
-pub use settings::{VsReleaseSettings, VsRules};
+pub use settings::{VsReleaseSettings, VsRules, is_valid_branch_name, normalize_repo_path};

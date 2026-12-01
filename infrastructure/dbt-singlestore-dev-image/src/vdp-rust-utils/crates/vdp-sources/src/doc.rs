@@ -2,6 +2,8 @@
 //! (`yaml.dump(..., Dumper=DbtSourceDumper, default_flow_style=False, sort_keys=False)`: block style, sequences
 //! indented under their key).
 
+use std::fmt::Write as _;
+
 use crate::tree::{YNode, YValue};
 
 /// A YAML value: a scalar, a sequence or a mapping that keeps its key order.
@@ -118,6 +120,53 @@ impl Doc {
         })
     }
 
+    /// Where `other` first differs in structure, keys or scalar texts (`sources[0].tables[2].description`; `.` for
+    /// the root); `None` when they hold the same content. How a scalar is quoted does not matter.
+    pub(crate) fn difference(&self, other: &Self) -> Option<String> {
+        match (self, other) {
+            (Self::Scalar { text: a, .. }, Self::Scalar { text: b, .. }) => {
+                (a != b).then(|| ".".to_owned())
+            }
+            (Self::Seq(a), Self::Seq(b)) if a.len() == b.len() => {
+                a.iter().zip(b).enumerate().find_map(|(index, (x, y))| {
+                    x.difference(y)
+                        .map(|below| join(&format!("[{index}]"), &below))
+                })
+            }
+            (Self::Map(a), Self::Map(b)) if a.len() == b.len() => {
+                a.iter().zip(b).find_map(|((ka, va), (kb, vb))| {
+                    if ka == kb {
+                        va.difference(vb)
+                            .map(|below| join(&format!(".{ka}"), &below))
+                    } else {
+                        Some(format!(".{ka}"))
+                    }
+                })
+            }
+            _ => Some(".".to_owned()),
+        }
+    }
+
+    /// [`Doc::emit`], read back: the text, or why it would not read back as this document (then it must not be
+    /// written).
+    ///
+    /// # Errors
+    ///
+    /// A message when the text does not parse, or parses into a different structure or different scalar texts.
+    pub fn emit_checked(&self) -> Result<String, String> {
+        let text = self.emit();
+        let node = crate::tree::parse(&text)
+            .map_err(|e| format!("the rendered YAML does not parse ({e})"))?
+            .ok_or("the rendered YAML is empty")?;
+        let back = Self::from_node(&node)?;
+        match self.difference(&back) {
+            None => Ok(text),
+            Some(at) => Err(format!(
+                "the rendered YAML reads back differently at `{at}` than what was rendered"
+            )),
+        }
+    }
+
     /// The document as YAML text.
     pub fn emit(&self) -> String {
         let mut out = String::new();
@@ -132,18 +181,28 @@ impl Doc {
     }
 }
 
+/// `.sources` + `[0]` + `.` is `.sources[0]`.
+fn join(step: &str, below: &str) -> String {
+    if below == "." {
+        step.to_owned()
+    } else {
+        format!("{step}{below}")
+    }
+}
+
 fn pad(n: usize) -> String {
     " ".repeat(n)
 }
 
-/// A scalar or empty collection on one line, `None` for anything else.
+/// A scalar or empty collection on one line, `None` for anything else (a block scalar or a non-empty collection).
 fn inline(value: &Doc) -> Option<String> {
     match value {
+        Doc::Scalar { text, .. } if text.contains('\n') => {
+            (!block_scalar_can_hold(text)).then(|| double_quote(text))
+        }
         // A scalar that was plain in its file stays plain (it reads back the same); new ones were classified by
         // `Doc::str`.
-        Doc::Scalar { text, plain } if !text.contains('\n') => {
-            Some(if *plain { text.clone() } else { quote(text) })
-        }
+        Doc::Scalar { text, plain } => Some(if *plain { text.clone() } else { quote(text) }),
         Doc::Seq(items) if items.is_empty() => Some("[]".into()),
         Doc::Map(entries) if entries.is_empty() => Some("{}".into()),
         _ => None,
@@ -210,19 +269,74 @@ fn emit_item(item: &Doc, indent: usize, out: &mut String) {
     }
 }
 
+/// A literal block scalar whose content sits at `indent` (two columns right of its parent). Only called for text
+/// [`block_scalar_can_hold`].
 fn emit_literal(text: &str, indent: usize, out: &mut String) {
-    out.push_str(if text.ends_with('\n') {
-        " |\n"
-    } else {
-        " |-\n"
+    let body = text.trim_end_matches('\n');
+    let trailing_newlines = text.len() - body.len();
+    out.push_str(" |");
+    // Without an indentation indicator a reader takes the indentation from the first non-empty line, so a text
+    // whose first line starts with a space (or that starts with an empty line) would lose those spaces or not parse.
+    let first_content_line = body.split('\n').find(|line| !line.is_empty());
+    if text.starts_with('\n') || first_content_line.is_some_and(|line| line.starts_with(' ')) {
+        out.push('2');
+    }
+    out.push_str(match trailing_newlines {
+        0 => "-",
+        1 => "",
+        _ => "+",
     });
-    for line in text.trim_end_matches('\n').split('\n') {
+    out.push('\n');
+    for line in body.split('\n') {
         if !line.is_empty() {
             out.push_str(&pad(indent));
             out.push_str(line);
         }
         out.push('\n');
     }
+    for _ in 1..trailing_newlines {
+        out.push('\n');
+    }
+}
+
+/// Whether a literal block scalar reads back as exactly `text`: something other than line breaks and spaces, and
+/// only characters YAML can write without an escape (no carriage return, no other line break, no control character).
+fn block_scalar_can_hold(text: &str) -> bool {
+    text.chars().any(|c| c != '\n' && c != ' ')
+        && text.chars().all(|c| c == '\n' || c == '\t' || printable(c))
+}
+
+/// YAML's printable characters without the ones that end a line (`\r`, NEL, LS, PS) and without the byte order
+/// mark: what may stand unescaped in a single-quoted or block scalar of one line.
+fn printable(c: char) -> bool {
+    matches!(c, ' '..='~' | '\u{A0}'..='\u{2027}' | '\u{202A}'..='\u{D7FF}' | '\u{E000}'..='\u{FEFE}' | '\u{FF00}'..='\u{FFFD}' | '\u{10000}'..)
+}
+
+/// A double-quoted scalar: the one style that can hold any text, with escapes.
+fn double_quote(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 2);
+    out.push('"');
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\t' => out.push_str("\\t"),
+            '\r' => out.push_str("\\r"),
+            c if printable(c) => out.push(c),
+            c if u32::from(c) <= 0xFF => {
+                let _ = write!(out, "\\x{:02X}", u32::from(c));
+            }
+            c if u32::from(c) <= 0xFFFF => {
+                let _ = write!(out, "\\u{:04X}", u32::from(c));
+            }
+            c => {
+                let _ = write!(out, "\\U{:08X}", u32::from(c));
+            }
+        }
+    }
+    out.push('"');
+    out
 }
 
 fn key_text(key: &str) -> String {
@@ -233,14 +347,19 @@ fn key_text(key: &str) -> String {
     }
 }
 
-fn quote(text: &str) -> String {
-    format!("'{}'", text.replace('\'', "''"))
+/// Single-quoted when that reads back as `text` (one line of printable characters), double-quoted otherwise.
+pub(crate) fn quote(text: &str) -> String {
+    if text.chars().all(printable) {
+        format!("'{}'", text.replace('\'', "''"))
+    } else {
+        double_quote(text)
+    }
 }
 
 /// Whether PyYAML (YAML 1.1 resolution) would quote this string: it would otherwise read back as something else
 /// (a bool, null, a number) or not parse.
 pub(crate) fn needs_quotes(text: &str) -> bool {
-    if text.is_empty() || text.trim() != text || text.contains('\n') {
+    if text.is_empty() || text.trim() != text || !text.chars().all(|c| c == '\t' || printable(c)) {
         return true;
     }
     let lower = text.to_ascii_lowercase();
@@ -354,5 +473,107 @@ mod tests {
         let text = "version: 2\nsources:\n  - name: s\n    description: |-\n      line one\n      line two\n    tables:\n      - name: 'yes'\n        columns: []\n";
         let doc = Doc::from_node(&crate::tree::parse(text).unwrap().unwrap()).unwrap();
         assert_eq!(doc.emit(), text);
+    }
+
+    /// Awkward descriptions, each in every place a scalar can sit (a mapping value, the first key of a sequence item, a
+    /// sequence item), must read back exactly.
+    #[test]
+    fn awkward_descriptions_round_trip_exactly() {
+        let long = "word ".repeat(400);
+        let awkward: Vec<String> = [
+            "  indented\nrest",
+            "  indented only",
+            "\tled by a tab\nrest",
+            "rest\n  indented later",
+            "a\n\n",
+            "a\n\n\n",
+            "a\n",
+            "\nleading empty line",
+            "\n\n  two leading empty lines, then indented\n",
+            "\n",
+            "\n\n",
+            "  ",
+            "   \nspaces-only first line",
+            "a\n   \nb",
+            "trailing spaces   \nline   ",
+            "tab\tinside\nand\tagain\t",
+            "# not a comment\n# nor this",
+            "key: value\n- not a list\n? not a key",
+            "'single' and \"double\" quotes\n\\ backslash",
+            "unicode: é ü 漢字 🦀\nline two ✓",
+            "carriage\r\nreturn",
+            "lone\rreturn",
+            "control \u{1} char\nline",
+            "bell \u{7}",
+            "next line \u{85} and separator \u{2028} and bom \u{feff}",
+            "--- \n...\n---",
+            "|\n>\n|-",
+            ": colon first\nx",
+            "ends with colon:",
+            "",
+            "yes",
+            "007",
+        ]
+        .into_iter()
+        .map(str::to_owned)
+        .chain([long.clone(), format!("{long}\n{long}\n")])
+        .collect();
+        for text in &awkward {
+            for doc in [
+                Doc::map(vec![("description", Doc::str(text.as_str()))]),
+                Doc::map(vec![(
+                    "tables",
+                    Doc::Seq(vec![Doc::map(vec![
+                        ("description", Doc::str(text.as_str())),
+                        ("name", Doc::str("t")),
+                    ])]),
+                )]),
+                Doc::map(vec![("tags", Doc::Seq(vec![Doc::str(text.as_str())]))]),
+                Doc::map(vec![(text.as_str(), Doc::str("key"))]),
+            ]
+            .into_iter()
+            // YAML allows an implicit key of at most 1024 characters; longer keys are refused below.
+            .filter(|doc| !matches!(doc, Doc::Map(e) if e[0].0.chars().count() > 1024))
+            {
+                let rendered = doc
+                    .emit_checked()
+                    .unwrap_or_else(|e| panic!("{text:?}: {e}\n{}", doc.emit()));
+                let back =
+                    Doc::from_node(&crate::tree::parse(&rendered).unwrap().unwrap()).unwrap();
+                assert_eq!(doc.difference(&back), None, "{text:?}: {rendered}");
+            }
+        }
+        let long_key = Doc::map(vec![(long.as_str(), Doc::str("x"))]);
+        assert!(long_key.emit_checked().is_err());
+    }
+
+    #[test]
+    fn block_scalars_get_the_indicators_they_need() {
+        let emit = |text: &str| Doc::map(vec![("d", Doc::str(text))]).emit();
+        assert_eq!(emit("  indented\nrest"), "d: |2-\n    indented\n  rest\n");
+        assert_eq!(emit("a\n\n"), "d: |+\n  a\n\n");
+        assert_eq!(emit("a\n"), "d: |\n  a\n");
+        assert_eq!(emit("a\nb"), "d: |-\n  a\n  b\n");
+        assert_eq!(emit("\nb"), "d: |2-\n\n  b\n");
+        // What a block scalar cannot hold is double-quoted.
+        assert_eq!(emit("a\r\nb"), "d: \"a\\r\\nb\"\n");
+        assert_eq!(emit("\n"), "d: \"\\n\"\n");
+    }
+
+    #[test]
+    fn a_mismatch_names_where_it_is() {
+        let doc = Doc::map(vec![(
+            "sources",
+            Doc::Seq(vec![Doc::map(vec![(
+                "name",
+                // Written plain, this reads back as `a` and a comment.
+                Doc::Scalar {
+                    text: "a #b".into(),
+                    plain: true,
+                },
+            )])]),
+        )]);
+        let error = doc.emit_checked().unwrap_err();
+        assert!(error.contains("`.sources[0].name`"), "{error}");
     }
 }

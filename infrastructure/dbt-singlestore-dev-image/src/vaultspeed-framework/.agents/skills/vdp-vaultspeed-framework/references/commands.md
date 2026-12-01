@@ -9,9 +9,11 @@ The text of every page is in `crates/vdp-vaultspeed-cli/src/help.rs`: edit it th
 ```
 vdp-vaultspeed [global options] <command> ...
   vaultspeed [--framework-dir DIR] plan | deploy | ledger | rules | dags | history     (this workspace)
-  release serve                                                                       (adds the VaultSpeed hub extension)
   dbt | sources | release | jira | sql | qa | env | dev                                (the whole `vdp` command line, unchanged)
 ```
+
+There is no `release serve` (`vdp-vaultspeed release serve` exits 2 as an unknown command): the hub with the VaultSpeed
+releases is `vdp-release-ui release serve` in `release-ui`.
 
 `vdp vaultspeed ...` (in `vdp-rust-utils`) hands over to `vdp-vaultspeed vaultspeed ...` with the same arguments
 (`HANDOFFS` in `vdp-rust-utils/crates/vdp-cli/src/external.rs` keeps the command name; the binary is found next to
@@ -24,7 +26,7 @@ vdp-vaultspeed [global options] <command> ...
 | `--env <ENV>` | | `LDV`, `ABT`, `CBT`, `PRD`, or a name configured as `[environments.<name>]`; `dev`, `val`, `prd` are aliases of `LDV`, `ABT`, `PRD` (`CBT` has none). Unknown name: exit 2 |
 | `--project-dir <DIR>` | `VDP_PROJECT_DIR` | the dbt project (nearest parent with `dbt_project.yml`); its `vdp.toml` and dotenv file are read |
 | `--config <FILE>` | `VDP_CONFIG` | extra TOML, must exist, layered last |
-| `--target <TARGET>`, `--profiles-dir <DIR>` | | dbt target and profiles directory for the toolkit's own connections and dbt runs; the `vaultspeed` commands connect through the secrets, not the profile |
+| `--target <TARGET>`, `--profiles-dir <DIR>` | | dbt target and profiles directory for `vdp` connections and dbt runs; refused on `vaultspeed` commands (exit 2) |
 | `--no-vault` | `VDP_NO_VAULT` (`1/true/yes/on`) | do not log in to Vault; secrets come from dotenv and the process environment |
 | `-v`, `-q` | `VDP_LOG` (a tracing filter, overrides both) | debug logging / warnings and errors only, on stderr |
 | `--log-json <FILE>` | `VDP_LOG_JSON` | also write NDJSON events (info and above, debug with `-v`, whatever `-q` says) |
@@ -54,22 +56,24 @@ subcommand).
 
 ### `plan` and `deploy`
 
-`plan` is `deploy --preview`. Both take the same options:
+`plan` shows what `deploy` would do (`deploy --preview`, without `--preview` itself). Shared options plus `--preview`:
 
-| Option | Meaning |
-|---|---|
-| `--offline` | only the JSONL ledger `vaultspeed/ledger/<ENV>.jsonl`: no database, no Vault, no Airflow (dotenv and process environment are still read for `SINGLESTORE_HOST`, used in DAG dataset URIs; a placeholder otherwise). `deploy --offline` needs `--preview` (exit 2 otherwise: use `plan --offline`) |
-| `--files <GENERATION>...` | only these generations, by label (the zip file name without `.zip`, e.g. `1134_FMC 1133_DDL`); all values up to the next option are labels; staged PML always runs; a label that is not staged is an error (exit 2) |
-| `--preview` (alias `--dry-run`) | plan and render, change nothing: no statement runs, no ledger, `deployed/`, archive, history, DAG save or upload |
-| `--explain` | print the decision of every group and the diff of every rendered DAG |
-| `--report-out <FILE>` | also write the full report (the plan, in preview) as JSON to this file (relative to the current directory) |
-| `--junit <FILE>` | also write JUnit XML (GitLab test reports) |
+| Option | Commands | Meaning |
+|---|---|---|
+| `--offline` | `plan`, `deploy` | only the offline ledger baseline `vaultspeed/ledger/<ENV>.jsonl` (in preview, falling back to legacy `deployed/` when missing): no database, no Vault, no Airflow (dotenv and process environment are still read for `SINGLESTORE_HOST`, used in DAG dataset URIs; a placeholder otherwise). On `deploy`, `--offline` needs `--preview` (else clap exits 2) |
+| `--files <GENERATION>...` | `plan`, `deploy` | only these generations, by label (the zip file name without `.zip`, e.g. `1134_FMC 1133_DDL`); all values up to the next option are labels; staged PML always runs; a label that is not staged is an error (exit 2) |
+| `--preview` (alias `--dry-run`) | `deploy` | plan and render, change nothing: no statement runs, no ledger, `deployed/`, archive, history, DAG save or upload |
+| `--explain` | `plan`, `deploy` | print the decision of every group and the diff of every rendered DAG |
+| `--report-out <FILE>` | `plan`, `deploy` | also write the full report (the plan, in preview) as JSON to this file (relative to the current directory) |
+| `--junit <FILE>` | `plan`, `deploy` | also write JUnit XML (GitLab test reports) |
+| `--sql-out <FILE>` | `plan`, `deploy` | also write every statement that would run (or ran) to this SQL file (with `DELIMITER ;;` around routines) |
 
 `deploy` finds the staged PML scripts and generation zips, plans each statement against the ledger, runs what is due,
 records every statement, renders and publishes the DAGs of FMC generations, tidies the staged files and writes the
-reports. It connects to SingleStore, and uploads DAGs over SFTP when an `AIRFLOW_URL`/`AIRFLOW_HOST` secret exists
-(otherwise they are only rendered into the checkout, with a warning). `plan` still reads the ledger and the catalog
-from the database unless `--offline`; it writes only the reports (the JSON report in `<checkout>/logs/`).
+reports. It connects to SingleStore, and uploads published DAGs over SFTP (`AIRFLOW_URL`/`AIRFLOW_HOST` secret; applying a
+generation with published DAGs without Airflow transport fails DAG publication). `plan` still reads the ledger and the catalog
+from the database unless `--offline`; it writes only the reports (the JSON report in `<checkout>/logs/`, plus `--report-out`,
+`--junit`, and `--sql-out`).
 
 ### `ledger`
 
@@ -80,11 +84,12 @@ from the database unless `--offline`; it writes only the reports (the JSON repor
 
 ### `rules test`
 
-`rules test <FILE> [--artifact ddl|etl]` (default `ddl`) runs a SQL file through the pipeline a deployment uses for the
+`rules test <FILE> [--artifact ddl|etl]` (default `ddl`) runs a SQL file through the environment's deploy pipeline for the
 kind and prints, per statement, `#<n> <kind> <target> rules: [<ids>] raw <12-char fingerprint>` and a unified diff from
-raw to effective text. DDL is split, stripped of comments (unless a `-- , SHARD KEY` hint is present) and rewritten by
-the DDL rules; ETL is split and rewritten by the ETL rules. Reads the file and `vaultspeed/staging/manual_changes/`;
-no database, no Vault. Exit 2 when the file or a rule file cannot be read or parsed.
+raw to effective text. DDL is decoded as in deploy (UTF-8 BOM / Latin-1 fallback), rejects session directives (`USE`/`SET`),
+is stripped of comments (unless a `-- , SHARD KEY` hint is present) and rewritten by the DDL rules; ETL is decoded, split and
+rewritten by the ETL rules. Reads the file and `vaultspeed/staging/manual_changes/`; no database, no Vault. Exit 2 when the
+file or a rule file cannot be read or parsed.
 
 ### `dags render`
 
@@ -104,22 +109,11 @@ create it, and exit 2 when there is no file yet.
 | `history object <IDENTIFIER> [--all]` | the statements of the object that is, or was last, named `database.name`, oldest first, across renames: run time, `operation/statement_kind`, the identifier at the time, outcome, rows, duration. `--all`: every lifespan that used the name instead. Exit 1 when the name was never seen |
 | `history objects [--status live\|dropped]` | the objects: id, type, identifier, first identifier, status, origin, created, ended. Empty history prints nothing (`[]` with `--json`) |
 
-## `release serve`
+## The release hub
 
-Starts the release hub of `release-ui` with the VaultSpeed extension (`[release_hub.vaultspeed] enabled = false`
-serves the dbt releases only). Every option defaults to its `[release_hub]` setting; it runs until stopped and exits 2
-when it cannot start (invalid configuration, `--ui-dir` without `index.html`, unresolved secrets, address in use).
-
-| Option | Meaning |
-|---|---|
-| `--repo-dir <DIR>` | the clone of the dbt repository (`[release_hub].repo_dir`, `/opt/project`); the VaultSpeed clone is `[release_hub.vaultspeed].repo_dir` |
-| `--bind <ADDRESS>`, `--port <PORT>` | listen address (`0.0.0.0`) and port (`8765`; `0` picks a free one) |
-| `--ui-dir <DIR>` | the built frontend; without it the hub is API only |
-| `--cors-origin <ORIGIN>` | allow a frontend from this origin |
-| `--validate` | validate dbt releases before pushing (needs the dbt engine) |
-
-Routes of the VaultSpeed side: `release-model.md`. There is **no CLI for VaultSpeed releases**: they exist only
-through the hub.
+Not a command here. There is **no CLI for VaultSpeed releases**: they exist only through the hub of `release-ui`
+(`vdp-release-ui release serve`), whose extension `vdp-vaultspeed-hub` runs the flows of `vdp-vaultspeed-release`. Its
+options, routes and settings are documented in `release-ui` (README, skill reference `vaultspeed-extension.md`).
 
 ## Exit codes
 
@@ -145,14 +139,17 @@ Resolved through `[vaultspeed].secrets_precedence` (first source that knows a ke
 | SingleStore database, port | not secrets: `[vaultspeed.environments.<ENV>].database` and `.singlestore_port`; a `SINGLESTORE_DB`/`_PORT` secret is ignored |
 | Airflow host (DAG upload) | `AIRFLOW_URL`, `AIRFLOW_HOST` (scheme and `:port` allowed; unset: DAGs are only rendered locally) |
 | Airflow private key | `private_key`, `AIRFLOW_PRIVATE_KEY` (PEM; written to a 0600 temp file for the run; unset: ssh agent or the user's keys) |
-| Vault AppRole role id | `KEYVAULT_ROLE_ID`, else `KEYVAULT_ROLE_ID_LDV_ABT` (`LDV`, `ABT`, `CBT`) or `KEYVAULT_ROLE_ID_CBT_PRD` (`PRD`) |
+| Vault AppRole role id | `KEYVAULT_ROLE_ID`, else `KEYVAULT_ROLE_ID_LDV_ABT` (`LDV`, `ABT`) or `KEYVAULT_ROLE_ID_CBT_PRD` (`CBT`, `PRD`) |
 | Vault AppRole secret id | `KEYVAULT_SECRET_ID`, else `KEYVAULT_SECRET_ID_LDV_ABT` or `KEYVAULT_SECRET_ID_CBT_PRD`, as above |
 
 The AppRole variables are read from the dotenv file or the process environment, never from Vault. They are the defaults of
-`role_id_vars` and `secret_id_vars` in the shared `[environments.<ENV>]` section of `vdp-core` (as are `vault_url` and the CA
-file `ca_certificate`, looked up in `[vaultspeed.paths].assets_dir`); `CBT` uses the non-production set (`_LDV_ABT`) despite
-the `_CBT_PRD` names (`vdp-rust-utils/crates/vdp-core/src/config.rs`). Without credentials Vault is skipped (debug log only);
-a failed login only warns; with `[secrets].vault_required` both are errors (exit 2).
+`role_id_vars` and `secret_id_vars` in the shared `[environments.<ENV>]` section of `vdp-core` (as are `vault_url`, OpenBao,
+and the Vault CA file `vault_ca_certificate`, else `ca_certificate` (`EnvironmentSettings::vault_ca_file`), looked up in
+`[vaultspeed.paths].assets_dir`). `CBT` is in the production tier for Vault: the `PRD` server, the `_CBT_PRD` AppRole and the
+production CA (`vdp-rust-utils/crates/vdp-core/src/config.rs`, `EnvironmentSettings::cbt`); an AppRole is valid only on the
+server that issued it. Without credentials Vault is skipped (debug log only); a failed login only warns; with
+`[secrets].vault_required` both are errors (exit 2). The SingleStore CA is `[vaultspeed.environments.<ENV>]
+.singlestore_ca_certificate`, not `vdp-core`'s `ca_certificate`.
 
 The SSH user is always `[vaultspeed.dags].ssh_user` (no secret overrides it; see `engine.md`). Host keys are checked
 strictly (`known_hosts` of the user, or `[vaultspeed.dags].known_hosts`).

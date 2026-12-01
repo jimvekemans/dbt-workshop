@@ -2,8 +2,9 @@ use std::ffi::OsString;
 use std::path::Path;
 use std::process::ExitCode;
 
-use clap::Parser;
 use vdp_cli::args::{Cli, Command};
+use vdp_cli::external::ExternalCall;
+use vdp_cli::runtime::LogProfile;
 use vdp_cli::{commands, external, runtime};
 
 fn main() -> ExitCode {
@@ -16,22 +17,26 @@ fn main() -> ExitCode {
             Ok(global) => global,
             Err(error) => return runtime::exit("vdp", Err(error)),
         };
-        runtime::init_logging(&global, true);
+        runtime::init_logging(&global, LogProfile::Wrapper);
         return runtime::exit("vdp", commands::dbt::wrapper(&global, &dbt_args));
     }
-    let cli = Cli::parse();
+    // `vdp dbt ...`: everything after `dbt` reaches dbt as typed, `vdp`'s options are only read before it.
+    let cli = Cli::parse_faithful();
     if let Command::External(external) = &cli.command {
         // The original arguments, not the parsed ones: whatever the other binary understands passes through.
-        let argv: Vec<OsString> = std::env::args_os().skip(1).collect();
-        return external::run(external, &argv);
+        let original: Vec<OsString> = std::env::args_os().skip(1).collect();
+        return external::run(&ExternalCall {
+            parsed: external,
+            original: &original,
+        });
     }
     let global = cli.global.clone();
-    let is_wrapper = cli.is_wrapper();
+    let log_profile = cli.log_profile();
     runtime::run(
         runtime::RunContext {
             program: "vdp",
             global: &global,
-            is_wrapper,
+            log_profile,
         },
         || commands::run(cli),
     )

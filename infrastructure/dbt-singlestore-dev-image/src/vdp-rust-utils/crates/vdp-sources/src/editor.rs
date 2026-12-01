@@ -6,7 +6,7 @@
 
 use std::fmt::Write as _;
 
-use crate::doc::{Doc, needs_quotes};
+use crate::doc::{Doc, needs_quotes, quote};
 use crate::tree::{self, Shape, YNode, YValue};
 
 /// The table entry to add.
@@ -16,11 +16,18 @@ pub struct TableEntry {
     pub columns: Vec<String>,
 }
 
+/// Whether a table entry lists its column names (`[sources].include_columns`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Columns {
+    Include,
+    Omit,
+}
+
 impl TableEntry {
-    /// The table as a document: its name and, with `include_columns` and when it has columns, the column names.
-    pub fn to_doc(&self, include_columns: bool) -> Doc {
+    /// The table as a document: its name and, with [`Columns::Include`] and when it has columns, the column names.
+    pub fn to_doc(&self, columns: Columns) -> Doc {
         let mut entries = vec![("name", Doc::str(self.name.clone()))];
-        if include_columns && !self.columns.is_empty() {
+        if columns == Columns::Include && !self.columns.is_empty() {
             entries.push((
                 "columns",
                 Doc::Seq(
@@ -37,7 +44,7 @@ impl TableEntry {
 
 fn scalar(text: &str) -> String {
     if needs_quotes(text) {
-        format!("'{}'", text.replace('\'', "''"))
+        quote(text)
     } else {
         text.to_owned()
     }
@@ -48,7 +55,7 @@ fn scalar(text: &str) -> String {
 pub struct InsertTable<'a> {
     pub source: &'a str,
     pub entry: &'a TableEntry,
-    pub include_columns: bool,
+    pub columns: Columns,
 }
 
 /// `text` with `insert.entry` added to the tables of source `insert.source`.
@@ -61,7 +68,7 @@ pub fn insert_table(text: &str, insert: InsertTable<'_>) -> Result<String, Strin
     let InsertTable {
         source,
         entry,
-        include_columns,
+        columns,
     } = insert;
     let root = tree::parse(text)?.ok_or("the file is empty")?;
     let tables = find_tables(&root, source)?;
@@ -127,7 +134,7 @@ pub fn insert_table(text: &str, insert: InsertTable<'_>) -> Result<String, Strin
         " ".repeat(key_col - dash_col - 1),
         scalar(&entry.name)
     );
-    if include_columns && !entry.columns.is_empty() {
+    if columns == Columns::Include && !entry.columns.is_empty() {
         let _ = write!(block, "{key}columns:{newline}");
         for column in &entry.columns {
             let _ = write!(block, "{key}  - name: {}{newline}", scalar(column));
@@ -144,7 +151,13 @@ pub fn insert_table(text: &str, insert: InsertTable<'_>) -> Result<String, Strin
             out.push_str(&block);
         }
     }
-    verify(text, &out, source, entry, include_columns)?;
+    verify(
+        Edit {
+            before: text,
+            after: &out,
+        },
+        insert,
+    )?;
     Ok(out)
 }
 
@@ -169,14 +182,21 @@ fn find_tables<'a>(root: &'a YNode, source: &str) -> Result<&'a YNode, String> {
     }
 }
 
+/// A file's text before and after an edit.
+#[derive(Clone, Copy)]
+struct Edit<'a> {
+    before: &'a str,
+    after: &'a str,
+}
+
 /// The new text must parse, and equal the old one plus exactly the new table.
-fn verify(
-    before: &str,
-    after: &str,
-    source: &str,
-    entry: &TableEntry,
-    include_columns: bool,
-) -> Result<(), String> {
+fn verify(edit: Edit<'_>, insert: InsertTable<'_>) -> Result<(), String> {
+    let Edit { before, after } = edit;
+    let InsertTable {
+        source,
+        entry,
+        columns,
+    } = insert;
     let old = tree::parse(before)?.ok_or("empty")?;
     let new = tree::parse(after)
         .map_err(|e| format!("the edited file does not parse ({e}); nothing was written"))?
@@ -186,7 +206,7 @@ fn verify(
         .last()
         .map(YNode::shape)
         .ok_or("the table did not land")?;
-    let expected = shape_of(&entry.to_doc(include_columns));
+    let expected = shape_of(&entry.to_doc(columns));
     if added != expected {
         return Err(format!(
             "the table landed malformed ({added:?}); nothing was written"
@@ -280,7 +300,7 @@ sources:
             InsertTable {
                 source: "tpch_raw",
                 entry: &entry("new_t", &["id", "yes"]),
-                include_columns: true,
+                columns: Columns::Include,
             },
         )
         .unwrap();
@@ -298,7 +318,7 @@ sources:
             InsertTable {
                 source: "other",
                 entry: &entry("y", &[]),
-                include_columns: false,
+                columns: Columns::Omit,
             },
         )
         .unwrap();
@@ -318,7 +338,7 @@ sources:
                 InsertTable {
                     source: "s",
                     entry: &entry("b", &[]),
-                    include_columns: false,
+                    columns: Columns::Omit,
                 },
             )
             .unwrap_err()
@@ -330,7 +350,7 @@ sources:
                 InsertTable {
                     source: "nope",
                     entry: &entry("b", &[]),
-                    include_columns: false,
+                    columns: Columns::Omit,
                 },
             )
             .is_err()
@@ -345,7 +365,7 @@ sources:
             InsertTable {
                 source: "s",
                 entry: &entry("b", &[]),
-                include_columns: false,
+                columns: Columns::Omit,
             },
         )
         .unwrap();

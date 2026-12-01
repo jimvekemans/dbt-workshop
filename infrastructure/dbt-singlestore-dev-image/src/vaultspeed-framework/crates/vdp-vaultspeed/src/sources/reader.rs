@@ -43,8 +43,12 @@ pub fn load_path(path: &Path) -> Result<Vec<SourceFile>, SourceError> {
         DirectoryReader::new(path.to_owned()).read()
     } else {
         let name = path.file_name().unwrap_or_default().to_string_lossy();
-        let content = fs::read_to_string(path).map_err(SourceError::io(path))?;
-        Ok(vec![SourceFile::new(RelPath::new(name), content)])
+        let rel = RelPath::try_new(name.as_ref()).map_err(|_| SourceError::UnsafeEntry {
+            archive: path.to_owned(),
+            entry: name.into_owned(),
+        })?;
+        let bytes = fs::read(path).map_err(SourceError::io(path))?;
+        Ok(vec![SourceFile::decode(rel, &bytes)])
     }
 }
 
@@ -128,7 +132,12 @@ impl ZipArchiveReader {
                     limit: self.max_total_bytes,
                 });
             }
-            let path = RelPath::new(name.to_string_lossy());
+            let raw_name = name.to_string_lossy();
+            let path =
+                RelPath::try_new(raw_name.as_ref()).map_err(|_| SourceError::UnsafeEntry {
+                    archive: self.path.clone(),
+                    entry: raw_name.into_owned(),
+                })?;
             let mut bytes = Vec::with_capacity(usize::try_from(entry.size()).unwrap_or_default());
             entry
                 .read_to_end(&mut bytes)
@@ -171,11 +180,14 @@ impl ArtifactReader for DirectoryReader {
                 .path()
                 .strip_prefix(&self.root)
                 .unwrap_or(entry.path());
+            let rel_lossy = rel.to_string_lossy();
+            let rel_path =
+                RelPath::try_new(rel_lossy.as_ref()).map_err(|_| SourceError::UnsafeEntry {
+                    archive: self.root.clone(),
+                    entry: rel_lossy.into_owned(),
+                })?;
             let bytes = fs::read(entry.path()).map_err(SourceError::io(entry.path()))?;
-            files.push(SourceFile::decode(
-                RelPath::new(rel.to_string_lossy()),
-                &bytes,
-            ));
+            files.push(SourceFile::decode(rel_path, &bytes));
         }
         Ok(files)
     }

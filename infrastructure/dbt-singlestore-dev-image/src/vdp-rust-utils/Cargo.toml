@@ -36,7 +36,6 @@ clap = { version = "4", features = ["derive", "env"] }
 # The YAML parser dbt v2 itself uses (same version and `yaml_11` as /opt/dbt/Cargo.toml), so `--vars`/`--args`
 # are read exactly as dbt reads them.
 dbt-yaml = { version = "=0.9.6", features = ["yaml_11"] }
-dotenvy = "0.15"
 nix = { version = "0.31", default-features = false, features = ["signal"] }
 minijinja = { version = "3", default-features = false, features = ["builtins", "debug"] }
 secrecy = "0.10"

@@ -3,13 +3,15 @@ use std::sync::Arc;
 use anyhow::Result;
 use vdp_core::{Context, Outcome};
 
+use vdp_dbt::profile::ResolvedTarget;
+
 use crate::args::EnvCommand;
 use crate::bootstrap::{ResolvedSecrets, VaultStatus};
 
 pub(super) fn run(ctx: &Context, command: &EnvCommand) -> Result<Outcome> {
     match command {
         EnvCommand::Show => show(ctx),
-        EnvCommand::Doctor => doctor(ctx),
+        EnvCommand::Doctor => Ok(doctor(ctx)),
     }
 }
 
@@ -21,12 +23,18 @@ fn show(ctx: &Context) -> Result<Outcome> {
         None => println!("project         (none found from {})", ctx.cwd().display()),
     }
     println!("configuration   {}", ctx.config().origins().join(" + "));
-    match ctx.ca_certificate() {
-        Some(ca) => {
-            let state = if ca.is_file() { "" } else { "  (missing)" };
-            println!("ca certificate  {}{state}", ca.display());
-        }
+    let ca = ctx.ca_certificate();
+    match &ca {
+        Some(ca) => println!("ca certificate  {}{}", ca.display(), missing(ca)),
         None => println!("ca certificate  none configured"),
+    }
+    // Only when Vault has a CA of its own (CBT): otherwise the line above is the Vault CA too.
+    let vault_ca = ctx.vault_ca_certificate();
+    if vault_ca != ca {
+        match &vault_ca {
+            Some(path) => println!("vault ca        {}{}", path.display(), missing(path)),
+            None => println!("vault ca        none configured"),
+        }
     }
     println!("vault           {}", settings.vault_url);
 
@@ -61,7 +69,13 @@ fn check(ok: bool, name: &'static str, detail: impl Into<String>) -> Check {
     }
 }
 
-/// The environment's CA certificate exists; an empty `ca_certificate` (no TLS, no Vault) needs none.
+/// `  (missing)` when `path` is not a file, for `env show`.
+fn missing(path: &std::path::Path) -> &'static str {
+    if path.is_file() { "" } else { "  (missing)" }
+}
+
+/// The environment's CA certificate exists; an empty `ca_certificate` (no TLS) needs none. It is the SingleStore CA,
+/// and the Vault CA too unless `vault_ca_certificate` is set ([`vault_ca_check`]).
 fn ca_check(ctx: &Context) -> Check {
     match ctx.ca_certificate() {
         Some(ca) => check(ca.is_file(), "ca certificate", ca.display().to_string()),
@@ -70,6 +84,27 @@ fn ca_check(ctx: &Context) -> Check {
             "ca certificate",
             format!(
                 "none configured ([environments.{}].ca_certificate is empty)",
+                ctx.environment()
+            ),
+        ),
+    }
+}
+
+/// The environment's own Vault CA certificate exists when `vault_ca_certificate` is set (CBT); empty means the
+/// `ca certificate` above, which that check covers.
+fn vault_ca_check(ctx: &Context) -> Check {
+    let settings = ctx.config().environment(ctx.environment());
+    match ctx.vault_ca_certificate() {
+        Some(ca) if !settings.vault_ca_certificate.trim().is_empty() => check(
+            ca.is_file(),
+            "vault ca certificate",
+            ca.display().to_string(),
+        ),
+        _ => check(
+            true,
+            "vault ca certificate",
+            format!(
+                "the ca certificate ([environments.{}].vault_ca_certificate is empty)",
                 ctx.environment()
             ),
         ),
@@ -92,8 +127,30 @@ fn driver_check(ctx: &Context) -> Check {
     }
 }
 
-fn doctor(ctx: &Context) -> Result<Outcome> {
+/// The dbt profile the toolkit's connections use: profiles.yml found and readable, the target defined, the connection
+/// settings complete. It resolves the profile ([`ResolvedTarget`], which reads the secrets) and does not connect.
+fn profile_check(ctx: &Context) -> Check {
+    match ctx.service::<Arc<ResolvedTarget>>() {
+        Ok(target) => check(
+            true,
+            "dbt profile",
+            format!(
+                "{}, target {} ({})",
+                target.profile,
+                target.target,
+                target.profiles_file.display()
+            ),
+        ),
+        Err(error) => check(false, "dbt profile", vdp_core::display_chain(&error)),
+    }
+}
+
+fn doctor(ctx: &Context) -> Outcome {
     let mut checks = Vec::new();
+    // An invalid [dbt] section is a FAIL line (through the engine check), not a stop: every other check still runs.
+    let dbt_settings = ctx
+        .config()
+        .section::<vdp_dbt::DbtSettings>(vdp_dbt::DbtSettings::SECTION);
     match super::dbt::engine_binary(ctx.config()) {
         Ok(binary) => {
             let version = std::process::Command::new(&binary)
@@ -134,15 +191,17 @@ fn doctor(ctx: &Context) -> Result<Outcome> {
         )),
     }
     checks.push(driver_check(ctx));
-    let settings: vdp_dbt::DbtSettings = ctx.config().section(vdp_dbt::DbtSettings::SECTION)?;
     let experimental = std::env::var_os("DBT_ALLOW_EXPERIMENTAL_ADAPTERS").is_some()
-        || settings.env.contains_key("DBT_ALLOW_EXPERIMENTAL_ADAPTERS");
+        || dbt_settings
+            .as_ref()
+            .is_ok_and(|settings| settings.env.contains_key("DBT_ALLOW_EXPERIMENTAL_ADAPTERS"));
     checks.push(check(
         experimental,
         "experimental adapters",
         "DBT_ALLOW_EXPERIMENTAL_ADAPTERS (the SingleStore adapter is experimental in dbt v2)",
     ));
     checks.push(ca_check(ctx));
+    checks.push(vault_ca_check(ctx));
     match ctx.project_opt() {
         Some(project) => {
             checks.push(check(
@@ -157,6 +216,7 @@ fn doctor(ctx: &Context) -> Result<Outcome> {
             "no dbt_project.yml here or above",
         )),
     }
+    checks.push(profile_check(ctx));
     match ctx.service::<Arc<ResolvedSecrets>>() {
         Ok(secrets) => {
             let (ok, detail) = match &secrets.vault {
@@ -176,7 +236,7 @@ fn doctor(ctx: &Context) -> Result<Outcome> {
             c.detail
         );
     }
-    Ok(Outcome::from_success(checks.iter().all(|c| c.ok)))
+    Outcome::from_success(checks.iter().all(|c| c.ok))
 }
 
 #[cfg(test)]
@@ -199,5 +259,44 @@ mod tests {
         let result = driver_check(&ctx);
         assert!(result.ok, "{}", result.detail);
         assert_eq!(result.detail, driver.display().to_string());
+    }
+
+    /// CBT's Vault CA (the production one) is checked on its own; elsewhere the `ca certificate` check covers Vault.
+    #[test]
+    fn vault_ca_check_looks_for_the_vault_ca_when_one_is_configured() {
+        let dir = tempfile::tempdir().unwrap();
+        let toml = format!(
+            "[core]\nassets_dir = {:?}\n",
+            dir.path().display().to_string()
+        );
+        let config =
+            Config::from_documents(vec![("test.toml".into(), toml.parse().unwrap())]).unwrap();
+        let context = |env| {
+            Context::builder(config.clone())
+                .cwd(dir.path().to_path_buf())
+                .environment(env)
+                .build()
+        };
+        let prod = dir.path().join("root_intermediate_prod.cert");
+        std::fs::write(dir.path().join("root_intermediate_nonprod.cert"), b"").unwrap();
+
+        let cbt = context(vdp_core::Environment::CBT);
+        assert!(ca_check(&cbt).ok, "the database CA exists");
+        let result = vault_ca_check(&cbt);
+        assert!(!result.ok, "the production CA is missing");
+        assert_eq!(result.name, "vault ca certificate");
+        assert_eq!(result.detail, prod.display().to_string());
+        std::fs::write(&prod, b"").unwrap();
+        let result = vault_ca_check(&cbt);
+        assert!(result.ok, "{}", result.detail);
+        assert_eq!(result.detail, prod.display().to_string());
+
+        std::fs::remove_file(&prod).unwrap();
+        let ldv = vault_ca_check(&context(vdp_core::Environment::LDV));
+        assert!(ldv.ok, "{}", ldv.detail);
+        assert_eq!(
+            ldv.detail,
+            "the ca certificate ([environments.LDV].vault_ca_certificate is empty)"
+        );
     }
 }

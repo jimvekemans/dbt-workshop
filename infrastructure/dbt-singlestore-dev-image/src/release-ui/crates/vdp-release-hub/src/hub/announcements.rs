@@ -1,4 +1,7 @@
 //! Release announcement drafting and delivery on [`Hub`].
+//!
+//! The announcement is one mail per VDP release with a section per technology. The hub fills the dbt section from a
+//! stored analysis and its selection; sections of other technologies are not built yet.
 
 use vdp_notify::Announcement;
 
@@ -7,7 +10,8 @@ use crate::api::{AnnouncementSend, AnnouncementSent};
 use crate::error::HubError;
 
 impl Hub {
-    /// The announcement for analysis `id` and its current selection, for `branch` (default: the analysis' branch).
+    /// The announcement of the release analysis `id` is for, with that analysis and its current selection as the dbt
+    /// section, for `branch` (default: the analysis' branch).
     ///
     /// # Errors
     ///
@@ -33,7 +37,7 @@ impl Hub {
     pub fn send_announcement(&self, send: &AnnouncementSend) -> Result<AnnouncementSent, HubError> {
         let announcement = self.announcement(&send.analysis_id, send.branch.as_deref())?;
         let delivery = self
-            .mailer
+            .mailer()
             .send(&announcement, &send.recipients)
             .map_err(|e| match e {
                 vdp_notify::NotifyError::NoRecipients | vdp_notify::NotifyError::Address(..) => {

@@ -13,4 +13,7 @@ pub enum SecretError {
 
     #[error("vault request to {url} failed: {detail}")]
     Vault { url: String, detail: String },
+
+    #[error("the Vault URL is empty")]
+    NoVaultUrl,
 }

@@ -1,9 +1,11 @@
 //! Command line of `vdp-release-ui`: `vdp`'s global options and commands, plus `release serve`.
 
+use std::ffi::OsString;
 use std::path::PathBuf;
 
 use clap::{ArgMatches, Args, FromArgMatches, Parser, Subcommand};
 use vdp_cli::args::{Command as CoreCommand, GlobalArgs};
+use vdp_cli::runtime::LogProfile;
 
 use crate::help;
 
@@ -32,6 +34,34 @@ impl Cli {
     #[must_use]
     pub const fn is_wrapper(&self) -> bool {
         self.command.is_wrapper()
+    }
+
+    /// How this command logs: [`LogProfile::Wrapper`] for `dbt`, whose output is dbt's own.
+    #[must_use]
+    pub const fn log_profile(&self) -> LogProfile {
+        if self.is_wrapper() {
+            LogProfile::Wrapper
+        } else {
+            LogProfile::Command
+        }
+    }
+
+    /// Parses `argv` (program name first) so that everything after the `dbt` command reaches dbt exactly as typed
+    /// (see [`vdp_cli::args::parse_faithful`]): `vdp-release-ui dbt --target prd build` hands dbt
+    /// `--target prd build`, where plain clap would take `--target` as this binary's global option.
+    ///
+    /// # Errors
+    ///
+    /// clap's error for arguments it refuses.
+    pub fn try_parse_faithful<I, T>(argv: I) -> Result<Self, clap::Error>
+    where
+        I: IntoIterator<Item = T>,
+        T: Into<OsString> + Clone,
+    {
+        vdp_cli::args::parse_faithful(argv, |cli: &mut Self| match &mut cli.command {
+            Command::Core(core) => core.dbt_args_mut(),
+            Command::ReleaseServe(_) => None,
+        })
     }
 }
 
@@ -163,7 +193,16 @@ mod tests {
 
     #[test]
     fn the_release_commands_of_vdp_still_parse() {
-        let cli = Cli::try_parse_from(["vdp-release-ui", "release", "analyse", "--json"]).unwrap();
+        // `--fixversion` is required unless `--patch` (vdp's own rule).
+        let cli = Cli::try_parse_from([
+            "vdp-release-ui",
+            "release",
+            "analyse",
+            "--fixversion",
+            "2026_DROP05",
+            "--json",
+        ])
+        .unwrap();
         assert!(matches!(
             cli.command,
             Command::Core(CoreCommand::Release(ReleaseCommand::Analyse {
@@ -184,6 +223,83 @@ mod tests {
         assert!(matches!(cli.command, Command::Core(CoreCommand::Env(_))));
         let cli = Cli::try_parse_from(["vdp-release-ui", "dbt", "run"]).unwrap();
         assert!(cli.is_wrapper());
+    }
+
+    #[test]
+    fn every_argument_after_dbt_reaches_dbt_as_typed() {
+        let cli = Cli::try_parse_faithful([
+            "vdp-release-ui",
+            "--env",
+            "ABT",
+            "dbt",
+            "--target",
+            "prd",
+            "-q",
+            "--project-dir",
+            "x",
+            "build",
+            "-s",
+            "my_model",
+        ])
+        .unwrap();
+        assert_eq!(
+            cli.global.environment,
+            Some(vdp_core::Environment::ABT),
+            "options before dbt are this binary's"
+        );
+        assert!(!cli.global.quiet, "-q after dbt is dbt's");
+        assert_eq!(cli.log_profile(), LogProfile::Wrapper);
+        let Command::Core(CoreCommand::Dbt { args }) = cli.command else {
+            panic!("expected dbt");
+        };
+        assert_eq!(
+            args,
+            [
+                "--target",
+                "prd",
+                "-q",
+                "--project-dir",
+                "x",
+                "build",
+                "-s",
+                "my_model"
+            ]
+        );
+    }
+
+    #[test]
+    fn faithful_parsing_leaves_every_other_command_as_it_was() {
+        for argv in [
+            &[
+                "vdp-release-ui",
+                "-q",
+                "release",
+                "serve",
+                "--bind",
+                "127.0.0.1",
+                "--port",
+                "0",
+                "--no-vault",
+            ][..],
+            &[
+                "vdp-release-ui",
+                "release",
+                "analyse",
+                "--fixversion",
+                "2026_DROP05",
+                "--json",
+            ],
+            &["vdp-release-ui", "release", "branches"],
+            &["vdp-release-ui", "env", "show"],
+            &["vdp-release-ui", "serve"],
+        ] {
+            let faithful = Cli::try_parse_faithful(argv).unwrap();
+            let plain = Cli::try_parse_from(argv).unwrap();
+            assert_eq!(format!("{faithful:?}"), format!("{plain:?}"), "{argv:?}");
+            assert_eq!(faithful.log_profile(), LogProfile::Command, "{argv:?}");
+        }
+        let faithful = Cli::try_parse_faithful(["vdp-release-ui", "release", "serve", "--port"]);
+        assert!(faithful.is_err(), "clap's errors stay errors");
     }
 
     #[test]
@@ -260,6 +376,36 @@ mod tests {
             problems.is_empty(),
             "help text is missing:\n{}",
             problems.into_iter().collect::<Vec<_>>().join("\n")
+        );
+    }
+
+    #[test]
+    fn serve_help_names_every_release_hub_setting_and_secret() {
+        // The keys come from the settings themselves, so a new one fails here until the help names it.
+        let settings = serde_json::to_value(vdp_release_hub::HubSettings::default()).unwrap();
+        let help = crate::help::SERVE_LONG_ABOUT;
+        let words: std::collections::BTreeSet<&str> = help
+            .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+            .collect();
+        let secrets = [
+            "GITLAB_PAT",
+            "JIRA_USER",
+            "JIRA_TOKEN",
+            "SMTP_USER",
+            "SMTP_PASSWORD",
+        ];
+        let missing: Vec<&str> = settings
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .chain(secrets)
+            .filter(|key| !words.contains(key))
+            .collect();
+        assert!(
+            missing.is_empty(),
+            "`release serve --help` does not name: {}",
+            missing.join(", ")
         );
     }
 

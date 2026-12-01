@@ -13,7 +13,7 @@ dbt build -s my_model                    # the wrapper (a `dbt` link to vdp), or
 vdp sources add landing.new_table        # add a source table, with its columns, from the database
 vdp sources add --missing                # add every source dbt reports as undefined (dbt1048)
 vdp sources rewrite                      # regenerate models/sources/sources_<db>.yml, keep referenced tables
-vdp release create --name release/2026_DROP05 --fixversion 2026_DROP05 [--dry-run] [--force [--accept-losses]]
+vdp release create --name release/2026_DROP05 [--dry-run] [--force [--accept-losses]]   # fix version: the suffix
 vdp release analyse --fixversion 2026_DROP05 [--patch release/2026_DROP04] [--json]
 vdp release patch release/2026_DROP05 --include INTEL-1,INTEL-2 [--dry-run]
 vdp release promote release/2026_DROP05 [--kind auto|new|patch] [--dry-run] [--accept-rollback] [--accept-losses]
@@ -26,15 +26,22 @@ vdp env show | vdp env doctor
 
 ## 1. Where it sits
 
-Three Cargo workspaces live next to each other under `infrastructure/dbt-singlestore-dev-image/src/`. The later ones depend on the
-earlier ones **by path** (`../vdp-rust-utils/crates/<name>`), never the other way round:
+Three Cargo workspaces, each in a repository of its own. The later ones depend on the earlier ones through **git submodules** and
+path dependencies, never the other way round:
 
 ```
-vdp-rust-utils  <--  release-ui  <--  vaultspeed-framework
-binary `vdp`         binary           binary `vdp-vaultspeed`
-(this workspace)     `vdp-release-ui` (VaultSpeed deployments)
-                     (release hub)
+vdp-rust-utils  <--  vaultspeed-framework       <--  release-ui
+binary `vdp`         binary `vdp-vaultspeed`         binary `vdp-release-ui`
+(this workspace)     (VaultSpeed deployments,        (release hub, with the VaultSpeed releases)
+                     release flows)
 ```
+
+- `vaultspeed-framework` pins this repository as the submodule `vdp-rust-utils/` (relative URL `../vdp-rust-utils.git`) and uses its
+  crates by path, `vdp-rust-utils/crates/<name>`.
+- `release-ui` pins `vaultspeed-framework` as a submodule and uses the copy of this repository inside it,
+  `vaultspeed-framework/vdp-rust-utils/crates/<name>`: one copy for both.
+- A change here reaches them when the pointer is bumped: first in `vaultspeed-framework`, then the framework's pointer in `release-ui`.
+- The workshop keeps its own copies of the three side by side under `infrastructure/dbt-singlestore-dev-image/src/`.
 
 - Only `vdp` is built into an image: the dev image `dbt-singlestore-dev:1.11.11` (`vdp-build` stage of its `Dockerfile`), where `dbt` on
   the `PATH` is a link to `vdp` and the real engine sits in `/usr/local/libexec/dbt/dbt`. The devcontainer of the workshop project uses
@@ -42,7 +49,8 @@ binary `vdp`         binary           binary `vdp-vaultspeed`
 - `release-ui` and `vaultspeed-framework` are built by hand (they are in no image). `vdp vaultspeed ...` and `vdp release-ui ...` replace
   the `vdp` process with `vdp-vaultspeed` / `vdp-release-ui` when those binaries are next to `vdp` or on `PATH`; otherwise `vdp` says so
   and exits with code 2, which is what happens in the dev image.
-- A public API change here can break the two siblings without the image build noticing: build both after such a change (section 8).
+- A public API change here can break the two consumers without the image build noticing: build and test both with the candidate commit
+  before bumping the pointer (section 8).
 
 **This tree is a cleaned copy.** Left out: documentation other than this README, test fixtures, the sample configuration, the golden,
 differential and live test suites, and the tooling that produced them. E-mail addresses and host names of the organisation the toolkit
@@ -93,11 +101,12 @@ docker build --build-arg CARGO_BUILD_JOBS=2 -t dbt-singlestore-dev:1.11.11 infra
 - A running devcontainer keeps the image it was created from: rebuild or recreate it (VS Code: Dev Containers: Rebuild Container) to
   pick up a new image.
 
-**The siblings** are built by hand, in their own folders, and their binaries go next to `vdp` or on `PATH`:
+**The consumers** are built by hand, each in its own checkout with the submodules initialised (`git submodule update --init
+--recursive`), and their binaries go next to `vdp` or on `PATH`:
 
 ```bash
-(cd ../release-ui && cargo build --release --locked -p vdp-release-ui-cli)               # vdp-release-ui
-(cd ../vaultspeed-framework && cargo build --release --locked -p vdp-vaultspeed-cli)     # vdp-vaultspeed
+cargo build --release --locked -p vdp-release-ui-cli          # in release-ui: vdp-release-ui
+cargo build --release --locked -p vdp-vaultspeed-cli          # in vaultspeed-framework: vdp-vaultspeed
 ```
 
 `vdp vaultspeed plan` (also with global options first: `vdp --env LDV vaultspeed plan`) and `vdp release-ui release serve --port 8765`
@@ -116,7 +125,7 @@ is that of the other binary. The table is `external::HANDOFFS`; the same `vdp.to
 |---|---|
 | `--env <ENV>` | `LDV`, `ABT`, `CBT`, `PRD`, or a name configured as `[environments.<name>]`; `dev`, `val`, `prd` are aliases of `LDV`, `ABT`, `PRD` (`CBT` has none). Default: `$DBT_DEPLOY_TARGET`, else `[core].default_environment`. An unknown name is exit 2. |
 | `--target <TARGET>` | The dbt target the toolkit itself uses for its connections and its own dbt runs (`dbt parse`, the release validation). Default: the profile's `target`. It does not change what `vdp dbt ...` passes to dbt. |
-| `--profiles-dir <DIR>` | Directory with `profiles.yml`. Default: the first of `$DBT_PROFILES_DIR`, the dbt project directory and `~/.dbt` that has one. |
+| `--profiles-dir <DIR>` | Directory with `profiles.yml`; as in dbt, no other place is searched. Default: `$DBT_PROFILES_DIR` (also exclusive), else the first of the dbt project directory and `~/.dbt` that has one. |
 | `--project-dir <DIR>` (`$VDP_PROJECT_DIR`) | The dbt project directory (the one with `dbt_project.yml`). Default: the nearest parent of the current directory that has one. Its `vdp.toml` and dotenv file are read. |
 | `--config <FILE>` (`$VDP_CONFIG`) | An extra TOML file, layered last. Unlike the other files it must exist. |
 | `--no-vault` (`$VDP_NO_VAULT`) | Do not log in to Vault: secrets come from the dotenv file and the process environment. As a variable it takes `1`, `true`, `yes`, `on` (Vault off) or `0`, `false`, `no`, `off` (Vault on), whatever the case; an empty value counts as unset and anything else is an error (exit 2). |
@@ -129,25 +138,26 @@ is that of the other binary. The table is `external::HANDOFFS`; the same `vdp.to
 
 | Command | Arguments and options | What it does |
 |---|---|---|
-| `vdp dbt <DBT_ARGS>...` | everything after the first non-global argument goes to dbt unchanged | The wrapper (section 6). `vdp dbt --help` is dbt's own help; `vdp help dbt` shows vdp's text. Exit code: dbt's (128+n for a signal); 1 when the guard refuses; 2 when setup fails. |
-| `vdp sources add [TABLE]...` | `TABLE`: `database.table`, or `source.table` for a source declared by hand (physical database name where `[sources.database_prefix]` is set); `--missing`: run `dbt parse` and add every table it reports as undefined (dbt1048), then parse again; `--dry-run`: print `would add ...` lines | Adds tables, with their columns, to source YAML files (section 6). Changes only YAML. Exit 1: a table could not be added or sources are still undefined; 2: nothing to add, or `dbt parse` fails for another reason. |
-| `vdp sources rewrite` | `--databases <DATABASE>`: comma-separated physical names (default `[sources].databases`); `--no-trim`: no `dbt parse`, keep unreferenced tables; `--dry-run`: list per database what would be written | Regenerates `sources_<database>.yml` for each database, then trims to the tables the project references; a file left with none is deleted. Hand-written sources are skipped. Exit 2: `dbt parse` fails (the files stay untrimmed). |
-| `vdp release create` | `--name <BRANCH>` and `--fixversion <FIXVERSION>` (required); `--from <REF>` (default `[release].from`); `--to <REF>` (default `[release].to`); `--keep-empty-fixversions`; `--interactive`; `--force`; `--accept-losses`; `--no-changelog`; `--allow-old-release`; `--dry-run` | Cuts a release branch from `--from`: reverts the tickets outside the target DROP (classified from Jira), commits `changelog/<fixversion>.md`, runs `[release].validate` with dbt, then pushes. `--force` recreates an existing branch with a lease; commits only the old branch has need `--accept-losses`. |
-| `vdp release analyse` | `--fixversion <FIXVERSION>` (required unless `--patch`); `--from <REF>`; `--to <REF>`; `--patch <BRANCH>`; `--json` | Shows what a release, or with `--patch` a patch, would contain: each ticket `revert` or `keep` (patch: `include`), with the reason. `--json` prints the analysis on stdout. Changes nothing. |
-| `vdp release patch <BRANCH>` | `--include <TICKET>` (comma-separated; default: emergency drops and re-enable candidates); `--fixversion <FIXVERSION>` (default: the branch suffix); `--from <REF>`; `--interactive`; `--allow-old-release`; `--no-changelog`; `--dry-run` | Adds tickets to a release branch (re-enables reverted ones, cherry-picks new ones as whole mainline merges), rewrites the changelog as the last commit and pushes without force, with a lease. |
+| `vdp dbt <DBT_ARGS>...` | everything after `dbt` goes to dbt exactly as typed, options `vdp` has too included (`vdp dbt --target prd build` gives dbt `--target prd build`); `vdp`'s global options only before `dbt` | The wrapper (section 6). `vdp dbt --help` is dbt's own help; `vdp help dbt` shows vdp's text. Exit code: dbt's (128+n for a signal); 1 when the guard refuses; 2 when setup fails. |
+| `vdp sources add [TABLE]...` | `TABLE`: `database.table`, or `source.table` for a source declared by hand (physical database name where `[sources.database_prefix]` is set); `--missing`: run `dbt parse` and add every table it reports as undefined (dbt1048), then parse again; tables or `--missing` are required; `--dry-run`: print `would add ...` / `would refresh the columns of ...` lines, write nothing | Adds tables, with their columns, to source YAML files (section 6). Changes only YAML. Tables that cannot be added are reported on stderr. Exit 1: a table could not be added or sources are still undefined; 2: nothing to add, or `dbt parse` fails for another reason. |
+| `vdp sources rewrite` | `--databases <DATABASE>`: comma-separated physical names (default `[sources].databases`); `--no-trim`: no `dbt parse`, keep unreferenced tables; `--dry-run`: list per database what would be written (`would write ...`), no `dbt parse`, no trim | Regenerates `sources_<database>.yml` for each database, then trims to the tables the project references; a file left with none is deleted. Hand-written sources are skipped. Exit 2: `dbt parse` fails (the files stay untrimmed). |
+| `vdp release create` | `--name <BRANCH>` (required); `--fixversion <FIXVERSION>` (default: the branch suffix; a different value is refused); `--from <REF>` (default `[release].from`); `--to <REF>` (default `[release].to`); `--keep-empty-fixversions`; `--interactive` (not with `--dry-run`); `--force`; `--accept-losses` (needs `--force`); `--no-changelog`; `--allow-old-release`; `--dry-run` | Cuts a release branch from `--from`: reverts the tickets outside the target DROP (classified from Jira), commits `changelog/<fixversion>.md`, runs `[release].validate` with dbt, then pushes. `--force` recreates an existing branch with a lease; commits only the old branch has need `--accept-losses`. Jira that cannot be set up stops it with the reason before anything is written. `--interactive` without an answer on stdin (closed or empty) stops before that step, unpushed, exit 2. |
+| `vdp release analyse` | `--fixversion <FIXVERSION>` (required unless `--patch`); `--from <REF>`; `--to <REF>` (not with `--patch`); `--patch <BRANCH>`; `--json` | Shows what a release, or with `--patch` a patch, would contain: each ticket `revert` or `keep` (patch: `include`), with the reason. `--json` prints the analysis on stdout. Changes nothing. Jira is optional: when it cannot be set up the reason is warned once on stderr. |
+| `vdp release patch <BRANCH>` | `--include <TICKET>` (comma-separated; default: emergency drops and re-enable candidates); `--fixversion <FIXVERSION>` (default: the branch suffix); `--from <REF>`; `--interactive` (not with `--dry-run`); `--allow-old-release`; `--no-changelog`; `--dry-run` | Adds tickets to a release branch (re-enables reverted ones, cherry-picks new ones as whole mainline merges), rewrites the changelog as the last commit and pushes without force, with a lease. Needs Jira (the default selection, the changelog) unless `--include` and `--no-changelog` are both given; without it it stops before anything is written. |
 | `vdp release promote <BRANCH>` | `--kind auto\|new\|patch` (default `auto`, by ancestry); `--accept-rollback`; `--accept-losses`; `--allow-old-release`; `--dry-run` | Brings a release branch to `main`: a new release resets `main` to the merge-base and merges `--no-ff`; a patch merges onto `main`. Pushed with a lease on `main` as it was. Reads no Jira. |
 | `vdp release branches` | none | Lists the release branches on origin, newest first (by fix version, numerically): name, first 10 characters of the head, `on main` when promoted. |
 | `vdp jira advance` | `--tickets <TICKET>...` (required); `--transition <NAME>` (default `[jira].advance_transition`, else the first transition Jira offers); `--dry-run` | Moves tickets to their next status; a ticket that cannot be moved is reported and does not stop the others. Exit 1: some tickets could not be advanced; 2: Jira unreachable or the credentials are refused (the batch stops; earlier tickets stay moved). |
-| `vdp sql run <FILE>...` | `--csv-dir <DIR>`; `--limit <ROWS>` (default 50); `--dry-run` | Sends each file whole to the database with the rights of the profile's user (nothing is made read-only); shows the last result set as a table, and with `--csv-dir` saves it in full as `<file stem>.csv`. `--dry-run` connects to nothing. Exit 2: SQL or connection error (earlier files have run). |
+| `vdp sql run <FILE>...` | `--csv-dir <DIR>`; `--limit <ROWS>` (default 50); `--dry-run`; `--preview-file <FILE>` (only with `--dry-run`; default `logs/preview/sql-run-<UTC time>.sql` below the project, else the current directory) | Sends each file whole to the database with the rights of the profile's user (nothing is made read-only); shows the last result set as a table, and with `--csv-dir` saves it in full as `<file stem>.csv`. `--dry-run` writes every statement that would run to the preview file (`vdp_db::PreviewSession` over a session that has no database) and prints how many and where; it connects to nothing, reads no secret and writes no CSV. Exit 2: SQL or connection error (earlier files have run). |
 | `vdp sql export <TABLE>` | `--out <FILE>` (default `data/<database>_<table>.csv`) | Saves `SELECT * FROM <database>.<table>` (name validated and quoted) as CSV with a header; prints the row count. |
 | `vdp qa orphan-tables` | none | Lists table models that nothing but tests reads. Runs `dbt parse` first when there is no manifest. Exit 0 whether or not orphans exist; 2 when `dbt parse` fails. |
 | `vdp qa view-candidates` | `--out <FILE>` (default `dbt_view_candidates.csv`); `--no-timings` | Ranks views by the build time of the tables downstream of them (from the latest run in `[qa].run_results_table`); prints the top ten and writes all candidates, with a dbt selector each, to a CSV. `--no-timings` makes no connection and every time 0. Runs `dbt parse` first when there is no manifest. Exit 2: `dbt parse` fails, or the run-results table cannot be read. |
-| `vdp env show` | none | Prints the environment, project, configuration files read, CA certificate, Vault URL and login result, the secret sources in precedence order and every secret key with its source. Never values. |
+| `vdp env show` | none | Prints the environment, project, configuration files read, CA certificate, the Vault CA when it differs from it (`CBT`), Vault URL and login result, the secret sources in precedence order and every secret key with its source. Never values. |
 | `vdp env doctor` | none | One `ok` or `FAIL` line per check (below); exit 1 when any fails. Does not connect to the database. |
 | `vdp dev grammar` | `--dbt <PATH>` (default: the engine located as for `vdp dbt`); `--out <FILE>` (default stdout) | Derives dbt's command-line grammar from a dbt binary, as JSON, to refresh `crates/vdp-dbt/grammar/dbt.json`. Runs that binary. |
 | `vdp vaultspeed ...`, `vdp release-ui ...` | whatever the other binary takes | Hand-offs (section 2). Exit 2 when the binary is not found. |
 
-All `release` commands work on the git repository of the dbt project and fetch `origin` first (a failed fetch is a warning). Only release
+All `release` commands work on the git repository of the dbt project and fetch `origin` first (a failed fetch stops `create`, `patch` and
+`promote`; `analyse` and `branches` warn and use the local refs). Only release
 branches are written (`main` only by `promote`), never `dev`; a command that writes refuses a work tree with uncommitted changes; unless
 `--allow-old-release` is given only the newest two release branches can change. Jira credentials are the secrets named in `[jira]`; they
 are never prompted for. `create`, `patch` and `promote` refusals and failures (existing branch, dirty work tree, failed validation,
@@ -169,30 +179,36 @@ rejected push, Jira error) are exit 2.
 |---|---|
 | `DBT_DEPLOY_TARGET` | Selects the environment (the name is `[core].environment_var`). Never rewritten: dbt sees it as given (`dev`). |
 | `VDP_PROJECT_DIR`, `VDP_CONFIG`, `VDP_NO_VAULT`, `VDP_LOG_JSON` | The same as `--project-dir`, `--config`, `--no-vault`, `--log-json`. The `dbt` link reads the first three. `$VDP_NO_VAULT` is one boolean for `vdp` and the link (`args::parse_no_vault`): see `--no-vault`; a value that is not a boolean makes both exit 2. |
-| `VDP_LOG` | A `tracing` filter (`debug`, `warn,vdp_dbt=debug`, ...). Overrides the level of every log sink. |
+| `VDP_LOG` | A `tracing` filter (`debug`, `warn,vdp_dbt=debug`, ...). Overrides the level of every log sink. An invalid filter is reported once on stderr and the default level is used. |
 | `VDP_DBT_BIN` | The dbt engine, after `[dbt].binary` and before the `PATH` search. |
 | `VDP_ADBC_DRIVER` | The SingleStore ADBC driver file; wins over `[core].adbc_driver`. |
-| `DBT_PROFILES_DIR` | Where `profiles.yml` is looked for, after `--profiles-dir`. |
+| `DBT_PROFILES_DIR` | Where `profiles.yml` is looked for when `--profiles-dir` is not given; as in dbt, no other place is searched then. |
+| `DBT_TARGET` | The dbt target of `vdp`'s own connections when `--target` is not given, before the profile's `target:` (as dbt reads it; also from the dotenv file and Vault). |
+| `DBT_TARGET_PATH` | Where dbt writes `manifest.json` (relative to the project), read by `vdp`'s modules as dbt writes it. |
 | `DBT_LOG_PATH` | Where the wrapper looks for `dbt.log` (after `--log-path`) to print the undefined-source hint. |
 | `CI_PROJECT_DIR` | When set, `vdp` is "in CI": the assets directory defaults to `/usr/app/dbt/assets` first. |
 | `XDG_CACHE_HOME`, `HOME` | The grammar cache directory; `HOME` also locates `~/.dbt`. |
-| `PATH` | Finds the dbt engine (the first `dbt` that is not `vdp`) and the hand-off binaries. |
-| `KEYVAULT_ROLE_ID`, `KEYVAULT_SECRET_ID`, and the `_LDV_ABT` / `_CBT_PRD` variants | The AppRole credentials, read from the dotenv file or the process environment. The names are `[environments.<name>].role_id_vars` and `secret_id_vars`. |
+| `PATH` | Finds the dbt engine (the first `dbt` that is not `vdp`) and the hand-off binaries (only absolute entries, and on unix only executable files). |
+| `GIT_SSH_COMMAND`, `GIT_SSH` | How git runs ssh; without them (or git's `core.sshCommand`) the git children get `ssh -oBatchMode=yes`. |
+| `KEYVAULT_ROLE_ID`, `KEYVAULT_SECRET_ID`, and the `_LDV_ABT` / `_CBT_PRD` variants | The AppRole credentials, read from the dotenv file or the process environment. The names are `[environments.<name>].role_id_vars` and `secret_id_vars`. An AppRole is valid only on the server that issued it: `_LDV_ABT` (`LDV`, `ABT`) holds the non-production OpenBao's, `_CBT_PRD` (`CBT`, `PRD`) the production OpenBao's. |
 | `JIRA_USER`, `JIRA_TOKEN` | Jira account and token, as secrets (the names are `[jira].user_secret` and `token_secret`). |
 | `SINGLESTORE_USER` | The secret the guard reads to tell a service user from a personal one (`[dbt].user_secret`). |
 | `SINGLESTORE_HOST`, `_USER`, `_PASS`, `_DB`, ... | Not read by `vdp` itself: it connects from the dbt profile. A profile typically reads them through `env_var()`. The library reads synonyms (`host`/`server`/`url`, `user`/`username`, `pass`/`password`/`pwd`, `dbname`/`db`/`database`, `port`) for callers that build connections from secrets, such as the VaultSpeed sibling. |
 | `HTTPS_PROXY` and the other proxy variables the HTTP client reads | Used by the Vault and Jira clients. |
-| Set for dbt | `DBT_ALLOW_EXPERIMENTAL_ADAPTERS=true` (from `[dbt].env`, unless already set), `VDP_ENV` (the canonical environment name, `LDV` for `dev`), `VDP_SSL_CA` (the environment's CA file, when it exists). |
+| Set for dbt | `DBT_ALLOW_EXPERIMENTAL_ADAPTERS=true` (from `[dbt].env`, unless already set), `VDP_ENV` (the canonical environment name, `LDV` for `dev`), `VDP_SSL_CA` (the environment's SingleStore CA file, `ca_certificate`, when it exists). |
 
 **Grammar cache.** For each engine binary the wrapper derives dbt's argument grammar once and caches it in
 `~/.cache/vdp/dbt-grammar-<hash>.json` (`$XDG_CACHE_HOME/vdp/` when set). `<hash>` is a 16-digit hexadecimal FNV-1a hash of the binary's
-real path, size and modification time, so a new engine builds a new file. The file is written through a temporary file and a rename. When
-the grammar cannot be derived (not dbt v2, binary cannot run) the embedded copy is used. `[dbt].grammar = "embedded"` skips the cache.
+real path, size and modification time, the cache format and the `vdp-dbt` version, so a new engine or a new `vdp` builds a new file. The file is written through a temporary file and a rename. When
+the grammar cannot be derived (not dbt v2, binary cannot run) the embedded copy is used and a warning says so. `[dbt].grammar = "embedded"` skips the cache.
 
 **`env doctor` checks:** `dbt engine` (the binary runs and prints a version), `argument grammar` (whether the engine's version matches the
 embedded copy; informational), `singlestore driver` (the file exists), `experimental adapters` (`DBT_ALLOW_EXPERIMENTAL_ADAPTERS` is set in
-the process or in `[dbt].env`), `ca certificate` (the file exists; an empty `ca_certificate` needs none), `dbt project` (a `dbt_project.yml` is
-found), `vault` (the login worked, or was skipped on purpose; an attempted login that failed is a FAIL).
+the process or in `[dbt].env`), `ca certificate` (the file exists; an empty `ca_certificate` needs none), `vault ca certificate` (when
+`vault_ca_certificate` is set, as for `CBT`: that file exists; empty, Vault uses the `ca certificate`), `dbt project` (a `dbt_project.yml` is
+found), `dbt profile` (profiles.yml found and readable, the target of `--target` or the profile defined, the connection settings complete; it
+reads the secrets and does not connect), `vault` (the login worked, or was skipped on purpose; an attempted login that failed is a FAIL).
+An invalid `[dbt]` section is a FAIL on `dbt engine`; the other checks still run (exit 1).
 
 ## 4. Configuration reference
 
@@ -206,11 +222,12 @@ Tables merge key by key; scalars and arrays are replaced whole. The three files 
 core sections (`core`, `secrets`, `environments`) are checked on every run; a module section is checked when a command reads it, so a bad
 key in `[dbt]` fails `vdp env doctor` but not `vdp env show`. Every settings struct rejects unknown keys (exit 2, naming the section). A top-level section that no module claims only warns
 (`configuration sections no module reads (typo?)`); claimed are `core`, `secrets`, `environments`, `dbt`, `sources`, `git`, `jira`,
-`release`, `sql`, `qa` and the sibling binaries' `vaultspeed`, `vaultspeed_release`, `release_hub`, `notify`.
+`release`, `sql`, `qa` and the consuming binaries' `vaultspeed`, `vaultspeed_release`, `release_hub`, `notify`.
 
 **Environments.** The environment is `--env`, else `$DBT_DEPLOY_TARGET` (`[core].environment_var`), else `[core].default_environment`. The
 four built-in environments (`LDV`, `ABT`, `CBT`, `PRD`) are always defined. A project with other names defines them as sections, and
-those names are then accepted (case-insensitively; letters, digits, `_` and `-`). An unknown name stops every command with exit code 2,
+those names are then accepted (case-insensitively; letters, digits, `_` and `-`). `[environments.qa]` in a later file overrides
+`[environments.QA]` of an earlier one key by key and the name stays `QA`; two spellings of one name in the same file are an error. An unknown name stops every command with exit code 2,
 listing the configured ones.
 
 **Aliases.** `dev`, `val` and `prd` are aliases of the built-in `LDV`, `ABT` and `PRD` (`CBT` has none), wherever an environment is named:
@@ -234,10 +251,6 @@ ca_certificate = ""              # empty: no CA file; `vdp env doctor` does not 
 vault_url = ""
 ```
 
-The workshop's own `vdp.toml` (`dbt-singlestore-workshop/vdp.toml`) is a working example with Vault: `vault_mount = "kv-workshop"`,
-`precedence = ["vault:vdp/{env_short}/dbt", "dotenv", "env"]`, `vault_url = "http://vault:8200"` in the three environments and the
-AppRole ids read from `KEYVAULT_ROLE_ID` / `KEYVAULT_SECRET_ID`; without those two variables Vault is skipped.
-
 **Placeholders.** `{env}` and `{env_short}` are replaced in the Vault paths of `[secrets].precedence` and in `[qa].run_results_table`:
 `{env}` is the lower-case canonical name (`ldv`, `abt`, `cbt`, `prd`), `{env_short}` the short name (`dev`, `val`, `cbt`, `prd`; a custom
 environment's lower-case name for both). A project whose databases are prefixed `dev_`, `val_`, `prd_` uses `{env_short}`:
@@ -246,12 +259,24 @@ environment's lower-case name for both). A project whose databases are prefixed 
 **Secrets.** `[secrets].precedence` lists the sources, highest first: `vault:<path>`, `dotenv` (the file `[core].dotenv`, parsed without
 touching the process environment), `env` (the process environment). The default is the precedence the Python utilities ended up with:
 Vault `vdp/airflow` > dotenv > Vault `vdp/{env}/dbt` > process environment.
+- "Vault" is the secrets server: OpenBao (the built-in defaults) or HashiCorp Vault, which share the API (AppRole login, KV v2 reads).
 - Vault is used with an AppRole login whose ids come from the dotenv file or the process environment. The Vault TLS certificate is
-  verified with the environment's CA (the Python code used `verify=False`). The token is revoked right after reading.
+  verified with the environment's Vault CA: `vault_ca_certificate`, else `ca_certificate` (the Python code used `verify=False`). The token
+  is revoked right after reading.
+- `CBT` is in the production tier for Vault: the server, AppRole (`_CBT_PRD`) and CA of `PRD`. Its SingleStore has a certificate of the
+  non-production CA, so `CBT` has two CA files: `vault_ca_certificate` (production) and `ca_certificate` (non-production, `VDP_SSL_CA`).
+- The dotenv file is parsed by `vdp-secrets` itself: `[export ]KEY=VALUE`, `#` comments, `'literal'` and `"escaped"` values (both may
+  span lines), unquoted values up to the end of the line or a ` #` comment. There is no variable expansion: `$` is an ordinary character
+  (a value with `${` is kept as written, with a warning naming the key). A malformed line is an error that names the file, the line and
+  the key, never the text. A missing file is an empty source; an unreadable one (permissions, a dangling link) is an error.
+- Every Vault request is bounded (10 s to connect, 30 s in all), every certificate of the CA file is trusted (the files are bundles), an
+  HTTP error carries Vault's own `errors` (`HTTP 400: invalid role or secret ID`), numbers and booleans in a KV secret are read as
+  text, and an empty `vault_url` is refused before any request ("the Vault URL is empty"). Plain `http://` works but warns, unless the
+  host is this machine. The proxy comes from `ALL_PROXY`, `HTTPS_PROXY`, `HTTP_PROXY` (or lower case) and `NO_PROXY`.
 - Without AppRole credentials, Vault is skipped quietly. A failing login or read warns and the chain goes on without Vault, unless
   `[secrets].vault_required` is set. `--no-vault` skips Vault.
 - Values are never written to the process environment. Only child processes (dbt) get them.
-- Modules may use their own precedence: the VaultSpeed sibling reads its own section; Vault itself (URL, AppRole, CA name) is shared.
+- Modules may use their own precedence: the VaultSpeed deployer (`vaultspeed-framework`) reads its own section; Vault itself (URL, AppRole, Vault CA name) is shared.
 
 **Profiles.** `vdp` reads the dbt profile the way dbt does. It renders only the selected target, so `{{ var('SCHEMA', '') }}` or a missing
 variable in another target does not matter. `env_var()` reads the resolved secrets, then the process environment. `var('X', default)` gives
@@ -259,7 +284,7 @@ its default: dbt fills `var()` in a profile only from `--vars` on its own comman
 is an error.
 
 **Database.** Every connection to SingleStore goes through its ADBC driver, the one dbt v2 uses (`libadbc_driver_singlestore.so`, loaded at
-run time). Connection settings come from the dbt profile (or, for the VaultSpeed sibling, the secrets) and map to the driver as in dbt v2
+run time). Connection settings come from the dbt profile (or, for the VaultSpeed deployer, the secrets) and map to the driver as in dbt v2
 (`ssl_mode`, `ssl_ca`, client certificates; certificates without `ssl_mode` mean `verify_ca`); the password is passed as a driver option,
 never in the URI.
 
@@ -274,7 +299,7 @@ differ, or when a section, a key or a default here is not what the `*Settings` s
 |---|---|---|---|
 | `default_environment` | environment name | `"LDV"` | Environment when neither `--env` nor the variable named by `environment_var` selects one. Must be defined (built-in, alias or `[environments.<name>]`), else exit 2. |
 | `environment_var` | string | `"DBT_DEPLOY_TARGET"` | Process variable that selects the environment. |
-| `dotenv` | path | `".devcontainer/.env"` | Dotenv file with secrets, relative to the dbt project root. A missing file is an empty source; a malformed line is an error. |
+| `dotenv` | path | `".devcontainer/.env"` | Dotenv file with secrets, relative to the dbt project root. A missing file is an empty source; an unreadable file or a malformed line is an error (naming the line and key, never the text). `$` is literal: no variable expansion. |
 | `assets_dir` | path | `""` | Directory with the CA certificate files. Empty: the first existing of `/usr/app/dbt/assets` (only when `CI_PROJECT_DIR` is set), `<project>/../assets`, `/usr/app/dbt/assets`; none exists: the first candidate. A relative value is relative to the project root. |
 | `adbc_driver` | path | `""` | The SingleStore ADBC driver file. `$VDP_ADBC_DRIVER` wins over it; a relative value is relative to the working directory. Empty: `lib/dbt/libadbc_driver_singlestore.so` in a directory above the dbt engine binary or above `vdp` itself, else the system library search path. |
 
@@ -290,17 +315,18 @@ differ, or when a section, a key or a default here is not what the `*Settings` s
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
-| `vault_url` | string | `LDV`, `ABT`, `CBT` and custom: `"https://vault.ops.example.com:8200"`; `PRD`: `"https://vault.example.com:8200"` | Vault base URL. Empty does not switch Vault off: with a `vault:` entry in `[secrets].precedence` and AppRole ids set, an empty URL is a login failure (a warning, and `env doctor` fails). To run without Vault, leave `vault:` entries out of `[secrets].precedence` (the dbt workshop) or pass `--no-vault`. |
-| `ca_certificate` | string | `LDV`, `ABT`, `CBT` and custom: `"root_intermediate_nonprod.cert"`; `PRD`: `"root_intermediate_prod.cert"` | File name in the assets directory: the CA for Vault and, as `$VDP_SSL_CA`, for the database's TLS in `profiles.yml`. Empty: no CA; `env doctor` does not look for one. |
-| `role_id_vars` | array of strings | `LDV`, `ABT`, `CBT` and custom: `["KEYVAULT_ROLE_ID", "KEYVAULT_ROLE_ID_LDV_ABT"]`; `PRD`: `["KEYVAULT_ROLE_ID", "KEYVAULT_ROLE_ID_CBT_PRD"]` | Variables (dotenv file, then process environment) that hold the AppRole role id; the first one set wins. |
-| `secret_id_vars` | array of strings | `LDV`, `ABT`, `CBT` and custom: `["KEYVAULT_SECRET_ID", "KEYVAULT_SECRET_ID_LDV_ABT"]`; `PRD`: `["KEYVAULT_SECRET_ID", "KEYVAULT_SECRET_ID_CBT_PRD"]` | The same for the AppRole secret id. |
+| `vault_url` | string | `LDV`, `ABT` and custom: `"https://openbao.ops.example.com"`; `CBT` and `PRD`: `"https://openbao.example.com"` | Base URL of the Vault server: OpenBao or HashiCorp Vault (the same AppRole login and KV v2 API). Empty does not switch Vault off: with a `vault:` entry in `[secrets].precedence` and AppRole ids set, an empty URL is a login failure (a warning, and `env doctor` fails). To run without Vault, leave `vault:` entries out of `[secrets].precedence` (the dbt workshop) or pass `--no-vault`. |
+| `ca_certificate` | string | `LDV`, `ABT`, `CBT` and custom: `"root_intermediate_nonprod.cert"`; `PRD`: `"root_intermediate_prod.cert"` | File name in the assets directory: as `$VDP_SSL_CA`, the CA for the database's TLS in `profiles.yml`, and the CA for Vault unless `vault_ca_certificate` is set. Empty: no CA; `env doctor` does not look for one. |
+| `vault_ca_certificate` | string | `LDV`, `ABT`, `PRD` and custom: `""`; `CBT`: `"root_intermediate_prod.cert"` | File name in the assets directory: the CA for Vault's TLS. Empty: `ca_certificate`. `CBT` is the one built-in environment with two CAs: its Vault is the production server, its SingleStore has a certificate of the non-production CA. `env doctor` checks that the file exists when the key is set; `env show` prints it when it differs from `ca_certificate`. |
+| `role_id_vars` | array of strings | `LDV`, `ABT` and custom: `["KEYVAULT_ROLE_ID", "KEYVAULT_ROLE_ID_LDV_ABT"]`; `CBT` and `PRD`: `["KEYVAULT_ROLE_ID", "KEYVAULT_ROLE_ID_CBT_PRD"]` | Variables (dotenv file, then process environment) that hold the AppRole role id; the first one set wins. An AppRole is valid only on the server that issued it: `_LDV_ABT` holds the non-production server's, `_CBT_PRD` the production server's. |
+| `secret_id_vars` | array of strings | `LDV`, `ABT` and custom: `["KEYVAULT_SECRET_ID", "KEYVAULT_SECRET_ID_LDV_ABT"]`; `CBT` and `PRD`: `["KEYVAULT_SECRET_ID", "KEYVAULT_SECRET_ID_CBT_PRD"]` | The same for the AppRole secret id. |
 
 **`[dbt]`** (`DbtSettings`)
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
 | `binary` | path | `""` | The dbt v2 engine. Empty: `$VDP_DBT_BIN`, else the first `dbt` on `PATH` that is not this wrapper. A configured path is used as written, without a check that it exists. |
-| `grammar` | string | `"engine"` | `embedded`: use the grammar embedded in `vdp`. Anything else: derive it from the engine, cache it per binary, and fall back to the embedded copy when that fails. |
+| `grammar` | string | `"engine"` | `engine`: derive the grammar from the engine, cache it per binary, and fall back to the embedded copy (with a warning) when that fails. `embedded`: use the grammar embedded in `vdp`. Any other value is a configuration error. |
 | `guarded_commands` | array of strings | `["build", "run"]` | Commands refused without a selector, unless a service user runs them. |
 | `selector_flags` | array of strings | `["select", "selector"]` | Long names of the flags that count as a selection (`-s` is read as `select`). |
 | `user_secret` | string | `"SINGLESTORE_USER"` | Secret holding the SingleStore user name the guard looks at. |
@@ -317,7 +343,7 @@ differ, or when a section, a key or a default here is not what the `*Settings` s
 | `generated_dir` | string | `"models/sources"` | Where the generated `sources_<database>.yml` files live, relative to the dbt project. |
 | `databases` | array of strings | `["edw_dv_bdv", "edw_dv_rdv", "edw_fmc", "edw_inc", "information_schema", "tenant_ai", "tenant_leertijd", "vdp_mgmt", "vdp_psa"]` | Databases `sources rewrite` regenerates (physical names). The default is the original organisation's list: set your own. |
 | `include_columns` | bool | `true` | Write column names into source tables. |
-| `column_order` | string | `"name"` | `ordinal`: columns in table order. Anything else: alphabetical. |
+| `column_order` | string | `"name"` | `name`: columns in alphabetical order. `ordinal`: columns in table order. Any other value is a configuration error. |
 | `database_prefix` | table | not set | See the next table. Without it a source's database is its physical name. |
 
 **`[sources.database_prefix]`** (`DatabasePrefix`; both keys are required)
@@ -370,14 +396,14 @@ Every capability is a crate behind a trait and, in `vdp-cli`, a cargo feature, s
 | `vdp-core` | Environments, layered configuration, project discovery, the lazy service context, batch reporting | `Environment`, `Config`, `Context`, `ContextBuilder`, `ProjectLayout`, `Outcome`, `BatchReport` | none |
 | `vdp-secrets` | Secrets without the process environment | `SecretProvider`, `ChainProvider`, `DotenvProvider`, `EnvProvider`, `VaultClient`, `child_env` | none |
 | `vdp-sql-script` | SQL scripts as text: where statements start and end | `StatementSplitter`, `RoutineAwareSplitter`, `tokenize` | none |
-| `vdp-db` | The database port and its SingleStore adapter over the ADBC driver | `SqlSession`, `AdbcSession`, `DriverSource`, `ConnectionSettings`, `TlsMode`, `ResultSet` | secrets, sql-script |
+| `vdp-db` | The database port and its SingleStore adapter over the ADBC driver | `SqlSession`, `AdbcSession`, `PreviewSession`, `DriverSource`, `ConnectionSettings`, `TlsMode`, `ResultSet` | secrets, sql-script |
 | `vdp-dbt` | Driving dbt v2: grammar, argv scan, guard, subprocess engine, profile, manifest | `DbtEngine`, `SubprocessDbt`, `Grammar`, `Scan`, `DbtSettings`, `DbtProject`, `Manifest` | core, db, secrets |
 | `vdp-sources` | dbt source maintenance from the SingleStore catalog | `Catalog`, `SqlCatalog`, `SourceIndex`, `AddRequest`, `add`, `rewrite` | core, db, dbt |
-| `vdp-git` | Git through the system `git` client, with a write guard | `Vcs`, `GitCli`, `GitSettings`, `WriteGuard`, `PushMode`, `PushRejection` | core |
+| `vdp-git` | Git through the system `git` client, with a write guard (which branches may be written, and which may be deleted on the remote: none unless listed) | `Vcs`, `GitCli`, `GitSettings`, `WriteGuard`, `PushMode`, `PushRejection` | core |
 | `vdp-jira` | Jira tickets, fix versions, status transitions | `IssueTracker`, `JiraClient`, `FixVersion`, `advance_tickets` | core, secrets |
 | `vdp-release` | The DROP release flows | `Analyser`, `ReleaseFlow`, `PatchFlow`, `Promotion`, `BranchRules`, `ReleasePolicy`, `Changelog` | core, git, jira |
 | `vdp-sql` | Ad-hoc SQL and CSV export | `quote_table`, `run_file`, `export_table`, `save_csv` | core, db |
-| `vdp-qa` | Quality checks on the manifest | `orphan_tables`, `view_candidates`, `QaSettings` | db, dbt |
+| `vdp-qa` | Quality checks on the manifest | `orphan_tables`, `view_candidates`, `QaSettings` | db, dbt, sql |
 | `vdp-cli` | Binary `vdp`, the `dbt` multicall, hand-offs; the only composition root; also a library | `Cli`, `GlobalArgs`, `Command`, `bootstrap::context`, `external::HANDOFFS` | core, db, dbt, secrets; sources, git, jira, release, sql, qa behind their features |
 
 | Cargo feature of `vdp-cli` | Crates | Commands |
@@ -398,7 +424,7 @@ command that only needs git never logs in to Vault. A service nobody registered 
 compiled out does not exist: its variants are gated away in `args.rs`, so `vdp sql ...` is parsed as an unknown subcommand and exits 2 with
 clap's "unrecognized subcommand". Every module crate is also a plain library.
 
-**`vdp-cli` as a library.** The sibling binaries build their command lines on it: `args::GlobalArgs` and `args::Command`,
+**`vdp-cli` as a library.** The consuming binaries build their command lines on it: `args::GlobalArgs` and `args::Command`,
 `bootstrap::context`, `bootstrap::adbc_driver`, `bootstrap::resolve_secrets_from` with `SecretSources` and `ResolvedSecrets`,
 `commands::run_command` for every command the other binary does not handle itself, `commands::run_dbt_validation` (the dbt validation of
 releases, which the release hub reuses), and `runtime` (logging and exit codes). They depend on it with `default-features = false` and
@@ -424,11 +450,14 @@ enable the module features they need.
   and `--selector` counts as a selection.
 - **The guard rule.** `build`/`run` without `-s/--select/--selector` is refused (exit 1), unless the SingleStore user is a service user
   (a name ending in `_dbt` and not starting with `pu`; `[dbt].user_secret` names the secret). `--help` and `--version` are never refused.
-- **Transparent process.** dbt shares the terminal. The wrapper survives Ctrl-C (the terminal signals dbt as well) and forwards SIGTERM,
-  SIGHUP and SIGQUIT. The exit code passes through, and a death by signal maps to 128+n.
+- **Transparent process.** dbt shares the terminal. While dbt runs, the wrapper survives SIGINT, SIGTERM, SIGHUP and SIGQUIT and forwards
+  them to dbt, except a terminal's Ctrl-C (the terminal signals dbt as well); a SIGINT sent by a process (`kill -INT`, `docker kill -s INT`)
+  is forwarded, so dbt cancels its warehouse statements. Captured runs (`dbt parse` of the modules, release validation) do the same. Once
+  dbt has ended, the signals stop `vdp` again. The exit code passes through, and a death by signal maps to 128+n.
 - **Environment for dbt.** dbt also gets `DBT_ALLOW_EXPERIMENTAL_ADAPTERS=true` (needed for SingleStore in dbt v2; `[dbt].env`, unless
-  already set), `VDP_ENV` and `VDP_SSL_CA` (the environment's CA, for `ssl_ca:` in `profiles.yml`), and every key of the dotenv file and
-  Vault. `help`, `completions`, `man`, `init`, `--help`, `--version` and a missing command run without resolving secrets.
+  already set), `VDP_ENV` and `VDP_SSL_CA` (the environment's SingleStore CA, for `ssl_ca:` in `profiles.yml`), and every key of the dotenv file and
+  Vault. `help`, `completions`, `man`, `init`, `--help`, `--version` and a missing command run without resolving secrets; any other
+  command stops with exit 2 when the secrets cannot be resolved (for example `[secrets].vault_required` and Vault unreachable).
 - **Hint for undefined sources.** After a failed run with undefined sources (dbt1048), it prints `hint: ... vdp sources add <source>.<table>`
   (from the new part of `dbt.log`: `--log-path`, else `$DBT_LOG_PATH`, else `<project>/logs`).
 - **Project and environment.** dbt's own `--project-dir` selects the project whose `vdp.toml`, dotenv file and secrets apply. The context
@@ -446,6 +475,11 @@ table is then looked up in `information_schema`, with bound parameters. Where th
 - **Not declared yet:** it goes to `models/sources/sources_<db>.yml` (`[sources].generated_dir`), written in the layout of the Python
   `DbtSourceDumper`. These generated files keep the descriptions, tests and meta people added; the Python code dropped them.
 - **Table not in the database:** reported with close matches, nothing written.
+
+Every file is written to a temporary file next to it and renamed into place (an interrupt never leaves half a file). A
+generated file is parsed back before it is written and refused, naming the file, when it would read differently from what
+was rendered; one that is not shaped like a source file (`sources:` or `tables:` not a list, ...) is an error naming the
+file, never rewritten or deleted.
 
 Afterwards it runs `dbt parse` again and confirms nothing is undefined any more.
 
@@ -476,6 +510,7 @@ that is not in this tree (section 8).
 | Invalid `--vars`: the Python wrapper exited 1 itself | dbt reports it (exit 2) | `golden_wrapper.rs`† |
 | `log(level="ERROR")` raised, so cleanup and exit paths never ran | typed errors, exit 0/1/2 | throughout; `runtime::tests` |
 | Vault `verify=False`; secrets exported to `os.environ` | CA-verified; child processes only | `engine::tests`, `wrapper_process.rs`† |
+| python-dotenv expanded `${VAR}` in the dotenv file | no expansion: `$` is an ordinary character (`Abc$xyz9!` stays intact); a value with `${` is kept as written, with a warning naming the key | `dotenv::parser::tests`, `dotenv::tests` |
 | `dbt` run from `models/` crashed (`Repo(cwd)`) | project found by walking up | `project::tests` |
 | Source files lost descriptions, tests and meta on rewrite; `databases=None` crashed | metadata kept; databases from config | `generated::tests` |
 | Hand-written source files could not be extended | span-preserving insertion | `editor::tests`, `live_sources.rs`† |
@@ -506,13 +541,14 @@ that is not in this tree (section 8).
 
 ## 8. Testing
 
-**What exists** (from `cargo test --workspace --locked`, default features): 282 tests, none ignored.
-- Unit tests, 201, in every crate: `vdp-core` 35, `vdp-dbt` 29, `vdp-cli` 27, `vdp-git` 22, `vdp-release` 21, `vdp-sources` 15, `vdp-db` 14, `vdp-jira` 13, `vdp-sql-script` 10, `vdp-secrets` 9, `vdp-qa` 4, `vdp-sql` 2.
-- Integration tests, 61: `crates/vdp-cli/tests/` (`config_reference.rs` 3, `doctor.rs` 1, `dry_run.rs` 2, `environment_aliases.rs` 3, `external.rs` 10, `git_timeout.rs` 2, `jira_advance.rs` 3, `log_json.rs` 11, `no_script_names.rs` 2, `no_vault.rs` 4: the built `vdp` as a process), `crates/vdp-git/tests/repo.rs` 9 (real throw-away git repositories),
-  `crates/vdp-jira/tests/http_contract.rs` 11 (a local HTTP server in place of Jira).
-- Doc tests, 20: the crate-level example of each of the 12 crates' `lib.rs`, a second example on `vdp-git`, `vdp-sources` (both `no_run`) and
-  `vdp_secrets::SecretProvider`, and five in `vdp-core` (`batch.rs` 3, `present.rs` 2). The examples of `vdp-db`, `vdp-git` and
-  `vdp-sources` that touch a database or git are compile-only.
+**What exists** (from `cargo test --workspace --locked`, default features): 446 tests, none ignored.
+- Unit tests, 308, in every crate: `vdp-cli` 47, `vdp-core` 46, `vdp-dbt` 45, `vdp-secrets` 30, `vdp-sources` 26, `vdp-git` 25, `vdp-db` 22, `vdp-release` 22, `vdp-jira` 18, `vdp-sql` 10, `vdp-sql-script` 10, `vdp-qa` 7.
+- Integration tests, 116: `crates/vdp-cli/tests/` 47 (`config_reference.rs` 3, `dbt_arguments.rs` 2, `doctor.rs` 4, `dry_run.rs` 3, `environment_aliases.rs` 3, `external.rs` 10, `git_timeout.rs` 2, `jira_advance.rs` 3, `log_json.rs` 11, `no_script_names.rs` 2, `no_vault.rs` 4: the built `vdp` as a process), `crates/vdp-git/tests/repo.rs` 24 (real throw-away git repositories; some against a bare remote: the guarded delete with its lease, and merged branches),
+  `crates/vdp-jira/tests/http_contract.rs` 21 (a local HTTP server in place of Jira), `crates/vdp-release/tests/flows.rs` 22, `crates/vdp-sources/tests/preview.rs` 1,
+  `crates/vdp-core/tests/service_milestone.rs` 1.
+- Doc tests, 22: the crate-level example of each of the 12 crates' `lib.rs`, a second example on `vdp-git`, `vdp-sources` (both compile-only),
+  `vdp-sql` (`quote_table`) and `vdp-secrets` (`VaultTimeouts`), `vdp_secrets::SecretProvider`, and five in `vdp-core` (`batch.rs` 3, `present.rs` 2).
+  The examples of `vdp-db`, `vdp-git` and `vdp-sources` that touch a database or git are compile-only.
 - Fakes are hand-written (no mocking crates): fake Vault and Jira servers, fake catalog, SQL session, dbt engine and tracker.
 
 **How to run.** In Docker, from the repository root (no Rust toolchain on the host; see "The quality gate" below):
@@ -549,9 +585,17 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings     # all +
 cargo test --workspace --locked
 RUSTDOCFLAGS=-Dwarnings cargo doc --workspace --no-deps --all-features
 cargo clippy -p vdp-cli --all-targets --no-default-features -- -D warnings   # and once per feature: sources, release, sql, qa
-(cd ../release-ui && cargo build --locked --workspace)                       # the siblings use this workspace by path
-(cd ../vaultspeed-framework && cargo build --locked --workspace)
 ```
+
+After a public API change, check the consumers before bumping the pointer: in a `release-ui` checkout with its submodules initialised,
+check out the candidate commit in `vaultspeed-framework/vdp-rust-utils`, then
+
+```bash
+(cd vaultspeed-framework && cargo build --locked --workspace && cargo test --locked --workspace)
+cargo build --locked --workspace && cargo test --locked --workspace                                  # release-ui itself
+```
+
+and commit the new pointer in `vaultspeed-framework`, then the framework's new pointer in `release-ui` (with any `Cargo.lock` changes).
 
 **Not covered in this tree.** The cleaned copy dropped: the wrapper's process tests, the differential suite against a real dbt binary and the
 grammar-drift test (so nothing checks the embedded grammar or the argv handling against the engine: after a change in `argv/`, `flags/`,
@@ -571,4 +615,4 @@ Left as they are; fix them deliberately.
 - `vdp release create --help` says a fix version in `[jira].excluded_fix_versions` reverts the ticket; `ReleasePolicy::classify` applies it only
   to a ticket that has no DROP or EDROP fix version.
 - A test comment in `crates/vdp-cli/tests/external.rs` still says a full build leaves `vdp-vaultspeed` and `vdp-release-ui` beside `vdp`; those
-  crates are in the sibling workspaces now.
+  crates are in the consuming workspaces now.

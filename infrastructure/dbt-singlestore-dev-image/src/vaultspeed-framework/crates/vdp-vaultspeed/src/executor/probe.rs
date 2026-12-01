@@ -81,6 +81,7 @@ impl CatalogProbe for InformationSchemaProbe {
             }
             StatementKind::Alter {
                 op: AlterOp::AddColumn { column, data_type },
+                ..
             } => match self.column_type(schema, name, column)? {
                 None => ProbeVerdict::Unknown,
                 Some(actual) if types_compatible(data_type, &actual) => {
@@ -96,19 +97,8 @@ impl CatalogProbe for InformationSchemaProbe {
                 )),
             },
             StatementKind::Alter {
-                op: AlterOp::ModifyColumn { column, data_type },
-            } => match self.column_type(schema, name, column)? {
-                Some(actual) if types_compatible(data_type, &actual) => {
-                    ProbeVerdict::Holds(Evidence::ColumnPresent {
-                        table,
-                        column: column.clone(),
-                        data_type: actual,
-                    })
-                }
-                _ => ProbeVerdict::Unknown,
-            },
-            StatementKind::Alter {
                 op: AlterOp::DropColumn { column },
+                ..
             } if self.table_exists(schema, name)?
                 && self.column_type(schema, name, column)?.is_none() =>
             {
@@ -119,6 +109,7 @@ impl CatalogProbe for InformationSchemaProbe {
             }
             StatementKind::Alter {
                 op: AlterOp::Rename { to },
+                ..
             } => {
                 let to_schema = to.schema.as_deref().unwrap_or(schema);
                 match (
@@ -136,6 +127,7 @@ impl CatalogProbe for InformationSchemaProbe {
                     _ => ProbeVerdict::Unknown,
                 }
             }
+            // MODIFY COLUMN (type/nullability/default/order) and any other unprobed statement run normally.
             _ => ProbeVerdict::Unknown,
         };
         Ok(verdict)

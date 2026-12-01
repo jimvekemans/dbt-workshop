@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use crate::sources::DagFiles;
@@ -6,14 +7,16 @@ use vdp_vaultspeed_dags::{
     DagAlterationPipeline, DagContext, DagDocument, DagNamer, DagPublisher, PublishBundle,
     PublishedFile,
 };
-use vdp_vaultspeed_domain::{DagReport, GenerationKind, RunMode, SourceKind};
+use vdp_vaultspeed_domain::{DagReport, GenerationKind, SourceKind};
 
 /// Inputs for constructing a [`DagStage`].
 #[derive(Debug, Clone)]
 pub struct DagStageParts {
     pub pipeline: DagAlterationPipeline,
     pub namer: Arc<dyn DagNamer>,
-    pub publisher: Arc<dyn DagPublisher>,
+    /// Destination for rendered DAGs; `None` in preview runs so DAGs are rendered and diffed
+    /// without publishing.
+    pub publisher: Option<Arc<dyn DagPublisher>>,
     pub context: DagContext,
     pub publish_kinds: Vec<GenerationKind>,
 }
@@ -23,7 +26,7 @@ pub struct DagStageParts {
 pub struct DagStage {
     pipeline: DagAlterationPipeline,
     namer: Arc<dyn DagNamer>,
-    publisher: Arc<dyn DagPublisher>,
+    publisher: Option<Arc<dyn DagPublisher>>,
     context: DagContext,
     publish_kinds: Vec<GenerationKind>,
 }
@@ -45,11 +48,11 @@ impl DagStage {
         matches!(source, SourceKind::Generation(name) if self.publish_kinds.contains(&name.kind()))
     }
 
-    /// Renders every DAG; publishes the bundle only when all of them rendered, so
-    /// Airflow never receives half a release. Returns per-DAG reports and an error
-    /// message when publication failed.
-    pub fn process(&self, files: &DagFiles, mode: RunMode) -> (Vec<DagReport>, Option<String>) {
+    /// Renders every DAG; publishes the bundle only when all of them rendered without target-name
+    /// collisions and a publisher is configured, so Airflow never receives half a release.
+    pub fn process(&self, files: &DagFiles) -> (Vec<DagReport>, Option<String>) {
         let mut reports = Vec::with_capacity(files.dags.len());
+        let mut seen_targets: HashMap<String, String> = HashMap::new();
         let mut bundle = PublishBundle {
             metadata: files
                 .metadata
@@ -64,6 +67,20 @@ impl DagStage {
         for dag in &files.dags {
             let source_file = dag.path.file_name().to_owned();
             let target_file = self.namer.target_name(&source_file);
+            if let Some(previous) = seen_targets.get(&target_file) {
+                reports.push(DagReport {
+                    source_file,
+                    target_file: target_file.clone(),
+                    transformations: Vec::new(),
+                    published: false,
+                    diff: None,
+                    error: Some(format!(
+                        "target file `{target_file}` collides with `{previous}`"
+                    )),
+                });
+                continue;
+            }
+            seen_targets.insert(target_file.clone(), source_file.clone());
             let rendered = DagDocument::parse(&source_file, &dag.content)
                 .and_then(|doc| self.pipeline.render(doc, &self.context));
             match rendered {
@@ -100,28 +117,84 @@ impl DagStage {
         if reports.iter().any(|r| r.error.is_some()) {
             return (
                 reports,
-                Some("not publishing: at least one DAG failed to render".into()),
+                Some("not publishing: at least one DAG failed to render or collided".into()),
             );
         }
-        if mode.is_preview() || bundle.dags.is_empty() && bundle.metadata.is_empty() {
+        let Some(publisher) = &self.publisher else {
+            return (reports, None);
+        };
+        if bundle.dags.is_empty() && bundle.metadata.is_empty() {
             return (reports, None);
         }
-        match self.publisher.publish(&bundle) {
+        match publisher.publish(&bundle) {
             Ok(()) => {
                 for report in &mut reports {
                     report.published = true;
                 }
-                tracing::info!(dags = bundle.dags.len(), target = %self.publisher.describe(), "published DAGs");
+                tracing::info!(dags = bundle.dags.len(), target = %publisher.describe(), "published DAGs");
                 (reports, None)
             }
             Err(error) => (
                 reports,
                 Some(format!(
                     "publishing to {} failed: {}",
-                    self.publisher.describe(),
+                    publisher.describe(),
                     vdp_core::display_chain(&error)
                 )),
             ),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Mutex;
+
+    use vdp_vaultspeed_dags::{DagError, VaultSpeedDagNamer};
+    use vdp_vaultspeed_domain::{Environment, RelPath};
+
+    use super::*;
+    use crate::sources::SourceFile;
+
+    #[derive(Debug, Default)]
+    struct DummyPublisher(Mutex<Vec<PublishBundle>>);
+    impl DagPublisher for DummyPublisher {
+        fn describe(&self) -> String {
+            "dummy".into()
+        }
+        fn publish(&self, bundle: &PublishBundle) -> Result<(), DagError> {
+            self.0.lock().unwrap().push(bundle.clone());
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn rejects_colliding_target_names_without_publishing() {
+        let publisher = Arc::new(DummyPublisher::default());
+        let stage = DagStage::new(DagStageParts {
+            pipeline: DagAlterationPipeline::new(vec![], vec![]),
+            namer: Arc::new(VaultSpeedDagNamer),
+            publisher: Some(publisher.clone()),
+            context: DagContext {
+                environment: Environment::LDV,
+                dataset_env: "rel1ldv".into(),
+                database: "edw".into(),
+                singlestore_host: "localhost".into(),
+                singlestore_port: 3306,
+            },
+            publish_kinds: vec![GenerationKind::Fmc],
+        });
+        let files = DagFiles {
+            dags: vec![
+                SourceFile::new(RelPath::new("10_dag_a_20260101_000000.py"), "x = 1\n"),
+                SourceFile::new(RelPath::new("11_dag_a_20260102_000000.py"), "x = 2\n"),
+            ],
+            metadata: vec![],
+        };
+        let (reports, error) = stage.process(&files);
+        assert_eq!(reports.len(), 2);
+        assert!(reports[1].error.as_deref().unwrap().contains("collides"));
+        assert!(error.is_some());
+        assert!(publisher.0.lock().unwrap().is_empty());
     }
 }

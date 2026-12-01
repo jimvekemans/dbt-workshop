@@ -10,14 +10,16 @@ use serde::de::DeserializeOwned;
 use tiny_http::{Header, Request, Response, Server};
 
 use crate::api::{
-    AnalysisCreate, AnnouncementSend, ApiError, CloneRequest, GitIdentity, PatchCreate,
-    PromotionCreate, ReleaseCreate, SelectionUpdate, SignIn,
+    AnalysisCreate, AnnouncementSend, ApiError, CloneRequest, GitIdentity, JiraCredentials,
+    PatchCreate, PromotionCreate, ReleaseCreate, ReleaseDagUpdate, SelectionUpdate, SignIn,
+    SmtpCredentials,
 };
 use crate::auth::SESSION_HOURS;
 use crate::error::HubError;
 use crate::extension::ExtensionRequest;
-use crate::hub::Hub;
+use crate::hub::{Access, Hub, Service};
 use vdp_release::Resolution;
+use vdp_secrets::ExposeSecret;
 
 /// The API prefix.
 pub const API: &str = "/api/v1";
@@ -153,7 +155,8 @@ fn query_keys(query: &str) -> Vec<&str> {
 
 /// Routes one API request. `request.path` is below [`API`], undecoded; `request.query` without the `?`;
 /// `request.session` the session cookie. Everything but `/status` and `/session` needs a sign-in (with GitLab
-/// sign-in on); what changes the clone or pushes needs release rights.
+/// sign-in on): a person's own, or the hub's own when the server's secrets hold a GitLab token. What changes the
+/// clone or pushes needs release rights.
 #[allow(clippy::too_many_lines, reason = "one route table")]
 pub fn route(hub: &Arc<Hub>, request: HttpRequest<'_>) -> Reply {
     let HttpRequest {
@@ -174,7 +177,7 @@ pub fn route(hub: &Arc<Hub>, request: HttpRequest<'_>) -> Reply {
         (method, segments.as_slice()),
         ("GET", ["status"]) | (_, ["session"])
     );
-    if !public && let Err(error) = hub.actor(session, false) {
+    if !public && let Err(error) = hub.actor(session, Access::Read) {
         return Reply::error(&error);
     }
     if let [first, rest @ ..] = segments.as_slice()
@@ -189,11 +192,11 @@ pub fn route(hub: &Arc<Hub>, request: HttpRequest<'_>) -> Reply {
             host: &hub.host_of(extension.as_ref()),
         });
     }
-    let writer = || hub.actor(session, true);
+    let writer = || hub.actor(session, Access::Release);
     match (method, segments.as_slice()) {
         ("GET", ["status"]) => Reply::json(200, &hub.status(session)),
         ("POST", ["session"]) => {
-            match parse_body::<SignIn>(body).and_then(|s| hub.sign_in(&s.token)) {
+            match parse_body::<SignIn>(body).and_then(|s| hub.sign_in(s.token.expose_secret())) {
                 Ok((id, user)) => {
                     let mut reply = Reply::json(200, &user);
                     reply.set_cookie = Some(format!(
@@ -224,6 +227,36 @@ pub fn route(hub: &Arc<Hub>, request: HttpRequest<'_>) -> Reply {
             200,
             parse_body::<GitIdentity>(body).and_then(|i| hub.set_identity(&i)),
         ),
+        // Credentials stay on the server: the reply is the readiness only, and the body is never logged.
+        ("PUT", ["credentials", "jira"]) => Reply::from(
+            200,
+            writer().and_then(|actor| {
+                parse_body::<JiraCredentials>(body)
+                    .and_then(|c| hub.save_jira_credentials(&actor, &c))
+            }),
+        ),
+        ("PUT", ["credentials", "smtp"]) => Reply::from(
+            200,
+            writer().and_then(|actor| {
+                parse_body::<SmtpCredentials>(body)
+                    .and_then(|c| hub.save_smtp_credentials(&actor, &c))
+            }),
+        ),
+        // Tries the credentials in place on their server again (Jira: who am I; SMTP: a login, no mail).
+        ("POST", ["credentials", service, "check"]) => Reply::from(
+            200,
+            Service::parse(service)
+                .ok_or_else(|| HubError::NotFound(format!("no credentials for {service}")))
+                .map(|s| hub.verify(s)),
+        ),
+        ("DELETE", ["credentials", service]) => Reply::from(
+            200,
+            writer().and_then(|_| {
+                Service::parse(service)
+                    .ok_or_else(|| HubError::NotFound(format!("no credentials for {service}")))
+                    .and_then(|s| hub.forget_credentials(s))
+            }),
+        ),
         ("POST", ["repo", "clone"]) => Reply::from(
             202,
             writer()
@@ -240,6 +273,17 @@ pub fn route(hub: &Arc<Hub>, request: HttpRequest<'_>) -> Reply {
         ("GET", ["release-branches", name @ .., "promotion"]) if !name.is_empty() => {
             Reply::from(200, hub.promotion(&name.join("/")))
         }
+        // The release DAG of a new release: read it, or commit an edit on the release branch (a job).
+        ("GET", ["release-branches", name @ .., "dag"]) if !name.is_empty() => {
+            Reply::from(200, hub.release_dag(&name.join("/")))
+        }
+        ("PUT", ["release-branches", name @ .., "dag"]) if !name.is_empty() => Reply::from(
+            202,
+            writer().and_then(|actor| {
+                parse_body::<ReleaseDagUpdate>(body)
+                    .and_then(|u| hub.update_release_dag(&name.join("/"), &u, actor))
+            }),
+        ),
         ("GET", ["changes"]) => Reply::from(
             200,
             hub.changes(
@@ -315,6 +359,37 @@ pub fn route(hub: &Arc<Hub>, request: HttpRequest<'_>) -> Reply {
         }
         _ => Reply::error(&HubError::NotFound(format!("{method} {API}{path}"))),
     }
+}
+
+/// The values of the header `name` of a request.
+fn header_values(request: &Request, name: &'static str) -> Vec<String> {
+    request
+        .headers()
+        .iter()
+        .filter(|h| h.field.equiv(name))
+        .map(|h| h.value.as_str().to_owned())
+        .collect()
+}
+
+/// Whether a request that names its `origin` (a browser does for every request from another site, and for every
+/// write) comes from the hub's own pages: the origin's host is one the request was sent to (`hosts`: the `Host`
+/// header, and `X-Forwarded-Host` behind a proxy), or the origin is the allowed CORS origin (`*`: any).
+///
+/// Without this any page open in the release manager's browser could post to a hub that needs no session of its
+/// own (`auth = "none"`, or the hub signed in with the server's token): the browser sends such a request and only
+/// keeps the answer from the page.
+fn same_site(origin: &str, hosts: &[String], cors_origin: Option<&str>) -> bool {
+    let origin = origin.trim().trim_end_matches('/');
+    let allowed = cors_origin.map(|allowed| allowed.trim().trim_end_matches('/'));
+    if allowed.is_some_and(|allowed| allowed == "*" || allowed.eq_ignore_ascii_case(origin)) {
+        return true;
+    }
+    origin.split_once("://").is_some_and(|(_, sent_to)| {
+        hosts
+            .iter()
+            .flat_map(|host| host.split(','))
+            .any(|host| host.trim().eq_ignore_ascii_case(sent_to))
+    })
 }
 
 /// The session cookie of a request.
@@ -509,6 +584,21 @@ fn handle(hub: &Arc<Hub>, options: &ServeOptions, mut request: Request) {
             };
             return respond(request, reply, Vec::new());
         }
+        let hosts = [
+            header_values(&request, "Host"),
+            header_values(&request, "X-Forwarded-Host"),
+        ]
+        .concat();
+        if let Some(origin) = header_values(&request, "Origin").first()
+            && !same_site(origin, &hosts, options.cors_origin.as_deref())
+        {
+            tracing::warn!(%method, %path, %origin, "refused a request from another site");
+            let reply = Reply::error(&HubError::Forbidden(format!(
+                "this request comes from another site ({origin}): the hub takes requests from its own pages, \
+                 or from [release_hub].cors_origin"
+            )));
+            return respond(request, reply, Vec::new());
+        }
         let mut body = Vec::new();
         let read = request
             .as_reader()
@@ -575,6 +665,35 @@ fn handle(hub: &Arc<Hub>, options: &ServeOptions, mut request: Request) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_request_from_another_site_is_told_apart_from_the_hubs_own_pages() {
+        let hosts = |names: &[&str]| names.iter().map(|n| (*n).to_owned()).collect::<Vec<_>>();
+        let own = hosts(&["127.0.0.1:8765"]);
+        assert!(same_site("http://127.0.0.1:8765", &own, None));
+        assert!(same_site("HTTP://127.0.0.1:8765/", &own, None));
+        // Another site, another port of this machine, a sandboxed page (`null`).
+        assert!(!same_site("https://evil.example", &own, None));
+        assert!(!same_site("http://127.0.0.1:5173", &own, None));
+        assert!(!same_site("null", &own, None));
+        // The frontend of `npm run dev` on its own origin, when the hub allows it.
+        assert!(same_site(
+            "http://localhost:5173",
+            &own,
+            Some("http://localhost:5173")
+        ));
+        assert!(!same_site(
+            "https://evil.example",
+            &own,
+            Some("http://localhost:5173")
+        ));
+        assert!(same_site("https://anything.example", &own, Some("*")));
+        // Behind a proxy that names the public host.
+        let proxied = hosts(&["hub:8765", "releases.example.com, proxy.internal"]);
+        assert!(same_site("https://releases.example.com", &proxied, None));
+        assert!(!same_site("https://evil.example", &proxied, None));
+        assert!(!same_site("http://127.0.0.1:8765", &[], None));
+    }
 
     #[test]
     fn decoding() {

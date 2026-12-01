@@ -7,12 +7,14 @@
 //!
 //! It adds to `vdp`:
 //! - `vaultspeed deploy|plan|ledger|rules|dags|history` ([`commands::vaultspeed`], [`commands::history`]);
-//! - `release serve` with the VaultSpeed extension of the release hub registered ([`hub`]);
 //! - the DuckDB object history of applying runs ([`commands::vaultspeed`] opens it, [`commands::history`] reads it).
 //!
-//! Every other command is `vdp`'s own and runs through `vdp_release_ui_cli::run_command` (the release UI's
-//! command line, which adds `release serve` to `vdp`'s) and `vdp_cli::commands`. [`args`] holds the command line and
-//! [`bootstrap`] the infrastructure a run needs (secrets, the database session, the ledger, Airflow access).
+//! Every other command is `vdp`'s own and runs through `vdp_cli::commands::run_command`. [`args`] holds the command
+//! line and [`bootstrap`] the infrastructure a run needs (secrets, the database session, the ledger, Airflow access).
+//!
+//! The release hub is not served here: the `release-ui` repository holds the hub extension of the VaultSpeed releases
+//! (`vdp-vaultspeed-hub`) and serves it with `vdp-release-ui release serve`. This workspace depends on
+//! `vdp-rust-utils` only.
 //!
 //! # Example
 //!
@@ -32,4 +34,3 @@ pub mod args;
 pub mod bootstrap;
 pub mod commands;
 mod help;
-pub mod hub;

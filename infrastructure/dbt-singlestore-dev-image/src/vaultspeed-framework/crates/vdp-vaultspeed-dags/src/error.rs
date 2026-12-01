@@ -36,4 +36,7 @@ pub enum DagError {
 
     #[error(transparent)]
     Upload(#[from] vdp_ssh::SshError),
+
+    #[error("Airflow SFTP transport is not configured (set AIRFLOW_HOST or AIRFLOW_URL)")]
+    MissingTransport,
 }

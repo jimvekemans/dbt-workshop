@@ -1,9 +1,14 @@
 //! Environment merge flows (`LDV`, `ABT`, `CBT`, `PRD`) with lower-environment deployment warnings.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 use vdp_git::{PushMode, Vcs};
 
-use super::{FlowContext, MergeStep, check_lease, merge, origin, staged};
+use super::{
+    FlowContext, MergeStep, MergeStepOutcome, check_lease, check_source_leases,
+    collect_source_heads, merge, origin, require_clean, staged,
+};
 use crate::guard::{CommitCheck, EnvironmentCommits};
 use crate::{VsError, VsRules};
 
@@ -32,6 +37,9 @@ pub struct MergeOutcome {
     pub environment: String,
     /// Where origin had the environment when this ran: the next run's lease.
     pub origin_head: String,
+    /// Where origin had each source branch (`branch -> head`) when this ran.
+    #[serde(default)]
+    pub source_heads: BTreeMap<String, String>,
     pub steps: Vec<MergeStep>,
     /// Zips and PML scripts the merges stage (what CI will deploy).
     pub incoming_zips: Vec<String>,
@@ -111,8 +119,10 @@ pub fn merge_into_environment(
         vcs,
         rules,
         expect,
+        expect_sources,
         control,
     } = *ctx;
+    require_clean(vcs)?;
     vcs.fetch_all()?;
     let env = request.environment.as_str();
     if !rules.is_environment(env) {
@@ -131,6 +141,11 @@ pub fn merge_into_environment(
     }
     .ok_or_else(|| VsError::Invalid(format!("{env} does not exist on origin")))?;
     check_sources(vcs, rules, env, &request.sources)?;
+    let source_heads = if control.dry_run {
+        collect_source_heads(vcs, &request.sources)?
+    } else {
+        check_source_leases(vcs, &request.sources, expect_sources)?
+    };
 
     vcs.checkout_reset(env, &origin(env))?;
     let (before_zips, before_pml) = staged(vcs, rules, "HEAD")?;
@@ -166,6 +181,7 @@ pub fn merge_into_environment(
     let mut outcome = MergeOutcome {
         environment: env.to_owned(),
         origin_head: origin_head.clone(),
+        source_heads,
         steps,
         incoming_zips,
         incoming_pml,
@@ -176,8 +192,8 @@ pub fn merge_into_environment(
     };
     if control.dry_run {
         for step in &mut outcome.steps {
-            if step.outcome == "merged" {
-                step.outcome = "planned".into();
+            if step.outcome == MergeStepOutcome::Merged {
+                step.outcome = MergeStepOutcome::Planned;
             }
         }
         return Ok(outcome);

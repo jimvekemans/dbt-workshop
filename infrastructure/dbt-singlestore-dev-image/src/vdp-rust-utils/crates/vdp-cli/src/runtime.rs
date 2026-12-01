@@ -20,6 +20,16 @@ use vdp_core::Outcome;
 
 use crate::args::GlobalArgs;
 
+/// How a command logs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LogProfile {
+    /// A toolkit command: `info` on stderr by default, milestones, and the `--log-json` file when asked for.
+    Command,
+    /// The dbt wrapper (`vdp dbt`, the `dbt` link): the output is dbt's, so stderr gets warnings and errors only, no
+    /// milestones, and no `--log-json` file.
+    Wrapper,
+}
+
 /// Single captured log event serialized as one NDJSON line (`--log-json` / `$VDP_LOG_JSON`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LogRecord {
@@ -156,6 +166,15 @@ fn format_utc_duration(duration: Duration) -> String {
     out
 }
 
+/// `time` in UTC as `20261130T185200Z`: sortable, and safe in a file name on every platform.
+#[cfg(feature = "sql")]
+pub(crate) fn utc_file_stamp(time: SystemTime) -> String {
+    let rfc3339 = format_utc_rfc3339(time);
+    // 2026-11-30T18:52:00.123Z -> 20261130T185200Z
+    let (seconds, _) = rfc3339.split_once('.').unwrap_or((&rfc3339, ""));
+    format!("{}Z", seconds.replace(['-', ':'], ""))
+}
+
 /// Converts days since `1970-01-01` into `(year, month, day)` in the proleptic Gregorian calendar.
 fn civil_from_days(days_since_epoch: i64) -> (i64, u32, u32) {
     let z = days_since_epoch + 719_468;
@@ -170,13 +189,42 @@ fn civil_from_days(days_since_epoch: i64) -> (i64, u32, u32) {
     (year_base + i64::from(month <= 2), month, day)
 }
 
-fn env_filter(default_filter: &str) -> EnvFilter {
-    EnvFilter::try_from_env("VDP_LOG").unwrap_or_else(|_| default_filter.into())
+/// The variable whose tracing filter overrides the default level of both sinks.
+const LOG_VARIABLE: &str = "VDP_LOG";
+
+/// The filter `$VDP_LOG` (`value`) gives, else `default_filter`; with the warning to print when `value` is set but
+/// is not a valid filter (the logger is not up yet, so the caller prints it).
+fn filter_from(value: Option<&str>, default_filter: &str) -> (EnvFilter, Option<String>) {
+    match value.filter(|v| !v.trim().is_empty()) {
+        None => (default_filter.into(), None),
+        Some(value) => match EnvFilter::try_new(value) {
+            Ok(filter) => (filter, None),
+            Err(error) => (
+                default_filter.into(),
+                Some(format!(
+                    "${LOG_VARIABLE} `{value}` is not a valid log filter ({error}); logging at `{default_filter}`"
+                )),
+            ),
+        },
+    }
 }
 
-fn stderr_env_filter(default_filter: &str, is_wrapper: bool) -> EnvFilter {
-    let filter = env_filter(default_filter);
-    if is_wrapper {
+/// `$VDP_LOG`, else `default_filter`; an invalid `$VDP_LOG` is reported once on stderr, prefixed with `program`.
+fn env_filter(program: &str, default_filter: &str) -> EnvFilter {
+    static REPORTED: AtomicBool = AtomicBool::new(false);
+    let value = std::env::var_os(LOG_VARIABLE).map(|v| v.to_string_lossy().into_owned());
+    let (filter, warning) = filter_from(value.as_deref(), default_filter);
+    if let Some(warning) = warning
+        && !REPORTED.swap(true, Ordering::Relaxed)
+    {
+        eprintln!("{program}: warning: {warning}");
+    }
+    filter
+}
+
+fn stderr_env_filter(program: &str, default_filter: &str, profile: LogProfile) -> EnvFilter {
+    let filter = env_filter(program, default_filter);
+    if profile == LogProfile::Wrapper {
         filter.add_directive(
             format!("{}=off", vdp_core::milestone::TARGET)
                 .parse()
@@ -195,14 +243,12 @@ fn stderr_layer() -> impl Layer<Registry> {
         .without_time()
 }
 
-/// Initializes stderr logging for a command invocation (`VDP_LOG` overrides the default filter).
-pub fn init_logging(global: &GlobalArgs, is_wrapper: bool) {
-    init_stderr_logging(global.default_log_filter(is_wrapper), is_wrapper);
-}
-
-pub(crate) fn init_stderr_logging(default_filter: &str, is_wrapper: bool) {
+/// Initializes stderr logging for a command invocation (`VDP_LOG` overrides the default filter; an invalid one is
+/// reported on stderr, prefixed with `vdp`).
+pub fn init_logging(global: &GlobalArgs, profile: LogProfile) {
+    let filter = stderr_env_filter("vdp", global.default_log_filter(profile), profile);
     let _ = tracing_subscriber::registry()
-        .with(stderr_layer().with_filter(stderr_env_filter(default_filter, is_wrapper)))
+        .with(stderr_layer().with_filter(filter))
         .try_init();
 }
 
@@ -212,14 +258,14 @@ pub(crate) fn init_stderr_logging(default_filter: &str, is_wrapper: bool) {
 pub fn init_logging_with_capture(
     program: &str,
     global: &GlobalArgs,
-    is_wrapper: bool,
+    profile: LogProfile,
 ) -> Option<RunLogGuard> {
-    let json_path = (!is_wrapper)
+    let json_path = (profile == LogProfile::Command)
         .then_some(global.log_json.as_deref())
         .flatten()
         .filter(|path| !path.as_os_str().is_empty())
         .map(PathBuf::from);
-    let stderr_filter = stderr_env_filter(global.default_log_filter(is_wrapper), is_wrapper);
+    let stderr_filter = stderr_env_filter(program, global.default_log_filter(profile), profile);
 
     let Some(path) = json_path else {
         let _ = tracing_subscriber::registry()
@@ -248,7 +294,7 @@ pub fn init_logging_with_capture(
         writer: Arc::clone(&writer),
         warned: AtomicBool::new(false),
     }
-    .with_filter(env_filter(global.file_log_filter()));
+    .with_filter(env_filter(program, global.file_log_filter()));
     let _ = tracing_subscriber::registry()
         .with(stderr_layer().with_filter(stderr_filter))
         .with(capture_layer)
@@ -282,18 +328,19 @@ pub fn exit(program: &str, result: Result<Outcome>) -> ExitCode {
 pub struct RunContext<'a> {
     pub program: &'a str,
     pub global: &'a GlobalArgs,
-    pub is_wrapper: bool,
+    pub log_profile: LogProfile,
 }
 
 /// Runs a CLI command after initializing logging (and optional NDJSON log streaming) and maps its outcome to
 /// an [`ExitCode`].
 pub fn run(ctx: RunContext<'_>, action: impl FnOnce() -> Result<Outcome>) -> ExitCode {
-    let guard = init_logging_with_capture(ctx.program, ctx.global, ctx.is_wrapper);
-    if !ctx.is_wrapper {
+    let guard = init_logging_with_capture(ctx.program, ctx.global, ctx.log_profile);
+    let command = ctx.log_profile == LogProfile::Command;
+    if command {
         tracing::debug!(program = ctx.program, "command started");
     }
     let result = action();
-    if !ctx.is_wrapper {
+    if command {
         match &result {
             Ok(outcome) => tracing::debug!(
                 program = ctx.program,
@@ -326,6 +373,38 @@ mod tests {
             assert_eq!(exit_code(program, Ok(Outcome::Failures)), 1);
             assert_eq!(exit_code(program, Err(anyhow!("boom"))), 2);
         }
+    }
+
+    #[test]
+    fn an_invalid_vdp_log_is_reported_and_the_default_level_kept() {
+        let (filter, warning) = filter_from(Some("debug,=bogus[="), "info");
+        let warning = warning.expect("an invalid filter is reported");
+        assert!(
+            warning.starts_with("$VDP_LOG `debug,=bogus[=` is not a valid log filter (")
+                && warning.ends_with("); logging at `info`"),
+            "{warning}"
+        );
+        assert_eq!(filter.to_string(), "info");
+
+        let (filter, warning) = filter_from(Some("vdp_core=debug"), "info");
+        assert_eq!(
+            (filter.to_string(), warning),
+            ("vdp_core=debug".into(), None)
+        );
+        for unset in [None, Some(""), Some("  ")] {
+            let (filter, warning) = filter_from(unset, "warn");
+            assert_eq!((filter.to_string(), warning), ("warn".into(), None));
+        }
+    }
+
+    #[cfg(feature = "sql")]
+    #[test]
+    fn utc_file_stamp_has_no_separators() {
+        let secs = 19_782 * 86_400 + 12 * 3_600 + 34 * 60 + 56;
+        assert_eq!(
+            utc_file_stamp(UNIX_EPOCH + Duration::new(secs, 789_000_000)),
+            "20240229T123456Z"
+        );
     }
 
     #[test]

@@ -5,7 +5,8 @@ use std::fmt::Debug;
 
 use regex::Regex;
 
-use crate::lexer::tokenize;
+use crate::fingerprint::hint_comment;
+use crate::lexer::{Token, tokenize};
 
 /// A deterministic text transformation applied to each statement before rewrite rules.
 pub trait SqlPreprocessor: Send + Sync + Debug {
@@ -15,32 +16,46 @@ pub trait SqlPreprocessor: Send + Sync + Debug {
     fn apply<'a>(&self, sql: &'a str) -> Cow<'a, str>;
 }
 
-/// Removes comments, unless the statement matches `keep_when`.
+/// Removes comments, unless the statement matches `keep_when` or (with `keep_hints`) the comment
+/// is a hint comment recognized by [`crate::fingerprint`].
 ///
-/// This reproduces the Python framework's `sqlparse.format(strip_comments=...)` step for
-/// DDL: `VaultSpeed` puts `SHARD KEY`/`SORT KEY` clauses in comments, and the DDL rewrite
-/// rules move them into the table definition, so those statements keep their comments.
+/// `VaultSpeed` puts `SHARD KEY`/`SORT KEY` clauses in comments, and the DDL rewrite rules move
+/// them into the table definition; using the same hint definition ensures the preprocessor never
+/// strips a hint that `fingerprint` counts.
 #[derive(Debug, Clone)]
 pub struct StripComments {
     keep_when: Option<Regex>,
+    keep_hints: bool,
 }
 
 impl StripComments {
     /// Strips the comments of every statement.
     pub const fn always() -> Self {
-        Self { keep_when: None }
+        Self {
+            keep_when: None,
+            keep_hints: false,
+        }
     }
 
     /// Strips comments unless the statement matches `keep_when`.
     pub const fn unless(keep_when: Regex) -> Self {
         Self {
             keep_when: Some(keep_when),
+            keep_hints: false,
         }
     }
 
-    /// The `VaultSpeed` default: keep comments when a line starts with `-- , SHARD KEY`.
-    pub fn unless_shard_key_hint() -> Self {
-        Self::unless(Regex::new(r"(?m)^-{2}[\s,]+SHARD KEY").expect("static regex is valid"))
+    /// The `VaultSpeed` default: strip ordinary comments while keeping any hint comment
+    /// (`SHARD KEY`, `SORT KEY`, `KEY`, ...).
+    pub const fn unless_shard_key_hint() -> Self {
+        Self {
+            keep_when: None,
+            keep_hints: true,
+        }
+    }
+
+    fn keep_token(&self, token: &Token<'_>) -> bool {
+        !token.is_comment() || (self.keep_hints && hint_comment(token).is_some())
     }
 }
 
@@ -54,12 +69,12 @@ impl SqlPreprocessor for StripComments {
             return Cow::Borrowed(sql);
         }
         let tokens = tokenize(sql);
-        if !tokens.iter().any(super::lexer::Token::is_comment) {
+        if tokens.iter().all(|t| self.keep_token(t)) {
             return Cow::Borrowed(sql);
         }
         let stripped: String = tokens
             .iter()
-            .filter(|t| !t.is_comment())
+            .filter(|t| self.keep_token(t))
             .map(|t| t.text)
             .collect();
         Cow::Owned(stripped.trim().to_owned())
@@ -80,9 +95,15 @@ mod tests {
     }
 
     #[test]
-    fn keeps_shard_key_hints() {
+    fn keeps_shard_key_and_other_hint_comments_while_stripping_headers() {
         let pre = StripComments::unless_shard_key_hint();
         let sql = "CREATE TABLE t (\n a INT\n)\n-- , SHARD KEY (`a`)\n";
         assert_eq!(pre.apply(sql), sql);
+
+        let with_header = "/* header */\nCREATE TABLE t (a INT)\n-- , SORT KEY (`a`)";
+        assert_eq!(
+            pre.apply(with_header),
+            "CREATE TABLE t (a INT)\n-- , SORT KEY (`a`)"
+        );
     }
 }

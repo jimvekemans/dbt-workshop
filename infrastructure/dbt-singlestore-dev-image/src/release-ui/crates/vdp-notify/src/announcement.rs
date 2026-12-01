@@ -1,5 +1,10 @@
-//! The release candidate overview: a port of `ReleaseEmailBuilder` (`email_service.py`), byte for byte, so the
-//! announcement people receive does not change with the backend.
+//! The VDP release announcement: one mail per release, with a section per technology.
+//!
+//! A VDP release spans several technologies, each released from its own repository. The announcement names the
+//! release once and gives every technology a section of its own ([`AnnouncementSection`], [`Technology`]). For now
+//! only dbt has a section: the tickets a release analysis includes and excludes, as the ticket tables of the Python
+//! `ReleaseEmailBuilder` (`email_service.py`) showed them. Further technologies add a [`Technology`], a constructor
+//! like [`AnnouncementSection::dbt`] and their own body in `section_html` and `section_text`.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -46,31 +51,41 @@ impl AnnouncementRow {
     }
 }
 
-/// A rendered announcement.
+/// A technology with a section of its own in the announcement. Only dbt for now: the others follow.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[serde(rename_all = "snake_case")]
+pub enum Technology {
+    Dbt,
+}
+
+impl Technology {
+    /// The name the announcement shows.
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Dbt => "dbt",
+        }
+    }
+}
+
+/// What one technology brings to the release.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
-pub struct Announcement {
-    pub subject: String,
-    pub html: String,
-    pub text: String,
+pub struct AnnouncementSection {
+    pub technology: Technology,
+    /// The section's heading (the technology's name).
+    pub title: String,
+    /// The release branch in this technology's repository.
+    pub branch: String,
     pub included: Vec<AnnouncementRow>,
     pub excluded: Vec<AnnouncementRow>,
 }
 
-/// Inputs for [`Announcement::render`].
-#[derive(Debug, Clone)]
-pub struct AnnouncementInput<'a> {
-    pub fix_version: &'a str,
-    pub branch: &'a str,
-    pub included: Vec<AnnouncementRow>,
-    pub excluded: Vec<AnnouncementRow>,
-}
-
-impl Announcement {
-    /// The overview of an analysis with a selection: for a release the selection is what gets reverted (so
+impl AnnouncementSection {
+    /// The dbt section of an analysis with a selection: for a release the selection is what gets reverted (so
     /// excluded), for a patch what gets added (so included). Only selectable tickets are listed: a release lists
     /// the tickets merged since the merge-base, a patch the ones the release branch lacks.
-    pub fn for_analysis(analysis: &Analysis, selection: &BTreeSet<String>, branch: &str) -> Self {
+    pub fn dbt(analysis: &Analysis, selection: &BTreeSet<String>, branch: &str) -> Self {
         let mut included = Vec::new();
         let mut excluded = Vec::new();
         for ticket in analysis.tickets.iter().filter(|t| t.selectable) {
@@ -86,37 +101,61 @@ impl Announcement {
                 excluded.push(row);
             }
         }
-        Self::render(AnnouncementInput {
-            fix_version: &analysis.request.fix_version,
-            branch,
+        Self {
+            technology: Technology::Dbt,
+            title: Technology::Dbt.label().to_owned(),
+            branch: branch.to_owned(),
             included,
             excluded,
+        }
+    }
+
+    /// The tickets of the section, included and excluded.
+    pub fn total(&self) -> usize {
+        self.included.len() + self.excluded.len()
+    }
+}
+
+/// A rendered announcement.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct Announcement {
+    pub subject: String,
+    pub html: String,
+    pub text: String,
+    /// The release announced (the DROP, `2026_DROP25`).
+    pub release: String,
+    /// One section per technology, in the order of the mail.
+    pub sections: Vec<AnnouncementSection>,
+}
+
+/// Inputs for [`Announcement::render`].
+#[derive(Debug, Clone)]
+pub struct AnnouncementInput<'a> {
+    /// The release announced (the DROP).
+    pub release: &'a str,
+    pub sections: Vec<AnnouncementSection>,
+}
+
+impl Announcement {
+    /// The announcement of the release a dbt analysis is for, with that analysis and its selection as the dbt
+    /// section ([`AnnouncementSection::dbt`]): the one section there is for now.
+    pub fn for_analysis(analysis: &Analysis, selection: &BTreeSet<String>, branch: &str) -> Self {
+        Self::render(AnnouncementInput {
+            release: &analysis.request.fix_version,
+            sections: vec![AnnouncementSection::dbt(analysis, selection, branch)],
         })
     }
 
     /// Renders the subject, HTML and plain text for `input`.
     pub fn render(input: AnnouncementInput<'_>) -> Self {
-        let AnnouncementInput {
-            fix_version,
-            branch,
-            included,
-            excluded,
-        } = input;
-        let title = if !fix_version.is_empty() && !branch.is_empty() && fix_version != branch {
-            format!("{fix_version} ({branch})")
-        } else if !fix_version.is_empty() {
-            fix_version.to_owned()
-        } else if !branch.is_empty() {
-            branch.to_owned()
-        } else {
-            "N/A".to_owned()
-        };
+        let AnnouncementInput { release, sections } = input;
         Self {
-            subject: format!("🚀 Release Candidate Overview: {title}"),
-            html: html(fix_version, branch, &included, &excluded),
-            text: text(fix_version, branch, &included, &excluded),
-            included,
-            excluded,
+            subject: format!("🚀 VDP Release Announcement: {}", or(release, "N/A")),
+            html: html(release, &sections),
+            text: text(release, &sections),
+            release: release.to_owned(),
+            sections,
         }
     }
 }
@@ -175,7 +214,8 @@ fn row_html(row: &AnnouncementRow) -> String {
     )
 }
 
-fn section_html(title: &str, icon: &str, rows: &[AnnouncementRow], header_bg: &str) -> String {
+/// One ticket table (the included or the excluded tickets of a section).
+fn table_html(title: &str, icon: &str, rows: &[AnnouncementRow], header_bg: &str) -> String {
     let count = rows.len();
     let body = if rows.is_empty() {
         r#"<tr><td colspan="6" style="padding: 16px; text-align: center; color: #94a3b8; font-style: italic;">No features in this section</td></tr>"#.to_owned()
@@ -210,65 +250,92 @@ fn section_html(title: &str, icon: &str, rows: &[AnnouncementRow], header_bg: &s
     )
 }
 
-fn html(
-    fix_version: &str,
-    branch: &str,
-    included: &[AnnouncementRow],
-    excluded: &[AnnouncementRow],
-) -> String {
-    let included_html = section_html("Included Features", "✅", included, "#f0fdf4");
-    let excluded_html = section_html("Excluded Features (Filtered)", "🚫", excluded, "#fef2f2");
-    let fv_text = escape(or(fix_version, "N/A"));
-    let branch_text = escape(or(branch, "N/A"));
-    let total = included.len() + excluded.len();
+/// One technology's section: its heading, where it is released from, and its ticket tables.
+fn section_html(section: &AnnouncementSection) -> String {
+    let title = escape(or(&section.title, section.technology.label()));
+    let branch = escape(or(&section.branch, "N/A"));
+    let total = section.total();
+    let included = table_html("Included Features", "✅", &section.included, "#f0fdf4");
+    let excluded = table_html(
+        "Excluded Features (Filtered)",
+        "🚫",
+        &section.excluded,
+        "#fef2f2",
+    );
+    format!(
+        r#"
+    <!-- Section: {title} -->
+    <div style="margin: 0 0 14px 0; padding: 10px 16px; background-color: #e2e8f0; border-left: 4px solid #0f172a; border-radius: 6px;">
+      <h2 style="margin: 0; color: #0f172a; font-size: 19px; font-weight: 700;">{title}</h2>
+      <div style="margin-top: 4px; font-size: 13px; color: #475569;">
+        <strong>Release Branch:</strong> <span style="font-family: monospace;">{branch}</span> &nbsp;|&nbsp;
+        <strong>Total Tickets:</strong> {total}
+      </div>
+    </div>
+    {included}
+    {excluded}
+"#
+    )
+}
+
+fn html(release: &str, sections: &[AnnouncementSection]) -> String {
+    let release_text = escape(or(release, "N/A"));
+    let names = if sections.is_empty() {
+        "none".to_owned()
+    } else {
+        sections
+            .iter()
+            .map(|s| escape(or(&s.title, s.technology.label())))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let body: String = if sections.is_empty() {
+        r#"
+    <div style="padding: 16px; text-align: center; color: #94a3b8; font-style: italic;">No sections in this announcement</div>
+"#
+        .to_owned()
+    } else {
+        sections.iter().map(section_html).collect()
+    };
     format!(
         r#"<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Release Candidate Information - {fv_text}</title>
+  <title>VDP Release Announcement - {release_text}</title>
 </head>
 <body style="margin: 0; padding: 20px; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #334155;">
   <div style="max-width: 960px; margin: 0 auto;">
-{pad}
+
     <!-- Banner -->
     <div style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: #ffffff; padding: 24px; border-radius: 8px; margin-bottom: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
-      <h1 style="margin: 0 0 8px 0; font-size: 24px; font-weight: 700;">🚀 Release Candidate Overview</h1>
+      <h1 style="margin: 0 0 8px 0; font-size: 24px; font-weight: 700;">🚀 VDP Release Announcement</h1>
       <div style="font-size: 14px; color: #94a3b8;">
-        <strong>Fix Version:</strong> <span style="color: #38bdf8;">{fv_text}</span> &nbsp;|&nbsp;
-        <strong>Release Branch:</strong> <span style="color: #38bdf8;">{branch_text}</span> &nbsp;|&nbsp;
-        <strong>Total Tickets:</strong> {total}
+        <strong>Release:</strong> <span style="color: #38bdf8;">{release_text}</span> &nbsp;|&nbsp;
+        <strong>Sections:</strong> <span style="color: #38bdf8;">{names}</span>
       </div>
     </div>
-
-    <!-- Features Sections -->
-    {included_html}
-    {excluded_html}
-
+{body}
     <!-- Footer -->
     <div style="text-align: center; color: #94a3b8; font-size: 12px; margin-top: 30px; padding-top: 20px; border-top: 1px solid #cbd5e1;">
-      Sent via Release Manager UI (dbt-vdp)
+      Sent via Release Manager UI
     </div>
 
   </div>
 </body>
-</html>"#,
-        // Python's template has a whitespace-only line; editors strip trailing blanks from literals.
-        pad = "    "
+</html>"#
     )
 }
 
-fn text(
-    fix_version: &str,
-    branch: &str,
-    included: &[AnnouncementRow],
-    excluded: &[AnnouncementRow],
-) -> String {
-    let mut out = format!(
-        "RELEASE CANDIDATE OVERVIEW - {fix_version}\nBranch: {branch}\nTotal Merged Features: {}\n{}\n\nINCLUDED FEATURES ({}):",
-        included.len() + excluded.len(),
-        "=".repeat(60),
-        included.len()
+fn section_text(out: &mut String, section: &AnnouncementSection) {
+    let title = or(&section.title, section.technology.label()).to_uppercase();
+    let _ = write!(
+        out,
+        "\n\n{title}\n{}\nBranch: {}\nTotal Tickets: {}\n\nINCLUDED FEATURES ({}):",
+        "-".repeat(60),
+        or(&section.branch, "N/A"),
+        section.total(),
+        section.included.len()
     );
     let line = |out: &mut String, row: &AnnouncementRow| {
         let _ = write!(
@@ -277,12 +344,26 @@ fn text(
             row.id, row.status, row.fix_version, row.committed_by, row.reporter, row.summary
         );
     };
-    for row in included {
-        line(&mut out, row);
+    for row in &section.included {
+        line(out, row);
     }
-    let _ = write!(out, "\n\nEXCLUDED FEATURES ({}):", excluded.len());
-    for row in excluded {
-        line(&mut out, row);
+    let _ = write!(out, "\n\nEXCLUDED FEATURES ({}):", section.excluded.len());
+    for row in &section.excluded {
+        line(out, row);
+    }
+}
+
+fn text(release: &str, sections: &[AnnouncementSection]) -> String {
+    let mut out = format!(
+        "VDP RELEASE ANNOUNCEMENT - {}\n{}",
+        or(release, "N/A"),
+        "=".repeat(60)
+    );
+    if sections.is_empty() {
+        out.push_str("\n\nNo sections in this announcement");
+    }
+    for section in sections {
+        section_text(&mut out, section);
     }
     out
 }
@@ -290,6 +371,24 @@ fn text(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn row(id: &str, summary: &str) -> AnnouncementRow {
+        AnnouncementRow {
+            id: id.into(),
+            summary: summary.into(),
+            ..AnnouncementRow::default()
+        }
+    }
+
+    fn dbt(included: Vec<AnnouncementRow>, excluded: Vec<AnnouncementRow>) -> AnnouncementSection {
+        AnnouncementSection {
+            technology: Technology::Dbt,
+            title: "dbt".into(),
+            branch: "release/2026_DROP25".into(),
+            included,
+            excluded,
+        }
+    }
 
     #[test]
     fn escapes_like_python() {
@@ -300,27 +399,69 @@ mod tests {
     }
 
     #[test]
-    fn subject_names_fix_version_and_branch() {
+    fn the_subject_names_the_release_not_a_technology() {
         let a = Announcement::render(AnnouncementInput {
-            fix_version: "2026_DROP25",
-            branch: "release/2026_DROP25",
-            included: vec![],
-            excluded: vec![],
+            release: "2026_DROP25",
+            sections: vec![dbt(vec![], vec![])],
         });
-        assert_eq!(
-            a.subject,
-            "🚀 Release Candidate Overview: 2026_DROP25 (release/2026_DROP25)"
-        );
-        assert_eq!(
-            Announcement::render(AnnouncementInput {
-                fix_version: "",
-                branch: "",
-                included: vec![],
-                excluded: vec![],
-            })
-            .subject,
-            "🚀 Release Candidate Overview: N/A"
-        );
+        assert_eq!(a.subject, "🚀 VDP Release Announcement: 2026_DROP25");
+        assert_eq!(a.release, "2026_DROP25");
         assert!(a.html.contains("No features in this section"));
+        let empty = Announcement::render(AnnouncementInput {
+            release: "",
+            sections: vec![],
+        });
+        assert_eq!(empty.subject, "🚀 VDP Release Announcement: N/A");
+        assert!(empty.html.contains("No sections in this announcement"));
+        assert!(empty.text.ends_with("No sections in this announcement"));
+    }
+
+    #[test]
+    fn each_technology_gets_a_section_of_its_own_with_its_branch_and_tickets() {
+        let a = Announcement::render(AnnouncementInput {
+            release: "2026_DROP25",
+            sections: vec![dbt(
+                vec![row("INTEL-1", "Add <orders>")],
+                vec![row("INTEL-2", "Later"), row("INTEL-3", "Much later")],
+            )],
+        });
+        // The banner names the release and the sections; the section its own branch and counts.
+        assert!(a.html.contains(
+            "<strong>Release:</strong> <span style=\"color: #38bdf8;\">2026_DROP25</span>"
+        ));
+        assert!(
+            a.html
+                .contains("<strong>Sections:</strong> <span style=\"color: #38bdf8;\">dbt</span>")
+        );
+        assert!(a.html.contains("<!-- Section: dbt -->"));
+        assert!(
+            a.html
+                .contains("<span style=\"font-family: monospace;\">release/2026_DROP25</span>")
+        );
+        assert!(a.html.contains("<strong>Total Tickets:</strong> 3"));
+        assert!(a.html.contains("✅ Included Features (1)"));
+        assert!(a.html.contains("🚫 Excluded Features (Filtered) (2)"));
+        assert!(a.html.contains("Add &lt;orders&gt;") && !a.html.contains("Add <orders>"));
+        assert_eq!(a.sections.len(), 1);
+        assert_eq!(a.sections[0].total(), 3);
+        assert_eq!(
+            a.text,
+            format!(
+                "VDP RELEASE ANNOUNCEMENT - 2026_DROP25\n{}\n\nDBT\n{}\nBranch: release/2026_DROP25\nTotal Tickets: 3\n\n\
+                 INCLUDED FEATURES (1):\n\
+                 - INTEL-1 | Status:  | FixVersion:  | Committed by:  | Reporter: \n  Summary: Add <orders>\n\n\
+                 EXCLUDED FEATURES (2):\n\
+                 - INTEL-2 | Status:  | FixVersion:  | Committed by:  | Reporter: \n  Summary: Later\n\
+                 - INTEL-3 | Status:  | FixVersion:  | Committed by:  | Reporter: \n  Summary: Much later",
+                "=".repeat(60),
+                "-".repeat(60)
+            )
+        );
+    }
+
+    #[test]
+    fn a_technology_is_serialised_by_its_name() {
+        assert_eq!(serde_json::to_value(Technology::Dbt).unwrap(), "dbt");
+        assert_eq!(Technology::Dbt.label(), "dbt");
     }
 }

@@ -79,7 +79,8 @@ impl DuckDbHistory {
     }
 
     /// All statements of the object that is (or was most recently) known under `identifier`, following its
-    /// identity across renames, oldest first. Empty when the name was never seen.
+    /// identity across renames, oldest first. Prefers the live object currently named `identifier`,
+    /// falling back to the most recent matching historical `object_names` entry. Empty when the name was never seen.
     ///
     /// # Errors
     ///
@@ -89,16 +90,30 @@ impl DuckDbHistory {
         environment: &str,
         identifier: &str,
     ) -> Result<Vec<StatementRow>, DuckDbHistoryError> {
-        let Some(object) = self.lifespans(environment, identifier)?.pop() else {
+        let conn = self.lock()?;
+        let object_id_sql = "SELECT object_id FROM objects \
+             WHERE environment = ? AND ( \
+                 (identifier = ? AND status = 'live') \
+                 OR object_id IN (SELECT object_id FROM object_names WHERE identifier = ?) \
+             ) \
+             ORDER BY CASE WHEN identifier = ? AND status = 'live' THEN 0 ELSE 1 END, object_id DESC \
+             LIMIT 1";
+        let mut id_stmt = conn.prepare(object_id_sql)?;
+        let mut ids = id_stmt.query_map(
+            params![environment, identifier, identifier, identifier],
+            |row| row.get::<_, i64>(0),
+        )?;
+        let Some(object_id) = ids.next().transpose()? else {
             return Ok(Vec::new());
         };
-        let conn = self.lock()?;
+        drop(ids);
+        drop(id_stmt);
         let sql = format!(
             "SELECT {STATEMENT_COLUMNS} FROM statements WHERE object_id = ? \
              ORDER BY run_time, statement_id"
         );
         let mut stmt = conn.prepare(&sql)?;
-        let rows = stmt.query_map(params![object.object_id], statement_row)?;
+        let rows = stmt.query_map(params![object_id], statement_row)?;
         Ok(rows.collect::<Result<_, _>>()?)
     }
 

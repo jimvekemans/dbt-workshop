@@ -7,10 +7,10 @@ use std::time::Duration;
 
 use vdp_git::{GitCli, Vcs};
 use vdp_notify::{Announcement, Delivery, Mailer, NotifyError};
-use vdp_release::ReleaseSettings;
-use vdp_release_hub::api::{CloneRequest, GitIdentity};
+use vdp_release::{AnalysisKind, ReleaseSettings};
+use vdp_release_hub::api::{AnalysisCreate, CloneRequest, GitIdentity};
 use vdp_release_hub::jobs::{Job, JobResult, JobStatus};
-use vdp_release_hub::{Hub, HubConfig, HubError, HubServices};
+use vdp_release_hub::{Access, Hub, HubConfig, HubError, HubServices};
 
 #[derive(Debug)]
 struct SilentMailer;
@@ -92,14 +92,10 @@ fn seed_bare_remote(root: &Path) -> (std::path::PathBuf, std::path::PathBuf, Str
     (origin, work, dev_sha1)
 }
 
-#[test]
-fn hub_clone_lifecycle_exercises_identity_protected_branch_repair_sync_and_reclone() {
-    let dir = tempfile::tempdir().unwrap();
-    let (origin, work, dev_sha1) = seed_bare_remote(dir.path());
-    let clone_dir = dir.path().join("hub_clone");
-    let hub = Hub::new(
+fn new_hub(origin: &Path, clone_dir: &Path) -> Arc<Hub> {
+    Hub::new(
         HubConfig {
-            repo_dir: clone_dir.clone(),
+            repo_dir: clone_dir.to_owned(),
             repo_url: origin.to_string_lossy().into_owned(),
             release: ReleaseSettings::default(),
             jira_base_url: String::new(),
@@ -110,14 +106,26 @@ fn hub_clone_lifecycle_exercises_identity_protected_branch_repair_sync_and_reclo
             conflict_timeout: Duration::from_secs(1),
             state_dir: None,
             gitlab: None,
+            user_identity: None,
+            release_dag: None,
         },
         HubServices {
-            tracker: Err("no Jira".into()),
+            jira: vdp_release_hub::JiraHandle::new(Err("no Jira".into())),
             mailer: Arc::new(SilentMailer),
             validator: None,
             extensions: Vec::new(),
+            integrations: None,
+            server_token: None,
         },
-    );
+    )
+}
+
+#[test]
+fn hub_clone_lifecycle_exercises_identity_protected_branch_repair_sync_and_reclone() {
+    let dir = tempfile::tempdir().unwrap();
+    let (origin, work, dev_sha1) = seed_bare_remote(dir.path());
+    let clone_dir = dir.path().join("hub_clone");
+    let hub = new_hub(&origin, &clone_dir);
 
     assert!(!hub.repo_status().cloned);
     let expected_not_cloned = format!(
@@ -152,7 +160,7 @@ fn hub_clone_lifecycle_exercises_identity_protected_branch_repair_sync_and_reclo
     };
     hub.set_identity(&id).unwrap();
     assert_eq!(hub.status(None).identity, Some(id.clone()));
-    let actor = hub.actor(None, true).unwrap();
+    let actor = hub.actor(None, Access::Release).unwrap();
     assert_eq!(
         actor.identity.as_ref().map(|i| i.email.as_str()),
         Some("rm@example.com")
@@ -188,4 +196,72 @@ fn hub_clone_lifecycle_exercises_identity_protected_branch_repair_sync_and_reclo
     wait_done(&hub, &hub.reclone(&CloneRequest { url: None }).unwrap().id);
     assert!(!clone_dir.join("stale.tmp").exists());
     assert_eq!(hub.repo_status().head.as_deref(), Some(dev_sha2.as_str()));
+}
+
+#[test]
+fn refused_input_and_revisions_the_clone_lacks_get_their_own_statuses() {
+    let dir = tempfile::tempdir().unwrap();
+    let (origin, _, _) = seed_bare_remote(dir.path());
+    let clone_dir = dir.path().join("hub_clone");
+    let hub = new_hub(&origin, &clone_dir);
+
+    // A URL git would read as an option is a 400 before any job, also from the browser.
+    let refused = hub
+        .clone_repo(&CloneRequest {
+            url: Some(" --upload-pack=touch /tmp/x ".into()),
+        })
+        .unwrap_err();
+    assert!(
+        matches!(refused, HubError::BadRequest(ref m) if m.contains("starts with `-`")),
+        "{refused:?}"
+    );
+    assert_eq!(refused.status(), 400);
+
+    wait_done(
+        &hub,
+        &hub.clone_repo(&CloneRequest { url: None }).unwrap().id,
+    );
+    std::fs::write(clone_dir.join("stale.tmp"), "leftover\n").unwrap();
+    // Refused before the job that would remove the clone first.
+    let refused = hub
+        .reclone(&CloneRequest {
+            url: Some("-oProxyCommand=x".into()),
+        })
+        .unwrap_err();
+    assert!(matches!(refused, HubError::BadRequest(_)), "{refused:?}");
+    assert!(clone_dir.join("stale.tmp").exists() && hub.repo_status().cloned);
+
+    // A release is never cut for an emergency fix version (EDROP tickets go into a patch): refused before the job.
+    let edrop = hub
+        .create_analysis(&AnalysisCreate {
+            kind: AnalysisKind::Release,
+            fix_version: Some("2026_EDROP01".into()),
+            source: None,
+            compare: None,
+            keep_empty: None,
+        })
+        .unwrap_err();
+    assert!(
+        matches!(edrop, HubError::BadRequest(ref m) if m.contains("emergency fix version")),
+        "{edrop:?}"
+    );
+
+    // A revision the clone does not have is a 404 that says to sync.
+    let unknown = "0".repeat(40);
+    for error in [
+        hub.changes(&unknown, "origin/dev").unwrap_err(),
+        hub.change_file("origin/main", &unknown, "README.md")
+            .unwrap_err(),
+        hub.change_file("origin/main", "origin/nope", "README.md")
+            .unwrap_err(),
+    ] {
+        assert!(
+            matches!(error, HubError::NotFound(ref m) if m.contains("sync")),
+            "{error:?}"
+        );
+    }
+    let diff = hub
+        .change_file("origin/main", "origin/dev", "README.md")
+        .unwrap();
+    assert!(!diff.binary, "{diff:?}");
 }

@@ -1,21 +1,22 @@
 use std::process::ExitCode;
 
-use clap::{CommandFactory as _, Parser as _};
+use clap::CommandFactory as _;
 use vdp_cli::args::Command as Core;
 use vdp_cli::runtime;
 use vdp_core::Outcome;
 use vdp_release_ui_cli::args::{Cli, Command};
-use vdp_release_ui_cli::hub;
+use vdp_release_ui_cli::vaultspeed;
 
 fn main() -> ExitCode {
-    let cli = Cli::parse();
+    // Not `Cli::parse()`: clap would take options after `dbt` (`--target prd`) as this binary's global options.
+    let cli = Cli::try_parse_faithful(std::env::args_os()).unwrap_or_else(|error| error.exit());
     let global = cli.global.clone();
-    let is_wrapper = cli.is_wrapper();
+    let log_profile = cli.log_profile();
     runtime::run(
         runtime::RunContext {
             program: "vdp-release-ui",
             global: &global,
-            is_wrapper,
+            log_profile,
         },
         || run(cli),
     )
@@ -38,6 +39,6 @@ fn run(cli: Cli) -> anyhow::Result<Outcome> {
                 ),
             )
             .exit(),
-        command => vdp_release_ui_cli::run_command(&global, command, &hub::no_extensions),
+        command => vdp_release_ui_cli::run_command(&global, command, &vaultspeed::extensions),
     }
 }

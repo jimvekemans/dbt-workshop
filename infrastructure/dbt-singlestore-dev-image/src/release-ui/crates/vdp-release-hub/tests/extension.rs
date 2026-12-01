@@ -71,12 +71,16 @@ fn hub(extensions: Vec<Arc<dyn HubExtension>>) -> Arc<Hub> {
             conflict_timeout: std::time::Duration::from_secs(1),
             state_dir: None,
             gitlab: None,
+            user_identity: None,
+            release_dag: None,
         },
         HubServices {
-            tracker: Err("no Jira in tests".into()),
+            jira: vdp_release_hub::JiraHandle::new(Err("no Jira in tests".into())),
             mailer: Arc::new(SilentMailer),
             validator: None,
             extensions,
+            integrations: None,
+            server_token: None,
         },
     )
 }

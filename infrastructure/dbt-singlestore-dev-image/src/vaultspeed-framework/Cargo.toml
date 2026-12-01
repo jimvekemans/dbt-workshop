@@ -17,7 +17,6 @@ vdp-vaultspeed-sql = { path = "crates/vdp-vaultspeed-sql" }
 vdp-vaultspeed-dags = { path = "crates/vdp-vaultspeed-dags" }
 vdp-vaultspeed-release = { path = "crates/vdp-vaultspeed-release" }
 vdp-vaultspeed-history = { path = "crates/vdp-vaultspeed-history" }
-vdp-vaultspeed-hub = { path = "crates/vdp-vaultspeed-hub" }
 vdp-vaultspeed-cli = { path = "crates/vdp-vaultspeed-cli" }
 vdp-ssh = { path = "crates/vdp-ssh" }
 
@@ -31,12 +30,6 @@ vdp-jira = { path = "../vdp-rust-utils/crates/vdp-jira" }
 vdp-release = { path = "../vdp-rust-utils/crates/vdp-release" }
 # the `vdp` command line as a library; the features are chosen where it is used
 vdp-cli = { path = "../vdp-rust-utils/crates/vdp-cli", default-features = false }
-
-# release-ui (the sibling workspace: the release hub this framework extends, and the `release serve` command)
-vdp-notify = { path = "../release-ui/crates/vdp-notify" }
-vdp-release-hub = { path = "../release-ui/crates/vdp-release-hub" }
-vdp-release-ui-cli = { path = "../release-ui/crates/vdp-release-ui-cli" }
-
 
 # external
 anyhow = "1"

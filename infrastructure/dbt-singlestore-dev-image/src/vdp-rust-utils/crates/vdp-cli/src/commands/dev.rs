@@ -1,4 +1,4 @@
-use anyhow::Result;
+use anyhow::{Context as _, Result};
 use vdp_core::{Context, Outcome};
 
 use crate::args::DevCommand;
@@ -14,7 +14,8 @@ pub(super) fn run(ctx: &Context, command: &DevCommand) -> Result<Outcome> {
             let grammar = vdp_dbt::flags::generate::from_binary(&binary)?;
             let json = serde_json::to_string_pretty(&grammar)? + "\n";
             match out {
-                Some(path) => std::fs::write(path, json)?,
+                Some(path) => std::fs::write(path, json)
+                    .with_context(|| format!("writing {}", path.display()))?,
                 None => print!("{json}"),
             }
             Ok(Outcome::Success)

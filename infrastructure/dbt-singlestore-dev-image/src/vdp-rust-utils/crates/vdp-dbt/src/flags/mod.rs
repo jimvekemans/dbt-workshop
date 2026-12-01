@@ -73,17 +73,24 @@ pub struct Grammar {
     pub root: Scope,
 }
 
-/// Hidden aliases in `/opt/dbt/crates/dbt-clap-core/src/lib.rs` (`alias = ...` / `aliases = [...]`), which neither
-/// completions nor help show. A test checks this list against the dbt sources when `VDP_DBT_SRC` is set.
+/// Hidden aliases in `/opt/dbt/crates/dbt-clap-core/src/lib.rs` (`alias = ...`, `aliases = [...]`, `alias(...)`),
+/// which neither completions nor help show. [`Grammar::long`] also follows this list, so a grammar generated or
+/// cached before an entry was added still knows it.
 pub const HIDDEN_ALIASES: &[(&str, &str)] = &[
     ("exclude-resource-types", "exclude-resource-type"),
     ("format", "output"),
     ("fusion-upgrade", "v2-upgrade"),
+    // `#[clap(alias("models"), short_alias('m'))]` on `select`: dbt's deprecated legacy spelling.
+    ("models", "select"),
     ("resource-types", "resource-type"),
     ("run-cache-mode", "state-mode"),
     ("use-index", "write-index"),
     ("with-sample", "with-sample"),
 ];
+
+/// Hidden short aliases (`short_alias = ...` / `short_alias(...)`), short → long flag. Completions do not list them,
+/// so they are never in a generated grammar: [`Grammar::short`] follows this list.
+pub const HIDDEN_SHORT_ALIASES: &[(char, &str)] = &[('m', "select")];
 
 impl Grammar {
     /// The grammar generated from the `/opt/dbt` build this toolkit was developed against.
@@ -98,12 +105,30 @@ impl Grammar {
             .try_fold(&self.root, |scope, name| scope.command(name))
     }
 
-    /// Resolves a long flag in a scope, following hidden aliases.
+    /// Resolves a long flag in a scope, following hidden aliases (the grammar's own and [`HIDDEN_ALIASES`]).
     pub fn long<'a>(&'a self, scope: &'a Scope, name: &str) -> Option<&'a FlagSpec> {
-        scope.long(name).or_else(|| {
-            self.aliases
-                .get(name)
-                .and_then(|canonical| scope.long(canonical))
+        scope
+            .long(name)
+            .or_else(|| {
+                self.aliases
+                    .get(name)
+                    .and_then(|canonical| scope.long(canonical))
+            })
+            .or_else(|| {
+                HIDDEN_ALIASES
+                    .iter()
+                    .find(|(alias, _)| *alias == name)
+                    .and_then(|(_, canonical)| scope.long(canonical))
+            })
+    }
+
+    /// Resolves a short flag in a scope, following [`HIDDEN_SHORT_ALIASES`].
+    pub fn short<'a>(&'a self, scope: &'a Scope, c: char) -> Option<&'a FlagSpec> {
+        scope.short(c).or_else(|| {
+            HIDDEN_SHORT_ALIASES
+                .iter()
+                .find(|(alias, _)| *alias == c)
+                .and_then(|(_, canonical)| scope.long(canonical))
         })
     }
 }

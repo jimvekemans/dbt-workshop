@@ -2,6 +2,8 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
+use crate::DomainError;
+
 /// A `/`-separated path relative to the root of an artifact (zip or directory).
 ///
 /// Using one canonical separator keeps job identities stable between Windows
@@ -20,6 +22,23 @@ impl RelPath {
             .collect::<Vec<_>>()
             .join("/");
         Self(normalised)
+    }
+
+    /// Normalises `path` like [`RelPath::new`], rejecting any `..` component.
+    ///
+    /// # Errors
+    ///
+    /// [`DomainError::UnsafePath`] when any path component is `..`.
+    pub fn try_new(path: impl AsRef<str>) -> Result<Self, DomainError> {
+        let raw = path.as_ref();
+        let parts: Vec<&str> = raw
+            .split(['/', '\\'])
+            .filter(|part| !part.is_empty() && *part != ".")
+            .collect();
+        if parts.contains(&"..") {
+            return Err(DomainError::UnsafePath(raw.to_owned()));
+        }
+        Ok(Self(parts.join("/")))
     }
 
     /// The normalised path.
@@ -108,5 +127,21 @@ mod tests {
         assert_eq!(path.strip_prefix("ETL").unwrap().as_str(), "INCR/a.sql");
         assert!(path.strip_prefix("ET").is_none());
         assert!(path.strip_prefix("DDL").is_none());
+    }
+
+    #[test]
+    fn try_new_rejects_parent_traversal() {
+        assert_eq!(
+            RelPath::try_new("./ETL\\INCR/a.sql").unwrap().as_str(),
+            "ETL/INCR/a.sql"
+        );
+        assert!(matches!(
+            RelPath::try_new("../secret.sql"),
+            Err(DomainError::UnsafePath(_))
+        ));
+        assert!(matches!(
+            RelPath::try_new("DDL\\..\\secret.sql"),
+            Err(DomainError::UnsafePath(_))
+        ));
     }
 }

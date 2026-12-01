@@ -144,6 +144,7 @@ fn from_code() -> (Vec<Expected>, Vec<&'static str>) {
             "environments.<name>",
             &[
                 EnvironmentSettings::non_production(),
+                EnvironmentSettings::cbt(),
                 EnvironmentSettings::production(),
             ],
         ),

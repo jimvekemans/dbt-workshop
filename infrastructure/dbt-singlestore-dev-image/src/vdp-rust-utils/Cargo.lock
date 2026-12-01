@@ -514,12 +514,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "dotenvy"
-version = "0.15.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1aaf95b3e5c8f23aa320147307562d361db0ae0d51242340f558153b4eb2439b"
-
-[[package]]
 name = "encoding_rs"
 version = "0.8.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1813,6 +1807,7 @@ name = "vdp-git"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
+ "secrecy",
  "serde",
  "serde_json",
  "tempfile",
@@ -1843,8 +1838,11 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+ "thiserror",
+ "tracing",
  "vdp-db",
  "vdp-dbt",
+ "vdp-sql",
 ]
 
 [[package]]
@@ -1866,7 +1864,6 @@ dependencies = [
 name = "vdp-secrets"
 version = "0.1.0"
 dependencies = [
- "dotenvy",
  "secrecy",
  "serde_json",
  "tempfile",

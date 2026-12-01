@@ -1,14 +1,17 @@
+use std::collections::HashSet;
 use std::fmt::Debug;
 use std::sync::Arc;
 
 use crate::ledger::LedgerReader;
 use vdp_vaultspeed_domain::{
-    ArtifactKind, Decision, ExecuteReason, ObjectType, SkipReason, SourceKind, Statement,
-    StatementGroup, StatementKind,
+    ArtifactKind, Decision, ExecuteReason, Fingerprint, ObjectType, SkipReason, SourceKind,
+    Statement, StatementGroup, StatementKind,
 };
 
 use crate::planner::lifespan::{DefinitionVerdict, definition_verdict};
-use crate::planner::staleness::{own_fingerprints, superseded_since};
+use crate::planner::staleness::{
+    earlier_write_supersedes, matches_any_fingerprint, own_fingerprints, superseded_since,
+};
 use crate::planner::{CatalogProbe, GroupNature, PlanError, ProbeVerdict};
 
 /// What a policy may consult.
@@ -16,13 +19,42 @@ use crate::planner::{CatalogProbe, GroupNature, PlanError, ProbeVerdict};
 pub struct DecisionContext<'a> {
     pub source: &'a SourceKind,
     pub ledger: &'a dyn LedgerReader,
+    /// Fingerprints of statements in groups appearing *after* the current group in the plan.
+    pub later_in_plan: &'a HashSet<Fingerprint>,
+    /// Statements belonging to earlier groups of this plan that were already decided `Execute`.
+    pub planned_writes: &'a [Statement],
+}
+
+impl DecisionContext<'_> {
+    fn earlier_write_supersedes(&self, statement: &Statement) -> bool {
+        self.planned_writes
+            .iter()
+            .any(|prev| earlier_write_supersedes(prev, statement))
+    }
+}
+
+/// A policy's verdict for a group, including any already-applied statement indices to skip
+/// when a partially completed group re-runs.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PolicyVerdict {
+    pub decision: Decision,
+    pub skip_statements: Vec<usize>,
+}
+
+impl From<Decision> for PolicyVerdict {
+    fn from(decision: Decision) -> Self {
+        Self {
+            decision,
+            skip_statements: Vec::new(),
+        }
+    }
 }
 
 /// One rule of the decision chain. Returns `None` when it has no opinion.
 pub trait IdempotencyPolicy: Send + Sync + Debug {
     /// The policy's name.
     fn name(&self) -> &'static str;
-    /// The decision for `group`, `None` when the policy has no opinion.
+    /// The verdict for `group`, `None` when the policy has no opinion.
     ///
     /// # Errors
     ///
@@ -31,7 +63,7 @@ pub trait IdempotencyPolicy: Send + Sync + Debug {
         &self,
         group: &StatementGroup,
         ctx: DecisionContext<'_>,
-    ) -> Result<Option<Decision>, PlanError>;
+    ) -> Result<Option<PolicyVerdict>, PlanError>;
 }
 
 /// What to do with a DDL `DROP` that is not followed by a `CREATE` of the same object.
@@ -77,8 +109,12 @@ impl IdempotencyPolicy for ExclusionPolicy {
         &self,
         group: &StatementGroup,
         _: DecisionContext<'_>,
-    ) -> Result<Option<Decision>, PlanError> {
-        let excluded = |rule: String| Ok(Some(Decision::Skip(SkipReason::Excluded { rule })));
+    ) -> Result<Option<PolicyVerdict>, PlanError> {
+        let excluded = |rule: String| {
+            Ok(Some(PolicyVerdict::from(Decision::Skip(
+                SkipReason::Excluded { rule },
+            ))))
+        };
         if let Some(needle) = self
             .job_substrings
             .iter()
@@ -128,11 +164,11 @@ impl IdempotencyPolicy for AlwaysRunPolicy {
         &self,
         group: &StatementGroup,
         _: DecisionContext<'_>,
-    ) -> Result<Option<Decision>, PlanError> {
+    ) -> Result<Option<PolicyVerdict>, PlanError> {
         Ok(self
             .artifacts
             .contains(&group.info.artifact)
-            .then_some(Decision::Execute(ExecuteReason::AlwaysRun)))
+            .then(|| Decision::Execute(ExecuteReason::AlwaysRun).into()))
     }
 }
 
@@ -179,17 +215,33 @@ impl IdempotencyPolicy for ReplaceablePolicy {
         &self,
         group: &StatementGroup,
         ctx: DecisionContext<'_>,
-    ) -> Result<Option<Decision>, PlanError> {
+    ) -> Result<Option<PolicyVerdict>, PlanError> {
         let GroupNature::Replaceable(key) = GroupNature::of(group) else {
             return Ok(None);
         };
         let head = group.head();
-        // The object this very definition created is gone (dropped, renamed away): bring it back.
-        if let Some(DefinitionVerdict::Ended { since }) = definition_verdict(ctx.ledger, head)? {
-            return Ok(Some(Decision::Execute(ExecuteReason::Stale { since })));
-        }
         let key_text = key.to_string();
-        let decision = match ctx.ledger.latest_for_object(&key_text)? {
+        let latest = ctx
+            .ledger
+            .object_history(&key_text)?
+            .into_iter()
+            .rev()
+            .find(|e| !matches_any_fingerprint(e, ctx.later_in_plan));
+        if ctx.earlier_write_supersedes(head) {
+            let previous = latest.as_ref().map(|e| e.raw_fp.unwrap_or(e.effective_fp));
+            return Ok(Some(
+                Decision::Execute(ExecuteReason::Changed { previous }).into(),
+            ));
+        }
+        // The object this very definition created is gone (dropped, renamed away): bring it back.
+        if let Some(DefinitionVerdict::Ended { since }) =
+            definition_verdict(ctx.ledger, head, ctx.later_in_plan)?
+        {
+            return Ok(Some(
+                Decision::Execute(ExecuteReason::Stale { since }).into(),
+            ));
+        }
+        let decision = match latest {
             None => Decision::Execute(ExecuteReason::New),
             Some(latest) if latest.ends_definition_of(&key_text) => {
                 Decision::Execute(ExecuteReason::Changed { previous: None })
@@ -200,9 +252,13 @@ impl IdempotencyPolicy for ReplaceablePolicy {
                     Decision::Execute(ExecuteReason::Changed {
                         previous: Some(latest.raw_fp.unwrap_or(latest.effective_fp)),
                     })
-                } else if let Some(since) =
-                    superseded_since(ctx.ledger, head, &latest, &own_fingerprints(group))?
-                {
+                } else if let Some(since) = superseded_since(
+                    ctx.ledger,
+                    head,
+                    &latest,
+                    &own_fingerprints(group),
+                    ctx.later_in_plan,
+                )? {
                     // e.g. an unchanged table comment after the table was rebuilt.
                     Decision::Execute(ExecuteReason::Stale { since })
                 } else {
@@ -215,9 +271,9 @@ impl IdempotencyPolicy for ReplaceablePolicy {
         if matches!(decision, Decision::Skip(SkipReason::AlreadyApplied { .. }))
             && let Some(gone) = vanished(self.probe.as_ref(), head)?
         {
-            return Ok(Some(gone));
+            return Ok(Some(gone.into()));
         }
-        Ok(Some(decision))
+        Ok(Some(decision.into()))
     }
 }
 
@@ -235,6 +291,14 @@ impl OnceOnlyPolicy {
     }
 }
 
+struct OnceOnlyScan<'a> {
+    latest_sequence: u64,
+    stale_since: Option<u64>,
+    never_applied: bool,
+    already_applied: Vec<usize>,
+    missing: Vec<(usize, &'a Statement)>,
+}
+
 impl IdempotencyPolicy for OnceOnlyPolicy {
     fn name(&self) -> &'static str {
         "once-only"
@@ -244,109 +308,186 @@ impl IdempotencyPolicy for OnceOnlyPolicy {
         &self,
         group: &StatementGroup,
         ctx: DecisionContext<'_>,
-    ) -> Result<Option<Decision>, PlanError> {
-        let own = own_fingerprints(group);
-        let mut latest_sequence = 0;
-        let mut stale_since = None;
-        let mut never_applied = false;
-        let mut missing = Vec::new();
-        // The lifespan of a created object settles its CREATE first: the ledger entry of a CREATE that
-        // ran before the table was renamed away and came back is still what lives there.
-        let verdicts = group
-            .statements
-            .iter()
-            .map(|s| definition_verdict(ctx.ledger, s))
-            .collect::<Result<Vec<_>, _>>()?;
-        let standing_creates: Vec<_> = group
-            .statements
-            .iter()
-            .zip(&verdicts)
-            .filter_map(|(s, v)| match v {
-                Some(DefinitionVerdict::Standing { sequence }) => {
-                    s.target.as_ref().map(|t| (t, *sequence))
+    ) -> Result<Option<PolicyVerdict>, PlanError> {
+        let scan = scan_once_only(group, ctx)?;
+        if scan.missing.is_empty() {
+            for statement in &group.statements {
+                if let Some(gone) = vanished(self.probe.as_ref(), statement)? {
+                    return Ok(Some(gone.into()));
                 }
-                _ => None,
-            })
-            .collect();
-        for (statement, verdict) in group.statements.iter().zip(&verdicts) {
-            // The DROP of a DROP + CREATE pair stands with its CREATE.
-            let paired_drop = statement
-                .kind
-                .is_drop()
-                .then(|| {
-                    standing_creates.iter().find(|(target, _)| {
-                        statement
-                            .target
-                            .as_ref()
-                            .is_some_and(|t| t.same_name(target))
-                    })
+            }
+            return Ok(Some(
+                Decision::Skip(SkipReason::AlreadyApplied {
+                    sequence: scan.latest_sequence,
                 })
-                .flatten();
-            match (verdict, paired_drop) {
-                (Some(DefinitionVerdict::Standing { sequence }), _) | (_, Some((_, sequence))) => {
-                    latest_sequence = latest_sequence.max(*sequence);
-                    continue;
-                }
-                (Some(DefinitionVerdict::Ended { since }), _) => {
-                    stale_since = Some(stale_since.map_or(*since, |s: u64| s.max(*since)));
-                    missing.push(statement);
-                    continue;
-                }
-                (None, None) => {}
-            }
-            if let Some(entry) = ctx
-                .ledger
-                .find_applied(Some(&statement.raw_fp), &statement.effective_fp)?
-            {
-                match superseded_since(ctx.ledger, statement, &entry, &own)? {
-                    Some(since) => {
-                        stale_since = Some(stale_since.map_or(since, |s: u64| s.max(since)));
-                        missing.push(statement);
-                    }
-                    None => latest_sequence = latest_sequence.max(entry.sequence),
-                }
-            } else {
-                never_applied = true;
-                missing.push(statement);
-            }
-        }
-        if missing.is_empty() {
-            if let Some(gone) = vanished(self.probe.as_ref(), group.head())? {
-                return Ok(Some(gone));
-            }
-            return Ok(Some(Decision::Skip(SkipReason::AlreadyApplied {
-                sequence: latest_sequence,
-            })));
+                .into(),
+            ));
         }
 
-        // A DROP + CREATE pair is a deliberate rebuild: an existing table proves nothing.
+        let skip_statements =
+            compute_skip_statements(&group.statements, &scan.already_applied, &scan.missing);
         let rebuild = group
             .statements
             .iter()
             .any(|s| matches!(s.kind, StatementKind::Drop { .. }));
-        if let (Some(probe), false) = (&self.probe, rebuild) {
-            let mut evidence = Vec::with_capacity(missing.len());
-            for statement in &missing {
-                match probe.verify(statement)? {
-                    ProbeVerdict::Holds(found) => evidence.push(found),
-                    ProbeVerdict::Contradicts(detail) => {
-                        return Ok(Some(Decision::Refuse {
-                            reason: format!("{}: {detail}", statement.kind.label()),
-                        }));
-                    }
-                    ProbeVerdict::Unknown => break,
-                }
-            }
-            if evidence.len() == missing.len() {
-                let evidence = evidence.swap_remove(0);
-                return Ok(Some(Decision::Skip(SkipReason::Satisfied { evidence })));
-            }
+        if let (Some(probe), false) = (&self.probe, rebuild)
+            && let Some(decision) = probe_missing(probe.as_ref(), &scan.missing)?
+        {
+            return Ok(Some(PolicyVerdict {
+                decision,
+                skip_statements,
+            }));
         }
-        // "New" as soon as anything never ran; "stale" only when everything missing ran
-        // before and was undone since.
-        Ok(Some(Decision::Execute(match stale_since {
-            Some(since) if !never_applied => ExecuteReason::Stale { since },
+        let reason = match scan.stale_since {
+            Some(since) if !scan.never_applied => ExecuteReason::Stale { since },
             _ => ExecuteReason::New,
-        })))
+        };
+        Ok(Some(PolicyVerdict {
+            decision: Decision::Execute(reason),
+            skip_statements,
+        }))
     }
+}
+
+fn scan_once_only<'a>(
+    group: &'a StatementGroup,
+    ctx: DecisionContext<'_>,
+) -> Result<OnceOnlyScan<'a>, PlanError> {
+    let own = own_fingerprints(group);
+    let verdicts = group
+        .statements
+        .iter()
+        .map(|s| definition_verdict(ctx.ledger, s, ctx.later_in_plan))
+        .collect::<Result<Vec<_>, _>>()?;
+    let standing_creates: Vec<_> = group
+        .statements
+        .iter()
+        .zip(&verdicts)
+        .filter_map(|(s, v)| match v {
+            Some(DefinitionVerdict::Standing { sequence }) if !ctx.earlier_write_supersedes(s) => {
+                s.target.as_ref().map(|t| (t, *sequence))
+            }
+            _ => None,
+        })
+        .collect();
+
+    let mut scan = OnceOnlyScan {
+        latest_sequence: 0,
+        stale_since: None,
+        never_applied: false,
+        already_applied: Vec::new(),
+        missing: Vec::new(),
+    };
+    for (idx, (statement, verdict)) in group.statements.iter().zip(&verdicts).enumerate() {
+        classify_statement(
+            idx,
+            statement,
+            *verdict,
+            &standing_creates,
+            &own,
+            ctx,
+            &mut scan,
+        )?;
+    }
+    Ok(scan)
+}
+
+fn classify_statement<'a>(
+    idx: usize,
+    statement: &'a Statement,
+    verdict: Option<DefinitionVerdict>,
+    standing_creates: &[(&vdp_vaultspeed_domain::ObjectRef, u64)],
+    own: &HashSet<Fingerprint>,
+    ctx: DecisionContext<'_>,
+    scan: &mut OnceOnlyScan<'a>,
+) -> Result<(), PlanError> {
+    let paired_drop = statement
+        .kind
+        .is_drop()
+        .then(|| {
+            standing_creates
+                .iter()
+                .find(|(target, _)| {
+                    statement
+                        .target
+                        .as_ref()
+                        .is_some_and(|t| t.same_name(target))
+                })
+                .map(|(_, seq)| *seq)
+        })
+        .flatten();
+    if !ctx.earlier_write_supersedes(statement) {
+        match (verdict, paired_drop) {
+            (Some(DefinitionVerdict::Standing { sequence }), _) | (_, Some(sequence)) => {
+                scan.latest_sequence = scan.latest_sequence.max(sequence);
+                scan.already_applied.push(idx);
+                return Ok(());
+            }
+            (Some(DefinitionVerdict::Ended { since }), _) => {
+                scan.stale_since = Some(scan.stale_since.map_or(since, |s| s.max(since)));
+                scan.missing.push((idx, statement));
+                return Ok(());
+            }
+            (None, None) => {}
+        }
+    }
+    if let Some(entry) = ctx
+        .ledger
+        .find_applied(Some(&statement.raw_fp), &statement.effective_fp)?
+    {
+        if ctx.earlier_write_supersedes(statement) {
+            scan.never_applied = true;
+            scan.missing.push((idx, statement));
+        } else if let Some(since) =
+            superseded_since(ctx.ledger, statement, &entry, own, ctx.later_in_plan)?
+        {
+            scan.stale_since = Some(scan.stale_since.map_or(since, |s| s.max(since)));
+            scan.missing.push((idx, statement));
+        } else {
+            scan.latest_sequence = scan.latest_sequence.max(entry.sequence);
+            scan.already_applied.push(idx);
+        }
+    } else {
+        scan.never_applied = true;
+        scan.missing.push((idx, statement));
+    }
+    Ok(())
+}
+
+fn compute_skip_statements(
+    statements: &[Statement],
+    already_applied: &[usize],
+    missing: &[(usize, &Statement)],
+) -> Vec<usize> {
+    already_applied
+        .iter()
+        .copied()
+        .filter(|&idx| {
+            !missing
+                .iter()
+                .any(|&(m, m_stmt)| m < idx && earlier_write_supersedes(m_stmt, &statements[idx]))
+        })
+        .collect()
+}
+
+fn probe_missing(
+    probe: &dyn CatalogProbe,
+    missing: &[(usize, &Statement)],
+) -> Result<Option<Decision>, PlanError> {
+    let mut evidence = Vec::with_capacity(missing.len());
+    for &(_, statement) in missing {
+        match probe.verify(statement)? {
+            ProbeVerdict::Holds(found) => evidence.push(found),
+            ProbeVerdict::Contradicts(detail) => {
+                return Ok(Some(Decision::Refuse {
+                    reason: format!("{}: {detail}", statement.kind.label()),
+                }));
+            }
+            ProbeVerdict::Unknown => return Ok(None),
+        }
+    }
+    Ok(evidence
+        .into_iter()
+        .next()
+        .map(|evidence| Decision::Skip(SkipReason::Satisfied { evidence })))
 }

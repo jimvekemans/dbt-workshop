@@ -45,7 +45,8 @@ impl OpenSshTransport {
         }
     }
 
-    /// Batch script for the given local/remote pairs.
+    /// Batch script for the given local/remote pairs. All `put` commands precede all `rename`
+    /// commands so a failure during upload never leaves live remote targets half-updated.
     fn batch(files: &[(PathBuf, String)]) -> String {
         let mut script = String::new();
         let mut dirs: Vec<&str> = files
@@ -58,6 +59,7 @@ impl OpenSshTransport {
             // `-` prefix: an existing directory is not an error.
             let _ = writeln!(script, "-mkdir {}", quote(dir));
         }
+        let mut staged = Vec::with_capacity(files.len());
         for (local, remote) in files {
             let (dir, name) = remote.rsplit_once('/').unwrap_or(("", remote));
             let temp = if dir.is_empty() {
@@ -71,6 +73,9 @@ impl OpenSshTransport {
                 quote(&local.to_string_lossy()),
                 quote(&temp)
             );
+            staged.push((temp, remote));
+        }
+        for (temp, remote) in staged {
             let _ = writeln!(script, "rename {} {}", quote(&temp), quote(remote));
         }
         script
@@ -94,6 +99,7 @@ impl RemoteTransport for OpenSshTransport {
         if files.is_empty() {
             return Ok(());
         }
+        let (options, _key_file) = self.endpoint.command_options()?;
         let io = |path: PathBuf| move |source| SshError::Io { path, source };
         let staging = tempfile::tempdir().map_err(io(std::env::temp_dir()))?;
         let mut locals = Vec::with_capacity(files.len());
@@ -108,7 +114,7 @@ impl RemoteTransport for OpenSshTransport {
         let output = Command::new(&self.program)
             .arg("-b")
             .arg(&batch_path)
-            .args(self.endpoint.common_options())
+            .args(&options)
             .arg("-P")
             .arg(self.endpoint.port.to_string())
             .arg(self.endpoint.destination())
@@ -134,11 +140,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn batch_script_uploads_atomically() {
-        let script = OpenSshTransport::batch(&[(PathBuf::from("/tmp/0"), "/opt/dags/a.py".into())]);
+    fn batch_script_stages_all_puts_before_renames() {
+        let script = OpenSshTransport::batch(&[
+            (PathBuf::from("/tmp/0"), "/opt/dags/a.py".into()),
+            (PathBuf::from("/tmp/1"), "/opt/dags/b.py".into()),
+        ]);
         assert_eq!(
             script,
-            "-mkdir \"/opt/dags\"\nput \"/tmp/0\" \"/opt/dags/.a.py.vdp-upload\"\nrename \"/opt/dags/.a.py.vdp-upload\" \"/opt/dags/a.py\"\n"
+            "-mkdir \"/opt/dags\"\n\
+             put \"/tmp/0\" \"/opt/dags/.a.py.vdp-upload\"\n\
+             put \"/tmp/1\" \"/opt/dags/.b.py.vdp-upload\"\n\
+             rename \"/opt/dags/.a.py.vdp-upload\" \"/opt/dags/a.py\"\n\
+             rename \"/opt/dags/.b.py.vdp-upload\" \"/opt/dags/b.py\"\n"
         );
     }
 }

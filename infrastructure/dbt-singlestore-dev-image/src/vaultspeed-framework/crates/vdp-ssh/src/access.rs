@@ -1,5 +1,3 @@
-use std::io::Write;
-use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 
 use vdp_secrets::{ExposeSecret, SecretProvider, first_of};
@@ -21,12 +19,11 @@ pub struct SecretNames {
     pub known_hosts: Option<PathBuf>,
 }
 
-/// An endpoint built from secrets, plus the private key file it uses. The key file is private (0600) and is
-/// deleted when this is dropped, so keep it alive as long as the endpoint is used.
+/// An endpoint built from secrets. Any private key is kept redacted in memory and written to a
+/// mode-`0600` temp file only while an SSH/SFTP command runs.
 #[derive(Debug)]
 pub struct SshAccess {
     pub endpoint: SshEndpoint,
-    pub key_file: Option<tempfile::NamedTempFile>,
 }
 
 fn names(list: &[String]) -> Vec<&str> {
@@ -38,8 +35,8 @@ impl SshAccess {
     ///
     /// # Errors
     ///
-    /// [`SshError::MissingSecret`] when a host is set but neither a user secret nor a default user is; [`SshError::Io`] when
-    /// the private key file cannot be created or written.
+    /// [`SshError::MissingSecret`] when a host is set but neither a user secret nor a default user is;
+    /// [`SshError::InvalidEndpoint`] when `user` or `host` is empty or starts with `-`.
     pub fn from_secrets(
         secrets: &dyn SecretProvider,
         names_: &SecretNames,
@@ -62,38 +59,24 @@ impl SshAccess {
             }
             _ => (host, names_.default_port),
         };
-        let key_file = match first_of(secrets, &names(&names_.key)) {
-            Some(key) => {
-                let key_error = |source| SshError::Io {
-                    path: std::env::temp_dir(),
-                    source,
-                };
-                let mut file = tempfile::NamedTempFile::new().map_err(key_error)?;
-                file.as_file()
-                    .set_permissions(std::fs::Permissions::from_mode(0o600))
-                    .map_err(key_error)?;
-                let mut pem = key.expose_secret().trim().to_owned();
-                pem.push('\n');
-                file.write_all(pem.as_bytes()).map_err(key_error)?;
-                Some(file)
-            }
-            None => None,
+        let private_key = first_of(secrets, &names(&names_.key));
+        let endpoint = SshEndpoint {
+            user,
+            host: host.to_owned(),
+            port,
+            identity_file: None,
+            private_key,
+            known_hosts: names_.known_hosts.clone(),
         };
-        Ok(Some(Self {
-            endpoint: SshEndpoint {
-                user,
-                host: host.to_owned(),
-                port,
-                identity_file: key_file.as_ref().map(|k| k.path().to_owned()),
-                known_hosts: names_.known_hosts.clone(),
-            },
-            key_file,
-        }))
+        endpoint.validate()?;
+        Ok(Some(Self { endpoint }))
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use std::os::unix::fs::PermissionsExt;
+
     use vdp_secrets::MapProvider;
 
     use super::*;
@@ -110,7 +93,7 @@ mod tests {
     }
 
     #[test]
-    fn host_scheme_port_user_and_key() {
+    fn host_scheme_port_user_and_redacted_key() {
         let secrets = MapProvider::new("test")
             .with("AIRFLOW_URL", "https://airflow.example:2222/")
             .with(
@@ -123,13 +106,23 @@ mod tests {
         assert_eq!(access.endpoint.host, "airflow.example");
         assert_eq!(access.endpoint.port, 2222);
         assert_eq!(access.endpoint.user, "airflow");
-        let key = access.key_file.as_ref().unwrap().path();
+        assert!(access.endpoint.identity_file.is_none());
+        let dbg = format!("{:?}", access.endpoint);
+        assert!(!dbg.contains("BEGIN KEY"), "{dbg}");
+        assert!(dbg.contains("[REDACTED]"), "{dbg}");
+
+        let (opts, key_guard) = access.endpoint.command_options().unwrap();
+        let key_file = key_guard.expect("ephemeral key file");
+        let path = key_file.path();
         assert_eq!(
-            std::fs::metadata(key).unwrap().permissions().mode() & 0o777,
+            std::fs::metadata(path).unwrap().permissions().mode() & 0o777,
             0o600
         );
-        assert!(std::fs::read_to_string(key).unwrap().ends_with("-----\n"));
-        assert_eq!(access.endpoint.identity_file.as_deref(), Some(key));
+        assert!(std::fs::read_to_string(path).unwrap().ends_with("-----\n"));
+        assert!(opts.contains(&path.display().to_string()));
+        let dropped_path = path.to_owned();
+        drop(key_file);
+        assert!(!dropped_path.exists());
     }
 
     #[test]
@@ -144,6 +137,23 @@ mod tests {
         assert!(matches!(
             SshAccess::from_secrets(&MapProvider::new("test").with("AIRFLOW_HOST", "h"), &strict),
             Err(SshError::MissingSecret(_))
+        ));
+    }
+
+    #[test]
+    fn rejects_empty_or_option_like_user_and_host() {
+        let bad_user = MapProvider::new("test")
+            .with("AIRFLOW_HOST", "airflow.example")
+            .with("username", "-oProxyCommand=evil");
+        assert!(matches!(
+            SshAccess::from_secrets(&bad_user, &names()),
+            Err(SshError::InvalidEndpoint(_))
+        ));
+
+        let bad_host = MapProvider::new("test").with("AIRFLOW_HOST", "-oStrictHostKeyChecking=no");
+        assert!(matches!(
+            SshAccess::from_secrets(&bad_host, &names()),
+            Err(SshError::InvalidEndpoint(_))
         ));
     }
 }

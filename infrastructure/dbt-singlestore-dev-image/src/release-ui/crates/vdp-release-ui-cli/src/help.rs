@@ -17,7 +17,8 @@ pub(crate) const ROOT_AFTER_LONG_HELP: &str = "\
 What this binary adds to `vdp`:
   release serve  start the release hub: the HTTP API (and optionally the built UI) over one clone
                  of the dbt repository, running the release flows of `vdp release ...` for the
-                 browser, with GitLab sign-in and the release announcement by mail
+                 browser, with GitLab sign-in and the release announcement by mail; plus
+                 the VaultSpeed releases (below /api/v1/vaultspeed/) unless disabled
 
 Environments (--env):
   LDV, ABT, CBT, PRD, or a name configured as [environments.<name>]. `dev`, `val` and `prd` are
@@ -30,8 +31,9 @@ Configuration:
     built-in defaults < /etc/vdp/vdp.toml < <dbt project>/vdp.toml < --config FILE ($VDP_CONFIG)
   The dbt project is --project-dir ($VDP_PROJECT_DIR), else the nearest parent directory of the
   current one that has a dbt_project.yml. `release serve` reads [release_hub] and [notify] besides
-  the sections of the release flows ([release], [jira]); secrets come from Vault, the dotenv file
-  and the environment in the order of [secrets].precedence (--no-vault skips Vault).
+  the sections of the release flows ([release], [jira]), and for the VaultSpeed releases
+  [release_hub.vaultspeed], [vaultspeed_release] and [vaultspeed]; secrets come from Vault, the
+  dotenv file and the environment in the order of [secrets].precedence (--no-vault skips Vault).
 
 Exit codes:
   0  success
@@ -63,15 +65,49 @@ The hub is the server behind the release UI. It runs the release flows of `vdp r
 browser: analyses stored with their selection, git work as jobs that run one at a time with a step
 log, sign-in with a personal GitLab token ([release_hub].auth = \"gitlab\", or \"none\" for local
 use), and the release announcement by mail ([notify], over SMTP). Credentials never reach the
-browser: Jira and SMTP come from the secrets. The API is under `/api/v1`.
+browser: Jira and SMTP come from the secrets, or are saved from the UI and kept on the server
+(credentials.json in state_dir). The API is under `/api/v1`.
+
+A browser request that names another site as its origin is refused (403): the origin must be the
+address the request was sent to (`Host`, or `X-Forwarded-Host` behind a proxy) or --cors-origin.
+
+The hub also serves the VaultSpeed releases, below `/api/v1/vaultspeed/`: the zip inventory per
+environment, DROP release branches of the VaultSpeed Automation Framework repository (a clone of
+its own, [release_hub.vaultspeed].repo_dir, default /opt/vaultspeed) and their merges into the
+environment branches. Set `[release_hub.vaultspeed] enabled = false` to serve the dbt releases
+only.
 
 Every option defaults to its [release_hub] setting. Once it listens, the command prints
 `release hub on http://<address>/api/v1 (repository <dir>[, UI from <dir>])` on stderr (also with
 -q) and runs until it is stopped.
 
-Reads: [release_hub] (repo_dir, repo_url, bind, port, cors_origin, ui_dir, validate, auth,
-state_dir, timeouts, ...), [notify], [release], [jira], and the secrets for Jira and SMTP. A
-missing Jira connection is a warning: analyses then lack Jira data.
+Reads [release_hub]:
+  repo_dir, repo_url     the clone, and the repository the clone action proposes
+  bind, port             where the hub listens
+  ui_dir, cors_origin    the built frontend, and a frontend allowed on another origin
+  validate               run [release].validate (dbt) before a release is pushed
+  auth                   \"gitlab\" (sign-in) or \"none\" (local use: nothing is checked)
+  gitlab_url, gitlab_project, push_url
+                         the GitLab project of the sign-in; empty: derived from repo_url
+  token_secret           the secret with a personal GitLab token (default GITLAB_PAT). When it
+                         has a value the hub signs in with it by itself, and everyone who
+                         reaches the hub acts as that person: for a hub of your own, on loopback
+  release_dag            the Airflow DAG a new release may get DROP steps in; empty: no such step
+  state_dir              analyses, job history and saved credentials; empty: in memory only
+  keep_jobs              finished jobs kept (default 50)
+  git_timeout_secs       a git command running longer is stopped (default 600; 0: no limit)
+  conflict_timeout_secs  a conflict without a decision for this long aborts the run (7200)
+Also reads [notify], [release] and [jira]; with the VaultSpeed releases [release_hub.vaultspeed]
+(enabled, repo_dir, repo_url, gitlab_url, gitlab_project, push_url), [vaultspeed_release] and
+[vaultspeed].
+
+Secrets, from Vault, the dotenv file and the environment ([secrets].precedence):
+  GITLAB_PAT                   named by [release_hub].token_secret, see above
+  JIRA_USER, JIRA_TOKEN        named by [jira].user_secret and token_secret
+  SMTP_USER, SMTP_PASSWORD, SMTP_FROM
+                               named by [notify].user_secret, password_secret and from_secret
+A JIRA_TOKEN or SMTP_PASSWORD without its *_USER is used with the user's email as the account.
+A missing Jira connection is a warning: analyses then lack Jira data.
 Changes: nothing when it starts. What users do in the UI does: the clone at --repo-dir is cloned
 and synced, releases and patches are pushed to origin, announcements are mailed, and analyses and
 job history are kept in [release_hub].state_dir (default /var/lib/vdp-hub; empty: in memory).
@@ -87,7 +123,7 @@ Examples:
 
   # Local use: the built frontend next to the API, on loopback only
   vdp-release-ui --env dev release serve --bind 127.0.0.1 --port 8765 \\
-    --ui-dir ../release-ui-frontend/build
+    --ui-dir frontend/build
 
   # A frontend started with `npm run dev`, on another origin
   vdp-release-ui release serve --cors-origin http://localhost:5173
@@ -119,7 +155,7 @@ pub(crate) const SERVE_CORS_ORIGIN_LONG: &str = "\
 Allow a frontend served from this origin, by answering with it as
 `Access-Control-Allow-Origin`, e.g. `http://localhost:5173` for a frontend run with
 `npm run dev`. Default: [release_hub].cors_origin; when that is empty too, only the
-same origin.";
+same origin: a browser request from any other site is refused with 403.";
 
 pub(crate) const SERVE_VALIDATE_LONG: &str = "\
 Validate the releases the hub builds before they are pushed: dbt runs

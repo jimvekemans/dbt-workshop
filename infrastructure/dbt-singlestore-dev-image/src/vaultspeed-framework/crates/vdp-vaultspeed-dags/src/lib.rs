@@ -62,7 +62,8 @@ pub use literal::PyLiteral;
 pub use naming::{DagNamer, VaultSpeedDagNamer};
 pub use pipeline::{DagAlterationPipeline, RenderedDag};
 pub use publish::{
-    CompositePublisher, DagPublisher, PublishBundle, PublishedFile, RepoDirPublisher, SftpPublisher,
+    CompositePublisher, DagPublisher, MissingTransportPublisher, PublishBundle, PublishedFile,
+    RepoDirPublisher, SftpPublisher,
 };
 pub use transform::{
     DagTransformer, DefaultArgsEntry, EnsureImport, LoadSuccessOutlet, MappingTaskOutlets,

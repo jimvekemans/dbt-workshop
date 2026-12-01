@@ -49,7 +49,7 @@ pub fn normalize(sql: &str) -> String {
 
 /// Body of a `--` comment that carries a table clause (`SHARD KEY`, `SORT KEY`, `KEY`,
 /// `UNIQUE`, `PRIMARY KEY`, `CONSTRAINT`, `INDEX`), e.g. ` , SHARD KEY (a)`.
-fn hint_comment<'a>(token: &crate::Token<'a>) -> Option<&'a str> {
+pub(crate) fn hint_comment<'a>(token: &crate::Token<'a>) -> Option<&'a str> {
     const HINTS: [&str; 7] = [
         "SHARD KEY",
         "SORT KEY",

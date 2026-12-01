@@ -53,9 +53,12 @@ pub mod milestone;
 mod outcome;
 pub mod present;
 mod project;
+mod runner;
 
 pub use batch::{BatchCounts, BatchOutcome, BatchRecord, BatchReport};
-pub use config::{Config, CoreSettings, EnvironmentSettings, SecretsSettings, deep_merge};
+pub use config::{
+    Config, ConfigFile, CoreSettings, EnvironmentSettings, SecretsSettings, deep_merge,
+};
 pub use context::{Context, ContextBuilder, ServiceError};
 pub use environment::Environment;
 pub use error::{CoreError, display_chain};
@@ -63,3 +66,4 @@ pub use file_status::FileStatus;
 pub use milestone::Milestone;
 pub use outcome::Outcome;
 pub use project::ProjectLayout;
+pub use runner::Runner;

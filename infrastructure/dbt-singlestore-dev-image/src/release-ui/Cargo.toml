@@ -10,10 +10,16 @@ license = "LicenseRef-VDAB-internal"
 publish = false
 
 [workspace.dependencies]
-# the release UI's backend (the release hub and the announcements it sends)
+# the release UI's backend (the release hub, the announcements it sends, the VaultSpeed extension of the hub)
 vdp-release-hub = { path = "crates/vdp-release-hub" }
 vdp-notify = { path = "crates/vdp-notify" }
 vdp-release-ui-cli = { path = "crates/vdp-release-ui-cli" }
+vdp-vaultspeed-hub = { path = "crates/vdp-vaultspeed-hub" }
+
+# vaultspeed-framework (the sibling workspace, the framework repository the hub steers)
+vdp-vaultspeed = { path = "../vaultspeed-framework/crates/vdp-vaultspeed" }
+vdp-vaultspeed-domain = { path = "../vaultspeed-framework/crates/vdp-vaultspeed-domain" }
+vdp-vaultspeed-release = { path = "../vaultspeed-framework/crates/vdp-vaultspeed-release" }
 
 # vdp-rust-utils (the sibling workspace)
 vdp-core = { path = "../vdp-rust-utils/crates/vdp-core" }
@@ -29,6 +35,8 @@ vdp-cli = { path = "../vdp-rust-utils/crates/vdp-cli", default-features = false 
 anyhow = "1"
 clap = { version = "4", features = ["derive", "env"] }
 lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "rustls-tls", "hostname"] }
+# the same `secrecy` as `vdp-secrets` re-exports, with `serde`: a request body's token is read straight into a secret
+secrecy = { version = "0.10", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tempfile = "3"

@@ -1,16 +1,18 @@
 //! [`Vcs`] trait implementation for [`GitCli`].
+//!
+//! Every revision, branch name and URL passes [`revision`], [`argument`] or [`GitCli::branch_name`] before it
+//! becomes an argument, and stands after `--end-of-options` where the sub-command reads one (`rev-parse` learnt
+//! it only in git 2.43, so there the check alone keeps a value from being an option). Paths stand after `--`.
 
-use std::path::Path;
+use std::process::Output;
 
 use super::conflicts::is_empty_result;
-use super::parse::{
-    FIELD, FORMAT, RECORD, parse_log, parse_name_status, parse_numstat, split_name_status,
-};
-use super::{GitCli, failure};
+use super::parse::{FIELD, FORMAT, parse_commits, parse_log, parse_name_status, parse_numstat};
+use super::{Access, GitCli, argument, failure, revision};
 use crate::{
-    Applied, ApplyOptions, Choice, Commit, ConflictVersions, DiffEntry, FileChange, GitError,
-    Identity, MergeTree, Operation, PathCommit, PushMode, PushRejection, PushTarget, RemoteBranch,
-    Vcs,
+    Applied, ApplyOptions, Choice, Commit, ConflictVersions, DiffEntry, Existing, FileChange,
+    Follow, GitError, Identity, MergeTree, Operation, PathCommit, PushMode, PushRejection,
+    PushTarget, RemoteBranch, Vcs,
 };
 
 impl Vcs for GitCli {
@@ -19,33 +21,47 @@ impl Vcs for GitCli {
     }
 
     fn merge_base(&self, a: &str, b: &str) -> Result<String, GitError> {
-        Ok(self.run(&["merge-base", a, b])?.trim().to_owned())
+        let args = ["merge-base", "--end-of-options", revision(a)?, revision(b)?];
+        Ok(self.run(&args)?.trim().to_owned())
     }
 
-    fn log(&self, from: &str, to: &str, first_parent: bool) -> Result<Vec<Commit>, GitError> {
-        let range = format!("{from}..{to}");
-        let mut args = vec!["log", "--reverse", FORMAT];
-        if first_parent {
+    fn log(&self, from: &str, to: &str, follow: Follow) -> Result<Vec<Commit>, GitError> {
+        let range = format!("{}..{}", revision(from)?, revision(to)?);
+        let mut args = vec!["log", "-z", "--reverse", FORMAT];
+        if follow == Follow::FirstParent {
             args.push("--first-parent");
         }
-        args.push(&range);
-        parse_log(&self.run(&args)?)
+        args.extend(["--end-of-options", &range, "--"]);
+        parse_log(&format!("log {range}"), &self.run(&args)?)
     }
 
-    fn recent(&self, rev: &str, limit: usize, first_parent: bool) -> Result<Vec<Commit>, GitError> {
+    fn recent(&self, rev: &str, limit: usize, follow: Follow) -> Result<Vec<Commit>, GitError> {
         let count = format!("--max-count={limit}");
-        let mut args = vec!["log", FORMAT, &count];
-        if first_parent {
+        let mut args = vec!["log", "-z", FORMAT, &count];
+        if follow == Follow::FirstParent {
             args.push("--first-parent");
         }
-        args.extend([rev, "--"]);
-        parse_log(&self.run(&args)?)
+        args.extend(["--end-of-options", revision(rev)?, "--"]);
+        parse_log(&format!("log {rev}"), &self.run(&args)?)
     }
 
     fn commit(&self, rev: &str) -> Result<Commit, GitError> {
-        parse_log(&self.run(&["log", "-1", FORMAT, rev])?)?
+        let args = [
+            "log",
+            "-z",
+            "-1",
+            FORMAT,
+            "--end-of-options",
+            revision(rev)?,
+            "--",
+        ];
+        let command = format!("log -1 {rev}");
+        parse_log(&command, &self.run(&args)?)?
             .pop()
-            .ok_or_else(|| GitError::Parse(format!("no commit {rev}")))
+            .ok_or_else(|| GitError::Parse {
+                command,
+                detail: "no commit".into(),
+            })
     }
 
     fn is_dirty(&self) -> Result<bool, GitError> {
@@ -63,16 +79,32 @@ impl Vcs for GitCli {
             .success())
     }
 
-    fn create_branch(&self, name: &str, start: &str, force: bool) -> Result<(), GitError> {
+    fn create_branch(&self, name: &str, start: &str, existing: Existing) -> Result<(), GitError> {
+        let name = self.branch_name(name)?;
         self.guard.check(name)?;
-        let flag = if force { "-B" } else { "-b" };
-        self.run(&["checkout", "--no-track", flag, name, start])
-            .map(|_| ())
+        let flag = match existing {
+            Existing::Replace => "-B",
+            Existing::Refuse => "-b",
+        };
+        let start = revision(start)?;
+        self.run(&[
+            "checkout",
+            "--no-track",
+            flag,
+            name,
+            "--end-of-options",
+            start,
+            "--",
+        ])
+        .map(|_| ())
     }
 
     fn checkout(&self, name: &str) -> Result<(), GitError> {
+        let name = self.branch_name(name)?;
         self.guard.check(name)?;
-        self.run(&["checkout", name]).map(|_| ())
+        // `--`: the name is a branch, never a file to check out.
+        self.run(&["checkout", "--end-of-options", name, "--"])
+            .map(|_| ())
     }
 
     fn revert_with(&self, hash: &str, options: ApplyOptions) -> Result<Applied, GitError> {
@@ -100,13 +132,14 @@ impl Vcs for GitCli {
                 return Ok(None);
             }
             let mut bytes = output.stdout;
-            if bytes.len() > limit {
+            let cut = bytes.len() > limit;
+            if cut {
                 bytes.truncate(limit);
                 versions.truncated = true;
             }
-            match String::from_utf8(bytes) {
-                Ok(text) if !text.contains('\0') => Ok(Some(text)),
-                Ok(_) | Err(_) => {
+            match as_text(bytes, cut) {
+                Some(text) if !text.contains('\0') => Ok(Some(text)),
+                _ => {
                     versions.binary = true;
                     Ok(Some(String::new()))
                 }
@@ -174,38 +207,31 @@ impl Vcs for GitCli {
     }
 
     fn push(&self, branch: &str, mode: PushMode) -> Result<(), GitError> {
+        let branch = self.branch_name(branch)?;
         self.guard.check(branch)?;
         let lease = match &mode {
             PushMode::Normal => None,
-            PushMode::ForceWithLease => Some("--force-with-lease".to_owned()),
             PushMode::Expect(expected) => Some(format!(
                 "--force-with-lease=refs/heads/{branch}:{}",
-                expected.as_deref().unwrap_or_default()
+                expected
+                    .as_deref()
+                    .map(revision)
+                    .transpose()?
+                    .unwrap_or_default()
             )),
         };
         let refspec = format!("refs/heads/{branch}:refs/heads/{branch}");
-        let destination = match &self.push_target {
-            PushTarget::Origin => self.remote.clone(),
-            PushTarget::Url { url, .. } => url.clone(),
-        };
-        let mut args = vec!["push", "--porcelain", destination.as_str()];
+        let destination = self.push_destination();
+        let mut args = vec!["push", "--porcelain"];
         if let Some(lease) = &lease {
             args.push(lease);
         }
-        args.push(&refspec);
-        let mut command = self.command();
-        command.args(&args);
-        if let PushTarget::Url { token, .. } = &self.push_target {
-            use base64::Engine as _;
-            let basic = base64::engine::general_purpose::STANDARD.encode(format!("oauth2:{token}"));
-            command
-                .env("GIT_CONFIG_COUNT", "1")
-                .env("GIT_CONFIG_KEY_0", "http.extraHeader")
-                .env(
-                    "GIT_CONFIG_VALUE_0",
-                    format!("Authorization: Basic {basic}"),
-                );
-        }
+        args.extend([
+            "--end-of-options",
+            argument("push URL", &destination)?,
+            &refspec,
+        ]);
+        let command = self.push_command(&args);
         let output = self.output_of(command, &format!("push {branch}"))?;
         let follow = || {
             // A push to a URL does not move origin's tracking ref: fetch it.
@@ -222,13 +248,7 @@ impl Vcs for GitCli {
             }
             return Ok(());
         }
-        let detail = format!(
-            "{}{}",
-            String::from_utf8_lossy(&output.stdout),
-            String::from_utf8_lossy(&output.stderr)
-        )
-        .trim()
-        .to_owned();
+        let detail = combined(&output);
         // The answer may have been lost after the remote accepted it: look before reporting a failure.
         let fetched = follow();
         if fetched.is_ok()
@@ -248,10 +268,54 @@ impl Vcs for GitCli {
         })
     }
 
+    fn delete_remote_branch(&self, branch: &str, expect: &str) -> Result<(), GitError> {
+        let branch = self.branch_name(branch)?;
+        self.guard.check_delete(branch)?;
+        let destination = self.push_destination();
+        let lease = format!(
+            "--force-with-lease=refs/heads/{branch}:{}",
+            revision(expect)?
+        );
+        let refspec = format!(":refs/heads/{branch}");
+        let command = self.push_command(&[
+            "push",
+            "--porcelain",
+            &lease,
+            "--end-of-options",
+            argument("push URL", &destination)?,
+            &refspec,
+        ]);
+        let output = self.output_of(command, &format!("push --delete {branch}"))?;
+        let tracking = format!("refs/remotes/{}/{branch}", self.remote);
+        if output.status.success() {
+            // A push to a URL does not touch origin's tracking ref, and the next fetch may be far away.
+            let _ = self.run(&["update-ref", "-d", &tracking]);
+            return Ok(());
+        }
+        let detail = combined(&output);
+        // The answer may have been lost after the remote accepted it: look before reporting a failure.
+        if self
+            .run(&["fetch", "--quiet", "--prune", self.remote.as_str()])
+            .is_ok()
+            && self.remote_head(branch)?.is_none()
+        {
+            tracing::info!(
+                "delete of {branch} reported a failure, but origin no longer has it: {detail}"
+            );
+            return Ok(());
+        }
+        Err(GitError::Push {
+            branch: branch.to_owned(),
+            rejection: PushRejection::classify(&detail),
+            detail,
+        })
+    }
+
     fn clone_from(&self, url: &str) -> Result<(), GitError> {
-        std::fs::create_dir_all(&self.work_tree)?;
+        let url = argument("clone URL", url)?;
+        std::fs::create_dir_all(&self.work_tree).map_err(GitError::io(&self.work_tree))?;
         let target = self.work_tree.to_string_lossy().into_owned();
-        let args = ["clone", "--no-single-branch", url, target.as_str()];
+        let args = ["clone", "--no-single-branch", "--", url, target.as_str()];
         let mut command = self.base();
         command.args(args);
         let output = self.output_of(command, "clone")?;
@@ -272,7 +336,7 @@ impl Vcs for GitCli {
     }
 
     fn rev_parse(&self, rev: &str) -> Result<String, GitError> {
-        let spec = format!("{rev}^{{commit}}");
+        let spec = format!("{}^{{commit}}", revision(rev)?);
         Ok(self
             .run(&["rev-parse", "--verify", "--quiet", &spec])?
             .trim()
@@ -280,14 +344,18 @@ impl Vcs for GitCli {
     }
 
     fn is_ancestor(&self, ancestor: &str, descendant: &str) -> Result<bool, GitError> {
-        let output = self.output(&["merge-base", "--is-ancestor", ancestor, descendant])?;
+        let args = [
+            "merge-base",
+            "--is-ancestor",
+            "--end-of-options",
+            revision(ancestor)?,
+            revision(descendant)?,
+        ];
+        let output = self.output(&args)?;
         match output.status.code() {
             Some(0) => Ok(true),
             Some(1) => Ok(false),
-            _ => Err(failure(
-                &["merge-base", "--is-ancestor", ancestor, descendant],
-                &output,
-            )),
+            _ => Err(failure(&args, &output)),
         }
     }
 
@@ -317,20 +385,56 @@ impl Vcs for GitCli {
             .collect())
     }
 
+    fn remote_branches_merged_into(
+        &self,
+        prefix: &str,
+        rev: &str,
+    ) -> Result<Vec<String>, GitError> {
+        let pattern = format!("refs/remotes/{}/{prefix}", self.remote);
+        let merged = format!("--merged={}", revision(rev)?);
+        let text = self.run(&["for-each-ref", "--format=%(refname)", &merged, &pattern])?;
+        let strip = format!("refs/remotes/{}/", self.remote);
+        Ok(text
+            .lines()
+            .filter_map(|line| line.strip_prefix(&strip).map(str::to_owned))
+            .collect())
+    }
+
     fn checkout_reset(&self, name: &str, start: &str) -> Result<(), GitError> {
+        let name = self.branch_name(name)?;
         self.guard.check(name)?;
-        self.run(&["checkout", "--no-track", "-B", name, start])
-            .map(|_| ())
+        let start = revision(start)?;
+        self.run(&[
+            "checkout",
+            "--no-track",
+            "-B",
+            name,
+            "--end-of-options",
+            start,
+            "--",
+        ])
+        .map(|_| ())
     }
 
     fn reset_hard(&self, rev: &str) -> Result<(), GitError> {
+        let rev = revision(rev)?;
         self.require_writable_head("reset")?;
-        self.run(&["reset", "--hard", rev]).map(|_| ())
+        self.run(&["reset", "--hard", "--end-of-options", rev, "--"])
+            .map(|_| ())
     }
 
     fn merge_no_ff(&self, rev: &str, message: &str) -> Result<(), GitError> {
+        let rev = revision(rev)?;
         self.require_writable_head("merge")?;
-        let args = ["merge", "--no-ff", "--no-edit", "-m", message, rev];
+        let args = [
+            "merge",
+            "--no-ff",
+            "--no-edit",
+            "-m",
+            message,
+            "--end-of-options",
+            rev,
+        ];
         let output = self.output(&args)?;
         if output.status.success() {
             return Ok(());
@@ -357,8 +461,8 @@ impl Vcs for GitCli {
     }
 
     fn set_identity(&self, identity: &Identity) -> Result<(), GitError> {
-        self.run(&["config", "user.name", &identity.name])?;
-        self.run(&["config", "user.email", &identity.email])
+        self.run(&["config", "--end-of-options", "user.name", &identity.name])?;
+        self.run(&["config", "--end-of-options", "user.email", &identity.email])
             .map(|_| ())
     }
 
@@ -372,7 +476,12 @@ impl Vcs for GitCli {
 
     fn cherry(&self, upstream: &str, head: &str) -> Result<Vec<(String, bool)>, GitError> {
         Ok(self
-            .run(&["cherry", upstream, head])?
+            .run(&[
+                "cherry",
+                "--end-of-options",
+                revision(upstream)?,
+                revision(head)?,
+            ])?
             .lines()
             .filter_map(|line| {
                 let (mark, hash) = line.trim().split_once(' ')?;
@@ -382,13 +491,14 @@ impl Vcs for GitCli {
     }
 
     fn touching(&self, from: &str, to: &str, path: &str) -> Result<Vec<String>, GitError> {
-        let range = format!("{from}..{to}");
+        let range = format!("{}..{}", revision(from)?, revision(to)?);
         Ok(self
             .run(&[
                 "log",
                 "--first-parent",
                 "-m",
                 "--format=%H",
+                "--end-of-options",
                 &range,
                 "--",
                 path,
@@ -408,21 +518,11 @@ impl Vcs for GitCli {
         self.require_writable_head("commit")?;
         let mut paths: Vec<&str> = Vec::new();
         for (path, content) in files {
-            let relative = Path::new(path);
-            if relative.is_absolute()
-                || relative
-                    .components()
-                    .any(|c| !matches!(c, std::path::Component::Normal(_)))
-            {
-                return Err(GitError::Guard(format!(
-                    "{path} is not a path inside the repository"
-                )));
-            }
-            let full = self.work_tree.join(relative);
+            let full = self.work_tree_file(path, Access::Write)?;
             if let Some(parent) = full.parent() {
-                std::fs::create_dir_all(parent)?;
+                std::fs::create_dir_all(parent).map_err(GitError::io(parent))?;
             }
-            std::fs::write(&full, content)?;
+            std::fs::write(&full, content).map_err(GitError::io(&full))?;
             paths.push(path);
         }
         let mut add = vec!["add", "--"];
@@ -437,18 +537,33 @@ impl Vcs for GitCli {
     }
 
     fn show_file(&self, rev: &str, path: &str) -> Result<Option<String>, GitError> {
-        let output = self.output(&["show", &format!("{rev}:{path}")])?;
-        Ok(output
-            .status
-            .success()
-            .then(|| String::from_utf8_lossy(&output.stdout).into_owned()))
+        let Some(bytes) = self.show_bytes(rev, path)? else {
+            return Ok(None);
+        };
+        String::from_utf8(bytes)
+            .map(Some)
+            .map_err(|_| GitError::NotText {
+                rev: rev.to_owned(),
+                path: path.to_owned(),
+            })
     }
 
     fn diff_files(&self, from: &str, to: &str) -> Result<Vec<DiffEntry>, GitError> {
-        let status = self.run(&["diff", "-M", "--name-status", "-z", from, to, "--"])?;
-        let numstat = self.run(&["diff", "-M", "--numstat", "-z", from, to, "--"])?;
-        let mut entries = parse_name_status(&status);
-        for (path, additions, deletions) in parse_numstat(&numstat) {
+        let (from, to) = (revision(from)?, revision(to)?);
+        let diff = |format: &str| {
+            self.run(&[
+                "diff",
+                "-M",
+                format,
+                "-z",
+                "--end-of-options",
+                from,
+                to,
+                "--",
+            ])
+        };
+        let mut entries = parse_name_status(&diff("--name-status")?);
+        for (path, additions, deletions) in parse_numstat(&diff("--numstat")?) {
             if let Some(entry) = entries.iter_mut().find(|e| e.path == path) {
                 entry.additions = additions;
                 entry.deletions = deletions;
@@ -463,39 +578,28 @@ impl Vcs for GitCli {
             "-M",
             "--no-color",
             "--no-ext-diff",
-            from,
-            to,
+            "--end-of-options",
+            revision(from)?,
+            revision(to)?,
             "--",
             path,
         ])
     }
 
     fn commits_touching(&self, from: &str, to: &str) -> Result<Vec<PathCommit>, GitError> {
-        let range = format!("{from}..{to}");
+        let range = format!("{}..{}", revision(from)?, revision(to)?);
         let text = self.run(&[
             "log",
+            "-z",
             "--reverse",
             "--no-merges",
             "--name-status",
             FORMAT,
+            "--end-of-options",
             &range,
+            "--",
         ])?;
-        let mut out: Vec<PathCommit> = Vec::new();
-        for chunk in text.split(RECORD) {
-            let (files, rest) = split_name_status(chunk);
-            if let Some(last) = out.last_mut() {
-                last.files.extend(files);
-            }
-            if !rest.trim().is_empty()
-                && let Some(commit) = parse_log(&format!("{rest}{RECORD}"))?.pop()
-            {
-                out.push(PathCommit {
-                    commit,
-                    files: Vec::new(),
-                });
-            }
-        }
-        Ok(out)
+        parse_commits(&format!("log --name-status {range}"), &text)
     }
 
     fn merge_tree(&self, ours: &str, theirs: &str) -> Result<MergeTree, GitError> {
@@ -504,8 +608,10 @@ impl Vcs for GitCli {
             "--write-tree",
             "--name-only",
             "--no-messages",
-            ours,
-            theirs,
+            "-z",
+            "--end-of-options",
+            revision(ours)?,
+            revision(theirs)?,
         ];
         let output = self.output(&args)?;
         // Exit 0: clean, 1: conflicts (the tree is still written); anything else is an error.
@@ -513,16 +619,18 @@ impl Vcs for GitCli {
             return Err(failure(&args, &output));
         }
         let text = String::from_utf8_lossy(&output.stdout);
-        let mut lines = text.lines();
-        let tree = lines
+        let mut fields = text.split('\0');
+        let tree = fields
             .next()
             .map(str::trim)
             .filter(|t| !t.is_empty())
-            .ok_or_else(|| GitError::Parse("merge-tree wrote no tree".into()))?
+            .ok_or_else(|| GitError::Parse {
+                command: format!("merge-tree {ours} {theirs}"),
+                detail: "no tree".into(),
+            })?
             .to_owned();
-        let mut conflicts: Vec<String> = lines
-            .map(str::trim)
-            .filter(|l| !l.is_empty())
+        let mut conflicts: Vec<String> = fields
+            .filter(|path| !path.is_empty())
             .map(str::to_owned)
             .collect();
         conflicts.dedup();
@@ -530,17 +638,25 @@ impl Vcs for GitCli {
     }
 
     fn blob_id(&self, rev: &str, path: &str) -> Result<Option<String>, GitError> {
-        let output =
-            self.output(&["rev-parse", "--verify", "--quiet", &format!("{rev}:{path}")])?;
-        Ok(output
-            .status
-            .success()
-            .then(|| String::from_utf8_lossy(&output.stdout).trim().to_owned()))
+        let spec = format!("{}:{path}", revision(rev)?);
+        let args = ["rev-parse", "--verify", "--quiet", &spec];
+        let output = self.output(&args)?;
+        if output.status.success() {
+            return Ok(Some(
+                String::from_utf8_lossy(&output.stdout).trim().to_owned(),
+            ));
+        }
+        self.no_such_path(rev, &args, &output)
     }
 
     fn show_bytes(&self, rev: &str, path: &str) -> Result<Option<Vec<u8>>, GitError> {
-        let output = self.output(&["cat-file", "blob", &format!("{rev}:{path}")])?;
-        Ok(output.status.success().then_some(output.stdout))
+        let spec = format!("{}:{path}", revision(rev)?);
+        let args = ["cat-file", "blob", "--end-of-options", &spec];
+        let output = self.output(&args)?;
+        if output.status.success() {
+            return Ok(Some(output.stdout));
+        }
+        self.no_such_path(rev, &args, &output)
     }
 
     fn commit_changes(
@@ -551,28 +667,21 @@ impl Vcs for GitCli {
         self.require_writable_head("commit")?;
         let mut paths: Vec<&str> = Vec::new();
         for change in changes {
-            let relative = Path::new(&change.path);
-            if change.path.is_empty()
-                || relative.is_absolute()
-                || relative
-                    .components()
-                    .any(|c| !matches!(c, std::path::Component::Normal(_)))
-                || relative.starts_with(".git")
-            {
-                return Err(GitError::Guard(format!(
-                    "{} is not a path inside the repository",
-                    change.path
-                )));
-            }
-            let full = self.work_tree.join(relative);
+            let access = match change.content {
+                Some(_) => Access::Write,
+                None => Access::Delete,
+            };
+            let full = self.work_tree_file(&change.path, access)?;
             match &change.content {
                 Some(content) => {
                     if let Some(parent) = full.parent() {
-                        std::fs::create_dir_all(parent)?;
+                        std::fs::create_dir_all(parent).map_err(GitError::io(parent))?;
                     }
-                    std::fs::write(&full, content)?;
+                    std::fs::write(&full, content).map_err(GitError::io(&full))?;
                 }
-                None if full.exists() => std::fs::remove_file(&full)?,
+                None if full.symlink_metadata().is_ok() => {
+                    std::fs::remove_file(&full).map_err(GitError::io(&full))?;
+                }
                 None => {}
             }
             paths.push(&change.path);
@@ -589,49 +698,47 @@ impl Vcs for GitCli {
     }
 
     fn path_log(&self, from: &str, to: &str, dir: &str) -> Result<Vec<PathCommit>, GitError> {
-        let range = format!("{from}..{to}");
+        let range = format!("{}..{}", revision(from)?, revision(to)?);
         let text = self.run(&[
             "log",
+            "-z",
             "--reverse",
             "--first-parent",
             "-m",
             "--name-status",
             FORMAT,
+            "--end-of-options",
             &range,
             "--",
             dir,
         ])?;
-        // Each record is the commit, then (after the record separator) its name-status lines.
-        let mut out: Vec<PathCommit> = Vec::new();
-        for chunk in text.split(RECORD) {
-            let (files, rest) = split_name_status(chunk);
-            if let Some(last) = out.last_mut() {
-                last.files.extend(files);
-            }
-            if !rest.trim().is_empty()
-                && let Some(commit) = parse_log(&format!("{rest}{RECORD}"))?.pop()
-            {
-                out.push(PathCommit {
-                    commit,
-                    files: Vec::new(),
-                });
-            }
-        }
+        let mut out = parse_commits(&format!("log --name-status {range} -- {dir}"), &text)?;
         out.retain(|c| !c.files.is_empty());
         Ok(out)
     }
 
     fn files_at(&self, rev: &str, dir: &str) -> Result<Vec<String>, GitError> {
+        // After `--end-of-options` everything is the tree and its paths (a `--` would be a path).
         Ok(self
-            .run(&["ls-tree", "-r", "--name-only", rev, "--", dir])?
-            .lines()
+            .run(&[
+                "ls-tree",
+                "-r",
+                "--name-only",
+                "-z",
+                "--end-of-options",
+                revision(rev)?,
+                dir,
+            ])?
+            .split('\0')
+            .filter(|path| !path.is_empty())
             .map(str::to_owned)
             .collect())
     }
 
     fn rebase_onto(&self, onto: &str, upstream: &str) -> Result<(), GitError> {
+        let (onto, upstream) = (revision(onto)?, revision(upstream)?);
         self.require_writable_head("rebase")?;
-        let args = ["rebase", "--onto", onto, upstream];
+        let args = ["rebase", "--onto", onto, "--end-of-options", upstream];
         let output = self.output(&args)?;
         if output.status.success() {
             return Ok(());
@@ -650,16 +757,30 @@ impl Vcs for GitCli {
     }
 
     fn current_branch(&self) -> Result<Option<String>, GitError> {
-        let output = self.output(&["symbolic-ref", "--quiet", "--short", "HEAD"])?;
-        Ok(output
-            .status
-            .success()
-            .then(|| String::from_utf8_lossy(&output.stdout).trim().to_owned()))
+        // The full ref, not `--short`: a tag of the same name would make that `heads/<name>`.
+        let output = self.output(&["symbolic-ref", "--quiet", "HEAD"])?;
+        if !output.status.success() {
+            return Ok(None);
+        }
+        let reference = String::from_utf8_lossy(&output.stdout);
+        Ok(reference
+            .trim_end_matches('\n')
+            .strip_prefix("refs/heads/")
+            .map(str::to_owned))
     }
 
     fn detach_at(&self, rev: &str) -> Result<(), GitError> {
-        self.run(&["checkout", "--quiet", "--force", "--detach", rev])
-            .map(|_| ())
+        let rev = revision(rev)?;
+        self.run(&[
+            "checkout",
+            "--quiet",
+            "--force",
+            "--detach",
+            "--end-of-options",
+            rev,
+            "--",
+        ])
+        .map(|_| ())
     }
 
     fn delete_local_branches(&self) -> Result<Vec<String>, GitError> {
@@ -668,16 +789,59 @@ impl Vcs for GitCli {
                 "detach HEAD before deleting the local branches".into(),
             ));
         }
-        let names: Vec<String> = self
-            .run(&["for-each-ref", "--format=%(refname:short)", "refs/heads"])?
-            .lines()
-            .map(str::trim)
-            .filter(|n| !n.is_empty())
-            .map(str::to_owned)
-            .collect();
+        let names = self.local_branches()?;
         for name in &names {
-            self.run(&["branch", "--quiet", "-D", name])?;
+            self.run(&["branch", "--quiet", "-D", "--end-of-options", name])?;
         }
         Ok(names)
+    }
+}
+
+impl GitCli {
+    /// After `args` (reading `<rev>:<path>`) failed: `None` when `rev` exists, so the path is what is missing;
+    /// otherwise git's own error (an unknown revision is not "no such file").
+    fn no_such_path<T>(
+        &self,
+        rev: &str,
+        args: &[&str],
+        output: &Output,
+    ) -> Result<Option<T>, GitError> {
+        let tree = format!("{rev}^{{tree}}");
+        if self
+            .output(&["rev-parse", "--verify", "--quiet", &tree])?
+            .status
+            .success()
+        {
+            Ok(None)
+        } else {
+            Err(failure(args, output))
+        }
+    }
+}
+
+/// Stdout and stderr of a git command, for an error.
+fn combined(output: &Output) -> String {
+    format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    )
+    .trim()
+    .to_owned()
+}
+
+/// `bytes` as text (`None`: not UTF-8). When they were `cut` at a size limit, a character the cut split in two
+/// is dropped instead of making the whole text binary.
+fn as_text(bytes: Vec<u8>, cut: bool) -> Option<String> {
+    match String::from_utf8(bytes) {
+        Ok(text) => Some(text),
+        // `error_len() == None`: the bytes end inside a character that is otherwise valid.
+        Err(error) if cut && error.utf8_error().error_len().is_none() => {
+            let valid = error.utf8_error().valid_up_to();
+            let mut bytes = error.into_bytes();
+            bytes.truncate(valid);
+            String::from_utf8(bytes).ok()
+        }
+        Err(_) => None,
     }
 }

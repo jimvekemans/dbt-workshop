@@ -9,8 +9,9 @@ use crate::config::ConfigError;
 /// `[vaultspeed]` in `vdp.toml`.
 ///
 /// Every value has a default reproducing the Python framework (`python/deploy.py`); deviations are opt-in or
-/// documented on the field. Vault (URL, AppRole, CA, mount) comes from the shared `[secrets]`/`[environments]`
-/// settings like every other vdp module; only the secret precedence (which Vault paths) is VaultSpeed's own.
+/// documented on the field. Vault (OpenBao: URL, AppRole, Vault CA, mount) comes from the shared `[secrets]` and
+/// `[environments]` settings like every other vdp module; only the secret precedence (which Vault paths) is VaultSpeed's
+/// own.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, default)]
 pub struct VaultspeedSettings {
@@ -121,11 +122,13 @@ impl VaultspeedSettings {
             .unwrap_or_else(|| EnvironmentSettings::defaults_for(environment))
     }
 
-    /// Rejects values the planner cannot work with.
+    /// Rejects values the planner or downstream executors cannot work with.
     ///
     /// # Errors
     ///
-    /// [`ConfigError::Invalid`] when `planning.rdv_order_numbers` is empty or a `dags.default_args` entry has an empty key.
+    /// [`ConfigError::Invalid`] when `planning.rdv_order_numbers` is empty, a `dags.default_args`
+    /// entry has an empty key, `ledger.schema`/`ledger.table` is not a valid SQL identifier, or
+    /// `dags.ssh_user` is empty or starts with `-`.
     pub fn validate(&self) -> Result<(), ConfigError> {
         if self.planning.rdv_order_numbers.is_empty() {
             return Err(ConfigError::Invalid(
@@ -141,6 +144,31 @@ impl VaultspeedSettings {
             return Err(ConfigError::Invalid(format!(
                 "vaultspeed.dags.default_args has an empty key ({:?})",
                 arg.value
+            )));
+        }
+        let valid_ident =
+            |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
+        if !valid_ident(&self.ledger.schema) {
+            return Err(ConfigError::Invalid(format!(
+                "vaultspeed.ledger.schema `{}` must be non-empty and use only [A-Za-z0-9_]",
+                self.ledger.schema
+            )));
+        }
+        if !valid_ident(&self.ledger.table) {
+            return Err(ConfigError::Invalid(format!(
+                "vaultspeed.ledger.table `{}` must be non-empty and use only [A-Za-z0-9_]",
+                self.ledger.table
+            )));
+        }
+        let ssh_user = self.dags.ssh_user.trim();
+        if ssh_user.is_empty() {
+            return Err(ConfigError::Invalid(
+                "vaultspeed.dags.ssh_user must not be empty".into(),
+            ));
+        }
+        if ssh_user.starts_with('-') {
+            return Err(ConfigError::Invalid(format!(
+                "vaultspeed.dags.ssh_user `{ssh_user}` must not start with '-'"
             )));
         }
         Ok(())
@@ -454,12 +482,91 @@ mod tests {
     #[test]
     fn empty_section_gives_python_parity_defaults() {
         let settings = parse("").unwrap();
-        assert_eq!(settings, VaultspeedSettings::default());
+        assert_eq!(settings.paths.vaultspeed_dir, PathBuf::from("vaultspeed"));
+        assert_eq!(
+            settings.paths.fmc_sources_file,
+            PathBuf::from("config/vaultspeed.json")
+        );
+        assert_eq!(
+            settings.paths.dotenv_file,
+            PathBuf::from(".devcontainer/.env")
+        );
+        assert_eq!(settings.paths.assets_dir, PathBuf::from("assets"));
+
         assert_eq!(
             settings.planning.excluded_job_substrings,
             ["DDL_SCHEMAS", "DDL_INI", "DDL_CDC"]
         );
-        assert_eq!(settings.dags.default_args.len(), 4);
+        assert_eq!(settings.planning.excluded_path_substrings, ["/MIGR/"]);
+        assert_eq!(
+            settings.planning.standalone_drops,
+            StandaloneDropsSetting::Skip
+        );
+        assert_eq!(settings.planning.rdv_order_numbers, [5]);
+        assert_eq!(settings.planning.protected_rebuild_order_numbers, [5]);
+        assert!(!settings.planning.allow_downgrades);
+        assert_eq!(
+            settings.planning.etl_layer_priority,
+            ["DELTA_FIREWALL_LAYER", "BUSINESS_VAULT_LAYER"]
+        );
+        assert!(settings.planning.catalog_probe);
+        assert!(settings.planning.classify_errors);
+
+        assert_eq!(settings.failure.pml, FailurePolicySetting::HaltRun);
+        assert_eq!(settings.failure.ddl, FailurePolicySetting::Continue);
+        assert_eq!(settings.failure.etl, FailurePolicySetting::Continue);
+        assert!(settings.failure.skip_dependents);
+        assert!(!settings.failure.archive_on_failure);
+
+        assert_eq!(settings.snapshot.ddl, SnapshotSetting::Append);
+        assert_eq!(settings.snapshot.etl, SnapshotSetting::Overwrite);
+        assert_eq!(settings.snapshot.pml, SnapshotSetting::Overwrite);
+
+        assert_eq!(settings.ledger.backend, LedgerBackend::Database);
+        assert_eq!(settings.ledger.schema, "edw_meta");
+        assert_eq!(settings.ledger.table, "vsaf_ledger");
+        assert!(settings.ledger.mirror_jsonl);
+
+        assert!(settings.history.enabled);
+        assert_eq!(
+            settings.history.path,
+            PathBuf::from(".vdp/vaultspeed-history.duckdb")
+        );
+
+        let arg_keys: Vec<_> = settings
+            .dags
+            .default_args
+            .iter()
+            .map(|a| a.key.as_str())
+            .collect();
+        assert_eq!(
+            arg_keys,
+            ["email", "email_on_failure", "email_on_retry", "pool"]
+        );
+        assert_eq!(
+            settings.dags.default_args[3].value,
+            serde_json::json!("S2_dv_pool")
+        );
+        assert_eq!(
+            settings.dags.mapping_outlet_prefixes,
+            ["hub", "lnk", "lnd", "sat", "lks", "lds", "ref"]
+        );
+        assert!(!settings.dags.publish_comp_dags);
+        assert_eq!(settings.dags.remote_dags_dir, "/opt/apache_airflow/dags");
+        assert_eq!(
+            settings.dags.remote_meta_dir,
+            "/opt/apache_airflow/vaultspeed_mtd"
+        );
+        assert_eq!(settings.dags.ssh_user, "airflow");
+        assert_eq!(settings.dags.ssh_port, 22);
+        assert_eq!(settings.dags.known_hosts, None);
+
+        assert_eq!(
+            settings
+                .environment(Environment::LDV)
+                .singlestore_ca_certificate,
+            "root_intermediate_nonprod.cert"
+        );
         assert_eq!(
             settings
                 .environment(Environment::PRD)
@@ -467,6 +574,33 @@ mod tests {
             "root_intermediate_prod.cert"
         );
         assert!(settings.validate().is_ok());
+    }
+
+    #[test]
+    fn validate_rejects_invalid_ledger_identifiers_and_ssh_user() {
+        let mut settings = VaultspeedSettings::default();
+        settings.ledger.schema = "bad-schema".into();
+        assert!(
+            settings
+                .validate()
+                .is_err_and(|e| e.to_string().contains("vaultspeed.ledger.schema"))
+        );
+
+        settings = VaultspeedSettings::default();
+        settings.ledger.table = String::new();
+        assert!(
+            settings
+                .validate()
+                .is_err_and(|e| e.to_string().contains("vaultspeed.ledger.table"))
+        );
+
+        settings = VaultspeedSettings::default();
+        settings.dags.ssh_user = "-oProxyCommand=bad".into();
+        assert!(
+            settings
+                .validate()
+                .is_err_and(|e| e.to_string().contains("vaultspeed.dags.ssh_user"))
+        );
     }
 
     #[test]

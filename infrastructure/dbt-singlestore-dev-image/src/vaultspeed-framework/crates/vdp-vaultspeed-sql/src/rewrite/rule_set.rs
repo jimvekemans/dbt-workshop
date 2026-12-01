@@ -8,6 +8,7 @@ use super::{Rewritten, SqlRewriter};
 use crate::SqlError;
 
 #[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct RuleFile {
     #[serde(default)]
     modifications: Vec<RuleSpec>,
@@ -60,15 +61,16 @@ impl RuleSet {
             path: dir.to_owned(),
             source,
         };
-        let mut files: Vec<_> = fs::read_dir(dir)
-            .map_err(io)?
-            .filter_map(Result::ok)
-            .map(|entry| entry.path())
-            .filter(|p| {
-                p.extension()
-                    .is_some_and(|e| e.eq_ignore_ascii_case("json"))
-            })
-            .collect();
+        let mut files = Vec::new();
+        for entry in fs::read_dir(dir).map_err(io)? {
+            let path = entry.map_err(io)?.path();
+            if path
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("json"))
+            {
+                files.push(path);
+            }
+        }
         files.sort();
 
         let mut set = Self::empty();
@@ -113,5 +115,54 @@ impl SqlRewriter for RuleSet {
             }
         }
         Rewritten { text, applied }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejects_unknown_fields_and_bad_groups_and_matches_python_escapes() {
+        assert!(
+            RuleSet::from_json(
+                "typo",
+                r#"{"modification":[{"regex_pattern":"a","replacement":"b"}]}"#,
+                Path::new("typo.json"),
+            )
+            .is_err()
+        );
+        assert!(
+            RuleSet::from_json(
+                "typo",
+                r#"{"modifications":[{"regex_pattern":"a","replacment":"b"}]}"#,
+                Path::new("typo.json"),
+            )
+            .is_err()
+        );
+        assert!(matches!(
+            RuleSet::from_json(
+                "bad-group",
+                r#"{"modifications":[{"regex_pattern":"(a)","replacement":"\\2"}]}"#,
+                Path::new("g.json"),
+            ),
+            Err(SqlError::InvalidRuleGroup { .. })
+        ));
+        assert!(matches!(
+            RuleSet::from_json(
+                "bad-ex-group",
+                r#"{"modifications":[{"regex_pattern":"(a)","replacement":"\\1","exclusions":["x"],"exclusion_groups":[2]}]}"#,
+                Path::new("g.json"),
+            ),
+            Err(SqlError::InvalidRuleGroup { .. })
+        ));
+
+        let angles = RuleSet::from_json(
+            "angles",
+            r#"{"modifications":[{"regex_pattern":"\\<x\\>","replacement":"y"}]}"#,
+            Path::new("a.json"),
+        )
+        .unwrap();
+        assert_eq!(angles.rewrite("SELECT '<x>'").text, "SELECT 'y'");
     }
 }

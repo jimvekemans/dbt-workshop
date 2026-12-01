@@ -2,18 +2,25 @@
 
 use std::ffi::OsString;
 use std::fmt;
+use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::{Command, ExitStatus, Stdio};
-use std::sync::Arc;
-use std::sync::atomic::AtomicBool;
+use std::process::{Child, Command, ExitStatus, Stdio};
+use std::thread::JoinHandle;
 
-use nix::sys::signal::{Signal, kill};
-use nix::unistd::Pid;
-use signal_hook::consts::{SIGHUP, SIGINT, SIGQUIT, SIGTERM};
-use signal_hook::iterator::Signals;
 use vdp_secrets::{ExposeSecret, SecretString};
 
 use crate::DbtError;
+use crate::signals::Forwarding;
+
+/// Where dbt's input and output go.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Output {
+    /// dbt shares the terminal (stdin, stdout, stderr) with the caller.
+    #[default]
+    Terminal,
+    /// stdout and stderr are collected into [`Completed`]; stdin is empty.
+    Captured,
+}
 
 /// One dbt run.
 #[derive(Debug, Clone, Default)]
@@ -21,8 +28,7 @@ pub struct Invocation {
     pub args: Vec<OsString>,
     /// Working directory (default: inherited).
     pub cwd: Option<PathBuf>,
-    /// Capture stdout/stderr instead of sharing the terminal.
-    pub capture: bool,
+    pub output: Output,
 }
 
 impl Invocation {
@@ -35,7 +41,7 @@ impl Invocation {
         Self {
             args: args.into_iter().map(Into::into).collect(),
             cwd: Some(cwd.to_owned()),
-            capture: true,
+            output: Output::Captured,
         }
     }
 }
@@ -88,12 +94,15 @@ pub trait DbtEngine: Send + Sync + fmt::Debug {
     ///
     /// # Errors
     ///
-    /// [`DbtError::Spawn`] when the binary cannot be started or waited for; [`DbtError::Signals`] when an interactive
-    /// run cannot install its signal handlers.
+    /// [`DbtError::Spawn`] when the binary cannot be started or waited for; [`DbtError::Signals`] when the run
+    /// cannot install its signal handlers.
     fn invoke(&self, invocation: &Invocation) -> Result<Completed, DbtError>;
 }
 
 /// dbt as a child process, with the secrets in its environment only.
+///
+/// While dbt runs, SIGINT, SIGTERM, SIGHUP and SIGQUIT sent to this process are forwarded to dbt and do not stop
+/// this process; afterwards they have their default action again (see `signals.rs`).
 pub struct SubprocessDbt {
     binary: PathBuf,
     env: Vec<(String, SecretString)>,
@@ -123,53 +132,24 @@ impl SubprocessDbt {
         for (key, value) in &self.env {
             command.env(key, value.expose_secret());
         }
+        match invocation.output {
+            Output::Terminal => command
+                .stdin(Stdio::inherit())
+                .stdout(Stdio::inherit())
+                .stderr(Stdio::inherit()),
+            Output::Captured => command
+                .stdin(Stdio::null())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped()),
+        };
         command
     }
 
-    /// Shares the terminal with dbt. The wrapper survives Ctrl-C (the terminal delivers SIGINT to dbt as well)
-    /// and forwards SIGTERM, SIGHUP and SIGQUIT, which a scheduler sends to the wrapper's pid only.
-    fn run_interactive(&self, invocation: &Invocation) -> Result<Completed, DbtError> {
-        let interrupted = Arc::new(AtomicBool::new(false));
-        let sigint = signal_hook::flag::register(SIGINT, interrupted)
-            .map_err(|e| DbtError::Signals(e.to_string()))?;
-        let mut signals = Signals::new([SIGTERM, SIGHUP, SIGQUIT])
-            .map_err(|e| DbtError::Signals(e.to_string()))?;
-        let handle = signals.handle();
-
-        let spawned = self
-            .command(invocation)
-            .stdin(Stdio::inherit())
-            .stdout(Stdio::inherit())
-            .stderr(Stdio::inherit())
-            .spawn();
-        let mut child = match spawned {
-            Ok(child) => child,
-            Err(source) => {
-                handle.close();
-                signal_hook::low_level::unregister(sigint);
-                return Err(DbtError::Spawn {
-                    binary: self.binary.clone(),
-                    source,
-                });
-            }
-        };
-        let pid = i32::try_from(child.id()).ok().map(Pid::from_raw);
-        let forwarder = std::thread::spawn(move || {
-            for number in signals.forever() {
-                if let (Some(pid), Ok(signal)) = (pid, Signal::try_from(number)) {
-                    let _ = kill(pid, signal);
-                }
-            }
-        });
-        let status = child.wait();
-        handle.close();
-        let _ = forwarder.join();
-        signal_hook::low_level::unregister(sigint);
-        let status = status.map_err(|source| DbtError::Spawn {
+    fn spawn_error(&self) -> impl Fn(std::io::Error) -> DbtError + '_ {
+        |source| DbtError::Spawn {
             binary: self.binary.clone(),
             source,
-        })?;
-        Ok(Completed::from_status(status, Vec::new(), Vec::new()))
+        }
     }
 }
 
@@ -179,23 +159,40 @@ impl DbtEngine for SubprocessDbt {
     }
 
     fn invoke(&self, invocation: &Invocation) -> Result<Completed, DbtError> {
-        if !invocation.capture {
-            return self.run_interactive(invocation);
-        }
-        let output = self
+        let forwarding = Forwarding::start()?;
+        let mut child = self
             .command(invocation)
-            .stdin(Stdio::null())
-            .output()
-            .map_err(|source| DbtError::Spawn {
-                binary: self.binary.clone(),
-                source,
-            })?;
+            .spawn()
+            .map_err(self.spawn_error())?;
+        let stdout = child.stdout.take().map(collect);
+        let stderr = child.stderr.take().map(collect);
+        let status = forwarding.wait(&mut child).map_err(self.spawn_error())?;
         Ok(Completed::from_status(
-            output.status,
-            output.stdout,
-            output.stderr,
+            status,
+            stdout.map(join).unwrap_or_default(),
+            stderr.map(join).unwrap_or_default(),
         ))
     }
+}
+
+/// Reads a captured pipe to its end on a thread of its own, so a full stderr never blocks a dbt writing stdout.
+fn collect(mut pipe: impl Read + Send + 'static) -> JoinHandle<Vec<u8>> {
+    std::thread::spawn(move || {
+        let mut bytes = Vec::new();
+        let _ = pipe.read_to_end(&mut bytes);
+        bytes
+    })
+}
+
+fn join(reader: JoinHandle<Vec<u8>>) -> Vec<u8> {
+    reader.join().unwrap_or_default()
+}
+
+/// The child's pid, for signals.
+pub(crate) fn pid_of(child: &Child) -> Option<nix::unistd::Pid> {
+    i32::try_from(child.id())
+        .ok()
+        .map(nix::unistd::Pid::from_raw)
 }
 
 #[cfg(test)]
@@ -230,5 +227,144 @@ mod tests {
         assert_eq!(done.exit_code(), 3);
         assert!(std::env::var_os("VDP_TEST_SECRET").is_none());
         assert!(!format!("{engine:?}").contains("s3cret"));
+    }
+
+    /// The signal scenarios run in a child copy of this test binary, so a signal never reaches the test harness.
+    const SCENARIO: &str = "VDP_DBT_SIGNAL_SCENARIO";
+    const DIR: &str = "VDP_DBT_SIGNAL_DIR";
+
+    /// A fake dbt: records INT and TERM in `log`, exits 7 on TERM, gives up after about 10 seconds.
+    const FAKE_DBT: &str = r#"trap 'echo INT >> "$1/log"' INT
+trap 'echo TERM >> "$1/log"; exit 7' TERM
+echo ready > "$1/ready"
+i=0
+while [ "$i" -lt 200 ]; do sleep 0.05; i=$((i+1)); done
+exit 0"#;
+
+    fn wait_for(path: &Path, text: &str) -> bool {
+        (0..400).any(|_| {
+            if std::fs::read_to_string(path).is_ok_and(|t| t.contains(text)) {
+                return true;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(25));
+            false
+        })
+    }
+
+    use nix::sys::signal::{Signal, kill};
+    use nix::unistd::Pid;
+
+    fn signal_myself(signal: Signal) {
+        let me = Pid::from_raw(i32::try_from(std::process::id()).unwrap());
+        kill(me, signal).unwrap();
+    }
+
+    /// Not a test of its own: the body of the scenarios below, active only in the child they start.
+    #[test]
+    fn signal_scenario() {
+        let (Some(scenario), Some(dir)) = (std::env::var_os(SCENARIO), std::env::var_os(DIR))
+        else {
+            return;
+        };
+        let dir = PathBuf::from(dir);
+        let engine = SubprocessDbt::new(PathBuf::from("sh"), Vec::new());
+        let fake = |output: Output| Invocation {
+            args: vec![
+                "-c".into(),
+                FAKE_DBT.into(),
+                "fake-dbt".into(),
+                dir.clone().into(),
+            ],
+            cwd: None,
+            output,
+        };
+        let done = match scenario.to_str().unwrap() {
+            "forward" | "forward-captured" => {
+                let output = if scenario == "forward-captured" {
+                    Output::Captured
+                } else {
+                    Output::Terminal
+                };
+                let sender = {
+                    let dir = dir.clone();
+                    std::thread::spawn(move || {
+                        assert!(wait_for(&dir.join("ready"), "ready"));
+                        signal_myself(Signal::SIGINT);
+                        assert!(wait_for(&dir.join("log"), "INT"));
+                        signal_myself(Signal::SIGTERM);
+                    })
+                };
+                let done = engine.invoke(&fake(output)).unwrap();
+                sender.join().unwrap();
+                done
+            }
+            "restore" => {
+                let done = engine
+                    .invoke(&Invocation {
+                        args: vec!["-c".into(), "exit 0".into()],
+                        cwd: None,
+                        output: Output::Terminal,
+                    })
+                    .unwrap();
+                assert!(done.success());
+                // After dbt has ended, Ctrl-C must stop the wrapper itself again.
+                signal_myself(Signal::SIGINT);
+                std::thread::sleep(std::time::Duration::from_secs(3));
+                done
+            }
+            other => panic!("unknown scenario {other}"),
+        };
+        std::fs::write(dir.join("exit"), done.exit_code().to_string()).unwrap();
+    }
+
+    fn run_scenario(name: &str) -> (std::process::ExitStatus, PathBuf, tempfile::TempDir) {
+        use std::process::Command;
+        let dir = tempfile::tempdir().unwrap();
+        let status = Command::new(std::env::current_exe().unwrap())
+            .args([
+                "engine::tests::signal_scenario",
+                "--exact",
+                "--test-threads",
+                "1",
+            ])
+            .env(SCENARIO, name)
+            .env(DIR, dir.path())
+            .stdout(Stdio::null())
+            .status()
+            .unwrap();
+        (status, dir.path().to_owned(), dir)
+    }
+
+    /// `kill -INT <wrapper>` (a process, not the terminal) reaches dbt, and so does SIGTERM.
+    #[test]
+    fn a_sigint_sent_by_a_process_reaches_dbt() {
+        let (status, dir, _keep) = run_scenario("forward");
+        assert!(status.success(), "{status:?}");
+        assert_eq!(
+            std::fs::read_to_string(dir.join("log")).unwrap(),
+            "INT\nTERM\n"
+        );
+        assert_eq!(std::fs::read_to_string(dir.join("exit")).unwrap(), "7");
+    }
+
+    /// A captured run (`dbt parse` of a module, a release validation) forwards signals too: no orphaned dbt.
+    #[test]
+    fn captured_runs_forward_signals() {
+        let (status, dir, _keep) = run_scenario("forward-captured");
+        assert!(status.success(), "{status:?}");
+        assert_eq!(
+            std::fs::read_to_string(dir.join("log")).unwrap(),
+            "INT\nTERM\n"
+        );
+        assert_eq!(std::fs::read_to_string(dir.join("exit")).unwrap(), "7");
+    }
+
+    /// After dbt has exited, SIGINT has its default action again: the wrapper stops.
+    #[test]
+    fn after_the_run_sigint_stops_the_wrapper_again() {
+        use std::os::unix::process::ExitStatusExt;
+        let (status, dir, _keep) = run_scenario("restore");
+        assert_eq!(status.signal(), Some(Signal::SIGINT as i32), "{status:?}");
+        assert!(!dir.join("exit").exists());
     }
 }

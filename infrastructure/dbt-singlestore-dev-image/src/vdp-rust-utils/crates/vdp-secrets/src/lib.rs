@@ -9,7 +9,8 @@
 //!
 //! - Define the [`SecretProvider`] port (`get`, plus [`SecretProvider::keys`] and [`SecretProvider::layers`]).
 //! - Provide the sources: the process environment ([`EnvProvider`]), a dotenv file ([`DotenvProvider`]), Vault KV v2
-//!   ([`VaultClient`], [`VaultKvProvider`]) and a plain map ([`MapProvider`], for tests and fixed values).
+//!   from OpenBao or HashiCorp Vault, which share the API ([`VaultClient`], [`VaultKvProvider`]), and a plain map
+//!   ([`MapProvider`], for tests and fixed values).
 //! - Combine them by precedence ([`ChainProvider`]).
 //! - Look keys up ([`first_of`], [`require`]) and hand a child process exactly its environment ([`child_env`]).
 //!
@@ -35,6 +36,8 @@ mod dotenv;
 mod env;
 mod error;
 mod map;
+#[cfg(test)]
+mod test_support;
 mod vault;
 
 use std::fmt::Debug;
@@ -45,7 +48,10 @@ pub use env::EnvProvider;
 pub use error::SecretError;
 pub use map::MapProvider;
 pub use secrecy::{ExposeSecret, SecretString};
-pub use vault::{AppRoleCredentials, VaultClient, VaultKvProvider, normalize_url};
+pub use vault::{
+    AppRoleCredentials, KvMount, KvPath, TokenCredentials, VaultClient, VaultKvProvider,
+    VaultTimeouts, normalize_url,
+};
 
 #[doc(hidden)]
 pub trait AsSecretProvider {

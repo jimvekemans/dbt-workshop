@@ -40,7 +40,7 @@ pub use classify::{Classification, classify, classify_in, use_database};
 pub use error::SqlError;
 pub use fingerprint::{fingerprint, normalize};
 pub use lexer::{Token, TokenKind, tokenize};
-pub use pipeline::ArtifactPipeline;
+pub use pipeline::{ArtifactPipeline, SessionDirectivePolicy};
 pub use preprocess::{SqlPreprocessor, StripComments};
 pub use rewrite::{NoRewrite, RewriteRule, Rewritten, RuleSet, SqlRewriter};
 pub use split::{RoutineAwareSplitter, StatementSplitter, WholeFileSplitter};

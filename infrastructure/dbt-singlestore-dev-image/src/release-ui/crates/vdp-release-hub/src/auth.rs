@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use vdp_git::{Identity, PushTarget};
+use vdp_secrets::{ExposeSecret, SecretString};
 
 use crate::error::HubError;
 
@@ -500,23 +501,27 @@ impl SessionUser {
 }
 
 /// A signed-in person: what jobs run as.
-#[derive(Clone)]
+#[derive(Debug, Clone)]
 pub struct Session {
     pub user: SessionUser,
-    token: String,
+    token: SecretString,
     expires: Instant,
 }
 
-impl std::fmt::Debug for Session {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Session")
-            .field("user", &self.user)
-            .field("token", &"<redacted>")
-            .finish_non_exhaustive()
-    }
-}
-
 impl Session {
+    /// A session of `user` that starts now and lasts [`SESSION_HOURS`].
+    pub(crate) fn new(user: SessionUser, token: SecretString) -> Self {
+        Self {
+            user,
+            token,
+            expires: Instant::now() + Duration::from_secs(SESSION_HOURS * 3600),
+        }
+    }
+
+    fn is_valid(&self) -> bool {
+        self.expires > Instant::now()
+    }
+
     /// The git identity commits are made in: the person's name and email.
     pub fn identity(&self) -> Identity {
         Identity {
@@ -527,7 +532,7 @@ impl Session {
 
     /// The person's token, for GitLab API calls made on their behalf.
     pub(crate) fn token(&self) -> &str {
-        &self.token
+        self.token.expose_secret()
     }
 
     /// Pushes to the project's push URL, with the person's token.
@@ -548,21 +553,15 @@ pub struct Sessions {
 /// A session lasts this long.
 pub const SESSION_HOURS: u64 = 12;
 
-fn random_id() -> String {
+/// 24 random bytes of the system (`/dev/urandom`) as hex. A session id is a password for 12 hours, so there is no
+/// weaker source to fall back on: without the system's, nobody signs in.
+fn random_id() -> std::io::Result<String> {
     let mut bytes = [0u8; 24];
-    let filled = std::fs::File::open("/dev/urandom").and_then(|mut f| f.read_exact(&mut bytes));
-    if filled.is_err() {
-        // Not a Unix system: time and address entropy (never used in the container).
-        let seed =
-            Instant::now().elapsed().as_nanos() ^ (std::ptr::from_ref(&bytes) as usize as u128);
-        for (i, b) in bytes.iter_mut().enumerate() {
-            *b = u8::try_from((seed >> (i % 16 * 8)) & 0xff).unwrap_or(0);
-        }
-    }
-    bytes.iter().fold(String::with_capacity(48), |mut id, b| {
+    std::fs::File::open("/dev/urandom")?.read_exact(&mut bytes)?;
+    Ok(bytes.iter().fold(String::with_capacity(48), |mut id, b| {
         let _ = write!(id, "{b:02x}");
         id
-    })
+    }))
 }
 
 impl Sessions {
@@ -573,30 +572,128 @@ impl Sessions {
     }
 
     /// Stores a session for `user` and returns its id. Expired sessions are dropped.
-    pub fn create(&self, user: SessionUser, token: String) -> String {
-        let id = random_id();
+    ///
+    /// # Errors
+    ///
+    /// [`HubError::Internal`] when the system has no random source for the id (`/dev/urandom`).
+    pub fn create(&self, user: SessionUser, token: SecretString) -> Result<String, HubError> {
+        let id = random_id().map_err(|e| {
+            HubError::Internal(format!("no session id: /dev/urandom cannot be read ({e})"))
+        })?;
         let mut map = self.lock();
         map.retain(|_, s| s.expires > Instant::now());
-        map.insert(
-            id.clone(),
-            Session {
-                user,
-                token,
-                expires: Instant::now() + Duration::from_secs(SESSION_HOURS * 3600),
-            },
-        );
-        id
+        map.insert(id.clone(), Session::new(user, token));
+        Ok(id)
     }
 
     /// The session with this `id`, `None` when it is unknown or has expired.
     pub fn get(&self, id: &str) -> Option<Session> {
         let map = self.lock();
-        map.get(id).filter(|s| s.expires > Instant::now()).cloned()
+        map.get(id).filter(|s| s.is_valid()).cloned()
     }
 
     /// Forgets the session.
     pub fn remove(&self, id: &str) {
         self.lock().remove(id);
+    }
+}
+
+/// A failed sign-in of the hub itself is tried again after this long.
+const SERVER_RETRY: Duration = Duration::from_mins(1);
+
+/// The hub's own sign-in: the server's secrets hold a personal GitLab token (`[release_hub].token_secret`, default
+/// `GITLAB_PAT`), so the hub signs in with it by itself and requests without a session of their own act as its
+/// owner. The sign-in is checked again every [`SESSION_HOURS`]; a failed one is tried again after a minute.
+pub(crate) struct ServerLogin {
+    token: SecretString,
+    state: Mutex<ServerState>,
+    /// Held by the one thread that signs in: the others go on with what is known.
+    refreshing: Mutex<()>,
+}
+
+#[derive(Default)]
+struct ServerState {
+    session: Option<Session>,
+    /// When the last sign-in failed.
+    failed: Option<Instant>,
+    /// Why it failed (cleared by the next sign-in that works).
+    error: Option<String>,
+}
+
+impl std::fmt::Debug for ServerLogin {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ServerLogin")
+            .field("token", &"<redacted>")
+            .finish_non_exhaustive()
+    }
+}
+
+impl ServerLogin {
+    pub(crate) fn new(token: SecretString) -> Self {
+        Self {
+            token,
+            state: Mutex::new(ServerState::default()),
+            refreshing: Mutex::new(()),
+        }
+    }
+
+    fn state(&self) -> std::sync::MutexGuard<'_, ServerState> {
+        self.state
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// The hub's session, signing in with `sign_in` (given the token) when there is none yet, the last attempt
+    /// failed more than a minute ago, or the session is due for a new check. One thread signs in at a time; the
+    /// others get what is known meanwhile. A session that is due stays in use until GitLab refuses the token:
+    /// when GitLab cannot be reached, the hub goes on as who it was.
+    pub(crate) fn session(
+        &self,
+        sign_in: impl FnOnce(&str) -> Result<SessionUser, HubError>,
+    ) -> Option<Session> {
+        let due = |state: &ServerState| match (&state.session, state.failed) {
+            (_, Some(at)) if at.elapsed() < SERVER_RETRY => false,
+            (Some(session), _) => !session.is_valid(),
+            (None, _) => true,
+        };
+        if !due(&self.state()) {
+            return self.state().session.clone();
+        }
+        let Ok(_one_at_a_time) = self.refreshing.try_lock() else {
+            return self.state().session.clone();
+        };
+        if !due(&self.state()) {
+            return self.state().session.clone();
+        }
+        let result = sign_in(self.token.expose_secret());
+        let mut state = self.state();
+        match result {
+            Ok(user) => {
+                tracing::info!(
+                    user = %user.username,
+                    can_release = user.can_release,
+                    "the hub signed in with the server's GitLab token"
+                );
+                state.session = Some(Session::new(user, self.token.clone()));
+                state.failed = None;
+                state.error = None;
+            }
+            Err(error) => {
+                tracing::warn!("the hub could not sign in with the server's GitLab token: {error}");
+                if !matches!(error, HubError::Internal(_)) {
+                    // GitLab answered and refused: the token no longer stands for anyone.
+                    state.session = None;
+                }
+                state.failed = Some(Instant::now());
+                state.error = Some(error.to_string());
+            }
+        }
+        state.session.clone()
+    }
+
+    /// Why the last sign-in failed, when it did (the status of the server's token for the UI).
+    pub(crate) fn failure(&self) -> Option<String> {
+        self.state().error.clone()
     }
 }
 
@@ -688,6 +785,66 @@ mod tests {
         assert!(matches!(error, HubError::Unauthorized(_)));
     }
     use serde_json::json;
+
+    fn person() -> SessionUser {
+        SessionUser {
+            username: "person1".into(),
+            name: "Person One".into(),
+            email: "person1@example.com".into(),
+            can_release: true,
+            reasons: Vec::new(),
+            rights: BTreeMap::new(),
+        }
+    }
+
+    #[test]
+    fn the_server_login_signs_in_once_and_waits_before_trying_a_failed_one_again() {
+        let login = ServerLogin::new("glpat-server".into());
+        let mut calls = 0;
+        let session = login
+            .session(|token| {
+                calls += 1;
+                assert_eq!(token, "glpat-server");
+                Ok(person())
+            })
+            .expect("signed in");
+        assert_eq!(session.user.username, "person1");
+        assert_eq!(session.token(), "glpat-server");
+        // The session is kept: no second sign-in.
+        assert!(login.session(|_| unreachable!("still valid")).is_some());
+        assert_eq!(calls, 1);
+        assert!(!format!("{login:?}").contains("glpat-server"));
+
+        let refused = ServerLogin::new("glpat-revoked".into());
+        assert!(
+            refused
+                .session(|_| Err(HubError::Unauthorized("revoked".into())))
+                .is_none()
+        );
+        // Within the minute after a failure GitLab is not asked again, and the reason is kept for the status.
+        assert!(refused.session(|_| unreachable!("too soon")).is_none());
+        assert_eq!(refused.failure().as_deref(), Some("revoked"));
+        assert_eq!(login.failure(), None);
+    }
+
+    #[test]
+    fn a_due_server_session_survives_an_unreachable_gitlab_but_not_a_refused_token() {
+        let login = ServerLogin::new("glpat-server".into());
+        login.session(|_| Ok(person())).expect("signed in");
+        let expire = |login: &ServerLogin| {
+            let mut state = login.state();
+            state.session.as_mut().unwrap().expires = Instant::now();
+            state.failed = None;
+        };
+
+        expire(&login);
+        let kept = login.session(|_| Err(HubError::Internal("GitLab is not reachable".into())));
+        assert!(kept.is_some(), "an unreachable GitLab signs nobody out");
+
+        expire(&login);
+        let dropped = login.session(|_| Err(HubError::Unauthorized("revoked".into())));
+        assert!(dropped.is_none(), "a refused token stands for nobody");
+    }
 
     #[test]
     fn gitlab_from_repo_urls() {

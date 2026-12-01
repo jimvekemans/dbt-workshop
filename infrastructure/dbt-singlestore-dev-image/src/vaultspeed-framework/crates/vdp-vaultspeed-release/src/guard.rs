@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use vdp_git::Vcs;
+use vdp_git::{Follow, Vcs};
 
 use crate::{VsError, VsRules};
 
@@ -32,7 +32,7 @@ impl EnvironmentCommits {
             if vcs.remote_head(env)?.is_none() {
                 continue;
             }
-            for commit in vcs.log(&main, &format!("origin/{env}"), true)? {
+            for commit in vcs.log(&main, &format!("origin/{env}"), Follow::FirstParent)? {
                 owner.insert(commit.hash, env.clone());
             }
         }
@@ -48,7 +48,7 @@ impl EnvironmentCommits {
     /// read.
     pub fn check(&self, vcs: &dyn Vcs, check: CommitCheck<'_>) -> Result<(), VsError> {
         let main = format!("origin/{}", check.rules.settings.main);
-        for commit in vcs.log(&main, check.rev, false)? {
+        for commit in vcs.log(&main, check.rev, Follow::AllParents)? {
             if let Some(env) = self.owner.get(&commit.hash) {
                 return Err(VsError::Refused(format!(
                     "{} contains {} ({}) of the {env} branch: environment content never leaves its \

@@ -9,6 +9,9 @@
 //! - Define the [`SqlSession`] port, with its value ([`SqlValue`]), row ([`Row`]) and result ([`ResultSet`], with column
 //!   names) types and the [`DbError`] (with the server error code when the server produced it).
 //! - Implement it over ADBC ([`AdbcSession`]), locating the driver library ([`DriverSource`]).
+//! - Preview by swapping the adapter: [`PreviewSession`] passes the READ methods through and records the WRITE methods
+//!   ([`SqlSession::execute`], [`SqlSession::execute_counted`], [`SqlSession::execute_with`],
+//!   [`SqlSession::run_script`]) as runnable statements in a `.sql` file, so a preview never writes.
 //! - Read connection settings in the dbt v2 profile vocabulary (TLS modes, CA and client certificates), from a map or
 //!   from secrets ([`ConnectionSettings`]).
 //! - Write a result set as RFC 4180 CSV ([`write_csv`]).
@@ -29,11 +32,13 @@
 
 mod adbc_session;
 mod csv_out;
+mod preview_session;
 mod session;
 mod settings;
 
 pub use adbc_session::{AdbcSession, DRIVER_FILE, DriverSource};
 pub use csv_out::write_csv;
+pub use preview_session::PreviewSession;
 pub use session::{DbError, ResultSet, Row, SqlSession, SqlValue};
 pub use settings::{
     ClientCertificate, ConnectionSettings, ConnectionSettingsBuilder, SettingsError, TlsMode,

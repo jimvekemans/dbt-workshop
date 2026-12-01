@@ -5,6 +5,8 @@ use std::sync::Arc;
 
 use vdp_db::{DbError, SqlSession, SqlValue};
 
+use crate::settings::ColumnOrder;
+
 /// One column of one table.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CatalogColumn {
@@ -36,15 +38,15 @@ pub trait Catalog: Send + Sync + Debug {
 #[derive(Debug, Clone)]
 pub struct SqlCatalog {
     session: Arc<dyn SqlSession>,
-    by_position: bool,
+    column_order: ColumnOrder,
 }
 
 impl SqlCatalog {
-    /// Creates a catalog over `session`; `column_order` is `ordinal` to order columns by position, anything else orders them by name.
-    pub fn new(session: Arc<dyn SqlSession>, column_order: &str) -> Self {
+    /// Creates a catalog over `session` that orders the columns of a table as `column_order` says.
+    pub fn new(session: Arc<dyn SqlSession>, column_order: ColumnOrder) -> Self {
         Self {
             session,
-            by_position: column_order == "ordinal",
+            column_order,
         }
     }
 }
@@ -83,10 +85,9 @@ impl Catalog for SqlCatalog {
             sql.push(')');
             params.extend(tables.iter().map(|t| SqlValue::from(t.as_str())));
         }
-        sql.push_str(if self.by_position {
-            " ORDER BY TABLE_NAME, ORDINAL_POSITION"
-        } else {
-            " ORDER BY TABLE_NAME, COLUMN_NAME"
+        sql.push_str(match self.column_order {
+            ColumnOrder::Ordinal => " ORDER BY TABLE_NAME, ORDINAL_POSITION",
+            ColumnOrder::Name => " ORDER BY TABLE_NAME, COLUMN_NAME",
         });
         let rows = self.session.query(&sql, &params)?;
         Ok(rows

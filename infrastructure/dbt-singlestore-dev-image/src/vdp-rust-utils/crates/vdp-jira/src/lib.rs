@@ -36,7 +36,7 @@ pub use advance::{
     AdvanceRecord, AdvanceReport, AdvanceRequest, TicketAdvance, advance_tickets,
     advance_tickets_with,
 };
-pub use client::JiraClient;
+pub use client::{JiraClient, JiraTimeouts};
 pub use error::JiraError;
 pub use fix_version::FixVersion;
 pub use settings::JiraSettings;
@@ -95,7 +95,8 @@ pub trait IssueTracker: Send + Sync + Debug {
     /// # Errors
     ///
     /// [`JiraError::Auth`] on HTTP 401/403; [`JiraError::Transport`] when Jira is unreachable; [`JiraError::Request`] on
-    /// any other HTTP error status; [`JiraError::Response`] when the response is not the expected JSON.
+    /// any other HTTP error status (with Jira's reason); [`JiraError::Response`] when the response is not the expected
+    /// JSON; [`JiraError::Invalid`] when `key` is not an issue key, before any request is sent.
     fn ticket(&self, key: &str) -> Result<Ticket, JiraError>;
     /// The transitions `key` can make from its current status.
     ///

@@ -115,6 +115,15 @@ impl Environment {
         Ok(Self(name))
     }
 
+    /// Whether `name` was interned by [`Environment::named`] (tests check that lookups do not intern).
+    #[cfg(test)]
+    pub(crate) fn is_interned(name: &str) -> bool {
+        INTERNED
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .contains(name)
+    }
+
     /// Position for ordering: the built-in environments in their order, then the others by name.
     fn rank(self) -> usize {
         Self::ALL

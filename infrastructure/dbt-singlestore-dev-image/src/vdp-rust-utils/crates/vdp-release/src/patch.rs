@@ -2,14 +2,16 @@
 
 use std::collections::BTreeSet;
 
-use vdp_git::{PushMode, Vcs};
+use vdp_git::{Follow, PushMode, Vcs};
 
 use crate::analysis::{Analysis, AnalysisKind};
 use crate::changelog::{self, Changelog};
 use crate::flow::{
-    ChangelogFile, Outcome, Step, StepOutcome, StepRunner, check_fresh, commit_changelog, releaser,
+    ChangelogFile, Outcome, Step, StepOutcome, StepRunner, check_clean, check_fresh,
+    commit_changelog, releaser,
 };
-use crate::{BranchRules, OriginState, ReleaseError};
+use crate::options::{ChangelogCommit, Prompt, RunMode};
+use crate::{BranchRules, OriginState, ReleaseError, remote_ref};
 
 /// The git actions that add `include` to the release branch, oldest change first: tickets that came with the
 /// release and were reverted on it (merged before the cut), then tickets merged since, in mainline order:
@@ -58,8 +60,9 @@ pub struct PatchFlow<'a> {
     pub progress: &'a dyn Fn(&str),
     /// Conflict handling (default: resolve for the change being applied, as before).
     pub conflicts: crate::conflicts::Conflicts<'a>,
-    /// Rewrite the release changelog: drop its commit, apply the steps, commit the new one on top.
-    pub changelog: bool,
+    /// [`ChangelogCommit::Write`]: rewrite the release changelog (drop its commit, apply the steps, commit the new
+    /// one on top, with main's other changelogs).
+    pub changelog: ChangelogCommit,
 }
 
 impl std::fmt::Debug for PatchFlow<'_> {
@@ -73,8 +76,8 @@ impl std::fmt::Debug for PatchFlow<'_> {
 /// Options for [`PatchFlow::run`].
 #[derive(Debug, Clone, Copy)]
 pub struct PatchOptions {
-    pub dry_run: bool,
-    pub interactive: bool,
+    pub mode: RunMode,
+    pub prompt: Prompt,
 }
 
 impl PatchFlow<'_> {
@@ -88,7 +91,11 @@ impl PatchFlow<'_> {
         );
         let current = self
             .vcs
-            .log(&analysis.merge_base, &analysis.compare_head, false)?
+            .log(
+                &analysis.merge_base,
+                &analysis.compare_head,
+                Follow::AllParents,
+            )?
             .into_iter()
             .rfind(|c| c.message.contains(&trailer));
         if let Some(commit) = current {
@@ -106,7 +113,24 @@ impl PatchFlow<'_> {
         Ok(())
     }
 
-    /// The changelog a patch would write (dry run).
+    /// The release's changelog as the branch has it. One that cannot be read is not carried: the rewrite starts
+    /// a new one, and the progress log says so (refusing would block every patch of that release).
+    fn previous_changelog(&self, analysis: &Analysis) -> Result<Option<Changelog>, ReleaseError> {
+        let path = changelog::path(&analysis.request.fix_version);
+        let Some(text) = self.vcs.show_file(&analysis.compare_head, &path)? else {
+            return Ok(None);
+        };
+        let parsed = Changelog::parse(&text);
+        if parsed.is_none() {
+            (self.progress)(&format!(
+                "warning: {path} on {} cannot be read as a release changelog; the rewritten one starts afresh and does not carry its earlier entries",
+                analysis.request.compare
+            ));
+        }
+        Ok(parsed)
+    }
+
+    /// The changelog a patch would write (preview).
     fn planned_changelog(
         &self,
         analysis: &Analysis,
@@ -120,11 +144,13 @@ impl PatchFlow<'_> {
         let branch = crate::local_name(&analysis.request.compare);
         let log = changelog::for_patch(
             previous,
-            analysis,
-            &branch,
-            &planned,
-            &releaser(self.vcs),
-            &changelog::today(),
+            &changelog::ChangelogInput {
+                analysis,
+                branch: &branch,
+                steps: &planned,
+                by: &releaser(self.vcs),
+                date: &changelog::today(),
+            },
         );
         ChangelogFile {
             path: changelog::path(&log.release),
@@ -132,95 +158,117 @@ impl PatchFlow<'_> {
         }
     }
 
-    /// Checks out the release branch as it is on origin, applies the steps and pushes (no force).
+    /// The preview: the steps and the changelog.
+    fn plan(
+        &self,
+        analysis: &Analysis,
+        steps: Vec<Step>,
+        previous: Option<Changelog>,
+        mut outcome: Outcome,
+    ) -> Outcome {
+        if self.changelog == ChangelogCommit::Write {
+            outcome.changelog = Some(self.planned_changelog(analysis, &steps, previous));
+        }
+        for step in &steps {
+            (self.progress)(&format!("[dry run] {}", step.describe()));
+        }
+        outcome.steps = steps
+            .into_iter()
+            .map(|s| (s, StepOutcome::Planned))
+            .collect();
+        (self.progress)(&format!("[dry run] would push {}", outcome.branch));
+        outcome
+    }
+
+    /// Checks out the release branch as it is on origin, applies the steps and pushes (no force). In
+    /// [`RunMode::Preview`] it applies the same refusals and only plans.
     ///
     /// # Errors
     ///
     /// [`ReleaseError::Invalid`] when `analysis` is not a patch analysis, the branch is not a release branch or the selection
     /// is invalid; [`ReleaseError::Stale`] when a ref moved since the analysis; [`ReleaseError::Refused`] when the work tree
     /// is dirty; [`ReleaseError::Apply`] when a step fails; [`ReleaseError::Aborted`] when the release manager stops at a
-    /// conflict; [`ReleaseError::Git`] when another git operation fails (including a rejected push).
+    /// conflict; [`ReleaseError::Git`] when the fetch or another git operation fails (including a rejected push).
     pub fn run(
         &self,
         analysis: &Analysis,
         include: &BTreeSet<String>,
         options: &PatchOptions,
     ) -> Result<Outcome, ReleaseError> {
-        let PatchOptions {
-            dry_run,
-            interactive,
-        } = *options;
         if analysis.request.kind != AnalysisKind::Patch {
             return Err(ReleaseError::Invalid("this is not a patch analysis".into()));
         }
         let branch = self.rules.release_target(&analysis.request.compare)?;
         analysis.validate_selection(include)?;
         let steps = patch_steps(analysis, include);
-        let mut outcome = Outcome {
+        let outcome = Outcome {
             branch: branch.clone(),
-            dry_run,
+            dry_run: options.mode.is_preview(),
             origin: Some(OriginState {
-                branch: branch.clone(),
+                branch,
                 head: Some(analysis.compare_head.clone()),
             }),
             ..Outcome::default()
         };
-        check_fresh(self.vcs, analysis, self.progress)?;
-        let path = changelog::path(&analysis.request.fix_version);
-        let previous = if self.changelog {
-            self.vcs
-                .show_file(&analysis.compare_head, &path)?
-                .and_then(|text| Changelog::parse(&text))
-        } else {
-            None
+        check_fresh(self.vcs, analysis)?;
+        let previous = match self.changelog {
+            ChangelogCommit::Write => self.previous_changelog(analysis)?,
+            ChangelogCommit::Skip => None,
         };
-        if dry_run {
-            if self.changelog {
-                outcome.changelog = Some(self.planned_changelog(analysis, &steps, previous));
+        // The patch flow's only refusal beyond the checks above; nothing here is for the release manager to accept.
+        check_clean(self.vcs)?;
+        match options.mode {
+            RunMode::Preview => Ok(self.plan(analysis, steps, previous, outcome)),
+            RunMode::Apply => {
+                self.apply(analysis, include, steps, previous, options.prompt, outcome)
             }
-            for step in &steps {
-                (self.progress)(&format!("[dry run] {}", step.describe()));
-            }
-            outcome.steps = steps
-                .into_iter()
-                .map(|s| (s, StepOutcome::Planned))
-                .collect();
-            (self.progress)(&format!("[dry run] would push {branch}"));
-            return Ok(outcome);
         }
-        if self.vcs.is_dirty()? {
-            return Err(ReleaseError::Refused(
-                "the work tree has uncommitted changes; commit or stash them first".into(),
-            ));
-        }
+    }
+
+    /// The writes: the branch as origin has it, the steps, the rewritten changelog and the push.
+    fn apply(
+        &self,
+        analysis: &Analysis,
+        include: &BTreeSet<String>,
+        steps: Vec<Step>,
+        previous: Option<Changelog>,
+        prompt: Prompt,
+        mut outcome: Outcome,
+    ) -> Result<Outcome, ReleaseError> {
+        let branch = outcome.branch.clone();
         (self.progress)(&format!(
             "checking out {branch} at {}",
             analysis.request.compare
         ));
         self.vcs.checkout_reset(&branch, &analysis.compare_head)?;
-        if self.changelog {
+        if self.changelog == ChangelogCommit::Write {
             self.take_out_changelog(analysis)?;
         }
         let runner = StepRunner {
             vcs: self.vcs,
             confirm: self.confirm,
             progress: self.progress,
-            interactive,
+            prompt,
             conflicts: self.conflicts,
             analysis,
             selection: include,
         };
         outcome.steps = runner.run(steps)?;
-        if self.changelog {
+        if self.changelog == ChangelogCommit::Write {
             let log = changelog::for_patch(
                 previous,
-                analysis,
-                &branch,
-                &outcome.steps,
-                &releaser(self.vcs),
-                &changelog::today(),
+                &changelog::ChangelogInput {
+                    analysis,
+                    branch: &branch,
+                    steps: &outcome.steps,
+                    by: &releaser(self.vcs),
+                    date: &changelog::today(),
+                },
             );
-            let file = commit_changelog(self.vcs, &log, None)?;
+            // Main's other changelogs, as the release flow carries them: the commit taken out held them, and a new
+            // promotion's reset would otherwise drop them from main.
+            let main = remote_ref(&self.rules.main);
+            let file = commit_changelog(self.vcs, &log, Some(&main))?;
             (self.progress)(&format!("changelog rewritten: {}", file.path));
             outcome.changelog = Some(file);
         }

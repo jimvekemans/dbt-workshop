@@ -1,9 +1,9 @@
-# VaultSpeed releases: branch model, guards, flows, hub routes, rights, jobs
+# VaultSpeed releases: branch model, guards, flows, status, previews
 
-Code: `crates/vdp-vaultspeed-release` (the model and the flows) and `crates/vdp-vaultspeed-hub` (the hub extension).
-**There is no command line for any of this.** Release management exists only through the hub (`vdp-vaultspeed release
-serve`). The crate docs of `vdp-vaultspeed-release` say "used by the CLI and the hub"; the CLI crate uses only
-`VsReleaseSettings` (to build the hub's configuration). Settings and defaults: `config.md`.
+Code: `crates/vdp-vaultspeed-release` (the model and the flows). The hub extension that serves them is in `release-ui`
+(last section). **There is no command line for any of this.** Release management exists only through the hub
+(`vdp-release-ui release serve`). The crate docs of `vdp-vaultspeed-release` say "used by the CLI and the hub"; the CLI
+crate does not use it in its code. Settings and defaults: `config.md`.
 
 ## Branch model (decisions the flows keep)
 
@@ -32,21 +32,32 @@ serve`). The crate docs of `vdp-vaultspeed-release` say "used by the CLI and the
 Each flow takes a `FlowContext` (the `Vcs`, the rules, `expect`, a `RunControl`) and runs as a preview (`dry_run`: same
 steps, nothing pushed) or for real. A real run is a **lease on exactly what the preview saw**: `expect` is the origin head
 of the target the preview reported, and a moved branch is `VsError::Stale` ("preview again"; through the hub this ends the
-job as failed, see Jobs). Pushes use `PushMode::Expect`. Conflicts pause and ask the release manager (see jobs).
+job as failed). Pushes use `PushMode::Expect`. Conflicts pause and ask the release manager (through the `RunControl`; the
+hub's job answers).
 
 | Flow | Does | Refuses / fails when |
 |---|---|---|
 | `build_release` | `feature/<DROP>` from `main` (or extends the branch on origin; `recreate` starts again from `main`), merges the zip branches in order, commits PML scripts (`PmlChange`: add, replace, or remove by file name), pushes | a zip is not a `release/` branch, listed twice or missing on origin; a zip or the branch holds environment commits; `recreate` drops commits and `accept_losses` is not set; bad PML name (letters, digits, `_ - .`, ends in `.sql`) |
 | `merge_into_environment` | merges sources (release branches, or zip branches where allowed) into an environment, last merge's message is what CI sees; reports incoming zips and PML, `LowerWarning`s (zips not yet deployed on the environment below; not blocking), whether the push triggers a deploy | target is not an environment, nothing to merge, environment missing on origin; a source not allowed there or holding environment commits |
 | `commit_files` | a direct fix on an environment, a release branch or `main` (skeleton paths only) | other branches; empty message or one that looks like a merge; no files; a skeleton violation on `main` |
+| `delete_branches` | spring cleaning: deletes zip branches and release branches on origin, each only if origin still has it at the head the overview showed (`BranchDelete.expect`); a branch that moved, is gone or that the remote refuses is reported (`moved`, `gone`, `failed`) and the others still go | no branch given; a branch that is not a zip or release branch (`main`, an environment, anything else: nothing is deleted); branches whose head is in neither `main` nor an environment while `accept_losses` is not set |
 | `reset_branch` | back to an earlier commit of the branch (force push) | a branch the guard does not list (zip branches, anything else); target not an earlier commit of the branch; `accept_losses` missing. The guard lists `main`, the environments and `feature/*`, so the guard itself does not stop a reset of `main` (GitLab's force-push right does) |
 
 A merge step ends as `merged`, `resolved` (after a conflict decision), `already` (nothing new), `skipped` (left out at a
 conflict) or `planned` (preview). Errors: `VsError::{Git, Refused, Stale, Invalid, Aborted, Zip, Plan}`. Inside a hub job
-every one of them ends the job as failed with the message; `hub_error` (`Stale` to 409, `Refused` and `Invalid` to 400, the
-rest to 500) serves only the reads (`status`, `changes/file`) and the release-name check of `POST /releases`.
+every one of them ends the job as failed with the message; how the hub maps them to HTTP for reads is documented with the
+extension in `release-ui`.
 
 ## Status and previews
+
+- `cleanup::report` (from the same refs and the status): every zip and release branch with the environments that contain its
+  head (`merged_into`), the environments whose archive has its zips (`archived_in`), how many generations its zip is `behind`
+  the newest one, whether its head is `contained` in `main` or an environment, and the reasons it may go:
+  `merged_everywhere` (every environment for a zip branch, every one outside `auto_environments` for a release branch),
+  `archived_everywhere`, `never_promoted` (nothing of it above the lowest environment; a release branch: in no environment)
+  and `outdated` (`behind >= outdated_after`). `cleanup::newest_zip` is the highest zip number among the zips whose tickets
+  carry the greatest regular fix version (`<year>_DROP<n>`): a zip made by hand (no ticket) or generated for an older fix
+  version is never the newest, whatever its number, and has no `behind`. Without fix versions (no Jira) nothing is outdated.
 
 - `status::status` (from the remote-tracking refs): environments (head, auto/direct flags, zips and PML staged), release
   branches (zips, PML, environments whose branch contains the head), and every zip newest first with its branch, tickets,
@@ -63,75 +74,14 @@ rest to 500) serves only the reads (`status`, `changes/file`) and the release-na
 - `changes`: file and zip-entry diffs between two states (a preview's origin head and its result stay in the object
   database, so they can be compared after a dry run); diffs are limited to 256 KiB.
 
-## The hub extension (`vdp-vaultspeed-hub`)
+## The hub extension (in `release-ui`)
 
-`VaultspeedExtension` implements `vdp_release_hub::HubExtension` with segment `vaultspeed`; `vdp-vaultspeed-cli/src/hub.rs`
-registers it unless `[release_hub.vaultspeed] enabled = false`. `VsHub` owns its **own clone** of the framework repository
-(`repo_dir`), its own jobs and a status cache keyed by the refs. After every job the clone returns to a detached HEAD at
-`origin/main` without local branches.
-
-**Jobs.** Writes are jobs that run one at a time (a second one is refused as busy) with a step log. A conflict
-pauses the job: `GET /jobs/{id}/conflict?path=` returns the three versions of a conflicting file and
-`POST /jobs/{id}/resolution` answers with `{ action: continue | skip_step | abort, choices: { <path>: change | branch | delete } }`
-(types of `vdp-release`); the wait ends after `[release_hub].conflict_timeout_secs`. A request's `run` object can set
-`dry_run`, `on_conflict` (`pause` default, or `theirs`) and `strategy` (`theirs_hunks` default, or `strict`). Result
-types in the job's `result`: `vs_release`, `vs_merge` (with the optional offline `plan`), `vs_commit`, `vs_reset`.
-What is checked **before** a job starts is an HTTP error: an invalid release name or a branch the guard refuses (400), no
-clone yet or another job running (409), a missing right (403). Once the job exists (202) the flow's own failures (a branch
-that moved since the preview, a refused source, an aborted conflict, a git error) end it as failed with the message in the
-job, not as an HTTP status.
-
-**Rights.** Reading needs a sign-in (when `[release_hub].auth = "gitlab"`). Each write needs the GitLab right on the branch
-it changes, and pushes to the framework project as the signed-in person: `push` for releases, merges and commits,
-`force` for resets and for `recreate`. A release branch uses the rights of the `feature/*` rule. Clone, re-clone, repair
-and resolving a conflict need a push right on `main` or on any environment branch. The rights the UI shows are sampled
-for `main`, each environment, `feature/*` and `release/*` and come from GitLab; a GitLab error refuses everything and says
-why. The guard also refuses, before any job, a branch that is not `main`, an environment or a release branch. Per route
-(`extension.rs`: which arms call `actor_for` or `maintainer`):
-
-| Route | Right needed |
-|---|---|
-| every `GET` (status, pipeline, file, tree, history, changes, jobs, conflict) | sign-in only |
-| `POST /repo/clone`, `/repo/reclone`, `/repo/repair`, `POST /jobs/{id}/resolution` | a push right on `main` or on any environment branch (`maintainer()`) |
-| `POST /repo/sync` | none beyond the sign-in: the arm calls no `maintainer()` |
-| `POST /releases` | push on the `feature/*` rule; force when `recreate` is set |
-| `POST /merges` | push on the target environment |
-| `POST /commits` | push on the branch being changed |
-| `POST /resets` | force push on the branch being reset |
-
-**Routes** (`vdp-vaultspeed-hub/src/extension.rs`, under `/api/v1/vaultspeed/`; bodies in `api.rs`):
-
-| Route | Does |
-|---|---|
-| `GET /status[?jira=refresh]` | zips, environments, releases (`refresh` drops cached Jira answers); 409 until the repository is cloned. The hub's own status document carries the extension's summary under `vaultspeed` |
-| `POST /repo/clone`, `/repo/reclone` | job: clone, or delete the clone and clone again (body `CloneRequest`; push right needed) |
-| `POST /repo/sync` | job: fetch origin and forget cached tickets (no push right needed) |
-| `POST /repo/repair` | job: repair the clone (push right needed) |
-| `GET /pipeline?sha=` | the GitLab pipeline for a commit (follows CI after a merge); `null` without GitLab |
-| `GET /file?branch=&path=` | a file as origin has it (branches shown: `main`, environments, `feature/*`, `release/*`) |
-| `GET /tree?branch=&dir=` | the files under a directory |
-| `GET /history?branch=&limit=` | recent history of a branch (default 30, 1 to 200), for the reset picker |
-| `GET /changes?from=&to=`, `GET /changes/file?from=&to=&path=[&entry=]` | changed files, one file's diff, one zip entry's diff; `from` and `to` are commit ids or `origin/<branch>` |
-| `POST /releases` | job: build or extend `feature/<DROP>` (`VsReleaseCreate`: `request`, `expect`, `run`) |
-| `POST /merges` | job: merge into an environment (`VsMergeCreate`: `request`, `expect`, `plan`, `run`) |
-| `POST /commits` | job: direct fix (`VsCommitCreate`: `request`, `expect`, `dry_run`) |
-| `POST /resets` | job: reset a branch (`VsResetCreate`: `request`, `expect`, `dry_run`) |
-| `GET /jobs`, `GET /jobs/{id}[?after=]` | the jobs, one job with its steps after a number |
-| `GET /jobs/{id}/conflict?path=`, `POST /jobs/{id}/resolution` | the conflict decision |
-
-Status codes (`HubError::status` in `release-ui`): 200 reads, 202 for a started job, 400 refused or invalid before a job
-starts (or a bad request body), 401 not signed in, 403 right missing, 404 unknown route or job, 409 no clone yet, a busy hub
-or a job not waiting, 500 internal. A flow's failure inside a job is not a status code (see Jobs). Request bodies reject
-unknown fields. Tests that pin the contract: `crates/vdp-vaultspeed-hub/tests/hub.rs`.
-
-## TypeScript bindings
-
-Behind the `ts` feature of `vdp-vaultspeed-release` and `vdp-vaultspeed-hub`; `ts.rs` lists every type. The hub's own
-generator (`vdp_release_hub::typescript_with`) appends them to its types so the frontend has one `types.ts`:
-
-```
-VDP_TS_OUT=<file> cargo test -p vdp-vaultspeed-hub --features ts export_bindings
-```
-
-The test asserts `VsSummary` and the hub's `Analysis` are present, and that no `bigint` appears. A new request or
-response type needs its `#[cfg_attr(feature = "ts", derive(ts_rs::TS))]` and a line in `declarations()`.
+The extension that serves these flows, `vdp-vaultspeed-hub` (`VaultspeedExtension`, segment `vaultspeed`, routes below
+`/api/v1/vaultspeed/`), is not in this workspace: it lives in `release-ui` and is registered by `vdp-release-ui release
+serve` unless `[release_hub.vaultspeed] enabled = false`. Its own clone, jobs (one at a time, the conflict pause), rights per
+route, status codes, `[release_hub.vaultspeed]` settings and the TypeScript export are documented there
+(`release-ui/.agents/skills/vdp-release-ui/references/vaultspeed-extension.md`; in a release-ui checkout this repository is
+the submodule `vaultspeed-framework/`). What this workspace owes it: the flows, rules, guards, status and plan preview
+above, `VsReleaseSettings`, and the `ts` feature of `vdp-vaultspeed-release` (`#[cfg_attr(feature = "ts",
+derive(ts_rs::TS))]` on every type the hub serialises). A change here reaches the hub by bumping this repository's
+submodule pointer in `release-ui`; build and test it there afterwards.

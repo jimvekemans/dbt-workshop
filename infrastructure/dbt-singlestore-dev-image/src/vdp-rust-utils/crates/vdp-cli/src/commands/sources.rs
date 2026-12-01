@@ -1,5 +1,6 @@
 //! `vdp sources ...`
 
+use std::path::Path;
 use std::sync::Arc;
 
 use anyhow::{Context as _, Result, bail};
@@ -8,36 +9,69 @@ use vdp_db::SqlSession;
 use vdp_dbt::artifacts::Manifest;
 use vdp_dbt::{DbtProject, missing_sources};
 use vdp_sources::rewrite::{RefreshOptions, Refreshed, TrimOptions, Trimmed};
-use vdp_sources::{AddFailure, AddOptions, AddRequest, AddSuccess, SourcesSettings, SqlCatalog};
+use vdp_sources::{
+    AddFailure, AddOptions, AddOutcome, AddRequest, AddSuccess, DiskFiles, PreviewFiles, RunMode,
+    SourceFiles, SourcesSettings, SqlCatalog,
+};
 
-use super::common::{parse, print_dbt_errors, relative};
+use super::common::{LogFormat, parse, print_dbt_errors, relative};
 use crate::args::SourcesCommand;
+
+/// Whether `sources add` also adds the tables `dbt parse` reports as undefined sources (`--missing`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum UndefinedSources {
+    Add,
+    Ignore,
+}
+
+/// Whether `sources rewrite` trims the regenerated files to the referenced tables (not with `--no-trim`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Trim {
+    ToReferenced,
+    Skip,
+}
 
 pub(super) fn run(ctx: &Context, command: &SourcesCommand) -> Result<Outcome> {
     let settings: SourcesSettings = ctx.config().section(SourcesSettings::SECTION)?;
+    // The file adapter is chosen once: a dry run records the changes, a real run writes them.
+    let preview = PreviewFiles::new();
+    let dry_run = match command {
+        SourcesCommand::Add { dry_run, .. } | SourcesCommand::Rewrite { dry_run, .. } => *dry_run,
+    };
+    let files: &dyn SourceFiles = if dry_run { &preview } else { &DiskFiles };
     match command {
         SourcesCommand::Add {
-            tables,
-            missing,
-            dry_run,
-        } => add(ctx, &settings, tables, *missing, *dry_run),
+            tables, missing, ..
+        } => {
+            let undefined = if *missing {
+                UndefinedSources::Add
+            } else {
+                UndefinedSources::Ignore
+            };
+            add(ctx, &settings, tables, undefined, files)
+        }
         SourcesCommand::Rewrite {
-            databases,
-            no_trim,
-            dry_run,
-        } => rewrite(
-            ctx,
-            &settings,
-            databases.as_deref().unwrap_or(&settings.databases),
-            *no_trim,
-            *dry_run,
-        ),
+            databases, no_trim, ..
+        } => {
+            let trim = if *no_trim {
+                Trim::Skip
+            } else {
+                Trim::ToReferenced
+            };
+            rewrite(
+                ctx,
+                &settings,
+                databases.as_deref().unwrap_or(&settings.databases),
+                trim,
+                files,
+            )
+        }
     }
 }
 
 fn catalog(ctx: &Context, settings: &SourcesSettings) -> Result<SqlCatalog> {
     let session = ctx.service::<Arc<dyn SqlSession>>()?;
-    Ok(SqlCatalog::new(session, &settings.column_order))
+    Ok(SqlCatalog::new(session, settings.column_order))
 }
 
 fn undefined(done: &vdp_dbt::Completed) -> Vec<AddRequest> {
@@ -55,20 +89,86 @@ fn undefined(done: &vdp_dbt::Completed) -> Vec<AddRequest> {
         .collect()
 }
 
+/// A line of a command's report: results on stdout, failures on stderr.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Line {
+    Out(String),
+    Err(String),
+}
+
+impl Line {
+    fn print(&self) {
+        match self {
+            Self::Out(line) => println!("{line}"),
+            Self::Err(line) => eprintln!("{line}"),
+        }
+    }
+}
+
+/// What `sources add` says about one table, worded for `mode` (`None` for a skipped request, which `add` never makes).
+fn add_line(
+    root: &Path,
+    request: &AddRequest,
+    outcome: &AddOutcome,
+    mode: RunMode,
+) -> Option<Line> {
+    let preview = mode.is_preview();
+    let line = match outcome {
+        BatchOutcome::Succeeded(AddSuccess::Added { file, columns }) => Line::Out(format!(
+            "{} {request} ({columns} columns) to {}",
+            if preview { "would add" } else { "added" },
+            relative(root, file)
+        )),
+        BatchOutcome::Succeeded(AddSuccess::Refreshed { file }) => Line::Out(format!(
+            "{} the columns of {request} in {}",
+            if preview {
+                "would refresh"
+            } else {
+                "refreshed"
+            },
+            relative(root, file)
+        )),
+        BatchOutcome::Succeeded(AddSuccess::AlreadyDeclared { file }) => Line::Out(format!(
+            "{request} is already declared in {}",
+            relative(root, file)
+        )),
+        BatchOutcome::Failed(AddFailure::NotInDatabase {
+            database,
+            suggestions,
+        }) => {
+            let hint = if suggestions.is_empty() {
+                String::new()
+            } else {
+                format!("; did you mean {}?", suggestions.join(", "))
+            };
+            Line::Err(format!(
+                "error: database `{database}` has no table `{}`{hint}",
+                request.table
+            ))
+        }
+        BatchOutcome::Failed(AddFailure::Unsupported { file, reason }) => Line::Err(format!(
+            "error: {request}: {} ({reason})",
+            relative(root, file)
+        )),
+        BatchOutcome::Skipped { .. } => return None,
+    };
+    Some(line)
+}
+
 fn add(
     ctx: &Context,
     settings: &SourcesSettings,
     tables: &[String],
-    missing: bool,
-    dry_run: bool,
+    undefined_sources: UndefinedSources,
+    files: &dyn SourceFiles,
 ) -> Result<Outcome> {
     let project = ctx.service::<Arc<DbtProject>>()?;
     let mut requests = tables
         .iter()
         .map(|t| AddRequest::parse(t))
         .collect::<Result<Vec<_>, _>>()?;
-    if missing {
-        let done = parse(ctx, &project, true)?;
+    if undefined_sources == UndefinedSources::Add {
+        let done = parse(ctx, &project, LogFormat::Json)?;
         let found = undefined(&done);
         if found.is_empty() {
             if done.success() {
@@ -86,7 +186,7 @@ fn add(
         }
     }
     if requests.is_empty() {
-        if missing {
+        if undefined_sources == UndefinedSources::Add {
             return Ok(Outcome::Success);
         }
         bail!("nothing to add: give database.table arguments or --missing");
@@ -99,81 +199,47 @@ fn add(
         settings,
         catalog: &catalog,
         requests: &requests,
-        dry_run,
+        files,
     })?;
-    let verb = if dry_run { "would add" } else { "added" };
     for record in &report {
-        let request = &record.key;
-        match &record.outcome {
-            BatchOutcome::Succeeded(AddSuccess::Added { file, columns }) => println!(
-                "{verb} {request} ({columns} columns) to {}",
-                relative(&project.root, file)
-            ),
-            BatchOutcome::Succeeded(AddSuccess::Refreshed { file }) => {
-                println!(
-                    "refreshed the columns of {request} in {}",
-                    relative(&project.root, file)
-                );
-            }
-            BatchOutcome::Succeeded(AddSuccess::AlreadyDeclared { file }) => {
-                println!(
-                    "{request} is already declared in {}",
-                    relative(&project.root, file)
-                );
-            }
-            BatchOutcome::Failed(AddFailure::NotInDatabase {
-                database,
-                suggestions,
-            }) => {
-                let hint = if suggestions.is_empty() {
-                    String::new()
-                } else {
-                    format!("; did you mean {}?", suggestions.join(", "))
-                };
-                println!(
-                    "error: database `{database}` has no table `{}`{hint}",
-                    request.table
-                );
-            }
-            BatchOutcome::Failed(AddFailure::Unsupported { file, reason }) => {
-                println!(
-                    "error: {request}: {} ({reason})",
-                    relative(&project.root, file)
-                );
-            }
-            // `add` never skips a request.
-            BatchOutcome::Skipped { .. } => {}
+        if let Some(line) = add_line(
+            &project.root,
+            &record.key,
+            &record.outcome,
+            files.run_mode(),
+        ) {
+            line.print();
         }
     }
     let mut ok = !report.has_failures();
-    if missing
-        && !dry_run
+    if undefined_sources == UndefinedSources::Add
+        && !files.run_mode().is_preview()
         && report
             .succeeded()
             .any(|(_, success)| matches!(success, AddSuccess::Added { .. }))
     {
-        let done = parse(ctx, &project, true)?;
+        let done = parse(ctx, &project, LogFormat::Json)?;
         let still = undefined(&done);
         if still.is_empty() {
             println!("dbt parse: no undefined sources left");
         } else {
             ok = false;
             let names: Vec<String> = still.iter().map(ToString::to_string).collect();
-            println!("dbt still reports undefined sources: {}", names.join(", "));
+            eprintln!("dbt still reports undefined sources: {}", names.join(", "));
         }
     }
     Ok(Outcome::from_success(ok))
 }
 
-fn format_refreshed(root: &std::path::Path, entry: &Refreshed, dry_run: bool) -> String {
+fn format_refreshed(root: &Path, entry: &Refreshed, mode: RunMode) -> String {
     match entry {
         Refreshed::Written {
             database,
             file,
             tables,
             status,
-        } if dry_run => format!(
-            "{database}: {tables} tables into {} ({})",
+        } if mode.is_preview() => format!(
+            "{database}: would write {tables} tables into {} ({})",
             relative(root, file),
             status.as_str()
         ),
@@ -191,13 +257,20 @@ fn format_refreshed(root: &std::path::Path, entry: &Refreshed, dry_run: bool) ->
     }
 }
 
-fn format_trimmed(root: &std::path::Path, entry: &Trimmed) -> String {
-    let rel = |file: &std::path::Path| relative(root, file);
+fn format_trimmed(root: &Path, entry: &Trimmed, mode: RunMode) -> String {
+    let rel = |file: &Path| relative(root, file);
+    let preview = mode.is_preview();
     match entry {
-        Trimmed::Kept { file, tables } => {
-            format!("kept {tables} referenced tables in {}", rel(file))
-        }
-        Trimmed::Deleted { file } => format!("deleted {} (nothing referenced)", rel(file)),
+        Trimmed::Kept { file, tables } => format!(
+            "{} {tables} referenced tables in {}",
+            if preview { "would keep" } else { "kept" },
+            rel(file)
+        ),
+        Trimmed::Deleted { file } => format!(
+            "{} {} (nothing referenced)",
+            if preview { "would delete" } else { "deleted" },
+            rel(file)
+        ),
     }
 }
 
@@ -205,32 +278,34 @@ fn rewrite(
     ctx: &Context,
     settings: &SourcesSettings,
     databases: &[String],
-    no_trim: bool,
-    dry_run: bool,
+    trim: Trim,
+    files: &dyn SourceFiles,
 ) -> Result<Outcome> {
     let project = ctx.service::<Arc<DbtProject>>()?;
     let catalog = catalog(ctx, settings)?;
+    let mode = files.run_mode();
     let report = vdp_sources::rewrite::refresh(RefreshOptions {
         project_root: &project.root,
         model_paths: &project.model_paths,
         settings,
         catalog: &catalog,
         databases,
-        dry_run,
+        files,
     })?;
     for entry in &report {
-        println!("{}", format_refreshed(&project.root, entry, dry_run));
+        println!("{}", format_refreshed(&project.root, entry, mode));
     }
-    if dry_run {
-        if !no_trim {
+    if mode.is_preview() {
+        // The trim reads the manifest of the regenerated files, which a preview did not write.
+        if trim == Trim::ToReferenced {
             println!("dry-run: skipping dbt parse; trim happens on the real run");
         }
         return Ok(Outcome::Success);
     }
-    if no_trim {
+    if trim == Trim::Skip {
         return Ok(Outcome::Success);
     }
-    let done = parse(ctx, &project, false)?;
+    let done = parse(ctx, &project, LogFormat::Text)?;
     if !done.success() {
         print_dbt_errors(&done);
         bail!("dbt parse failed; the regenerated files are kept untrimmed");
@@ -241,8 +316,9 @@ fn rewrite(
         settings,
         manifest: &manifest,
         databases,
+        files,
     })? {
-        println!("{}", format_trimmed(&project.root, &entry));
+        println!("{}", format_trimmed(&project.root, &entry, mode));
     }
     Ok(Outcome::Success)
 }
@@ -433,30 +509,42 @@ mod tests {
             settings: &settings,
             catalog: &cat,
             databases: &dbs,
-            dry_run: true,
+            files: &PreviewFiles::new(),
         })
         .unwrap();
         let lines: Vec<String> = report
             .iter()
-            .map(|e| format_refreshed(root, e, true))
+            .map(|e| format_refreshed(root, e, RunMode::Preview))
             .collect();
         assert_eq!(
             lines,
             vec![
-                "fresh_db: 1 tables into models/sources/sources_fresh_db.yml (created)",
-                "changed_db: 2 tables into models/sources/sources_changed_db.yml (changed)",
-                "dev_landing: 2 tables into models/sources/sources_dev_landing.yml (unchanged)",
+                "fresh_db: would write 1 tables into models/sources/sources_fresh_db.yml (created)",
+                "changed_db: would write 2 tables into models/sources/sources_changed_db.yml (changed)",
+                "dev_landing: would write 2 tables into models/sources/sources_dev_landing.yml (unchanged)",
             ]
+        );
+        let kept = Trimmed::Kept {
+            file: landing_file.clone(),
+            tables: 1,
+        };
+        assert_eq!(
+            format_trimmed(root, &kept, RunMode::Apply),
+            "kept 1 referenced tables in models/sources/sources_dev_landing.yml"
+        );
+        assert_eq!(
+            format_trimmed(root, &kept, RunMode::Preview),
+            "would keep 1 referenced tables in models/sources/sources_dev_landing.yml"
         );
         assert_eq!(
             format_trimmed(
                 root,
-                &Trimmed::Kept {
-                    file: landing_file.clone(),
-                    tables: 1,
+                &Trimmed::Deleted {
+                    file: landing_file.clone()
                 },
+                RunMode::Preview
             ),
-            "kept 1 referenced tables in models/sources/sources_dev_landing.yml"
+            "would delete models/sources/sources_dev_landing.yml (nothing referenced)"
         );
 
         let live = run(
@@ -474,5 +562,47 @@ mod tests {
         assert!(updated_landing.contains("- name: tbl_a"));
         assert!(!updated_landing.contains("- name: tbl_b"));
         assert!(!changed_file.exists());
+    }
+
+    /// Under a dry run every line says what would happen (a refresh used to read "refreshed"), and failures are
+    /// lines for stderr.
+    #[test]
+    fn sources_add_lines_follow_the_run_mode_and_failures_go_to_stderr() {
+        let root = Path::new("/p");
+        let file = root.join("models/sources/sources_db.yml");
+        let request = AddRequest::parse("db.orders").unwrap();
+        let refreshed = BatchOutcome::Succeeded(AddSuccess::Refreshed { file: file.clone() });
+        assert_eq!(
+            add_line(root, &request, &refreshed, RunMode::Preview),
+            Some(Line::Out(
+                "would refresh the columns of db.orders in models/sources/sources_db.yml".into()
+            ))
+        );
+        assert_eq!(
+            add_line(root, &request, &refreshed, RunMode::Apply),
+            Some(Line::Out(
+                "refreshed the columns of db.orders in models/sources/sources_db.yml".into()
+            ))
+        );
+        let added = BatchOutcome::Succeeded(AddSuccess::Added {
+            file: file.clone(),
+            columns: 3,
+        });
+        assert_eq!(
+            add_line(root, &request, &added, RunMode::Preview),
+            Some(Line::Out(
+                "would add db.orders (3 columns) to models/sources/sources_db.yml".into()
+            ))
+        );
+        let missing = BatchOutcome::Failed(AddFailure::NotInDatabase {
+            database: "db".into(),
+            suggestions: vec!["order".into()],
+        });
+        assert_eq!(
+            add_line(root, &request, &missing, RunMode::Apply),
+            Some(Line::Err(
+                "error: database `db` has no table `orders`; did you mean order?".into()
+            ))
+        );
     }
 }

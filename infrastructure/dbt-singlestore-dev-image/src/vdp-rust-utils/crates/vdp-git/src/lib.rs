@@ -20,21 +20,25 @@
 //! let guard = WriteGuard {
 //!     protected: vec!["dev".into()],
 //!     writable: vec!["release/".into(), "main".into()],
+//!     deletable: Vec::new(),
 //! };
 //! assert!(guard.check("release/2026_DROP05").is_ok());
 //! assert!(guard.check("dev").is_err());
+//! // Nothing is deleted on the remote unless the guard names it.
+//! assert!(guard.check_delete("release/2026_DROP05").is_err());
 //! ```
 //!
 //! Running git (no network or repository is touched until a method is called):
 //!
 //! ```no_run
 //! use std::path::Path;
-//! use vdp_git::{GitCli, Vcs};
+//! use vdp_git::{Follow, GitCli, Vcs};
 //!
 //! let git = GitCli::new(Path::new("/work/dbt-vdp"));
 //! git.fetch()?;
 //! let base = git.merge_base("origin/dev", "origin/main")?;
-//! println!("{} commits since {base}", git.log(&base, "origin/dev", true)?.len());
+//! let mainline = git.log(&base, "origin/dev", Follow::FirstParent)?;
+//! println!("{} commits since {base}", mainline.len());
 //! # Ok::<(), vdp_git::GitError>(())
 //! ```
 
@@ -43,6 +47,8 @@ mod error;
 mod settings;
 
 use std::fmt::Debug;
+
+use secrecy::{ExposeSecret as _, SecretString};
 
 pub use cli::GitCli;
 pub use error::GitError;
@@ -271,7 +277,7 @@ impl Identity {
 pub struct WorkspaceState {
     /// A merge, revert, cherry-pick or rebase left in progress.
     pub operation: Option<String>,
-    /// `.git/index.lock` exists (a git process crashed, or one runs right now).
+    /// The git directory's `index.lock` exists (a git process crashed, or one runs right now).
     pub index_lock: bool,
     /// HEAD resolves to a commit (false: an interrupted clone or a damaged repository).
     pub head_ok: bool,
@@ -291,6 +297,29 @@ pub struct WriteGuard {
     pub protected: Vec<String>,
     /// When not empty, the only branches that may be written: exact names, or prefixes ending in `/`.
     pub writable: Vec<String>,
+    /// The only branches that may be deleted on the remote: exact names, or prefixes ending in `/`. Empty (the
+    /// default): none. Independent of `writable`: a branch may be deletable without ever being written.
+    pub deletable: Vec<String>,
+}
+
+/// Whether `branch` is one of `names`: an exact name, or below a prefix ending in `/`.
+fn listed(names: &[String], branch: &str) -> bool {
+    names.iter().any(|w| {
+        if w.ends_with('/') {
+            branch.starts_with(w.as_str()) && branch.len() > w.len()
+        } else {
+            w == branch
+        }
+    })
+}
+
+/// `refs/heads/x` and `origin/x` as `x`.
+fn bare(branch: &str) -> &str {
+    let branch = branch.trim();
+    branch
+        .strip_prefix("refs/heads/")
+        .or_else(|| branch.strip_prefix("origin/"))
+        .unwrap_or(branch)
 }
 
 impl WriteGuard {
@@ -300,25 +329,13 @@ impl WriteGuard {
     ///
     /// [`GitError::Guard`] when `branch` is protected, or when a non-empty `writable` list does not include it.
     pub fn check(&self, branch: &str) -> Result<(), GitError> {
-        let branch = branch.trim();
-        let branch = branch
-            .strip_prefix("refs/heads/")
-            .or_else(|| branch.strip_prefix("origin/"))
-            .unwrap_or(branch);
+        let branch = bare(branch);
         if self.protected.iter().any(|p| p == branch) {
             return Err(GitError::Guard(format!(
                 "{branch} is protected: the release tools never commit on it or push it"
             )));
         }
-        let allowed = self.writable.is_empty()
-            || self.writable.iter().any(|w| {
-                if w.ends_with('/') {
-                    branch.starts_with(w.as_str()) && branch.len() > w.len()
-                } else {
-                    w == branch
-                }
-            });
-        if allowed {
+        if self.writable.is_empty() || listed(&self.writable, branch) {
             Ok(())
         } else {
             Err(GitError::Guard(format!(
@@ -327,18 +344,63 @@ impl WriteGuard {
             )))
         }
     }
+
+    /// `Err` with the reason when `branch` may not be deleted on the remote.
+    ///
+    /// # Errors
+    ///
+    /// [`GitError::Guard`] when `branch` is protected or `deletable` does not include it (an empty list includes
+    /// nothing).
+    pub fn check_delete(&self, branch: &str) -> Result<(), GitError> {
+        let branch = bare(branch);
+        if self.protected.iter().any(|p| p == branch) {
+            return Err(GitError::Guard(format!(
+                "{branch} is protected: the release tools never delete it"
+            )));
+        }
+        if listed(&self.deletable, branch) {
+            Ok(())
+        } else if self.deletable.is_empty() {
+            Err(GitError::Guard(format!(
+                "{branch} may not be deleted: the release tools delete no branch here"
+            )))
+        } else {
+            Err(GitError::Guard(format!(
+                "{branch} is not a branch the release tools may delete (allowed: {})",
+                self.deletable.join(", ")
+            )))
+        }
+    }
 }
 
 /// Where pushes go.
-#[derive(Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default)]
 pub enum PushTarget {
     /// The clone's `origin`, with whatever credentials it has (the CLI: the developer's own).
     #[default]
     Origin,
-    /// An HTTPS URL as a person: their token goes to git in the child's environment (`http.extraHeader`),
-    /// never in its arguments or on disk. The remote enforces that person's rights.
-    Url { url: String, token: String },
+    /// An HTTPS URL as a person: their token goes to git in the child's environment (`http.<url>.extraHeader`,
+    /// for this URL only), never in its arguments or on disk. The remote enforces that person's rights.
+    Url { url: String, token: SecretString },
 }
+
+impl PartialEq for PushTarget {
+    fn eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Origin, Self::Origin) => true,
+            (
+                Self::Url { url, token },
+                Self::Url {
+                    url: other_url,
+                    token: other_token,
+                },
+            ) => url == other_url && token.expose_secret() == other_token.expose_secret(),
+            _ => false,
+        }
+    }
+}
+
+impl Eq for PushTarget {}
 
 impl std::fmt::Debug for PushTarget {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -354,8 +416,6 @@ impl std::fmt::Debug for PushTarget {
 pub enum PushMode {
     /// Fast-forward only.
     Normal,
-    /// Replace the branch, but only if it is still where our last fetch saw it.
-    ForceWithLease,
     /// Replace the branch only if origin has it at exactly this commit (`None`: only if origin does not have
     /// it): the lease is bound to what a preview showed, not to whatever the last fetch saw.
     Expect(Option<String>),
@@ -424,7 +484,29 @@ impl PushRejection {
     }
 }
 
+/// Which parents a history walk follows ([`Vcs::log`], [`Vcs::recent`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Follow {
+    /// Only the first parent of each merge: the branch's own mainline (`--first-parent`).
+    FirstParent,
+    /// Every parent: the commits merged in as well.
+    AllParents,
+}
+
+/// What [`Vcs::create_branch`] does when the branch already exists.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Existing {
+    /// Reset it to the start point (`checkout -B`).
+    Replace,
+    /// Fail with [`GitError::Command`] (`checkout -b`).
+    Refuse,
+}
+
 /// The git operations the toolkit needs. A [`GitCli`] in production, a fake in tests.
+///
+/// Arguments may come from a browser. [`GitCli`] refuses with [`GitError::Guard`], before git runs, a revision,
+/// branch name or URL that is empty or starts with `-` (git would read it as an option), and a branch to write
+/// that carries `refs/` or `origin/`. Paths are literal: `*` is the file called `*`.
 pub trait Vcs: Send + Sync + Debug {
     /// Fetches `origin` (pruning deleted branches).
     ///
@@ -440,13 +522,13 @@ pub trait Vcs: Send + Sync + Debug {
     /// [`GitError::Command`] when git fails (for example an unknown revision); [`GitError::Spawn`] when it cannot be started;
     /// [`GitError::Timeout`] when it outlives the client's timeout. The revisions must exist and share history.
     fn merge_base(&self, a: &str, b: &str) -> Result<String, GitError>;
-    /// Commits in `from..to`, oldest first; `first_parent` follows only the mainline.
+    /// Commits in `from..to`, oldest first, following the parents `follow` names.
     ///
     /// # Errors
     ///
     /// [`GitError::Command`] when git fails (for example an unknown revision); [`GitError::Spawn`] when it cannot be started;
     /// [`GitError::Timeout`] when it outlives the client's timeout. [`GitError::Parse`] when git's output cannot be read.
-    fn log(&self, from: &str, to: &str, first_parent: bool) -> Result<Vec<Commit>, GitError>;
+    fn log(&self, from: &str, to: &str, follow: Follow) -> Result<Vec<Commit>, GitError>;
     /// The commit `rev` points to.
     ///
     /// # Errors
@@ -454,13 +536,13 @@ pub trait Vcs: Send + Sync + Debug {
     /// [`GitError::Command`] when git fails (for example an unknown revision); [`GitError::Spawn`] when it cannot be started;
     /// [`GitError::Timeout`] when it outlives the client's timeout. [`GitError::Parse`] when `rev` does not resolve to a commit.
     fn commit(&self, rev: &str) -> Result<Commit, GitError>;
-    /// The latest `limit` commits of `rev`, newest first (`first_parent`: its own history only).
+    /// The latest `limit` commits of `rev`, newest first ([`Follow::FirstParent`]: its own history only).
     ///
     /// # Errors
     ///
     /// [`GitError::Command`] when git fails (for example an unknown revision); [`GitError::Spawn`] when it cannot be started;
     /// [`GitError::Timeout`] when it outlives the client's timeout. [`GitError::Parse`] when git's output cannot be read.
-    fn recent(&self, rev: &str, limit: usize, first_parent: bool) -> Result<Vec<Commit>, GitError>;
+    fn recent(&self, rev: &str, limit: usize, follow: Follow) -> Result<Vec<Commit>, GitError>;
     /// Whether the work tree has uncommitted changes to tracked files.
     ///
     /// # Errors
@@ -474,14 +556,14 @@ pub trait Vcs: Send + Sync + Debug {
     ///
     /// [`GitError::Spawn`] when git cannot be started; [`GitError::Timeout`] when it outlives the client's timeout. A missing branch is `false`, not an error.
     fn branch_exists(&self, name: &str) -> Result<bool, GitError>;
-    /// Creates `name` at `start` (replacing an existing branch with `force`) and checks it out.
+    /// Creates `name` at `start` and checks it out; `existing` says what happens to a branch of that name.
     ///
     /// # Errors
     ///
     /// [`GitError::Command`] when git fails (for example an unknown revision); [`GitError::Spawn`] when it cannot be started;
     /// [`GitError::Timeout`] when it outlives the client's timeout.
-    /// [`GitError::Guard`] when the write guard refuses the branch `name`. [`GitError::Command`] also when `name` cannot be created (for example it exists and `force` is not set).
-    fn create_branch(&self, name: &str, start: &str, force: bool) -> Result<(), GitError>;
+    /// [`GitError::Guard`] when the write guard refuses the branch `name`. [`GitError::Command`] also when `name` cannot be created (for example it exists and `existing` is [`Existing::Refuse`]).
+    fn create_branch(&self, name: &str, start: &str, existing: Existing) -> Result<(), GitError>;
     /// Checks out the branch `name`.
     ///
     /// # Errors
@@ -586,12 +668,21 @@ pub trait Vcs: Send + Sync + Debug {
     /// [`PushRejection`] reason); [`GitError::Spawn`] when git cannot be started; [`GitError::Timeout`] when it outlives the
     /// client's timeout.
     fn push(&self, branch: &str, mode: PushMode) -> Result<(), GitError>;
+    /// Deletes `branch` on the push target, only if the remote still has it at exactly `expect` (a lease on what a
+    /// preview showed), and forgets its remote-tracking ref. The commits stay in this clone until git prunes them.
+    ///
+    /// # Errors
+    ///
+    /// [`GitError::Guard`] when the write guard does not let `branch` be deleted ([`WriteGuard::check_delete`]);
+    /// [`GitError::Push`] when the remote refuses (with the [`PushRejection`] reason: it moved, it is protected, ...);
+    /// [`GitError::Spawn`] when git cannot be started; [`GitError::Timeout`] when it outlives the client's timeout.
+    fn delete_remote_branch(&self, branch: &str, expect: &str) -> Result<(), GitError>;
     /// Clones `url` into the (empty or missing) work tree, with every branch.
     ///
     /// # Errors
     ///
     /// [`GitError::Command`] when git fails (for example an unknown revision); [`GitError::Spawn`] when it cannot be started;
-    /// [`GitError::Timeout`] when it outlives the client's timeout. [`GitError::Spawn`] also when the work tree directory cannot be created.
+    /// [`GitError::Timeout`] when it outlives the client's timeout. [`GitError::Io`] when the work tree directory cannot be created; [`GitError::Guard`] when `url` is empty or starts with `-`.
     fn clone_from(&self, url: &str) -> Result<(), GitError>;
     /// Whether the work tree is a git repository.
     fn is_repository(&self) -> bool;
@@ -623,6 +714,15 @@ pub trait Vcs: Send + Sync + Debug {
     /// [`GitError::Command`] when git fails (for example an unknown revision); [`GitError::Spawn`] when it cannot be started;
     /// [`GitError::Timeout`] when it outlives the client's timeout. [`GitError::Parse`] when git's output cannot be read.
     fn remote_branches(&self, prefix: &str) -> Result<Vec<RemoteBranch>, GitError>;
+    /// The names (without the remote) of the remote-tracking branches under `prefix` whose head is reachable from
+    /// `rev`: merged into it, or equal to it. One git call, whatever the number of branches.
+    ///
+    /// # Errors
+    ///
+    /// [`GitError::Command`] when git fails (for example an unknown revision); [`GitError::Spawn`] when it cannot be started;
+    /// [`GitError::Timeout`] when it outlives the client's timeout.
+    fn remote_branches_merged_into(&self, prefix: &str, rev: &str)
+    -> Result<Vec<String>, GitError>;
     /// `checkout -B name start`: the branch is (re)set to `start` and checked out.
     ///
     /// # Errors
@@ -716,18 +816,21 @@ pub trait Vcs: Send + Sync + Debug {
     ///
     /// [`GitError::Command`] when git fails (for example an unknown revision); [`GitError::Spawn`] when it cannot be started;
     /// [`GitError::Timeout`] when it outlives the client's timeout.
-    /// [`GitError::Guard`] when the write guard refuses the checked-out branch (a detached HEAD included). [`GitError::Guard`] also when a path is absolute or leaves the repository;
-    /// [`GitError::Spawn`] also when a file cannot be written.
+    /// [`GitError::Guard`] when the write guard refuses the checked-out branch (a detached HEAD included). [`GitError::Guard`] also when a path is
+    /// empty, absolute, leaves the repository, has a `.git` component or goes through a symbolic link;
+    /// [`GitError::Io`] when a file cannot be written.
     fn commit_files(
         &self,
         files: &[(String, String)],
         message: &str,
     ) -> Result<Option<String>, GitError>;
-    /// A file's content at `rev` (`None` when it has no such file).
+    /// A file's content at `rev` (`None` when `rev` exists but has no such file).
     ///
     /// # Errors
     ///
-    /// [`GitError::Spawn`] when git cannot be started; [`GitError::Timeout`] when it outlives the client's timeout.
+    /// [`GitError::NotText`] when the file is not UTF-8 (read it with [`Vcs::show_bytes`]); [`GitError::Command`]
+    /// when `rev` does not exist; [`GitError::Spawn`] when git cannot be started; [`GitError::Timeout`] when it
+    /// outlives the client's timeout.
     fn show_file(&self, rev: &str, path: &str) -> Result<Option<String>, GitError>;
     /// The files that differ between two commits or trees, with line counts (renames detected).
     ///
@@ -757,17 +860,20 @@ pub trait Vcs: Send + Sync + Debug {
     /// [`GitError::Command`] when git fails (for example an unknown revision); [`GitError::Spawn`] when it cannot be started;
     /// [`GitError::Timeout`] when it outlives the client's timeout. [`GitError::Parse`] when git writes no tree.
     fn merge_tree(&self, ours: &str, theirs: &str) -> Result<MergeTree, GitError>;
-    /// The object id of the file at `rev` (`None` when there is no such file): it changes when the content does.
+    /// The object id of the file at `rev` (`None` when `rev` exists but has no such file): it changes when the
+    /// content does.
     ///
     /// # Errors
     ///
-    /// [`GitError::Spawn`] when git cannot be started; [`GitError::Timeout`] when it outlives the client's timeout.
+    /// [`GitError::Command`] when `rev` does not exist; [`GitError::Spawn`] when git cannot be started;
+    /// [`GitError::Timeout`] when it outlives the client's timeout.
     fn blob_id(&self, rev: &str, path: &str) -> Result<Option<String>, GitError>;
-    /// A file's bytes at `rev` (`None` when it has no such file), for binary files such as zips.
+    /// A file's bytes at `rev` (`None` when `rev` exists but has no such file), for binary files such as zips.
     ///
     /// # Errors
     ///
-    /// [`GitError::Spawn`] when git cannot be started; [`GitError::Timeout`] when it outlives the client's timeout.
+    /// [`GitError::Command`] when `rev` does not exist; [`GitError::Spawn`] when git cannot be started;
+    /// [`GitError::Timeout`] when it outlives the client's timeout.
     fn show_bytes(&self, rev: &str, path: &str) -> Result<Option<Vec<u8>>, GitError>;
     /// Writes, replaces or deletes files in the work tree and commits that on the checked-out branch.
     /// `None`: nothing changed, nothing was committed.
@@ -776,7 +882,9 @@ pub trait Vcs: Send + Sync + Debug {
     ///
     /// [`GitError::Command`] when git fails (for example an unknown revision); [`GitError::Spawn`] when it cannot be started;
     /// [`GitError::Timeout`] when it outlives the client's timeout.
-    /// [`GitError::Guard`] when the write guard refuses the checked-out branch (a detached HEAD included). [`GitError::Spawn`] also when a file cannot be written or deleted.
+    /// [`GitError::Guard`] when the write guard refuses the checked-out branch (a detached HEAD included). [`GitError::Guard`] also when a path is
+    /// empty, absolute, leaves the repository, has a `.git` component or goes through a symbolic link;
+    /// [`GitError::Io`] when a file cannot be written or deleted.
     fn commit_changes(
         &self,
         changes: &[FileChange],

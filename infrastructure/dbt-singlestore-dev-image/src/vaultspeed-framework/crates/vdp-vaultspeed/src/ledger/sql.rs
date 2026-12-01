@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use chrono::{NaiveDateTime, SubsecRound, TimeZone, Utc};
 use vdp_db::{Row, SqlSession, SqlValue};
@@ -55,6 +55,7 @@ pub struct SqlLedger {
     session: Arc<dyn SqlSession>,
     table: LedgerTable,
     memory: MemoryLedger,
+    write: Mutex<()>,
 }
 
 impl SqlLedger {
@@ -111,6 +112,7 @@ impl SqlLedger {
             session,
             table,
             memory: MemoryLedger::from_entries_in(database, entries),
+            write: Mutex::new(()),
         })
     }
 
@@ -184,6 +186,8 @@ impl SqlLedger {
 }
 
 const NO_SUCH_TABLE: u16 = 1146;
+const DUP_ENTRY: u16 = 1062;
+const MAX_INSERT_ATTEMPTS: usize = 8;
 
 /// Whether the ledger table has the `renamed_to` column. A missing table has none: the caller either
 /// creates it (with the column) or reads nothing from it.
@@ -221,6 +225,22 @@ fn load_entries(
         .collect()
 }
 
+fn load_entries_since(
+    session: &dyn SqlSession,
+    table: &LedgerTable,
+    after_sequence: u64,
+) -> Result<Vec<LedgerEntry>, LedgerError> {
+    let sql = format!(
+        "SELECT {COLUMNS} FROM {} WHERE `sequence` > ? ORDER BY `sequence`",
+        table.qualified()
+    );
+    session
+        .query(&sql, &[SqlValue::UInt(after_sequence)])?
+        .iter()
+        .map(entry_from_row)
+        .collect()
+}
+
 fn entry_from_row(row: &Row) -> Result<LedgerEntry, LedgerError> {
     let malformed = |what: &str| LedgerError::MalformedRow(what.to_owned());
     let text = |i: usize| row.get(i).and_then(SqlValue::as_text).map(str::to_owned);
@@ -231,7 +251,7 @@ fn entry_from_row(row: &Row) -> Result<LedgerEntry, LedgerError> {
     };
 
     let recorded_at_text = required(2, "recorded_at")?;
-    let recorded_at = NaiveDateTime::parse_from_str(&recorded_at_text, TIMESTAMP_FORMAT)
+    let recorded_at = NaiveDateTime::parse_from_str(&recorded_at_text, "%Y-%m-%d %H:%M:%S%.f")
         .or_else(|_| NaiveDateTime::parse_from_str(&recorded_at_text, "%Y-%m-%d %H:%M:%S"))
         .map_err(|e| malformed(&format!("recorded_at: {e}")))?;
 
@@ -286,14 +306,37 @@ impl LedgerReader for SqlLedger {
 
 impl LedgerWriter for SqlLedger {
     /// The row is written before the in-memory index is updated, so a failed insert
-    /// never makes a change look applied.
+    /// never makes a change look applied. On duplicate sequence (`1062`) from a concurrent
+    /// writer, newly inserted rows are fetched into memory and the insert retries.
     fn record(&self, mut entry: LedgerEntry) -> Result<LedgerEntry, LedgerError> {
-        entry.sequence = self.memory.last_sequence()? + 1;
+        let _guard = self.write.lock().map_err(|_| LedgerError::Poisoned)?;
         // DATETIME(6) keeps microseconds; truncate so memory and table agree.
         entry.recorded_at = entry.recorded_at.trunc_subsecs(6);
-        self.insert(&entry)?;
-        crate::ledger::LedgerSink::append(&self.memory, &entry)?;
-        Ok(entry)
+        for attempt in 0..MAX_INSERT_ATTEMPTS {
+            let last_seen = self.memory.last_sequence()?;
+            entry.sequence = last_seen + 1;
+            match self.insert(&entry) {
+                Ok(()) => {
+                    crate::ledger::LedgerSink::append(&self.memory, &entry)?;
+                    return Ok(entry);
+                }
+                Err(LedgerError::Database(ref err))
+                    if err.code == Some(DUP_ENTRY) && attempt + 1 < MAX_INSERT_ATTEMPTS =>
+                {
+                    let newer = load_entries_since(self.session.as_ref(), &self.table, last_seen)?;
+                    if newer.is_empty() {
+                        return Err(LedgerError::Database(err.clone()));
+                    }
+                    for row in &newer {
+                        if row.sequence > self.memory.last_sequence()? {
+                            crate::ledger::LedgerSink::append(&self.memory, row)?;
+                        }
+                    }
+                }
+                Err(err) => return Err(err),
+            }
+        }
+        unreachable!("loop returns on final attempt")
     }
 }
 
@@ -467,5 +510,94 @@ mod tests {
         SqlLedger::snapshot(old.as_ref(), &table()).unwrap();
         assert!(old.executed.lock().unwrap().is_empty());
         assert!(old.selects.lock().unwrap()[0].contains("`git_sha`, NULL"));
+    }
+
+    #[test]
+    fn parses_recorded_at_with_varying_fractional_second_precision() {
+        for ts in [
+            "2026-03-01 12:00:00",
+            "2026-03-01 12:00:00.5",
+            "2026-03-01 12:00:00.123",
+            "2026-03-01 12:00:00.123456",
+            "2026-03-01 12:00:00.123456789",
+        ] {
+            let row = vec![
+                SqlValue::UInt(1),
+                "run-1".into(),
+                ts.into(),
+                "1_DDL".into(),
+                "JOB".into(),
+                "a.sql".into(),
+                SqlValue::Null,
+                "CREATE TABLE".into(),
+                SqlValue::Null,
+                Fingerprint::of("x").to_hex().into(),
+                "applied".into(),
+                SqlValue::Null,
+                SqlValue::Null,
+                SqlValue::Null,
+            ];
+            let parsed = entry_from_row(&row).unwrap();
+            assert_eq!(parsed.sequence, 1, "{ts}");
+        }
+    }
+
+    #[test]
+    fn retries_on_duplicate_sequence_from_concurrent_writer() {
+        #[derive(Debug)]
+        struct ConcurrentSession {
+            rows: Mutex<Vec<Row>>,
+            external_inserted: Mutex<bool>,
+        }
+        impl SqlSession for ConcurrentSession {
+            fn execute(&self, _: &str) -> Result<(), DbError> {
+                Ok(())
+            }
+            fn execute_with(&self, _: &str, params: &[SqlValue]) -> Result<(), DbError> {
+                let mut rows = self.rows.lock().unwrap();
+                let mut injected = self.external_inserted.lock().unwrap();
+                if !*injected {
+                    *injected = true;
+                    // Another writer claimed sequence 1 before our INSERT landed.
+                    let mut concurrent = params.to_vec();
+                    concurrent[0] = SqlValue::UInt(1);
+                    concurrent[9] = Fingerprint::of("other").to_hex().into();
+                    rows.push(concurrent);
+                    return Err(DbError {
+                        code: Some(1062),
+                        message: "Duplicate entry '1' for key 'PRIMARY'".into(),
+                    });
+                }
+                rows.push(params.to_vec());
+                Ok(())
+            }
+            fn query(&self, sql: &str, params: &[SqlValue]) -> Result<Vec<Row>, DbError> {
+                if sql.contains("information_schema.COLUMNS") {
+                    return Ok(vec![vec!["renamed_to".into()]]);
+                }
+                let rows = self.rows.lock().unwrap();
+                if sql.contains("`sequence` > ?") {
+                    let after = params[0].as_u64().unwrap();
+                    return Ok(rows
+                        .iter()
+                        .filter(|r| r[0].as_u64().unwrap() > after)
+                        .cloned()
+                        .collect());
+                }
+                Ok(rows.clone())
+            }
+        }
+
+        let session = Arc::new(ConcurrentSession {
+            rows: Mutex::new(Vec::new()),
+            external_inserted: Mutex::new(false),
+        });
+        let ledger = SqlLedger::open(session, table()).unwrap();
+        let recorded = ledger
+            .record(entry(Some("ours"), "ours", LedgerOutcome::Applied))
+            .unwrap();
+        assert_eq!(recorded.sequence, 2);
+        assert_eq!(ledger.entries().unwrap().len(), 2);
+        assert_eq!(ledger.last_sequence().unwrap(), 2);
     }
 }

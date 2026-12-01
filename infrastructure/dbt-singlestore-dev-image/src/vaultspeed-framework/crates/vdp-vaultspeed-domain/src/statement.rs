@@ -2,6 +2,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::{Facet, Fingerprint, ObjectKey, ObjectRef, ObjectType};
 
+const fn default_alter_object() -> ObjectType {
+    ObjectType::Table
+}
+
 /// What a single SQL statement does, as far as idempotency is concerned.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -16,6 +20,8 @@ pub enum StatementKind {
         if_exists: bool,
     },
     Alter {
+        #[serde(default = "default_alter_object")]
+        object: ObjectType,
         op: AlterOp,
     },
     Truncate,
@@ -59,15 +65,13 @@ pub enum AlterOp {
 }
 
 impl StatementKind {
-    /// Rank used to order statements of one job: DROP < CREATE < ALTER < INSERT < rest.
-    /// Matches the `QUERY_TYPE_CODE` ordering of the Python implementation.
+    /// Rank used to order statements of one job: DROP < CREATE < ALTER < rest (in file order).
     pub const fn rank(&self) -> u8 {
         match self {
             Self::Drop { .. } => 0,
             Self::Create { .. } => 10,
             Self::Alter { .. } => 20,
-            Self::Insert => 30,
-            _ => 100,
+            _ => 30,
         }
     }
 
@@ -92,7 +96,7 @@ impl StatementKind {
                 object.as_str().to_uppercase()
             ),
             Self::Drop { object, .. } => format!("DROP {}", object.as_str().to_uppercase()),
-            Self::Alter { op } => {
+            Self::Alter { object, op } => {
                 let suffix = match op {
                     AlterOp::AddColumn { .. } => " ADD COLUMN",
                     AlterOp::ModifyColumn { .. } => " MODIFY COLUMN",
@@ -103,7 +107,7 @@ impl StatementKind {
                     AlterOp::Multiple => " (MULTIPLE)",
                     AlterOp::Other => "",
                 };
-                format!("ALTER TABLE{suffix}")
+                format!("ALTER {}{suffix}", object.as_str().to_uppercase())
             }
             Self::Truncate => "TRUNCATE".into(),
             Self::Insert => "INSERT".into(),
@@ -145,7 +149,7 @@ impl Statement {
         let object = self.target.clone()?;
         let facet = match &self.kind {
             StatementKind::Create { .. } | StatementKind::Drop { .. } => Facet::Definition,
-            StatementKind::Alter { op } => match op {
+            StatementKind::Alter { op, .. } => match op {
                 AlterOp::Comment => Facet::Comment,
                 AlterOp::AddColumn { column, .. }
                 | AlterOp::ModifyColumn { column, .. }
@@ -173,5 +177,182 @@ impl Statement {
     /// about an object (columns, rows, comment) is void once its definition is replaced.
     pub fn definition_key(&self) -> Option<ObjectKey> {
         self.target.clone().map(ObjectKey::definition)
+    }
+}
+
+/// Typed classification parsed back from a ledger entry's `statement_kind` label.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum RecordedKind {
+    Create,
+    Drop,
+    Rename,
+    AddColumn,
+    ModifyColumn,
+    ChangeColumn,
+    DropColumn,
+    Comment,
+    Truncate,
+    Other,
+}
+
+impl RecordedKind {
+    /// Parses a stored `StatementKind::label()` string into its semantic kind.
+    pub fn parse(label: &str) -> Self {
+        if label == "CREATE" || label.starts_with("CREATE ") {
+            Self::Create
+        } else if label == "DROP" || label.starts_with("DROP ") {
+            Self::Drop
+        } else if label == "TRUNCATE" {
+            Self::Truncate
+        } else if let Some(rest) = label.strip_prefix("ALTER ") {
+            if rest.ends_with(" RENAME") {
+                Self::Rename
+            } else if rest.ends_with(" ADD COLUMN") {
+                Self::AddColumn
+            } else if rest.ends_with(" MODIFY COLUMN") {
+                Self::ModifyColumn
+            } else if rest.ends_with(" CHANGE COLUMN") {
+                Self::ChangeColumn
+            } else if rest.ends_with(" DROP COLUMN") {
+                Self::DropColumn
+            } else if rest.ends_with(" COMMENT") {
+                Self::Comment
+            } else {
+                Self::Other
+            }
+        } else {
+            Self::Other
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn alter_labels_use_their_object_type() {
+        let view_alter = StatementKind::Alter {
+            object: ObjectType::View,
+            op: AlterOp::Other,
+        };
+        assert_eq!(view_alter.label(), "ALTER VIEW");
+        let table_rename = StatementKind::Alter {
+            object: ObjectType::Table,
+            op: AlterOp::Rename {
+                to: ObjectRef::new(ObjectType::Table, Some("s"), "t2"),
+            },
+        };
+        assert_eq!(table_rename.label(), "ALTER TABLE RENAME");
+    }
+
+    #[test]
+    fn recorded_kind_round_trips_from_labels() {
+        let cases = [
+            (
+                StatementKind::Create {
+                    object: ObjectType::Table,
+                    or_replace: false,
+                    if_not_exists: true,
+                },
+                RecordedKind::Create,
+            ),
+            (
+                StatementKind::Create {
+                    object: ObjectType::View,
+                    or_replace: true,
+                    if_not_exists: false,
+                },
+                RecordedKind::Create,
+            ),
+            (
+                StatementKind::Drop {
+                    object: ObjectType::View,
+                    if_exists: true,
+                },
+                RecordedKind::Drop,
+            ),
+            (
+                StatementKind::Alter {
+                    object: ObjectType::Table,
+                    op: AlterOp::Rename {
+                        to: ObjectRef::new(ObjectType::Table, None, "t2"),
+                    },
+                },
+                RecordedKind::Rename,
+            ),
+            (
+                StatementKind::Alter {
+                    object: ObjectType::Table,
+                    op: AlterOp::AddColumn {
+                        column: "c".into(),
+                        data_type: "int".into(),
+                    },
+                },
+                RecordedKind::AddColumn,
+            ),
+            (
+                StatementKind::Alter {
+                    object: ObjectType::Table,
+                    op: AlterOp::ModifyColumn {
+                        column: "c".into(),
+                        data_type: "bigint".into(),
+                    },
+                },
+                RecordedKind::ModifyColumn,
+            ),
+            (
+                StatementKind::Alter {
+                    object: ObjectType::Table,
+                    op: AlterOp::ChangeColumn { column: "c".into() },
+                },
+                RecordedKind::ChangeColumn,
+            ),
+            (
+                StatementKind::Alter {
+                    object: ObjectType::Table,
+                    op: AlterOp::DropColumn { column: "c".into() },
+                },
+                RecordedKind::DropColumn,
+            ),
+            (
+                StatementKind::Alter {
+                    object: ObjectType::Table,
+                    op: AlterOp::Comment,
+                },
+                RecordedKind::Comment,
+            ),
+            (
+                StatementKind::Alter {
+                    object: ObjectType::View,
+                    op: AlterOp::Other,
+                },
+                RecordedKind::Other,
+            ),
+            (StatementKind::Truncate, RecordedKind::Truncate),
+            (StatementKind::Insert, RecordedKind::Other),
+        ];
+        for (kind, expected) in cases {
+            assert_eq!(RecordedKind::parse(&kind.label()), expected);
+        }
+    }
+
+    #[test]
+    fn non_ddl_statements_share_same_rank_to_preserve_file_order() {
+        assert!(
+            StatementKind::Drop {
+                object: ObjectType::Table,
+                if_exists: true,
+            }
+            .rank()
+                < StatementKind::Create {
+                    object: ObjectType::Table,
+                    or_replace: false,
+                    if_not_exists: false,
+                }
+                .rank()
+        );
+        assert_eq!(StatementKind::Truncate.rank(), StatementKind::Insert.rank());
+        assert_eq!(StatementKind::Delete.rank(), StatementKind::Insert.rank());
     }
 }

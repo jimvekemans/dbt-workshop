@@ -101,14 +101,26 @@ fn took_effect(outcome: StepOutcome) -> bool {
     )
 }
 
+/// What a changelog is written from: the analysis, the branch, what its steps did, and who wrote it when.
+#[derive(Clone, Copy)]
+pub(crate) struct ChangelogInput<'a> {
+    pub analysis: &'a Analysis,
+    pub branch: &'a str,
+    pub steps: &'a [(Step, StepOutcome)],
+    pub by: &'a str,
+    /// `YYYY-MM-DD`.
+    pub date: &'a str,
+}
+
 /// A release's changelog, from what its steps actually did.
-pub(crate) fn for_release(
-    analysis: &Analysis,
-    branch: &str,
-    steps: &[(Step, StepOutcome)],
-    by: &str,
-    date: &str,
-) -> Changelog {
+pub(crate) fn for_release(input: &ChangelogInput<'_>) -> Changelog {
+    let ChangelogInput {
+        analysis,
+        branch,
+        steps,
+        by,
+        date,
+    } = *input;
     let excluded: BTreeSet<&str> = steps
         .iter()
         .filter(|(_, outcome)| took_effect(*outcome))
@@ -144,17 +156,20 @@ pub(crate) fn for_release(
 }
 
 /// A patch: re-enabled tickets move from excluded to accepted, picked ones are added.
-pub(crate) fn for_patch(
-    previous: Option<Changelog>,
-    analysis: &Analysis,
-    branch: &str,
-    steps: &[(Step, StepOutcome)],
-    by: &str,
-    date: &str,
-) -> Changelog {
+pub(crate) fn for_patch(previous: Option<Changelog>, input: &ChangelogInput<'_>) -> Changelog {
+    let ChangelogInput {
+        analysis,
+        steps,
+        by,
+        date,
+        ..
+    } = *input;
     let mut log = previous.unwrap_or_else(|| {
         // A release cut before changelogs existed: start from what the branch has.
-        let mut fresh = for_release(analysis, branch, &[], by, date);
+        let mut fresh = for_release(&ChangelogInput {
+            steps: &[],
+            ..*input
+        });
         fresh.added.clear();
         fresh.accepted.clear();
         fresh.excluded = analysis

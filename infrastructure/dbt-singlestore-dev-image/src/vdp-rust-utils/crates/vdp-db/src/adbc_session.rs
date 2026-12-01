@@ -263,12 +263,19 @@ impl SqlSession for AdbcSession {
         Ok(self.query_table(sql, params)?.rows)
     }
 
-    /// Without parameters the text may be a script: its statements run in order and the last result set with
-    /// columns is returned, as a SQL client shows the final SELECT of a script.
+    /// Without parameters the text may still be a script, run as [`SqlSession::run_script`] runs it (kept for
+    /// callers written before `run_script`; a script that may write belongs there).
     fn query_table(&self, sql: &str, params: &[SqlValue]) -> Result<ResultSet, DbError> {
-        if !params.is_empty() {
-            return self.run(sql, params);
+        if params.is_empty() {
+            self.run_script(sql)
+        } else {
+            self.run(sql, params)
         }
+    }
+
+    /// The statements `RoutineAwareSplitter` finds run in order and the last result set with columns is returned,
+    /// as a SQL client shows the final SELECT of a script.
+    fn run_script(&self, sql: &str) -> Result<ResultSet, DbError> {
         let statements = RoutineAwareSplitter.split(sql);
         if statements.len() <= 1 {
             return self.run(statements.first().copied().unwrap_or(sql), &[]);
@@ -375,24 +382,17 @@ fn value(column: &dyn Array, row: usize) -> Result<SqlValue, DbError> {
             SqlValue::UInt(column.as_primitive::<types::UInt32Type>().value(row).into())
         }
         DataType::UInt64 => SqlValue::UInt(column.as_primitive::<types::UInt64Type>().value(row)),
-        DataType::Float32 => SqlValue::Float(
-            column
-                .as_primitive::<types::Float32Type>()
-                .value(row)
-                .into(),
-        ),
+        DataType::Float32 => SqlValue::Float(widen_float(
+            column.as_primitive::<types::Float32Type>().value(row),
+        )),
         DataType::Float64 => {
             SqlValue::Float(column.as_primitive::<types::Float64Type>().value(row))
         }
         DataType::Utf8 => SqlValue::Text(column.as_string::<i32>().value(row).to_owned()),
         DataType::LargeUtf8 => SqlValue::Text(column.as_string::<i64>().value(row).to_owned()),
         DataType::Utf8View => SqlValue::Text(column.as_string_view().value(row).to_owned()),
-        DataType::Binary => SqlValue::Text(
-            String::from_utf8_lossy(column.as_binary::<i32>().value(row)).into_owned(),
-        ),
-        DataType::LargeBinary => SqlValue::Text(
-            String::from_utf8_lossy(column.as_binary::<i64>().value(row)).into_owned(),
-        ),
+        DataType::Binary => SqlValue::Text(binary_text(column.as_binary::<i32>().value(row))),
+        DataType::LargeBinary => SqlValue::Text(binary_text(column.as_binary::<i64>().value(row))),
         _ => {
             let options = format_options();
             let formatter = ArrayFormatter::try_new(column, &options).map_err(|e| {
@@ -401,6 +401,26 @@ fn value(column: &dyn Array, row: usize) -> Result<SqlValue, DbError> {
             SqlValue::Text(formatter.value(row).to_string())
         }
     })
+}
+
+/// A `FLOAT` as the `f64` of its shortest decimal text, so `0.1` stays `0.1` (a plain widening gives
+/// `0.10000000149011612`). `NaN` and the infinities round-trip through their text as well.
+fn widen_float(value: f32) -> f64 {
+    value
+        .to_string()
+        .parse::<f64>()
+        .unwrap_or_else(|_| f64::from(value))
+}
+
+/// Binary bytes as text when they are valid UTF-8, else as `0x` and upper-case hex (`0x00FF1A`), so no byte is
+/// silently replaced.
+fn binary_text(bytes: &[u8]) -> String {
+    match std::str::from_utf8(bytes) {
+        Ok(text) => text.to_owned(),
+        Err(_) => std::iter::once("0x".to_owned())
+            .chain(bytes.iter().map(|b| format!("{b:02X}")))
+            .collect(),
+    }
 }
 
 /// The server's error number (the driver's vendor code) and its message without the driver's prefixes
@@ -522,6 +542,43 @@ mod tests {
                 SqlValue::Text("één".into())
             ]
         );
+    }
+
+    #[test]
+    fn a_float_column_keeps_its_shortest_decimal_text() {
+        let column = arrow_array::Float32Array::from(vec![0.1_f32, 1.5, -3.25e-7, f32::MAX]);
+        let values: Vec<SqlValue> = (0..column.len())
+            .map(|row| value(&column, row).unwrap())
+            .collect();
+        assert_eq!(
+            values,
+            [
+                SqlValue::Float(0.1),
+                SqlValue::Float(1.5),
+                SqlValue::Float(-3.25e-7),
+                SqlValue::Float(3.402_823_5e38),
+            ]
+        );
+        assert_eq!(values[0].to_string(), "0.1");
+        let nan = arrow_array::Float32Array::from(vec![f32::NAN]);
+        assert!(matches!(value(&nan, 0).unwrap(), SqlValue::Float(v) if v.is_nan()));
+    }
+
+    #[test]
+    fn binary_columns_keep_text_and_show_other_bytes_as_hex() {
+        let column = arrow_array::BinaryArray::from(vec![
+            "één".as_bytes(),
+            &[0x00, 0xFF, 0x1a][..],
+            &[][..],
+        ]);
+        assert_eq!(value(&column, 0).unwrap(), SqlValue::Text("één".into()));
+        assert_eq!(
+            value(&column, 1).unwrap(),
+            SqlValue::Text("0x00FF1A".into())
+        );
+        assert_eq!(value(&column, 2).unwrap(), SqlValue::Text(String::new()));
+        let large = arrow_array::LargeBinaryArray::from(vec![&[0xC3, 0x28][..]]);
+        assert_eq!(value(&large, 0).unwrap(), SqlValue::Text("0xC328".into()));
     }
 
     #[test]

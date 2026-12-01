@@ -30,11 +30,13 @@
 //! use std::path::{Path, PathBuf};
 //! use std::sync::Arc;
 //! use vdp_db::SqlSession;
-//! use vdp_sources::{AddOptions, AddRequest, SourcesSettings, SqlCatalog, add};
+//! use vdp_sources::{AddOptions, AddRequest, PreviewFiles, SourcesSettings, SqlCatalog, add};
 //!
 //! fn add_orders(session: Arc<dyn SqlSession>) -> Result<(), vdp_sources::SourcesError> {
 //!     let settings = SourcesSettings::default();
-//!     let catalog = SqlCatalog::new(session, &settings.column_order);
+//!     let catalog = SqlCatalog::new(session, settings.column_order);
+//!     // `DiskFiles` writes; `PreviewFiles` only records what would be written.
+//!     let preview = PreviewFiles::new();
 //!     let requests = [AddRequest::parse("landing.orders")?];
 //!     let report = add(AddOptions {
 //!         project_root: Path::new("."),
@@ -42,9 +44,9 @@
 //!         settings: &settings,
 //!         catalog: &catalog,
 //!         requests: &requests,
-//!         dry_run: true,
+//!         files: &preview,
 //!     })?;
-//!     println!("{} tables", report.len());
+//!     println!("{} tables, {} files would change", report.len(), preview.changes().len());
 //!     Ok(())
 //! }
 //! ```
@@ -54,6 +56,7 @@ mod catalog;
 mod doc;
 pub mod editor;
 mod error;
+mod files;
 pub mod generated;
 mod index;
 mod referenced;
@@ -65,7 +68,9 @@ mod tree;
 pub use add::{AddFailure, AddOptions, AddOutcome, AddReport, AddRequest, AddSuccess, add};
 pub use catalog::{Catalog, CatalogColumn, SqlCatalog};
 pub use doc::Doc;
+pub use editor::Columns;
 pub use error::SourcesError;
+pub use files::{DiskFiles, PlannedChange, PreviewFiles, RunMode, SourceFiles};
 pub use index::{SourceDecl, SourceIndex};
 pub use referenced::referenced_sources;
-pub use settings::{DatabasePrefix, SourceTarget, SourcesSettings};
+pub use settings::{ColumnOrder, DatabasePrefix, SourceTarget, SourcesSettings};

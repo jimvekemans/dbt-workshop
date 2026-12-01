@@ -1,6 +1,6 @@
 [package]
 name = "vdp-release-ui-cli"
-description = "The `vdp-release-ui` command: the whole `vdp` command line plus `release serve`, the release hub behind the release UI."
+description = "The `vdp-release-ui` command: the whole `vdp` command line plus `release serve`, the release hub behind the release UI (dbt releases, and the VaultSpeed releases of `vdp-vaultspeed-hub`)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -18,13 +18,18 @@ tracing.workspace = true
 vdp-cli = { workspace = true, features = ["sources", "release", "sql", "qa"] }
 vdp-core.workspace = true
 vdp-dbt.workspace = true
+vdp-git.workspace = true
 vdp-jira.workspace = true
 vdp-notify.workspace = true
 vdp-release.workspace = true
 vdp-release-hub.workspace = true
 vdp-secrets.workspace = true
+vdp-vaultspeed.workspace = true
+vdp-vaultspeed-hub.workspace = true
+vdp-vaultspeed-release.workspace = true
 
 [dev-dependencies]
+serde_json.workspace = true
 tempfile.workspace = true
 
 [lints]

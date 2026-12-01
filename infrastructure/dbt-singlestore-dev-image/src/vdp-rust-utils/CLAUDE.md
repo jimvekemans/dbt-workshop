@@ -3,7 +3,9 @@
 The Cargo workspace of `vdp`, the toolkit for dbt v2 on SingleStore. One binary, `vdp`; installed as `dbt` it is the dbt wrapper
 (argument-faithful, with a selection guard and the secrets around it). It also maintains dbt sources, runs the DROP release flows,
 runs ad-hoc SQL and quality checks. Built into the dev image (`infrastructure/dbt-singlestore-dev-image`) and used in the devcontainer.
-Two sibling workspaces (`../release-ui`, `../vaultspeed-framework`) depend on these crates by path and are built by hand. This tree is
+Two workspaces consume these crates and are built by hand: `vaultspeed-framework` pins this repository as the git submodule
+`vdp-rust-utils/` (path deps `vdp-rust-utils/crates/<name>`), and `release-ui` pins the framework and uses that same copy. This
+workspace depends on neither (direction `vdp-rust-utils <- vaultspeed-framework <- release-ui`). This tree is
 a cleaned copy: no docs, fixtures, sample config, golden, differential or live tests (originals are kept locally in `../../local/`).
 `README.md` is the manual; load the skill `.agents/skills/vdp-rust-utils` for depth (`.claude/skills/` links to it).
 
@@ -26,7 +28,7 @@ Preferred, from the repository root: in Docker, so the host needs no Rust toolch
 ```bash
 make rust-check W=vdp-rust-utils                 # the whole gate: fmt, clippy (also per feature), tests, docs
 make rust-test W=vdp-rust-utils S="-p vdp-dbt"   # only tests (S= goes to cargo test)
-make rust-check                                  # all three workspaces: after a change to a public item the siblings use
+make rust-check                                  # all three workspaces (the workshop's copies)
 make rust-cargo W=vdp-rust-utils S="build --release --locked -p vdp-cli"   # any other cargo command
 ```
 
@@ -37,8 +39,13 @@ cargo fmt --all --check && cargo clippy --workspace --all-targets --all-features
 cargo test --workspace --locked
 RUSTDOCFLAGS=-Dwarnings cargo doc --workspace --no-deps --all-features
 cargo clippy -p vdp-cli --all-targets --no-default-features -- -D warnings      # per feature: sources, release, sql, qa
-(cd ../release-ui && cargo build --locked --workspace); (cd ../vaultspeed-framework && cargo build --locked --workspace)
 ```
+
+After a change to a public item the consumers use, check them before the submodule pointer is bumped: in a `release-ui` checkout
+(`git submodule update --init --recursive`) check out the candidate commit in `vaultspeed-framework/vdp-rust-utils`, then run
+`cargo build --locked --workspace` and `cargo test --locked --workspace` in `vaultspeed-framework/` and in the `release-ui` root.
+Then bump the pointer in `vaultspeed-framework`, and the framework's pointer in `release-ui`
+(`.agents/skills/vdp-rust-utils/references/image-and-consumers.md`).
 
 ## Rules that are easy to break
 
@@ -47,6 +54,7 @@ cargo clippy -p vdp-cli --all-targets --no-default-features -- -D warnings      
 - Concrete types are named only in `vdp-cli/src/bootstrap`; modules use traits. Every module is a cargo feature of `vdp-cli`.
 - A config change touches the settings struct, its `Default`, `MODULE_SECTIONS` and the key tables in `README.md` and `.agents/skills/vdp-rust-utils/references/config.md` (`crates/vdp-cli/tests/config_reference.rs` compares them with the structs).
 - Secrets never enter the process environment (`vdp_secrets::child_env`). Help text rules are tested (`args.rs`). Exit codes: 0, 1 (work failed), 2 (could not start).
-- `thiserror` in libraries, `anyhow` only in `vdp-cli`, hand-written fakes, no `unsafe`. Public items are shared with the siblings: build both after changing one.
+- `thiserror` in libraries, `anyhow` only in `vdp-cli`, hand-written fakes, no `unsafe`. Public items are shared with the consumers through the
+  submodule: build and test both (above) after changing one. Never add a dependency on `vaultspeed-framework` or `release-ui`.
 - Never copy hostnames, e-mail addresses or personal paths from the local originals; the cleaned copy uses placeholders (`git.example.com`).
 - Do not change the dev image `Dockerfile` casually: Workshop Studio quotes it (`docker exec workshop-studio python -m studio.catalog --check`).

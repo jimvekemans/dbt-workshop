@@ -2,7 +2,7 @@ use std::fmt::Debug;
 use std::fs;
 use std::path::PathBuf;
 
-use vdp_vaultspeed_domain::{GenerationName, Priority, SourceKind};
+use vdp_vaultspeed_domain::{GenerationKind, GenerationName, Priority, SourceKind};
 use walkdir::WalkDir;
 
 use crate::sources::SourceError;
@@ -48,27 +48,46 @@ impl PmlDiscovery {
     }
 }
 
+/// Deterministic ordering key for discovered sources: priority first, then
+/// `Pml < Ddl < Comp < Etl < Fmc`, and finally the source label.
+pub fn source_sort_key(kind: &SourceKind) -> (Priority, u8, &str) {
+    let rank = match kind {
+        SourceKind::Pml => 0,
+        SourceKind::Generation(name) => match name.kind() {
+            GenerationKind::Ddl => 1,
+            GenerationKind::Comp => 2,
+            GenerationKind::Etl => 3,
+            GenerationKind::Fmc => 4,
+        },
+    };
+    (kind.default_priority(), rank, kind.label())
+}
+
 impl SourceDiscovery for PmlDiscovery {
     fn discover(&self) -> Result<Vec<DiscoveredSource>, SourceError> {
-        let has_scripts = self.dir.is_dir()
-            && WalkDir::new(&self.dir)
-                .into_iter()
-                .filter_map(Result::ok)
-                .any(|e| {
-                    e.file_type().is_file()
-                        && e.path()
-                            .extension()
-                            .is_some_and(|x| x.eq_ignore_ascii_case("sql"))
-                });
-        if !has_scripts {
+        if !self.dir.is_dir() {
             return Ok(Vec::new());
         }
-        let kind = SourceKind::Pml;
-        Ok(vec![DiscoveredSource {
-            priority: kind.default_priority(),
-            kind,
-            location: SourceLocation::Directory(self.dir.clone()),
-        }])
+        for entry in WalkDir::new(&self.dir) {
+            let entry = entry.map_err(|e| SourceError::Io {
+                path: self.dir.clone(),
+                source: e.into(),
+            })?;
+            if entry.file_type().is_file()
+                && entry
+                    .path()
+                    .extension()
+                    .is_some_and(|x| x.eq_ignore_ascii_case("sql"))
+            {
+                let kind = SourceKind::Pml;
+                return Ok(vec![DiscoveredSource {
+                    priority: kind.default_priority(),
+                    kind,
+                    location: SourceLocation::Directory(self.dir.clone()),
+                }]);
+            }
+        }
+        Ok(Vec::new())
     }
 }
 
@@ -147,7 +166,9 @@ impl SourceDiscovery for ReleaseZipDiscovery {
                 return Err(SourceError::NotStaged(missing.join(", ")));
             }
         }
-        sources.sort_by_key(|a| a.priority);
+        sources.sort_by(|a, b| {
+            (a.priority, source_sort_key(&a.kind)).cmp(&(b.priority, source_sort_key(&b.kind)))
+        });
         Ok(sources)
     }
 }
@@ -206,5 +227,20 @@ mod tests {
             ReleaseZipDiscovery::new(dir.path().to_owned()).discover(),
             Err(SourceError::InvalidGenerationName { .. })
         ));
+    }
+
+    #[test]
+    fn equal_generation_ids_sort_deterministically_by_kind() {
+        let dir = tempfile::tempdir().unwrap();
+        for name in ["12_FMC.zip", "12_ETL.zip", "12_COMP.zip", "12_DDL.zip"] {
+            fs::write(dir.path().join(name), "").unwrap();
+        }
+        let labels: Vec<_> = ReleaseZipDiscovery::new(dir.path().to_owned())
+            .discover()
+            .unwrap()
+            .iter()
+            .map(|s| s.kind.label().to_owned())
+            .collect();
+        assert_eq!(labels, ["12_DDL", "12_COMP", "12_ETL", "12_FMC"]);
     }
 }

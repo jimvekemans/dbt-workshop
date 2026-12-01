@@ -12,7 +12,8 @@
 //! - [`ReleaseFlow`] cuts a release branch with a selection of tickets reverted (newest first) and the compare branch's
 //!   reverts of out-of-scope tickets carried over; [`PatchFlow`] adds tickets to a release branch (re-enabling reverted
 //!   ones, cherry-picking merges with `-m 1`); [`Promotion`] brings a release to main.
-//! - Every flow refuses an analysis whose refs moved, refuses a dirty work tree, and changes nothing in a dry run.
+//! - Every flow fetches (a failed fetch is an error), refuses an analysis whose refs moved and a dirty work tree,
+//!   and applies the same refusals in a preview ([`RunMode::Preview`]), which changes nothing.
 //! - [`BranchRules`] names the branches a flow may write; conflicts are put to a release manager ([`Conflicts`]).
 //!
 //! # Example
@@ -39,6 +40,7 @@ pub mod changes;
 mod conflicts;
 mod error;
 mod flow;
+mod options;
 mod origin;
 mod patch;
 mod policy;
@@ -60,6 +62,9 @@ pub use conflicts::{
 pub use error::ReleaseError;
 pub use flow::{
     ChangelogFile, Outcome, ReleaseFlow, ReleaseOptions, Step, StepOutcome, release_steps,
+};
+pub use options::{
+    ChangelogCommit, ExistingRelease, LocalBranch, Losses, Prompt, Rollback, RunMode,
 };
 pub use origin::{
     BranchRole, CHANGELOG_TRAILER, OriginState, ReleaseOnly, ReleaseOnlyRequest, ScopeAction,

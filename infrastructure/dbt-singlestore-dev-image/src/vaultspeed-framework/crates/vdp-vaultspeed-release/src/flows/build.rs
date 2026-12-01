@@ -1,11 +1,14 @@
 //! Release branch (`feature/<DROP>`) construction from `main`, zip branches, and PML scripts.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
-use vdp_git::{FileChange, PushMode};
+use vdp_git::{FileChange, Follow, PushMode};
 
-use super::{FlowContext, MergeStep, check_lease, merge, origin, staged};
+use super::{
+    FlowContext, MergeStep, MergeStepOutcome, check_lease, check_source_leases,
+    collect_source_heads, merge, origin, require_clean, staged,
+};
 use crate::guard::{CommitCheck, EnvironmentCommits};
 use crate::status::CommitRef;
 use crate::{VsError, VsRules};
@@ -67,6 +70,9 @@ pub struct BuildOutcome {
     pub branch: String,
     /// Where origin had the branch when this ran (`None`: it did not exist): the next run's lease.
     pub origin_head: Option<String>,
+    /// Where origin had each source zip branch (`branch -> head`) when this ran.
+    #[serde(default)]
+    pub source_heads: BTreeMap<String, String>,
     pub base: String,
     pub steps: Vec<MergeStep>,
     pub pml_commit: Option<String>,
@@ -129,10 +135,13 @@ pub fn build_release(
         vcs,
         rules,
         expect,
+        expect_sources,
         control,
     } = *ctx;
-    vcs.fetch_all()?;
     let branch = rules.release_branch(&request.drop)?;
+    let pml = pml_changes(rules, &request.pml)?;
+    require_clean(vcs)?;
+    vcs.fetch_all()?;
     let origin_head = if control.dry_run {
         vcs.remote_head(&branch)?
     } else {
@@ -141,6 +150,11 @@ pub fn build_release(
     let main = origin(&rules.settings.main);
     let owned = EnvironmentCommits::load(vcs, rules)?;
     validate_zips(ctx, &owned, &request.zips)?;
+    let source_heads = if control.dry_run {
+        collect_source_heads(vcs, &request.zips)?
+    } else {
+        check_source_leases(vcs, &request.zips, expect_sources)?
+    };
     let start = match (&origin_head, request.recreate) {
         (Some(_), false) => {
             owned.check(
@@ -163,7 +177,6 @@ pub fn build_release(
     for zip in &request.zips {
         steps.push(merge(vcs, control, zip, &origin(zip), &branch)?);
     }
-    let pml = pml_changes(rules, &request.pml)?;
     let pml_commit = if pml.is_empty() {
         None
     } else {
@@ -176,7 +189,7 @@ pub fn build_release(
     let head = vcs.rev_parse("HEAD")?;
     let losses: Vec<CommitRef> = match (&origin_head, request.recreate) {
         (Some(old), true) => vcs
-            .log(&head, old, false)?
+            .log(&head, old, Follow::AllParents)?
             .iter()
             .map(CommitRef::from)
             .collect(),
@@ -186,6 +199,7 @@ pub fn build_release(
     let mut outcome = BuildOutcome {
         branch: branch.clone(),
         origin_head: origin_head.clone(),
+        source_heads,
         base,
         steps,
         pml_commit,
@@ -197,8 +211,8 @@ pub fn build_release(
     };
     if control.dry_run {
         for step in &mut outcome.steps {
-            if step.outcome == "merged" {
-                step.outcome = "planned".into();
+            if step.outcome == MergeStepOutcome::Merged {
+                step.outcome = MergeStepOutcome::Planned;
             }
         }
         return Ok(outcome);

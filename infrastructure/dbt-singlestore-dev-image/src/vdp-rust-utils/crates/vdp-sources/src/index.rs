@@ -111,11 +111,34 @@ pub(crate) fn declarations(file: &Path, root: &YNode) -> Vec<SourceDecl> {
         .collect()
 }
 
+/// The YAML files below `dir`. A directory that cannot be read is skipped with a warning: a source declared there is
+/// then unknown, and `add` could write a duplicate of it into a generated file. A missing directory is not worth one
+/// (dbt's default model paths need not exist).
 fn collect_yaml(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(entries) = std::fs::read_dir(dir) else {
-        return;
+    let entries = match std::fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return,
+        Err(error) => {
+            tracing::warn!(
+                directory = %dir.display(),
+                %error,
+                "cannot read a model directory; sources declared in it are not seen"
+            );
+            return;
+        }
     };
-    for entry in entries.flatten() {
+    for entry in entries {
+        let entry = match entry {
+            Ok(entry) => entry,
+            Err(error) => {
+                tracing::warn!(
+                    directory = %dir.display(),
+                    %error,
+                    "cannot read an entry of a model directory; sources declared in it are not seen"
+                );
+                continue;
+            }
+        };
         let path = entry.path();
         if path.is_dir() {
             collect_yaml(&path, out);
@@ -145,5 +168,57 @@ mod tests {
         assert_eq!(raw.tables, ["a", "b"]);
         assert_eq!(raw.physical_database().as_deref(), Some("raw_db"));
         assert!(index.find("other").is_none());
+    }
+
+    /// Collects the `directory` field of every warning.
+    #[derive(Clone, Default)]
+    struct Warnings(std::sync::Arc<std::sync::Mutex<Vec<String>>>);
+
+    struct DirectoryField<'a>(&'a mut Option<String>);
+
+    impl tracing::field::Visit for DirectoryField<'_> {
+        fn record_debug(&mut self, field: &tracing::field::Field, value: &dyn std::fmt::Debug) {
+            if field.name() == "directory" {
+                *self.0 = Some(format!("{value:?}"));
+            }
+        }
+    }
+
+    impl tracing::Subscriber for Warnings {
+        fn enabled(&self, metadata: &tracing::Metadata<'_>) -> bool {
+            *metadata.level() == tracing::Level::WARN
+        }
+        fn new_span(&self, _: &tracing::span::Attributes<'_>) -> tracing::span::Id {
+            tracing::span::Id::from_u64(1)
+        }
+        fn record(&self, _: &tracing::span::Id, _: &tracing::span::Record<'_>) {}
+        fn record_follows_from(&self, _: &tracing::span::Id, _: &tracing::span::Id) {}
+        fn event(&self, event: &tracing::Event<'_>) {
+            let mut directory = None;
+            event.record(&mut DirectoryField(&mut directory));
+            self.0.lock().unwrap().push(directory.unwrap_or_default());
+        }
+        fn enter(&self, _: &tracing::span::Id) {}
+        fn exit(&self, _: &tracing::span::Id) {}
+    }
+
+    #[test]
+    fn an_unreadable_model_directory_is_a_warning_and_a_missing_one_is_silent() {
+        let dir = tempfile::tempdir().unwrap();
+        // A model path that is a file cannot be listed, on every platform and also as root.
+        let not_a_directory = dir.path().join("models");
+        std::fs::write(&not_a_directory, "").unwrap();
+        let missing = dir.path().join("absent");
+        let warnings = Warnings::default();
+        let index = tracing::subscriber::with_default(warnings.clone(), || {
+            SourceIndex::scan(&[not_a_directory.clone(), missing]).unwrap()
+        });
+        assert!(index.sources.is_empty());
+        let seen = warnings.0.lock().unwrap().clone();
+        assert_eq!(seen.len(), 1, "{seen:?}");
+        assert!(
+            seen[0].contains(&not_a_directory.display().to_string()),
+            "{seen:?}"
+        );
     }
 }

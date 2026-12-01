@@ -65,20 +65,26 @@ pub fn handoff_for(name: &OsStr) -> Option<&'static Handoff> {
     HANDOFFS.iter().find(|handoff| name == handoff.command)
 }
 
-/// The arguments the binary of `handoff` receives: `argv` (the original arguments after the program name), without
-/// the command name unless [`Handoff::keeps_command`].
+/// An external command as `vdp` received it.
+#[derive(Debug, Clone, Copy)]
+pub struct ExternalCall<'a> {
+    /// The command with everything after it, as clap parsed it (`Command::External`): `[subcommand, args...]`.
+    pub parsed: &'a [OsString],
+    /// The original arguments after the program name, global options before the command included.
+    pub original: &'a [OsString],
+}
+
+/// The arguments the binary of `handoff` receives: the call's original arguments, without the command name unless
+/// [`Handoff::keeps_command`].
 ///
-/// `external` is the command with everything after it, as clap parsed it, so its length locates the command name in
-/// `argv` however many global options come before it.
+/// The length of [`ExternalCall::parsed`] locates the command name in [`ExternalCall::original`] however many global
+/// options come before it.
 #[must_use]
-pub fn forwarded_args(
-    handoff: &Handoff,
-    external: &[OsString],
-    argv: &[OsString],
-) -> Vec<OsString> {
+pub fn forwarded_args(handoff: &Handoff, call: &ExternalCall<'_>) -> Vec<OsString> {
+    let argv = call.original;
     let mut forwarded = argv.to_vec();
     if !handoff.keeps_command
-        && let Some(at) = argv.len().checked_sub(external.len())
+        && let Some(at) = argv.len().checked_sub(call.parsed.len())
         && argv.get(at).map(OsString::as_os_str) == Some(OsStr::new(handoff.command))
     {
         forwarded.remove(at);
@@ -87,25 +93,43 @@ pub fn forwarded_args(
 }
 
 /// `binary` in `dir` (the running executable's directory), else on `path` (`$PATH`'s value).
+///
+/// Only absolute `PATH` entries count (an empty or relative entry would mean the current directory), and on unix only
+/// an executable file: a stale, non-executable file earlier in the search does not end it.
 #[must_use]
 pub fn find_binary(binary: &str, dir: Option<&Path>, path: Option<&OsStr>) -> Option<PathBuf> {
     let file = format!("{binary}{}", std::env::consts::EXE_SUFFIX);
     dir.map(Path::to_path_buf)
         .into_iter()
-        .chain(path.into_iter().flat_map(std::env::split_paths))
+        .chain(
+            path.into_iter()
+                .flat_map(std::env::split_paths)
+                .filter(|entry| entry.is_absolute()),
+        )
         .map(|dir| dir.join(&file))
-        .find(|candidate| candidate.is_file())
+        .find(|candidate| is_executable(candidate))
 }
 
-/// Runs the external command `external` (`[subcommand, args...]` as clap parsed it) by handing `argv` (the
-/// original arguments after the program name) to its binary, and returns its exit code. On unix the process is
-/// replaced and this only returns when that fails.
+#[cfg(unix)]
+fn is_executable(path: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt as _;
+
+    std::fs::metadata(path).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+}
+
+#[cfg(not(unix))]
+fn is_executable(path: &Path) -> bool {
+    path.is_file()
+}
+
+/// Runs the external command of `call` by handing its original arguments to the command's binary, and returns its
+/// exit code. On unix the process is replaced and this only returns when that fails.
 ///
 /// An unknown subcommand is reported the way clap reports one and exits with code 2. A known one whose binary
 /// cannot be found says so and returns 2.
-#[must_use]
-pub fn run(external: &[OsString], argv: &[OsString]) -> ExitCode {
-    let name = external
+pub fn run(call: &ExternalCall<'_>) -> ExitCode {
+    let name = call
+        .parsed
         .first()
         .map(OsString::as_os_str)
         .unwrap_or_default();
@@ -124,7 +148,7 @@ pub fn run(external: &[OsString], argv: &[OsString]) -> ExitCode {
         );
         return ExitCode::from(NOT_FOUND);
     };
-    hand_over(&found, &forwarded_args(handoff, external, argv))
+    hand_over(&found, &forwarded_args(handoff, call))
 }
 
 /// A clap error for an unknown subcommand, as clap reports one (it exits the process with code 2).
@@ -165,6 +189,16 @@ mod tests {
         args.iter().map(OsString::from).collect()
     }
 
+    fn forwarded(handoff: &Handoff, parsed: &[&str], original: &[&str]) -> Vec<OsString> {
+        forwarded_args(
+            handoff,
+            &ExternalCall {
+                parsed: &os(parsed),
+                original: &os(original),
+            },
+        )
+    }
+
     #[test]
     fn only_the_commands_of_the_table_are_known() {
         let vaultspeed = handoff_for(OsStr::new("vaultspeed")).unwrap();
@@ -189,36 +223,50 @@ mod tests {
     #[test]
     fn vaultspeed_keeps_its_command_name_and_release_ui_drops_it() {
         let vaultspeed = handoff_for(OsStr::new("vaultspeed")).unwrap();
-        let argv = os(&["--env", "LDV", "vaultspeed", "plan"]);
+        let argv = ["--env", "LDV", "vaultspeed", "plan"];
         assert_eq!(
-            forwarded_args(vaultspeed, &os(&["vaultspeed", "plan"]), &argv),
-            argv
+            forwarded(vaultspeed, &["vaultspeed", "plan"], &argv),
+            os(&argv)
         );
         let release_ui = handoff_for(OsStr::new("release-ui")).unwrap();
-        let argv = os(&[
-            "--env",
-            "LDV",
-            "-q",
-            "release-ui",
-            "release",
-            "serve",
-            "--port",
-            "0",
-        ]);
         assert_eq!(
-            forwarded_args(
+            forwarded(
                 release_ui,
-                &os(&["release-ui", "release", "serve", "--port", "0"]),
-                &argv
+                &["release-ui", "release", "serve", "--port", "0"],
+                &[
+                    "--env",
+                    "LDV",
+                    "-q",
+                    "release-ui",
+                    "release",
+                    "serve",
+                    "--port",
+                    "0",
+                ],
             ),
             os(&["--env", "LDV", "-q", "release", "serve", "--port", "0"])
         );
         // A global option whose value is the command name is not mistaken for it.
-        let argv = os(&["--target", "release-ui", "release-ui", "--help"]);
         assert_eq!(
-            forwarded_args(release_ui, &os(&["release-ui", "--help"]), &argv),
+            forwarded(
+                release_ui,
+                &["release-ui", "--help"],
+                &["--target", "release-ui", "release-ui", "--help"]
+            ),
             os(&["--target", "release-ui", "--help"])
         );
+    }
+
+    /// An empty file that the lookup accepts as a binary (executable on unix).
+    fn install(dir: &Path, name: &str) -> PathBuf {
+        let path = dir.join(name);
+        std::fs::write(&path, "").unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt as _;
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        path
     }
 
     #[test]
@@ -226,17 +274,58 @@ mod tests {
         let near = tempfile::tempdir().unwrap();
         let far = tempfile::tempdir().unwrap();
         let name = format!("vdp-vaultspeed{}", std::env::consts::EXE_SUFFIX);
-        std::fs::write(far.path().join(&name), "").unwrap();
+        install(far.path(), &name);
         let path = std::env::join_paths([far.path()]).unwrap();
         assert_eq!(
             find_binary("vdp-vaultspeed", Some(near.path()), Some(&path)),
             Some(far.path().join(&name))
         );
-        std::fs::write(near.path().join(&name), "").unwrap();
+        install(near.path(), &name);
         assert_eq!(
             find_binary("vdp-vaultspeed", Some(near.path()), Some(&path)),
             Some(near.path().join(&name))
         );
         assert_eq!(find_binary("vdp-vaultspeed", None, None), None);
+    }
+
+    /// An empty or relative `PATH` entry is not the current directory, and (on unix) a file that cannot be executed
+    /// earlier on `PATH` does not hide the binary after it.
+    #[test]
+    fn path_entries_that_are_not_absolute_and_files_that_cannot_run_are_passed_over() {
+        let name = format!("vdp-vaultspeed{}", std::env::consts::EXE_SUFFIX);
+        // Both made in the current directory (the crate's, under cargo test) and removed again.
+        let relative = PathBuf::from(format!("vdp-lookup-test-{}", std::process::id()));
+        std::fs::create_dir_all(&relative).unwrap();
+        install(&relative, &name);
+        let binary = format!("vdp-lookup-test-{}-bin", std::process::id());
+        let in_cwd = format!("{binary}{}", std::env::consts::EXE_SUFFIX);
+        install(Path::new("."), &in_cwd);
+        let through_relative = find_binary(
+            "vdp-vaultspeed",
+            None,
+            Some(&std::env::join_paths([relative.clone()]).unwrap()),
+        );
+        let through_empty = find_binary(
+            &binary,
+            None,
+            Some(&std::env::join_paths([PathBuf::new()]).unwrap()),
+        );
+        std::fs::remove_dir_all(&relative).unwrap();
+        std::fs::remove_file(&in_cwd).unwrap();
+        assert_eq!(through_relative, None);
+        assert_eq!(through_empty, None);
+
+        #[cfg(unix)]
+        {
+            let stale = tempfile::tempdir().unwrap();
+            let good = tempfile::tempdir().unwrap();
+            std::fs::write(stale.path().join(&name), "").unwrap();
+            let binary = install(good.path(), &name);
+            let path = std::env::join_paths([stale.path(), good.path()]).unwrap();
+            assert_eq!(
+                find_binary("vdp-vaultspeed", None, Some(&path)),
+                Some(binary)
+            );
+        }
     }
 }

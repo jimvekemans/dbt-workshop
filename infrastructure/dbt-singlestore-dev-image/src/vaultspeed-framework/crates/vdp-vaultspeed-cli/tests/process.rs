@@ -72,6 +72,7 @@ fn seed(path: &Path) {
         if_not_exists: false,
     };
     let rename = StatementKind::Alter {
+        object: ObjectType::Table,
         op: AlterOp::Rename {
             to: table("hub_x_old"),
         },
@@ -126,13 +127,11 @@ fn help_lists_the_core_and_the_vaultspeed_commands() {
 }
 
 #[test]
-fn release_serve_and_the_release_commands_of_vdp_are_commands_of_the_binary() {
+fn the_release_commands_of_vdp_are_commands_of_the_binary_but_not_the_hub() {
     let dir = tempfile::tempdir().unwrap();
+    // The release hub (`release serve`) is `vdp-release-ui`'s, in the release-ui repository.
     let out = run(dir.path(), &["release", "serve", "--help"]);
-    assert!(out.status.success(), "{}", stderr(&out));
-    for option in ["--repo-dir", "--port", "--ui-dir", "--validate"] {
-        assert!(stdout(&out).contains(option), "{option}: {}", stdout(&out));
-    }
+    assert_eq!(out.status.code(), Some(2), "{}", stdout(&out));
     let out = run(dir.path(), &["release", "analyse", "--help"]);
     assert!(out.status.success(), "{}", stderr(&out));
     assert!(stdout(&out).contains("--fixversion"), "{}", stdout(&out));
@@ -419,4 +418,154 @@ fn dags_render_missing_file_prints_path_and_cause_once() {
         stderr(&out),
         format!("vdp-vaultspeed: error: {}: {os_cause}\n", missing.display())
     );
+}
+
+#[test]
+fn plan_and_deploy_preview_offline_emit_sql_out_and_leave_staging_intact() {
+    let dir = tempfile::tempdir().unwrap();
+    let pml_dir = dir.path().join("vaultspeed/staging/pre_model_input");
+    std::fs::create_dir_all(&pml_dir).unwrap();
+    let staged_sql = pml_dir.join("01_init.sql");
+    std::fs::write(
+        &staged_sql,
+        "\u{feff}CREATE TABLE edw.sample_t (id INT) -- tail\n;\n",
+    )
+    .unwrap();
+
+    let sql_out = dir.path().join("out/preview.sql");
+    let plan = run(
+        dir.path(),
+        &[
+            "--env",
+            "LDV",
+            "vaultspeed",
+            "plan",
+            "--offline",
+            "--sql-out",
+            sql_out.to_str().unwrap(),
+        ],
+    );
+    assert!(plan.status.success(), "{}", stderr(&plan));
+    assert!(staged_sql.is_file(), "plan must leave staged files intact");
+    let emitted = std::fs::read_to_string(&sql_out).unwrap();
+    assert!(emitted.contains("CREATE TABLE edw.sample_t"), "{emitted}");
+    assert!(stdout(&plan).contains("PREVIEW"), "{}", stdout(&plan));
+
+    let preview = run(
+        dir.path(),
+        &[
+            "--env",
+            "LDV",
+            "vaultspeed",
+            "deploy",
+            "--preview",
+            "--offline",
+        ],
+    );
+    assert!(preview.status.success(), "{}", stderr(&preview));
+    assert!(staged_sql.is_file());
+}
+
+#[test]
+fn deploy_offline_dbt_flags_target_branch_and_missing_framework_dir_fail_with_clear_errors() {
+    let dir = tempfile::tempdir().unwrap();
+
+    // `deploy --offline` without `--preview` is rejected by clap (exit 2).
+    let no_preview = run(dir.path(), &["vaultspeed", "deploy", "--offline"]);
+    assert_eq!(no_preview.status.code(), Some(2), "{}", stderr(&no_preview));
+
+    // `--target` is refused on `vaultspeed` commands (exit 2).
+    let dbt_flag = run(
+        dir.path(),
+        &["--target", "dev", "vaultspeed", "plan", "--offline"],
+    );
+    assert_eq!(dbt_flag.status.code(), Some(2), "{}", stderr(&dbt_flag));
+    assert!(
+        stderr(&dbt_flag).contains("--target"),
+        "{}",
+        stderr(&dbt_flag)
+    );
+
+    // Unknown `$TARGET_BRANCH` names `$TARGET_BRANCH` rather than `--env` (exit 2).
+    let bad_target_branch = Command::new(BIN)
+        .args(["vaultspeed", "plan", "--offline"])
+        .current_dir(dir.path())
+        .env_remove("DBT_DEPLOY_TARGET")
+        .env_remove("VDP_CONFIG")
+        .env_remove("VDP_VAULTSPEED_DIR")
+        .env("VDP_NO_VAULT", "1")
+        .env("TARGET_BRANCH", "unknown_env")
+        .output()
+        .unwrap();
+    assert_eq!(
+        bad_target_branch.status.code(),
+        Some(2),
+        "{}",
+        stderr(&bad_target_branch)
+    );
+    assert!(
+        stderr(&bad_target_branch).contains("$TARGET_BRANCH"),
+        "{}",
+        stderr(&bad_target_branch)
+    );
+
+    // Missing `--framework-dir` fails naming flag, env var, and config key (exit 2).
+    let missing_dir = run(
+        dir.path(),
+        &[
+            "--env",
+            "LDV",
+            "vaultspeed",
+            "--framework-dir",
+            "does-not-exist",
+            "plan",
+            "--offline",
+        ],
+    );
+    assert_eq!(
+        missing_dir.status.code(),
+        Some(2),
+        "{}",
+        stderr(&missing_dir)
+    );
+    let msg = stderr(&missing_dir);
+    assert!(
+        msg.contains("--framework-dir")
+            && msg.contains("$VDP_VAULTSPEED_DIR")
+            && msg.contains("[vaultspeed].project_dir"),
+        "{msg}"
+    );
+}
+
+#[test]
+fn rules_test_rejects_ddl_session_directives_and_decodes_utf8_bom() {
+    let dir = tempfile::tempdir().unwrap();
+    let ok_sql = dir.path().join("ok.sql");
+    // UTF-8 BOM + CREATE TABLE.
+    std::fs::write(&ok_sql, b"\xEF\xBB\xBFCREATE TABLE t (id INT);").unwrap();
+    let ok_out = run(
+        dir.path(),
+        &["--env", "LDV", "vaultspeed", "rules", "test", "ok.sql"],
+    );
+    assert!(ok_out.status.success(), "{}", stderr(&ok_out));
+    assert!(
+        stdout(&ok_out).contains("CREATE TABLE edw_dv_rdv.t"),
+        "{}",
+        stdout(&ok_out)
+    );
+
+    let bad_sql = dir.path().join("use_directive.sql");
+    std::fs::write(&bad_sql, "USE other_db;\nCREATE TABLE t (id INT);\n").unwrap();
+    let bad_out = run(
+        dir.path(),
+        &[
+            "--env",
+            "LDV",
+            "vaultspeed",
+            "rules",
+            "test",
+            "use_directive.sql",
+        ],
+    );
+    assert_eq!(bad_out.status.code(), Some(2), "{}", stderr(&bad_out));
 }

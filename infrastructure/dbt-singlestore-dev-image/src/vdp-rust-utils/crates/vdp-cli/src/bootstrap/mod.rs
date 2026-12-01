@@ -6,14 +6,16 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use anyhow::{Context as _, Result};
-use vdp_core::{Config, Context, Environment, ProjectLayout, ServiceError};
+use vdp_core::{Config, ConfigFile, Context, Environment, ProjectLayout, Runner, ServiceError};
 use vdp_db::{AdbcSession, DriverSource, SqlSession};
+#[cfg(feature = "sql")]
+use vdp_db::{DbError, PreviewSession, ResultSet, Row, SqlValue};
 use vdp_dbt::profile::{self, ResolvedTarget};
 use vdp_dbt::{DbtEngine, DbtProject, DbtSettings};
-use vdp_secrets::{ExposeSecret, SecretProvider};
+use vdp_secrets::{SecretProvider, SecretString};
 
 pub use secrets::{
-    ResolvedSecrets, SecretSources, VaultStatus, resolve_secrets, resolve_secrets_from,
+    ResolvedSecrets, SecretSources, VaultStatus, VaultUse, resolve_secrets, resolve_secrets_from,
 };
 
 use crate::args::GlobalArgs;
@@ -23,17 +25,15 @@ pub const SYSTEM_CONFIG: &str = "/etc/vdp/vdp.toml";
 /// Per-project configuration, next to `dbt_project.yml`.
 pub const PROJECT_CONFIG: &str = "vdp.toml";
 
-/// The configuration files that apply, lowest priority first, with whether each must exist.
-pub fn config_files(
-    project: Option<&ProjectLayout>,
-    explicit: Option<&Path>,
-) -> Vec<(PathBuf, bool)> {
-    let mut files = vec![(PathBuf::from(SYSTEM_CONFIG), false)];
+/// The configuration files that apply, lowest priority first: the system and project files are optional, `--config`
+/// is required.
+pub fn config_files(project: Option<&ProjectLayout>, explicit: Option<&Path>) -> Vec<ConfigFile> {
+    let mut files = vec![ConfigFile::optional(SYSTEM_CONFIG)];
     if let Some(project) = project {
-        files.push((project.root.join(PROJECT_CONFIG), false));
+        files.push(ConfigFile::optional(project.root.join(PROJECT_CONFIG)));
     }
     if let Some(explicit) = explicit {
-        files.push((explicit.to_owned(), true));
+        files.push(ConfigFile::required(explicit));
     }
     files
 }
@@ -117,6 +117,54 @@ pub fn adbc_driver(ctx: &Context) -> DriverSource {
     source
 }
 
+/// A database session for a preview that has no database: every method fails, saying so. Under a
+/// [`PreviewSession`] only its READ methods could be asked anything, and a command that previews offline
+/// (`sql run --dry-run`) asks none.
+#[cfg(feature = "sql")]
+#[derive(Debug)]
+struct OfflineSession;
+
+#[cfg(feature = "sql")]
+impl OfflineSession {
+    fn refuse() -> DbError {
+        DbError::client("the preview is offline: it has no database connection to read from")
+    }
+}
+
+#[cfg(feature = "sql")]
+impl SqlSession for OfflineSession {
+    fn execute(&self, _sql: &str) -> Result<(), DbError> {
+        Err(Self::refuse())
+    }
+
+    fn execute_with(&self, _sql: &str, _params: &[SqlValue]) -> Result<(), DbError> {
+        Err(Self::refuse())
+    }
+
+    fn query(&self, _sql: &str, _params: &[SqlValue]) -> Result<Vec<Row>, DbError> {
+        Err(Self::refuse())
+    }
+
+    fn query_table(&self, _sql: &str, _params: &[SqlValue]) -> Result<ResultSet, DbError> {
+        Err(Self::refuse())
+    }
+
+    fn run_script(&self, _script: &str) -> Result<ResultSet, DbError> {
+        Err(Self::refuse())
+    }
+}
+
+/// A [`PreviewSession`] that records what would run in `path` and connects to nothing: no database, no secrets.
+///
+/// # Errors
+///
+/// An error naming `path` when its directory cannot be created or the file cannot be opened.
+#[cfg(feature = "sql")]
+pub(crate) fn offline_preview(path: &Path) -> Result<PreviewSession> {
+    PreviewSession::create(Arc::new(OfflineSession), path)
+        .map_err(|e| anyhow::anyhow!(vdp_core::display_chain(&e)))
+}
+
 /// Builds the context with every service this build offers.
 ///
 /// # Errors
@@ -132,14 +180,14 @@ pub fn context(global: &GlobalArgs, cwd: &Path) -> Result<Context> {
     if !unknown.is_empty() {
         tracing::warn!(sections = ?unknown, "configuration sections no module reads (typo?)");
     }
-    let use_vault = !global.no_vault;
+    let vault = global.vault();
     let builder = Context::builder(config)
         .environment(environment)
         .project(project)
         .cwd(cwd.to_owned())
-        .in_ci(std::env::var_os("CI_PROJECT_DIR").is_some())
+        .runner(Runner::detect())
         .provide_named("secrets", move |ctx: &Context| {
-            Ok(Arc::new(resolve_secrets(ctx, use_vault)?))
+            Ok(Arc::new(resolve_secrets(ctx, vault)?))
         })
         .provide_named("secret provider", |ctx: &Context| {
             let resolved = ctx.service::<Arc<ResolvedSecrets>>()?;
@@ -165,11 +213,11 @@ pub fn context(global: &GlobalArgs, cwd: &Path) -> Result<Context> {
             let project = ctx.service::<Arc<DbtProject>>()?;
             let selection = ctx.service::<DbtSelection>()?;
             let secrets = ctx.service::<Arc<dyn SecretProvider>>()?;
+            // What dbt would see: the secrets first, then the process environment; values stay secret.
             let lookup = |name: &str| {
                 secrets
                     .get(name)
-                    .map(|v| v.expose_secret().to_owned())
-                    .or_else(|| std::env::var(name).ok())
+                    .or_else(|| std::env::var(name).ok().map(SecretString::from))
             };
             profile::resolve(
                 &project,

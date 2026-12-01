@@ -41,6 +41,30 @@ Configuration:
   process environment, in the order of [secrets].precedence; --no-vault skips Vault. The help of
   each command names the sections it reads ([sources], [release], [jira], [qa], [dbt], ...).
 
+Configuration keys (`[section]`, then `key = value`; the README has every default):
+  [core]        default_environment; environment_var (the variable that selects the environment);
+                dotenv (the secrets file, relative to the project); assets_dir (the CA files);
+                adbc_driver (the SingleStore ADBC driver file)
+  [secrets]     precedence (the secret sources, highest first: vault:<path>, dotenv, env);
+                vault_mount (the KV v2 mount); vault_required (a Vault failure is an error)
+  [environments.<name>]
+                vault_url (OpenBao or Vault); ca_certificate (the SingleStore CA file, also
+                Vault's); vault_ca_certificate (Vault's own CA file); role_id_vars and
+                secret_id_vars (the variables that hold the AppRole ids)
+  [dbt]         binary (the engine); grammar (engine or embedded); guarded_commands and
+                selector_flags (the selection guard); user_secret, service_user_suffix and
+                personal_user_prefix (who is a service user); offline_commands (run without
+                secrets); missing_source_hint; env (variables set for dbt)
+  [sources]     generated_dir, databases, include_columns, column_order, database_prefix
+  [sources.database_prefix]
+                physical, jinja (the physical database prefix, and what source files say)
+  [git]         timeout_secs (the seconds one git command may run; 0: no limit)
+  [jira]        base_url; user_secret and token_secret (the secrets with the credentials);
+                excluded_fix_versions; advance_transition; sprint_field (the sprints' field)
+  [release]     ticket_prefix, from, to, branch_prefix, validate (the dbt validation arguments)
+  [qa]          run_results_table
+  [vaultspeed], [vaultspeed_release], [release_hub] and [notify] belong to the other binaries.
+
 Exit codes:
   0  success
   1  the command ran, but some of its work failed: a batch with failures, a failed check
@@ -50,8 +74,36 @@ Exit codes:
 
 Logging:
   Logs go to stderr: info by default, debug with -v, warnings and errors only with -q. $VDP_LOG (a
-  tracing filter such as `debug`) overrides the level. --log-json FILE also writes the events as
-  one JSON object per line: info and above (debug with -v), whatever -q says.
+  tracing filter such as `debug`) overrides the level; an invalid one is reported and ignored.
+  --log-json FILE also writes the events as one JSON object per line: info and above (debug with
+  -v), whatever -q says.
+
+Environment variables:
+  DBT_DEPLOY_TARGET     the environment when --env is not given ([core].environment_var)
+  VDP_PROJECT_DIR, VDP_CONFIG, VDP_NO_VAULT, VDP_LOG_JSON
+                        as --project-dir, --config, --no-vault and --log-json
+  VDP_LOG               a tracing filter (`debug`, `vdp_release=debug`) for both log sinks
+  VDP_ADBC_DRIVER       the SingleStore ADBC driver file, before [core].adbc_driver
+  VDP_DBT_BIN           the dbt engine when [dbt].binary is empty
+  CI_PROJECT_DIR        set (GitLab CI): /usr/app/dbt/assets is the first assets directory
+  KEYVAULT_ROLE_ID, KEYVAULT_SECRET_ID, KEYVAULT_ROLE_ID_LDV_ABT, KEYVAULT_SECRET_ID_LDV_ABT,
+  KEYVAULT_ROLE_ID_CBT_PRD, KEYVAULT_SECRET_ID_CBT_PRD
+                        the Vault AppRole ids, from the dotenv file or the environment
+                        ([environments.<name>].role_id_vars and secret_id_vars)
+  DBT_PROFILES_DIR      the directory of profiles.yml when --profiles-dir is not given
+  DBT_TARGET            the profile's target when --target is not given
+  DBT_TARGET_PATH       dbt's target directory (manifest.json), relative to the project
+  DBT_LOG_PATH          dbt's log directory: the wrapper reads dbt.log there for its hints
+  DBT_ALLOW_EXPERIMENTAL_ADAPTERS
+                        dbt v2 needs it for SingleStore; [dbt].env sets it, `env doctor` checks it
+  XDG_CACHE_HOME, HOME  the grammar cache ($XDG_CACHE_HOME/vdp, else ~/.cache/vdp); ~/.dbt
+  GIT_SSH_COMMAND, GIT_SSH
+                        how git runs ssh; without them (or core.sshCommand) `ssh -oBatchMode=yes`
+  HTTPS_PROXY, HTTP_PROXY, ALL_PROXY, NO_PROXY
+                        the proxy for Vault and Jira (the lower-case names too)
+  PATH                  where dbt, git and the `vdp-vaultspeed` and `vdp-release-ui` binaries are
+  With `env` in [secrets].precedence any variable can be a secret, by name, and profiles.yml's
+  env_var(...) reads the secrets, then the environment. VDP_ENV and VDP_SSL_CA are set for dbt.
 
 Other binaries:
   vdp vaultspeed ...   runs `vdp-vaultspeed`: VaultSpeed deployments (plan, deploy, ledger, rules,
@@ -66,7 +118,7 @@ Examples:
   # Show the environment, project, configuration files and secret keys (never values)
   vdp env show
 
-  # Check the dbt engine, the SingleStore driver, the CA certificate, Vault and the dbt profile
+  # Check the dbt engine, the SingleStore driver, the CA certificates, the dbt profile and Vault
   vdp --env dev env doctor
 
   # Add every source table that dbt reports as undefined
@@ -81,17 +133,17 @@ Examples:
 pub(crate) const DBT_LONG_ABOUT: &str = "\
 Run dbt v2 through the wrapper: what the `dbt` link to `vdp` does, without needing the link.
 
-Everything from the first argument that is not a `vdp` global option belongs to dbt and reaches
-it unchanged: `vdp --env dev dbt build --target x` gives dbt `build --target x`, and
-`vdp dbt --help` is dbt's own help (`vdp help dbt` shows this text). Around the engine the
-wrapper:
+Everything after `dbt` belongs to dbt and reaches it exactly as typed, options included:
+`vdp --env dev dbt --target x build` gives dbt `--target x build`. `vdp`'s global options are
+only read before `dbt` (`vdp -q dbt ...` quiets `vdp`; `vdp dbt -q ...` quiets dbt). `vdp dbt
+--help` is dbt's own help (`vdp help dbt` shows this text). Around the engine the wrapper:
 
   - finds the dbt v2 binary: [dbt].binary, else $VDP_DBT_BIN, else the first `dbt` on PATH that is
     not this wrapper;
   - uses the project of dbt's own `--project-dir` when given (so its vdp.toml, dotenv file and
     secrets match what dbt reads), else the one of `vdp`'s global options;
   - hands dbt the secrets (dotenv file, Vault), DBT_ALLOW_EXPERIMENTAL_ADAPTERS, VDP_ENV (the
-    environment, `LDV` for `dev`) and VDP_SSL_CA (the environment's CA certificate);
+    environment, `LDV` for `dev`) and VDP_SSL_CA (the environment's SingleStore CA certificate);
   - refuses `build` and `run` without `-s`, `--select` or `--selector`, unless the SingleStore user
     is a service user (a name ending in `_dbt` and not starting with `pu`);
   - after a failed run with undefined sources, prints `hint: vdp sources add <source>.<table>`.
@@ -102,6 +154,11 @@ changes. By default only warnings and errors are logged: the output is dbt's.
 Exit codes: dbt's own (a death by signal is 128+n); 1 when the guard refuses; 2 when dbt cannot be
 started or the setup fails.";
 
+pub(crate) const DBT_ARGS_LONG: &str = "\
+dbt's command and arguments, passed on exactly as typed (only `--args` and `--vars`
+YAML values are fixed up). Every option after `dbt` is dbt's, also one that `vdp`
+has too (--target, --project-dir, -q): give `vdp`'s own before `dbt`.";
+
 pub(crate) const DBT_AFTER_LONG_HELP: &str = "\
 Examples:
   # Build one model
@@ -109,6 +166,9 @@ Examples:
 
   # Run a selection against the dev environment
   vdp --env dev dbt run --select tag:daily+
+
+  # dbt's own --target: dbt gets `--target prd build -s my_model`
+  vdp --env prd dbt --target prd build -s my_model
 
   # Compile a model and its parents
   vdp dbt compile -s +my_model
@@ -146,7 +206,8 @@ table the database does not have is reported with close matches, and nothing is 
 Reads: [sources]; the database (information_schema); with --missing, `dbt parse`.
 Changes: source YAML files only. After adding with --missing, dbt parses again and the command
 fails if sources are still undefined.
---dry-run prints `would add ...` lines and writes nothing (--missing still runs the first parse).
+--dry-run prints `would add ...` and `would refresh ...` lines and writes nothing (--missing still
+runs the first parse). Tables that cannot be added are reported on stderr.
 
 Exit codes: 1 when a table could not be added (not in the database, or its file cannot be edited)
 or dbt still reports undefined sources; 2 when there is nothing to add (no tables and no --missing)
@@ -169,7 +230,7 @@ pub(crate) const SOURCES_ADD_TABLES_LONG: &str = "\
 Tables to add: `database.table`, or `source.table` for a source declared in a
 hand-written YAML file. Where [sources.database_prefix] is configured, use the
 physical database name (`dev_landing.orders`); the file then says the
-environment-independent expression instead.";
+environment-independent expression instead. Required unless --missing is given.";
 
 #[cfg(feature = "sources")]
 pub(crate) const SOURCES_ADD_MISSING_LONG: &str = "\
@@ -179,8 +240,8 @@ with --dry-run).";
 
 #[cfg(feature = "sources")]
 pub(crate) const SOURCES_ADD_DRY_RUN_LONG: &str = "\
-Show what would change without writing: one `would add ...` line per table, naming its
-file.";
+Show what would change without writing: one `would add ...` (or `would refresh the
+columns of ...`) line per table, naming its file.";
 
 #[cfg(feature = "sources")]
 pub(crate) const SOURCES_REWRITE_LONG_ABOUT: &str = "\
@@ -194,7 +255,8 @@ generated files to the tables the project references; a file left with none is d
 Reads: [sources] (databases, include_columns, column_order, database_prefix); the database
 (information_schema); the dbt manifest from `dbt parse`.
 Changes: the generated source files (written, trimmed or deleted). Not the database.
---dry-run lists what would be written per database and skips `dbt parse` and the trim.
+--dry-run lists what would be written per database (`would write ...`) and skips `dbt parse` and
+the trim.
 
 Exit codes: 2 when `dbt parse` fails (the regenerated files are kept untrimmed).";
 
@@ -235,10 +297,13 @@ dbt DROP releases: analyse, cut, patch and promote release branches, and list th
 Releases follow the modified GitFlow: `dev` is cut into a release branch (`release/2026_DROP05`)
 from which the tickets of later DROPs are reverted, validated with dbt, and pushed; patches add
 tickets to a release branch; promoting brings a release branch to `main`. All commands work on the
-git repository of the dbt project, fetch `origin` first (a failed fetch is a warning), and read
-[release] (ticket_prefix, from, to, branch_prefix, validate) and [jira] (base_url, secrets,
+git repository of the dbt project, fetch `origin` first (a failed fetch stops `create`, `patch` and
+`promote`; `analyse` and `branches` warn and use the local refs), and read [release]
+(ticket_prefix, from, to, branch_prefix, validate) and [jira] (base_url, secrets,
 excluded_fix_versions). Jira credentials are the secrets JIRA_USER and JIRA_TOKEN (names set in
-[jira]); they are never prompted for.
+[jira]); they are never prompted for. When Jira cannot be set up (no credentials, an invalid
+[jira]), `create` and `patch` stop with the reason before anything is written; `analyse` warns
+with it and shows the tickets without Jira data.
 
 Only release branches are written (`main` only by `promote`), never `dev`, and a command that
 writes refuses a work tree with uncommitted changes. `create`, `patch` and `promote` have a
@@ -253,7 +318,8 @@ pub(crate) const RELEASE_CREATE_LONG_ABOUT: &str = "\
 Cut a release branch: revert tickets outside the target DROP, validate with dbt, push.
 
 The release branch is cut from --from (default [release] from, origin/dev). Each ticket merged
-since the merge-base with --to is classified from Jira against --fixversion: tickets of an
+since the merge-base with --to is classified from Jira against the fix version (--fixversion,
+else the suffix of --name; the two must agree): tickets of an
 emergency drop (EDROP) are always kept, tickets whose latest DROP is after the target are
 reverted, tickets without a DROP fix version are reverted unless --keep-empty-fixversions, and a
 fix version listed in [jira].excluded_fix_versions reverts the ticket. A ticket Jira cannot be
@@ -270,16 +336,17 @@ Changes: a local release branch and its push to origin. A work tree with uncommi
 refused.
 --dry-run prints the analysis and the planned steps and changes nothing (Jira and origin are still
 read).
---interactive asks `Proceed? [Y/n]` on stdin before each step; `n` skips that step.
+--interactive asks `Proceed? [Y/n]` on stdin before each step; `n` skips that step. When no
+answer can be read (stdin closed or empty, as in CI) the run stops before that step, unpushed.
 
 Exit codes: a refusal or failure (existing branch, dirty work tree, failed validation, rejected
-push, Jira error, a conflict you abort) is an error: exit code 2.";
+push, Jira error, a conflict you abort, no answer to --interactive) is an error: exit code 2.";
 
 #[cfg(feature = "release")]
 pub(crate) const RELEASE_CREATE_AFTER_LONG_HELP: &str = "\
 Examples:
-  # Preview the release: the analysis and the steps, nothing changed
-  vdp --env prd release create --name release/2026_DROP05 --fixversion 2026_DROP05 --dry-run
+  # Preview the release: the analysis and the steps, nothing changed (fix version 2026_DROP05)
+  vdp --env prd release create --name release/2026_DROP05 --dry-run
 
   # Cut it
   vdp --env prd release create --name release/2026_DROP05 --fixversion 2026_DROP05
@@ -300,8 +367,10 @@ be newer than the newest one.";
 
 #[cfg(feature = "release")]
 pub(crate) const RELEASE_CREATE_FIXVERSION_LONG: &str = "\
-The Jira fix version this release delivers, e.g. `2026_DROP05` (an emergency drop is
-`2026_EDROP01`). Tickets whose latest DROP fix version is after it are reverted.";
+The Jira fix version this release delivers, e.g. `2026_DROP05`. Tickets whose latest
+DROP fix version is after it are reverted. Default: the suffix of --name
+(`release/2026_DROP05` gives `2026_DROP05`); a value that differs from that suffix is
+refused, so the branch and its ticket selection cannot disagree.";
 
 #[cfg(feature = "release")]
 pub(crate) const RELEASE_CREATE_FROM_LONG: &str = "\
@@ -322,7 +391,8 @@ either way.";
 pub(crate) const RELEASE_CREATE_INTERACTIVE_LONG: &str = "\
 Before each revert or cherry-pick, print the step and ask `Proceed? [Y/n]` on stdin.
 Enter or `y` applies it; anything else skips that step and the branch keeps the ticket
-as it is.";
+as it is. No answer (stdin closed or empty) stops the run there, before the push, with
+exit code 2. Answers can be piped: `printf 'y\\nn\\n' | vdp ...`. Not with --dry-run.";
 
 #[cfg(feature = "release")]
 pub(crate) const RELEASE_CREATE_FORCE_LONG: &str = "\
@@ -334,7 +404,7 @@ old branch has are dropped: see --accept-losses.";
 #[cfg(feature = "release")]
 pub(crate) const RELEASE_CREATE_ACCEPT_LOSSES_LONG: &str = "\
 Recreating the branch drops the commits only the old branch has (listed by --dry-run).
-Without this flag they stop the release; with it they are dropped.";
+Without this flag they stop the release; with it they are dropped. Needs --force.";
 
 #[cfg(feature = "release")]
 pub(crate) const RELEASE_CREATE_NO_CHANGELOG_LONG: &str = "\
@@ -363,7 +433,8 @@ an existing release branch it lists the tickets that could be added (marked `inc
 drops and tickets whose revert on the branch can be undone), and those already on it.
 
 Reads: [release], [jira], Jira, git. Fetches origin. Changes nothing else. Jira is optional: a
-ticket Jira cannot be asked about shows its error instead of a decision.
+ticket Jira cannot be asked about shows its error instead of a decision, and when Jira cannot be set
+up at all the reason is warned once on stderr.
 --json prints the analysis as JSON on stdout, for other tools, and leaves out the progress messages.
 
 Exit codes: 2 when --fixversion is missing for a release, or a ref or branch cannot be found.";
@@ -382,9 +453,9 @@ Examples:
 
 #[cfg(feature = "release")]
 pub(crate) const RELEASE_ANALYSE_FIXVERSION_LONG: &str = "\
-The Jira fix version to analyse for, e.g. `2026_DROP05`. Required for a release. With
---patch it defaults to the suffix of the branch name (`release/2026_DROP04` gives
-`2026_DROP04`).";
+The Jira fix version to analyse for, e.g. `2026_DROP05`. Required without --patch.
+With --patch it defaults to the suffix of the branch name (`release/2026_DROP04`
+gives `2026_DROP04`).";
 
 #[cfg(feature = "release")]
 pub(crate) const RELEASE_ANALYSE_FROM_LONG: &str = "\
@@ -393,13 +464,13 @@ The source ref whose tickets are analysed. Default: [release].from (`origin/dev`
 #[cfg(feature = "release")]
 pub(crate) const RELEASE_ANALYSE_TO_LONG: &str = "\
 The ref compared against: the merge-base with --from bounds the tickets. Default:
-[release].to (`origin/main`). Not used with --patch, which compares with the release
-branch on origin.";
+[release].to (`origin/main`). Not with --patch, which compares with the release branch
+on origin.";
 
 #[cfg(feature = "release")]
 pub(crate) const RELEASE_ANALYSE_PATCH_LONG: &str = "\
 Analyse a patch of this release branch (e.g. `release/2026_DROP04`) instead of a new
-release: the branch on origin is the compare ref and --to is ignored.";
+release: the branch on origin is the compare ref (--to cannot be given with it).";
 
 #[cfg(feature = "release")]
 pub(crate) const RELEASE_ANALYSE_JSON_LONG: &str = "\
@@ -416,14 +487,17 @@ re-enabled by reverting the revert; a new one is cherry-picked as its whole main
 changelog `changelog/<fixversion>.md` is rewritten as the branch's last commit, and the branch is
 pushed without force, with a lease on the head the analysis saw.
 
-Reads: [release], [jira], Jira, git. Fetches origin.
+Reads: [release], [jira], Jira, git. Fetches origin. Jira is needed (it decides the default
+selection, and the changelog shows its data) unless --include names the tickets and
+--no-changelog is given; without it the command stops before anything is written.
 Changes: the local release branch (reset to origin's) and its push to origin. A work tree with
 uncommitted changes is refused. Only the newest two release branches can be patched, unless
 --allow-old-release.
 --dry-run prints the analysis and the planned steps and changes nothing.
+--interactive asks before each step; no answer (stdin closed or empty) stops the run, unpushed.
 
 Exit codes: a refusal or failure (dirty work tree, a ticket not in the analysis, push rejected,
-aborted) is an error: exit code 2.";
+aborted, Jira not available, no answer to --interactive) is an error: exit code 2.";
 
 #[cfg(feature = "release")]
 pub(crate) const RELEASE_PATCH_AFTER_LONG_HELP: &str = "\
@@ -460,7 +534,8 @@ The source ref the tickets are taken from. Default: [release].from (`origin/dev`
 #[cfg(feature = "release")]
 pub(crate) const RELEASE_PATCH_INTERACTIVE_LONG: &str = "\
 Before each re-enable or cherry-pick, print the step and ask `Proceed? [Y/n]` on
-stdin. Enter or `y` applies it; anything else skips that step.";
+stdin. Enter or `y` applies it; anything else skips that step. No answer (stdin closed
+or empty) stops the run there, before the push, with exit code 2. Not with --dry-run.";
 
 #[cfg(feature = "release")]
 pub(crate) const RELEASE_PATCH_ALLOW_OLD_LONG: &str = "\
@@ -637,8 +712,10 @@ the directory.
 
 Reads: the SQL files, the dbt profile, the secrets. Changes: whatever the SQL changes, and the
 CSV files.
---dry-run checks that the files exist and prints what would run and which CSV would be saved,
-without connecting.
+--dry-run reads the files and writes every statement that would run to a preview file
+(--preview-file, default logs/preview/sql-run-<UTC time>.sql below the project, else below the
+current directory), then prints how many statements and where. It does not connect, read secrets
+or write CSV files.
 
 Exit codes: a SQL or connection error stops the run with exit code 2 (files before it have run).";
 
@@ -651,8 +728,8 @@ Examples:
   # Show 200 rows and keep the full results as CSV files
   vdp --env dev sql run queries/orders.sql queries/customers.sql --limit 200 --csv-dir out
 
-  # Check the files without connecting
-  vdp sql run queries/orders.sql --csv-dir out --dry-run";
+  # Write the statements to a preview file instead of running them
+  vdp sql run queries/orders.sql --dry-run --preview-file /tmp/orders-preview.sql";
 
 #[cfg(feature = "sql")]
 pub(crate) const SQL_RUN_FILES_LONG: &str = "\
@@ -671,8 +748,17 @@ The number of rows printed per result. It does not limit the CSV files.";
 
 #[cfg(feature = "sql")]
 pub(crate) const SQL_RUN_DRY_RUN_LONG: &str = "\
-Check that the files exist and print what would run (file name and size) and which CSV
-file would be saved. It does not connect to the database or write any file.";
+Do not run anything: write every statement of the files, in order, to the preview
+file (see --preview-file) and print how many statements went there, per file and in
+all, and which CSV file would be saved. It does not connect to the database, read
+secrets or write CSV files.";
+
+#[cfg(feature = "sql")]
+pub(crate) const SQL_RUN_PREVIEW_FILE_LONG: &str = "\
+The preview file of --dry-run (only with --dry-run), created with its directory or
+appended to. Default: logs/preview/sql-run-<UTC time>.sql (e.g.
+sql-run-20261130T185200Z.sql) below the dbt project, else below the current
+directory.";
 
 #[cfg(feature = "sql")]
 pub(crate) const SQL_EXPORT_LONG_ABOUT: &str = "\
@@ -783,9 +869,10 @@ pub(crate) const ENV_SHOW_LONG_ABOUT: &str = "\
 Show the environment, project, configuration sources and secret keys (never values).
 
 Prints the selected environment, the dbt project directory, the configuration files that were
-read (in layering order), the CA certificate (and whether it is missing), the Vault URL and what
-the Vault login did, the secret sources in precedence order, and every secret key with the source
-it comes from. The values are never printed.
+read (in layering order), the CA certificate (and whether it is missing), the Vault CA when it
+differs from it (CBT), the Vault (OpenBao) URL and what the Vault login did, the secret sources
+in precedence order, and every secret key with the source it comes from. The values are never
+printed.
 
 Reads: configuration, the environment, the secrets (this logs in to Vault unless --no-vault).
 Changes: nothing.";
@@ -799,13 +886,15 @@ Examples:
   vdp --no-vault env show";
 
 pub(crate) const ENV_DOCTOR_LONG_ABOUT: &str = "\
-Check the dbt engine, its SingleStore driver, the CA certificate, Vault and the dbt profile.
+Check the dbt engine, its SingleStore driver, the CA certificates, the dbt profile and Vault.
 
 Prints one line per check, `ok` or `FAIL` with the detail: the dbt engine binary and its version,
 the argument grammar (embedded or derived from the engine), the SingleStore ADBC driver,
 DBT_ALLOW_EXPERIMENTAL_ADAPTERS (the SingleStore adapter is experimental in dbt v2), the CA
-certificate of the environment, the dbt project, and the Vault login. It does not connect to the
-database.
+certificate of the environment, its own Vault CA certificate when one is configured (CBT), the
+dbt project, the dbt profile (profiles.yml found and readable, its target (--target) defined,
+the connection settings complete), and the Vault login. It does not connect to the database. An
+invalid [dbt] section is a FAIL line, not a stop.
 
 Reads: configuration, the environment, the secrets. Changes: nothing.
 
@@ -898,3 +987,307 @@ Also write the log as NDJSON, one event per line (timestamp, level, target, mess
 to this file, overwriting an existing file (also `$VDP_LOG_JSON`). It gets `info` and
 above by default, `debug` and above with `-v`, whatever `-q` says; `$VDP_LOG`
 overrides both sinks. Not used by `vdp dbt`.";
+
+// ---- what `--help` must name ------------------------------------------------------------------------------------
+
+/// Every environment variable the binary reads (or that its libraries read for it), each named in the root long
+/// help's "Environment variables" section. Kept honest by `every_variable_the_sources_read_is_listed` below, which
+/// greps the workspace's sources for `env::var("..")`, `var_os("..")` and clap's `env = ".."`; the reads it cannot
+/// see by name are in its `INDIRECT` table. Added by hand: the AppRole variables (defaults of
+/// `[environments.<name>].role_id_vars` and `secret_id_vars`, read from the dotenv file and the environment) and the
+/// proxy variables ureq reads for the Vault and Jira clients (`ureq::Proxy::try_from_env`).
+#[cfg(test)]
+pub(crate) const ENVIRONMENT_VARIABLES: &[&str] = &[
+    "DBT_DEPLOY_TARGET",
+    "VDP_PROJECT_DIR",
+    "VDP_CONFIG",
+    "VDP_NO_VAULT",
+    "VDP_LOG_JSON",
+    "VDP_LOG",
+    "VDP_ADBC_DRIVER",
+    "VDP_DBT_BIN",
+    "CI_PROJECT_DIR",
+    "KEYVAULT_ROLE_ID",
+    "KEYVAULT_SECRET_ID",
+    "KEYVAULT_ROLE_ID_LDV_ABT",
+    "KEYVAULT_SECRET_ID_LDV_ABT",
+    "KEYVAULT_ROLE_ID_CBT_PRD",
+    "KEYVAULT_SECRET_ID_CBT_PRD",
+    "DBT_PROFILES_DIR",
+    "DBT_TARGET",
+    "DBT_TARGET_PATH",
+    "DBT_LOG_PATH",
+    "DBT_ALLOW_EXPERIMENTAL_ADAPTERS",
+    "XDG_CACHE_HOME",
+    "HOME",
+    "GIT_SSH_COMMAND",
+    "GIT_SSH",
+    "HTTPS_PROXY",
+    "HTTP_PROXY",
+    "ALL_PROXY",
+    "NO_PROXY",
+    "PATH",
+];
+
+#[cfg(test)]
+mod tests {
+    use std::collections::{BTreeMap, BTreeSet};
+    use std::path::{Path, PathBuf};
+
+    use clap::CommandFactory as _;
+    use serde_json::Value;
+
+    use super::ENVIRONMENT_VARIABLES;
+    use crate::args::Cli;
+    use crate::commands::MODULE_SECTIONS;
+
+    /// What `vdp --help` prints.
+    fn root_help() -> String {
+        Cli::command().render_long_help().to_string()
+    }
+
+    /// The lines of the section that starts with the line `title` (up to the next line without indentation).
+    fn section(help: &str, title: &str) -> Vec<String> {
+        help.lines()
+            .skip_while(|line| *line != title)
+            .skip(1)
+            .take_while(|line| line.is_empty() || line.starts_with(' '))
+            .take_while(|line| !line.is_empty())
+            .map(str::to_owned)
+            .collect()
+    }
+
+    /// Whether `word` stands in `text` as a whole word (`env` is not found in `environment`).
+    fn has_word(text: &str, word: &str) -> bool {
+        let is_word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+        text.match_indices(word).any(|(at, _)| {
+            !text[..at].chars().next_back().is_some_and(is_word)
+                && !text[at + word.len()..].chars().next().is_some_and(is_word)
+        })
+    }
+
+    /// The configuration sections of the toolkit with the keys of their settings struct (from its serialised
+    /// default, so a new field shows up here without anyone listing it).
+    fn sections_in_code() -> BTreeMap<&'static str, BTreeSet<String>> {
+        fn keys<T: serde::Serialize>(value: &T) -> BTreeSet<String> {
+            match serde_json::to_value(value).unwrap() {
+                Value::Object(map) => map.keys().cloned().collect(),
+                other => panic!("not a table: {other}"),
+            }
+        }
+        #[allow(unused_mut, reason = "every module feature off: nothing is added")]
+        let mut sections = BTreeMap::from([
+            ("core", keys(&vdp_core::CoreSettings::default())),
+            ("secrets", keys(&vdp_core::SecretsSettings::default())),
+            (
+                "environments.<name>",
+                keys(&vdp_core::EnvironmentSettings::non_production()),
+            ),
+            ("dbt", keys(&vdp_dbt::DbtSettings::default())),
+        ]);
+        #[cfg(feature = "sources")]
+        {
+            let mut sources = keys(&vdp_sources::SourcesSettings::default());
+            // Left out of the serialised default while unset.
+            sources.insert("database_prefix".into());
+            sections.insert("sources", sources);
+            sections.insert(
+                "sources.database_prefix",
+                keys(&vdp_sources::DatabasePrefix {
+                    physical: String::new(),
+                    jinja: String::new(),
+                }),
+            );
+        }
+        #[cfg(feature = "release")]
+        {
+            sections.insert("git", keys(&vdp_git::GitSettings::default()));
+            sections.insert("jira", keys(&vdp_jira::JiraSettings::default()));
+            sections.insert("release", keys(&vdp_release::ReleaseSettings::default()));
+        }
+        #[cfg(feature = "qa")]
+        sections.insert("qa", keys(&vdp_qa::QaSettings::default()));
+        sections
+    }
+
+    /// The text of each `  [section]` entry of the "Configuration keys" section of `vdp --help`.
+    fn sections_in_help() -> BTreeMap<String, String> {
+        let mut found: BTreeMap<String, String> = BTreeMap::new();
+        let mut current: Option<String> = None;
+        for line in section(
+            &root_help(),
+            "Configuration keys (`[section]`, then `key = value`; the README has every default):",
+        ) {
+            if let Some(rest) = line.strip_prefix("  [") {
+                let (name, text) = rest.split_once(']').unwrap();
+                current = Some(name.to_owned());
+                found.entry(name.to_owned()).or_default().push_str(text);
+            } else if let Some(name) = &current {
+                let entry = found.get_mut(name).unwrap();
+                entry.push(' ');
+                entry.push_str(line.trim());
+            }
+        }
+        found
+    }
+
+    /// (a) Every key of every settings struct `vdp` reads is named under its section in `vdp --help`, and every
+    /// module section has an entry.
+    #[test]
+    fn the_root_help_names_every_configuration_key_under_its_section() {
+        let in_help = sections_in_help();
+        let mut missing = Vec::new();
+        for (section, keys) in sections_in_code() {
+            let Some(text) = in_help.get(section) else {
+                missing.push(format!("[{section}] has no entry"));
+                continue;
+            };
+            for key in keys {
+                if !has_word(text, &key) {
+                    missing.push(format!("[{section}] {key}"));
+                }
+            }
+        }
+        // Read by the other binaries (`vdp-vaultspeed`, `vdp-release-ui`); the help says so in one line.
+        let siblings = ["vaultspeed", "vaultspeed_release", "release_hub", "notify"];
+        for module in MODULE_SECTIONS.iter().filter(|m| !siblings.contains(m)) {
+            if !in_help.contains_key(*module) {
+                missing.push(format!("[{module}] (a module section) has no entry"));
+            }
+        }
+        assert!(
+            missing.is_empty(),
+            "`vdp --help` (\"Configuration keys\") does not name:\n{}",
+            missing.join("\n")
+        );
+    }
+
+    /// (b) Every variable of [`ENVIRONMENT_VARIABLES`] is named in the "Environment variables" section.
+    #[test]
+    fn the_root_help_names_every_environment_variable() {
+        let text = section(&root_help(), "Environment variables:").join("\n");
+        let missing: Vec<&&str> = ENVIRONMENT_VARIABLES
+            .iter()
+            .filter(|name| !has_word(&text, name))
+            .collect();
+        assert!(
+            missing.is_empty(),
+            "`vdp --help` (\"Environment variables\") does not name: {missing:?}"
+        );
+    }
+
+    /// Every `.rs` file under `dir`.
+    fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                rust_files(&path, out);
+            } else if path.extension().is_some_and(|e| e == "rs") {
+                out.push(path);
+            }
+        }
+    }
+
+    /// The variable names that follow `marker` in `text` as a string literal (`var("NAME")` gives `NAME`): only where
+    /// `marker` starts a word (not `env_var("`) and the literal is a variable name (upper case, digits, `_`).
+    fn literals_after<'a>(text: &'a str, marker: &str) -> Vec<&'a str> {
+        let is_word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+        let is_name = |name: &str| {
+            name.starts_with(|c: char| c.is_ascii_uppercase())
+                && name
+                    .chars()
+                    .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_')
+        };
+        text.match_indices(marker)
+            .filter(|(at, _)| !text[..*at].chars().next_back().is_some_and(is_word))
+            .filter_map(|(at, _)| {
+                let rest = &text[at + marker.len()..];
+                rest.split_once('"').map(|(name, _)| name)
+            })
+            .filter(|name| is_name(name))
+            .collect()
+    }
+
+    /// The reads whose variable name is not a literal at the call: the file, and the variables it reads that way.
+    const INDIRECT: &[(&str, &[&str])] = &[
+        // `$VDP_LOG` through a constant.
+        ("vdp-cli/src/runtime.rs", &["VDP_LOG"]),
+        // `[core].environment_var` (default `DBT_DEPLOY_TARGET`); the profile lookup answers `env_var(...)` of
+        // profiles.yml (any name, after the secrets) and `DBT_TARGET`.
+        (
+            "vdp-cli/src/bootstrap/mod.rs",
+            &["DBT_DEPLOY_TARGET", "DBT_TARGET"],
+        ),
+        // The `dbt` link's globals, through a closure called with literals (found by the `var("` scan).
+        ("vdp-cli/src/commands/dbt.rs", &[]),
+        ("vdp-core/src/runner.rs", &["CI_PROJECT_DIR"]),
+        // `[dbt].env`: a key already in the environment is not overridden.
+        (
+            "vdp-dbt/src/wrapper.rs",
+            &["DBT_ALLOW_EXPERIMENTAL_ADAPTERS"],
+        ),
+        // `DBT_PROFILES_DIR` and `HOME` through a closure called with literals.
+        ("vdp-dbt/src/profile.rs", &[]),
+        ("vdp-git/src/cli/mod.rs", &["GIT_SSH_COMMAND", "GIT_SSH"]),
+        // `env` in [secrets].precedence: every variable is a secret by name (said in the help as a sentence).
+        ("vdp-secrets/src/env.rs", &[]),
+    ];
+
+    /// (b) The list is complete: every variable the workspace's sources read by name is in [`ENVIRONMENT_VARIABLES`],
+    /// and every read without a literal name is accounted for in `INDIRECT`. Test modules are left out.
+    #[test]
+    fn every_variable_the_sources_read_is_listed() {
+        let crates = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let mut files = Vec::new();
+        for entry in std::fs::read_dir(&crates).unwrap() {
+            let src = entry.unwrap().path().join("src");
+            if src.is_dir() {
+                rust_files(&src, &mut files);
+            }
+        }
+        assert!(files.len() > 50, "found only {} sources", files.len());
+        let listed: BTreeSet<&str> = ENVIRONMENT_VARIABLES.iter().copied().collect();
+        let mut problems = BTreeSet::new();
+        for file in &files {
+            let relative = file
+                .strip_prefix(&crates)
+                .unwrap()
+                .to_string_lossy()
+                .replace('\\', "/");
+            if relative == "vdp-cli/src/help.rs" {
+                continue;
+            }
+            let text = std::fs::read_to_string(file).unwrap();
+            let code = text.split("#[cfg(test)]").next().unwrap_or_default();
+            let mut names: Vec<&str> = ["var(\"", "var_os(\"", "env = \""]
+                .iter()
+                .flat_map(|marker| literals_after(code, marker))
+                .collect();
+            let indirect = ["env::var(", "env::var_os("].iter().any(|call| {
+                code.match_indices(call)
+                    .any(|(at, _)| !code[at + call.len()..].starts_with('"'))
+            });
+            match INDIRECT.iter().find(|(path, _)| *path == relative) {
+                Some((_, read)) => names.extend(read.iter().copied()),
+                None if indirect => {
+                    problems.insert(format!(
+                        "{relative} reads a variable whose name is not a literal: add it to INDIRECT"
+                    ));
+                }
+                None => {}
+            }
+            for name in names {
+                if !listed.contains(name) {
+                    problems.insert(format!(
+                        "{relative} reads ${name}: add it to ENVIRONMENT_VARIABLES"
+                    ));
+                }
+            }
+        }
+        assert!(
+            problems.is_empty(),
+            "{}",
+            problems.into_iter().collect::<Vec<_>>().join("\n")
+        );
+    }
+}

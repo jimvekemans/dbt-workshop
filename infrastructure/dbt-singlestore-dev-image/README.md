@@ -38,15 +38,16 @@ For `vdp`:
 built into the image (the image builds `-p vdp-cli` from `src/vdp-rust-utils/` only, which depends on neither); build them by
 hand in their folders:
 
-- `src/release-ui/`: the release UI's backend (the release hub and the announcements it sends). It imports crates from
-  `src/vdp-rust-utils/` and builds `vdp-release-ui`, which `vdp release-ui ...` runs:
+- `src/vaultspeed-framework/`: imports crates from `src/vdp-rust-utils/` and builds `vdp-vaultspeed`, which
+  `vdp vaultspeed ...` runs: `cargo build --release --locked -p vdp-vaultspeed-cli`. The `vdp-ssh` crate (remote access
+  over OpenSSH) belongs to that workspace, not to `src/vdp-rust-utils/`.
+- `src/release-ui/`: the release UI (the SvelteKit `frontend/` and the backend: release hub, VaultSpeed extension
+  `vdp-vaultspeed-hub`, and the announcements it sends). It imports crates from `src/vdp-rust-utils/` and
+  `src/vaultspeed-framework/` and builds `vdp-release-ui`, which `vdp release-ui ...` runs:
   `cargo build --release --locked -p vdp-release-ui-cli`.
-- `src/vaultspeed-framework/`: imports crates from `src/vdp-rust-utils/` and `src/release-ui/` and builds `vdp-vaultspeed`,
-  which `vdp vaultspeed ...` runs: `cargo build --release --locked -p vdp-vaultspeed-cli`. The `vdp-ssh` crate (remote
-  access over OpenSSH) belongs to that workspace, not to `src/vdp-rust-utils/`.
 
-Put the binaries next to `vdp` (`/usr/local/bin`) or on `PATH`. The dependencies run `vdp-rust-utils` <- `release-ui` <-
-`vaultspeed-framework`.
+Put the binaries next to `vdp` (`/usr/local/bin`) or on `PATH`. The dependencies run `vdp-rust-utils` <-
+`vaultspeed-framework` <- `release-ui`.
 
 The code of all three workspaces is checked in Docker from the repository root, so the host needs no Rust toolchain:
 `make rust-check` (formatting, clippy, tests and docs; `W=vdp-rust-utils`, `W=release-ui` or `W=vaultspeed-framework` for one),

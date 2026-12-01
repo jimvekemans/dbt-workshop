@@ -9,7 +9,8 @@
 //! - Analyses ([`vdp_release::Analysis`]) are stored with their selection, so executing and announcing refer to what the
 //!   user saw; an analysis whose refs moved is refused (409).
 //! - Git work runs as [`jobs`], one at a time, with a step log read by cursor (`GET /jobs/{id}?after=<seq>`).
-//! - Credentials stay on the server: Jira and SMTP come from the vdp secrets.
+//! - Credentials stay on the server: Jira and SMTP come from the vdp secrets (a token or password without its account
+//!   is used with the user's email: the Jira account, the SMTP account and the git identity are one person).
 //! - [`http`] serves `/api/v1` with tiny_http and, optionally, the built Svelte frontend.
 //! - Further repositories plug in as [`HubExtension`]s below their own URL segment (VaultSpeed releases:
 //!   `/api/v1/vaultspeed/...`, in `vdp-vaultspeed-hub`); the hub keeps sign-in, sessions and the status for all.
@@ -46,6 +47,7 @@ mod error;
 pub mod extension;
 pub mod http;
 mod hub;
+pub mod integrations;
 pub mod jobs;
 mod settings;
 #[cfg(feature = "ts")]
@@ -53,10 +55,13 @@ mod ts;
 
 pub use auth::{GitLab, GitLabConfigError, GitLabSource, non_empty};
 pub use clone_manager::{CloneConfig, CloneManager, repo_status_of};
-pub use error::HubError;
+pub use error::{HubError, missing_revision};
 pub use extension::{ActorRequest, ExtensionHost, ExtensionRequest, HubExtension, Need};
 pub use http::{HubServer, ServeOptions};
-pub use hub::{Actor, Hub, HubConfig, HubServices, Validator};
+pub use hub::{Access, Actor, Hub, HubConfig, HubServices, Service, Validator};
+pub use integrations::{
+    Account, Integrations, JiraHandle, ServerCredentials, Verification, verify_jira,
+};
 pub use settings::HubSettings;
 #[cfg(feature = "ts")]
 pub use ts::{declaration, typescript, typescript_with};

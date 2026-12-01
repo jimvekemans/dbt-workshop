@@ -1,0 +1,403 @@
+/* Design tokens: the Flemish government house style ("huisstijl v3"), with a dark theme. */
+@font-face {
+  font-family: 'Flanders Art Sans';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('https://cdn.vdab.be/huisstijl/3.27/fonts/FlandersArtSans-Regular.woff') format('woff');
+}
+@font-face {
+  font-family: 'Flanders Art Sans';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('https://cdn.vdab.be/huisstijl/3.27/fonts/FlandersArtSans-Medium.woff') format('woff');
+}
+@font-face {
+  font-family: 'Flanders Art Sans';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('https://cdn.vdab.be/huisstijl/3.27/fonts/FlandersArtSans-Bold.woff') format('woff');
+}
+
+:root {
+  color-scheme: light;
+  --font: 'Flanders Art Sans', 'Myriad Pro', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, monospace;
+
+  --bg: #eff7fe;
+  --surface: #ffffff;
+  --surface-2: #f8f7f8;
+  --border: #dcdcdc;
+  --border-strong: #c9cbce;
+
+  --text: #474b50;
+  --heading: #041847;
+  --muted: #6a707b;
+  --subtle: #9097a0;
+
+  --brand: #2d89cc;
+  --brand-dark: #004475;
+  --primary: #2d89cc;
+  --primary-hover: #0a5d98;
+  --primary-text: #ffffff;
+  --link: #0a5d98;
+  --focus: #1a93ff;
+
+  --keep: #1d8229;
+  --keep-bg: #ebf5dd;
+  --keep-border: #7eba19;
+  --revert: #c80001;
+  --revert-bg: #fdecec;
+  --revert-border: #e88;
+  --warn: #c43e00;
+  --warn-bg: #fef7f1;
+  --info: #0a5d98;
+  --info-bg: #dbecf8;
+  --emergency: #48006a;
+  --emergency-bg: #efe6f5;
+  --neutral-bg: #f1f2f3;
+
+  --radius: 0.5rem;
+  --radius-lg: 0.5rem;
+  --shadow: 0 1px 2px rgb(4 24 71 / 0.06);
+  --shadow-lg: 0 12px 32px rgb(4 24 71 / 0.22);
+}
+
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+h1,
+h2,
+h3 {
+  color: var(--heading);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  margin: 0;
+  text-wrap: balance;
+}
+h1 {
+  font-size: 1.9rem;
+}
+h2 {
+  font-size: 1.25rem;
+}
+h3 {
+  font-size: 0.95rem;
+}
+p {
+  margin: 0;
+}
+a {
+  color: var(--link);
+}
+code,
+.mono {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Controls */
+button,
+.button {
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0 0.9rem;
+  border-radius: 0.25rem;
+  border: 1px solid var(--brand);
+  background: var(--surface);
+  color: var(--link);
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    transform 80ms ease;
+}
+button:hover:not(:disabled),
+.button:hover {
+  background: var(--info-bg);
+}
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+button.primary,
+.button.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-text);
+  font-weight: 700;
+}
+button.primary:hover:not(:disabled),
+.button.primary:hover {
+  background: var(--primary-hover);
+}
+button.danger {
+  background: var(--revert);
+  border-color: var(--revert);
+  color: #fff;
+  font-weight: 600;
+}
+button.danger:hover:not(:disabled) {
+  background: #9e0000;
+}
+button.ghost {
+  color: var(--text);
+  border-color: transparent;
+  background: transparent;
+}
+button.small {
+  min-height: 28px;
+  padding: 0 0.6rem;
+  font-size: 0.85rem;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 0.25rem;
+  padding: 0.45rem 0.65rem;
+  min-height: 36px;
+  width: 100%;
+}
+textarea {
+  resize: vertical;
+}
+input[type='checkbox'] {
+  width: auto;
+  min-height: 0;
+  accent-color: var(--primary);
+}
+label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 500;
+}
+label.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 400;
+}
+/* A proposal for a field, in its label line: taken over with a click or with Tab in the empty field. */
+.label-line {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+/* Text, not a button box: it may not make the label line taller than the other labels. */
+button.take {
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--link);
+  font-size: 0.85rem;
+  font-weight: 400;
+  text-decoration: underline;
+}
+button.take:hover:not(:disabled) {
+  background: none;
+}
+kbd {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.2rem;
+  padding: 0 0.25rem;
+  text-decoration: none;
+  display: inline-block;
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+/* Layout helpers */
+.page {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+  display: grid;
+  gap: 1.25rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.85rem;
+  min-width: 0;
+}
+.row {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.spread {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.grid-2 {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+.muted {
+  color: var(--muted);
+}
+
+/* Pills */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 999px;
+  padding: 0.05rem 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--neutral-bg);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.pill.keep {
+  background: var(--keep-bg);
+  color: var(--keep);
+}
+.pill.revert {
+  background: var(--revert-bg);
+  color: var(--revert);
+}
+.pill.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.pill.info {
+  background: var(--info-bg);
+  color: var(--info);
+}
+.pill.emergency {
+  background: var(--emergency-bg);
+  color: var(--emergency);
+}
+
+.notice {
+  border-radius: var(--radius);
+  padding: 0.65rem 0.85rem;
+  background: var(--info-bg);
+  color: var(--info);
+  border: 1px solid transparent;
+}
+.notice.error {
+  background: var(--revert-bg);
+  color: var(--revert);
+  border-color: var(--revert-border);
+}
+.notice.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.notice.ok {
+  background: var(--keep-bg);
+  color: var(--keep);
+  border-color: var(--keep-border);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-weight: 600;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+/* A long list capped at a number of rows (`capRows`): the rest scrolls below a header that stays in view. */
+.table-scroll.capped {
+  overflow-y: auto;
+  border-bottom: 1px solid var(--border-strong);
+}
+.table-scroll.capped thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

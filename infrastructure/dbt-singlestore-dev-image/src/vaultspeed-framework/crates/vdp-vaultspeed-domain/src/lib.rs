@@ -70,5 +70,5 @@ pub use report::{
 };
 pub use run::{RunId, RunMode};
 pub use source::{Priority, SourceKind};
-pub use statement::{AlterOp, Statement, StatementKind};
+pub use statement::{AlterOp, RecordedKind, Statement, StatementKind};
 pub use vdp_core::{Environment, display_chain};

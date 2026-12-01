@@ -16,8 +16,17 @@ impl TextEdit {
         }
     }
 
-    /// Applies non-overlapping edits; returns `None` when edits overlap.
+    /// Applies non-overlapping edits; returns `None` when edits overlap, exceed `source` bounds,
+    /// or fall inside a UTF-8 codepoint.
     pub fn apply_all(source: &str, mut edits: Vec<Self>) -> Option<String> {
+        if edits.iter().any(|e| {
+            e.start > e.end
+                || e.end > source.len()
+                || !source.is_char_boundary(e.start)
+                || !source.is_char_boundary(e.end)
+        }) {
+            return None;
+        }
         edits.sort_by_key(|e| (e.start, e.end));
         if edits.windows(2).any(|w| w[0].end > w[1].start) {
             return None;
@@ -59,5 +68,8 @@ mod tests {
             },
         ];
         assert!(TextEdit::apply_all("hello world", overlapping).is_none());
+        assert!(TextEdit::apply_all("hi", vec![TextEdit::insert(5, "!")]).is_none());
+        // "é" is 2 bytes; offset 1 splits the UTF-8 character.
+        assert!(TextEdit::apply_all("é", vec![TextEdit::insert(1, "x")]).is_none());
     }
 }

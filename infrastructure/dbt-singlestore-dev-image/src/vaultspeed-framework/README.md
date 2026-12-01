@@ -1,14 +1,14 @@
 # vaultspeed-framework
 
-The deployer of the VaultSpeed Automation Framework, ported to Rust, as a Cargo workspace of nine crates. It deploys what
+The deployer of the VaultSpeed Automation Framework, ported to Rust, as a Cargo workspace of eight crates. It deploys what
 VaultSpeed generates (hand-written PML scripts and generation zips) from a framework checkout to SingleStore and Airflow,
-keeps a ledger of what it ran, keeps a local history of every database object it changed, and adds the VaultSpeed
-releases to the release hub.
+keeps a ledger of what it ran, keeps a local history of every database object it changed, and holds the VaultSpeed
+release model and flows that the release hub of `release-ui` serves.
 
 Contents: [1 What it is](#1-what-it-is-and-where-it-sits) | [2 Build and run](#2-build-install-run) |
 [3 Commands](#3-command-reference) | [4 Configuration](#4-configuration-reference) |
 [5 Crates](#5-crates-and-architecture) | [6 Planning, ledger, history](#6-planning-ledger-and-object-history) |
-[7 Releases and the hub](#7-vaultspeed-releases-and-the-hub-extension) | [8 The workshop](#8-using-it-with-the-workshop) |
+[7 Releases](#7-vaultspeed-releases) | [8 The workshop](#8-using-it-with-the-workshop) |
 [9 Testing and verification](#9-testing-and-verification) | [10 Known gaps](#10-known-gaps)
 
 For work in this folder read `CLAUDE.md` and `.agents/skills/vdp-vaultspeed-framework/SKILL.md`; the skill's
@@ -22,21 +22,25 @@ same command and configuration tables plus the engine internals and the release 
 | PML scripts `vaultspeed/staging/pre_model_input/*.sql`; generation zips `vaultspeed/staging/release/<n>_<KIND>.zip` (`DDL`, `GENERATE_ETL`, `COMP`, `FMC`); rewrite rules `vaultspeed/staging/manual_changes/{DDL,ETL}/*.json`; the source list `config/vaultspeed.json` | DDL and ETL statements run on SingleStore; a ledger (a table on the environment's SingleStore server plus a JSONL mirror, or JSONL only); Airflow DAGs rendered into the checkout and uploaded over SFTP; reports (console, JSON, CSV of failures, JUnit XML); a local DuckDB object history |
 
 It is called by a person, by the framework's own CI (the environment branch arrives as `TARGET_BRANCH`, GitLab provides
-`CI_COMMIT_SHA`, and `--junit` feeds GitLab's test reports), by `vdp vaultspeed ...` (the `vdp` command line hands over to
-this binary), and as `release serve`, the release hub with the VaultSpeed extension.
+`CI_COMMIT_SHA`, and `--junit` feeds GitLab's test reports), and by `vdp vaultspeed ...` (the `vdp` command line hands over to
+this binary). Its release flows run in the release hub of `release-ui` (`vdp-release-ui release serve`).
 
 One binary, `vdp-vaultspeed` (crate `vdp-vaultspeed-cli`): the whole `vdp` command line (`dbt`, `sources`, `release`, `jira`,
-`sql`, `qa`, `env`, `dev`), the `vaultspeed` commands, and `release serve`.
+`sql`, `qa`, `env`, `dev`) and the `vaultspeed` commands. It has no `release serve` (`vdp-vaultspeed release serve` is an
+unknown command, exit 2).
 
 ```
-vdp-rust-utils  <--  release-ui  <--  vaultspeed-framework        "a <-- b": b uses a
-vdp toolkit          release hub       deployer, history, releases
-(vdp)                (vdp-release-ui)  (vdp-vaultspeed)
+vdp-rust-utils  <--  vaultspeed-framework  <--  release-ui            "a <-- b": b uses a
+vdp toolkit          deployer, history,          release hub and its VaultSpeed extension
+(vdp)                release flows               (vdp-release-ui)
+                     (vdp-vaultspeed)
 ```
 
-All dependencies between the three are `path` dependencies (`../vdp-rust-utils/crates/<name>`,
-`../release-ui/crates/<name>`), so the folders must stay side by side under `infrastructure/dbt-singlestore-dev-image/src/`.
-No code is copied between them.
+`vdp-rust-utils` is a git submodule of this repository (`vdp-rust-utils/`, relative URL `../vdp-rust-utils.git`, branch
+`main`); the crates use it by path (`vdp-rust-utils/crates/<name>`), and the workspace `exclude`s that folder. `release-ui`
+pins this repository as its own submodule and uses the `vdp-rust-utils` inside it, so there is one copy. This workspace
+never depends on `release-ui`. A change in `vdp-rust-utils` arrives here by bumping the submodule pointer; a change here
+reaches `release-ui` by bumping its pointer. No code is copied between the three.
 
 **This workspace is not part of the workshop stack.** Nothing in the stack references it: no VaultSpeed content in
 `dbt-singlestore-workshop/`, no `[vaultspeed*]` section in its `vdp.toml`, no compose service, Makefile target, CI job, nginx
@@ -46,11 +50,11 @@ Section 8 says what would not fit if someone tried.
 ## 2. Build, install, run
 
 ```
-cd infrastructure/dbt-singlestore-dev-image/src/vaultspeed-framework
-cargo build --release --locked -p vdp-vaultspeed-cli      # target/release/vdp-vaultspeed
+git clone --recurse-submodules <vaultspeed-framework url>     # or, in an existing clone: git submodule update --init --recursive
+cargo build --release --locked -p vdp-vaultspeed-cli          # target/release/vdp-vaultspeed
 ```
 
-Needs `../vdp-rust-utils` and `../release-ui` side by side and Rust 1.96 (`rust-toolchain.toml`, with rustfmt and clippy).
+Needs the `vdp-rust-utils` submodule and Rust 1.96 (`rust-toolchain.toml`, with rustfmt and clippy).
 DuckDB is compiled from source (`bundled`, C++) and tree-sitter compiles C, so a C and C++ toolchain is needed and the first
 build takes long. Disk: `target/` measured about 13 GB after a debug build plus a test build, and the debug binary alone is
 1.1 GB; a release build is smaller but slow (thin LTO, one codegen unit).
@@ -92,7 +96,6 @@ vdp-vaultspeed vaultspeed rules test file.sql                  # split, rewrite,
 vdp-vaultspeed vaultspeed dags render fmc.zip                  # the DAG diffs of a zip, a directory or a .py file
 vdp-vaultspeed --env LDV vaultspeed history object edw.hub_x
 vdp-vaultspeed --env LDV vaultspeed history objects --status dropped
-vdp-vaultspeed release serve                                   # the release hub, with the VaultSpeed releases
 ```
 
 ### Global options (shared with `vdp`)
@@ -102,7 +105,7 @@ vdp-vaultspeed release serve                                   # the release hub
 | `--env <ENV>` | | `LDV`, `ABT`, `CBT`, `PRD`, or a name configured as `[environments.<name>]`; `dev`, `val`, `prd` are aliases of `LDV`, `ABT`, `PRD` (`CBT` has none). Unknown name: exit 2 |
 | `--project-dir <DIR>` | `VDP_PROJECT_DIR` | the dbt project (nearest parent with `dbt_project.yml`); its `vdp.toml` and dotenv file are read |
 | `--config <FILE>` | `VDP_CONFIG` | extra TOML, must exist, layered last |
-| `--target <TARGET>`, `--profiles-dir <DIR>` | | dbt target and profiles directory for the toolkit's own connections and dbt runs; the `vaultspeed` commands connect through the secrets, not the profile |
+| `--target <TARGET>`, `--profiles-dir <DIR>` | | dbt target and profiles directory for `vdp` connections and dbt runs; rejected on `vaultspeed` commands (exit 2) |
 | `--no-vault` | `VDP_NO_VAULT` (`1/true/yes/on`) | do not log in to Vault; secrets come from dotenv and the process environment |
 | `-v`, `-q` | `VDP_LOG` (a tracing filter, overrides both) | debug logging / warnings and errors only, on stderr |
 | `--log-json <FILE>` | `VDP_LOG_JSON` | also write NDJSON events (info and above, debug with `-v`, whatever `-q` says) |
@@ -126,22 +129,24 @@ with an `LDV` section, the alias wins a conflict). Other names are custom enviro
 
 `--framework-dir <DIR>` (`VDP_VAULTSPEED_DIR`) is accepted by every `vaultspeed` command, before or after the subcommand.
 
-**`plan` and `deploy`.** `plan` is `deploy --preview`; both take the same options:
+**`plan` and `deploy`.** `plan` shows what `deploy` would do (`deploy --preview`, without `--preview` itself); shared options plus `--preview`:
 
-| Option | Meaning |
-|---|---|
-| `--offline` | only the JSONL ledger `vaultspeed/ledger/<ENV>.jsonl`: no database, no Vault, no Airflow (dotenv and process environment are still read for `SINGLESTORE_HOST`, used in DAG dataset URIs; a placeholder otherwise). `deploy --offline` needs `--preview` (exit 2 otherwise: use `plan --offline`) |
-| `--files <GENERATION>...` | only these generations, by label (the zip file name without `.zip`, e.g. `1134_FMC 1133_DDL`); all values up to the next option are labels; staged PML always runs; a label that is not staged is an error (exit 2) |
-| `--preview` (alias `--dry-run`) | plan and render, change nothing: no statement runs, no ledger, `deployed/`, archive, history, DAG save or upload |
-| `--explain` | print the decision of every group and the diff of every rendered DAG |
-| `--report-out <FILE>` | also write the full report (the plan, in preview) as JSON to this file (relative to the current directory) |
-| `--junit <FILE>` | also write JUnit XML (GitLab test reports) |
+| Option | Commands | Meaning |
+|---|---|---|
+| `--offline` | `plan`, `deploy` | only the offline ledger baseline `vaultspeed/ledger/<ENV>.jsonl` (in preview, falling back to legacy `deployed/` when missing): no database, no Vault, no Airflow (dotenv and process environment are still read for `SINGLESTORE_HOST`, used in DAG dataset URIs; a placeholder otherwise). On `deploy`, `--offline` requires `--preview` |
+| `--files <GENERATION>...` | `plan`, `deploy` | only these generations, by label (the zip file name without `.zip`, e.g. `1134_FMC 1133_DDL`); all values up to the next option are labels; staged PML always runs; a label that is not staged is an error (exit 2) |
+| `--preview` (alias `--dry-run`) | `deploy` | plan and render, change nothing: no statement runs, no ledger, `deployed/`, archive, history, DAG save or upload |
+| `--explain` | `plan`, `deploy` | print the decision of every group and the diff of every rendered DAG |
+| `--report-out <FILE>` | `plan`, `deploy` | also write the full report (the plan, in preview) as JSON to this file (relative to the current directory) |
+| `--junit <FILE>` | `plan`, `deploy` | also write JUnit XML (GitLab test reports) |
+| `--sql-out <FILE>` | `plan`, `deploy` | also write every statement that would run (or ran) to this SQL file (with `DELIMITER ;;` around routines) |
 
 `deploy` finds the staged PML scripts and generation zips, plans each statement against the ledger, runs what is due,
 records every statement, renders and publishes the DAGs of FMC generations, tidies the staged files and writes the reports.
-It connects to SingleStore, and uploads DAGs over SFTP when an `AIRFLOW_URL`/`AIRFLOW_HOST` secret exists (otherwise they are
-only rendered into the checkout, with a warning). `plan` still reads the ledger and the catalog from the database unless
-`--offline`; it writes only the reports (the JSON report in `<checkout>/logs/`).
+It connects to SingleStore, and uploads published DAGs over SFTP (`AIRFLOW_URL`/`AIRFLOW_HOST` secret; applying a generation
+with published DAGs without Airflow transport fails DAG publication). `plan` still reads the ledger and the catalog from the
+database unless `--offline`; it writes only the reports (the JSON report in `<checkout>/logs/`, plus `--report-out`, `--junit`,
+and `--sql-out`).
 
 **`ledger`.**
 
@@ -150,11 +155,11 @@ only rendered into the checkout, with a warning). `plan` still reads the ledger 
 | `ledger import [--offline] [--force]` | seed the ledger from the legacy `vaultspeed/deployed/{PML,DDL,ETL}` files as `imported` entries (source `legacy:deployed`); prints files and statements per artifact kind. Refused (exit 2) when the ledger already has entries unless `--force`. `--offline`: JSONL only |
 | `ledger stats [--offline]` | entries and last sequence of the environment's ledger, entries by outcome and by source. Read-only |
 
-**`rules test <FILE> [--artifact ddl|etl]`** (default `ddl`) runs a SQL file through the pipeline a deployment uses for the
+**`rules test <FILE> [--artifact ddl|etl]`** (default `ddl`) runs a SQL file through the environment's deploy pipeline for the
 kind and prints, per statement, `#<n> <kind> <target> rules: [<ids>] raw <12-char fingerprint>` and a unified diff from raw
-to effective text. DDL is split, stripped of comments (unless a `-- , SHARD KEY` hint is present) and rewritten by the DDL
-rules; ETL is split and rewritten by the ETL rules. It reads the file and `vaultspeed/staging/manual_changes/`; no database,
-no Vault. Exit 2 when the file or a rule file cannot be read or parsed.
+to effective text. DDL is decoded as in deploy (UTF-8 BOM / Latin-1 fallback), rejects session directives (`USE`/`SET`), is
+stripped of comments (unless a `-- , SHARD KEY` hint is present) and rewritten by the DDL rules; ETL is decoded, split and
+rewritten by the ETL rules. No database, no Vault. Exit 2 when the file or a rule file cannot be read or parsed.
 
 **`dags render <PATH> [--host <HOST>]`**: `PATH` is a generation zip, a directory or one `.py` file (only `.py` files are
 rendered). Per DAG it prints `# <name> -> <published name> [<transformations>]` and a unified diff original to rendered. A DAG
@@ -170,19 +175,10 @@ environment, never create it, and exit 2 when there is no file yet.
 | `history object <IDENTIFIER> [--all]` | the statements of the object that is, or was last, named `database.name`, oldest first, across renames: run time, `operation/statement_kind`, the identifier at the time, outcome, rows, duration. `--all`: every lifespan that used the name instead. Exit 1 when the name was never seen |
 | `history objects [--status live\|dropped]` | the objects: id, type, identifier, first identifier, status, origin, created, ended. An empty history prints nothing (`[]` with `--json`) |
 
-### `release serve`
+### The release hub
 
-Starts the release hub of `release-ui` with the VaultSpeed extension (`[release_hub.vaultspeed] enabled = false` serves the
-dbt releases only). Every option defaults to its `[release_hub]` setting; it runs until stopped and exits 2 when it cannot
-start (invalid configuration, `--ui-dir` without `index.html`, unresolved secrets, address in use).
-
-| Option | Meaning |
-|---|---|
-| `--repo-dir <DIR>` | the clone of the dbt repository (`[release_hub].repo_dir`, `/opt/project`); the VaultSpeed clone is `[release_hub.vaultspeed].repo_dir` |
-| `--bind <ADDRESS>`, `--port <PORT>` | listen address (`0.0.0.0`) and port (`8765`; `0` picks a free one) |
-| `--ui-dir <DIR>` | the built frontend; without it the hub is API only |
-| `--cors-origin <ORIGIN>` | allow a frontend from this origin |
-| `--validate` | validate dbt releases before pushing (needs the dbt engine) |
+Not a command of this binary. The hub with the VaultSpeed releases is `vdp-release-ui release serve` in `release-ui`,
+which holds the extension (`vdp-vaultspeed-hub`); its options and settings are documented there.
 
 ### Exit codes
 
@@ -206,14 +202,18 @@ Resolved through `[vaultspeed].secrets_precedence` (the first source that knows 
 | SingleStore database, port | not secrets: `[vaultspeed.environments.<ENV>].database` and `.singlestore_port`; a `SINGLESTORE_DB`/`_PORT` secret is ignored |
 | Airflow host (DAG upload) | `AIRFLOW_URL`, `AIRFLOW_HOST` (scheme and `:port` allowed; unset: DAGs are only rendered locally) |
 | Airflow private key | `private_key`, `AIRFLOW_PRIVATE_KEY` (PEM; written to a 0600 temp file for the run; unset: the ssh agent or the user's keys) |
-| Vault AppRole role id | `KEYVAULT_ROLE_ID`, else `KEYVAULT_ROLE_ID_LDV_ABT` (`LDV`, `ABT`, `CBT`) or `KEYVAULT_ROLE_ID_CBT_PRD` (`PRD`) |
+| Vault AppRole role id | `KEYVAULT_ROLE_ID`, else `KEYVAULT_ROLE_ID_LDV_ABT` (`LDV`, `ABT`) or `KEYVAULT_ROLE_ID_CBT_PRD` (`CBT`, `PRD`) |
 | Vault AppRole secret id | `KEYVAULT_SECRET_ID`, else `KEYVAULT_SECRET_ID_LDV_ABT` or `KEYVAULT_SECRET_ID_CBT_PRD`, as above |
 
 The AppRole variables are read from the dotenv file or the process environment (never from Vault itself). They are the defaults
 of `role_id_vars` and `secret_id_vars` in the shared `[environments.<ENV>]` section of `vdp-core`, as are the Vault URL
-(`vault_url`) and the CA file (`ca_certificate`, looked up in `[vaultspeed.paths].assets_dir`); `CBT` uses the non-production
-set (`_LDV_ABT`) despite the `_CBT_PRD` variable names. Without credentials Vault is skipped (a debug log line only); a
-failed login only warns. With `[secrets].vault_required` both are errors (exit 2).
+(`vault_url`: OpenBao, `https://openbao.ops.example.com` for `LDV`/`ABT`, `https://openbao.example.com` for `CBT`/`PRD` in
+the placeholder defaults) and the Vault CA file (`vault_ca_certificate`, else `ca_certificate`; looked up in
+`[vaultspeed.paths].assets_dir`). `CBT` is in the production tier for Vault: the `PRD` server, the `_CBT_PRD` AppRole and the
+production CA (`vault_ca_certificate = "root_intermediate_prod.cert"`). An AppRole is valid only on the server that issued it.
+Without credentials Vault is skipped (a debug log line only); a failed login only warns. With `[secrets].vault_required`
+both are errors (exit 2). The SingleStore CA is the framework's own `singlestore_ca_certificate` (below), not `vdp-core`'s
+`ca_certificate`.
 
 The SSH user is always `[vaultspeed.dags].ssh_user` (no secret overrides it). Host keys are checked strictly (`known_hosts` of
 the user, or `[vaultspeed.dags].known_hosts`). Every environment variable the binary reads, in one table:
@@ -248,12 +248,15 @@ when `publish_comp_dags`); `FMC` takes top-level `.py` DAGs and `.json` metadata
 | JSON | `<checkout>/logs/vsaf_<ENV>_<run id>.json`, plus `--report-out` | every decision, statement and DAG diff; in a preview it is the execution plan |
 | CSV | `vaultspeed/logs/<source>/deploy_errors_*.csv` | failed statements per source |
 | JUnit XML | `--junit FILE` | one suite per source; one test case per group (marked skipped, refused or failed), per DAG and per source-level error |
+| SQL | `--sql-out FILE` | every statement that would run (or ran) in order, with trailing line comments preserved and `DELIMITER ;;` around multi-semicolon routines |
 
 ## 4. Configuration reference
 
-Three sections belong to this workspace; keys and defaults are those of the settings structs (`deny_unknown_fields`, an empty
-section is valid). Everything else (`[core]`, `[secrets]`, `[environments.*]`, `[release_hub]`, `[jira]`, `[notify]`) belongs
-to `vdp-rust-utils` or `release-ui`.
+Two sections belong to this workspace; keys and defaults are those of the settings structs (`deny_unknown_fields`, an empty
+section is valid). Everything else (`[core]`, `[secrets]`, `[environments.*]`, `[jira]`) belongs to `vdp-rust-utils`;
+`[release_hub]`, `[release_hub.vaultspeed]` and `[notify]` belong to `release-ui`, whose hub also reads both sections below.
+The tables between the `config-tables` markers also live in `.agents/skills/vdp-vaultspeed-framework/references/config.md`,
+and `crates/vdp-vaultspeed-cli/tests/config_reference.rs` verifies both copies match the structs and defaults.
 
 Several defaults are **names from the original deployment** this code was cleaned from, kept because they are the defaults:
 the `INTEL` ticket prefix, the `S2_dv_pool` Airflow pool, the `edw_*` databases and the `root_intermediate_*` CA file names
@@ -263,104 +266,117 @@ the `INTEL` ticket prefix, the `S2_dv_pool` Airflow pool, the `edw_*` databases 
 |---|---|---|
 | `[vaultspeed]` | `VaultspeedSettings` | `crates/vdp-vaultspeed/src/config/model.rs` |
 | `[vaultspeed_release]` | `VsReleaseSettings` | `crates/vdp-vaultspeed-release/src/settings.rs` |
-| `[release_hub.vaultspeed]` | `VaultspeedHubSettings` | `crates/vdp-vaultspeed-hub/src/settings.rs` |
 
-### `[vaultspeed]`
+<!-- config-tables:start -->
+**`[vaultspeed]`** (`VaultspeedSettings`)
 
-| Key | Default | Meaning |
-|---|---|---|
-| `project_dir` | `"."` | the framework checkout, relative to the current directory; `--framework-dir` / `$VDP_VAULTSPEED_DIR` override it |
-| `secrets_precedence` | `["vault:vdp/airflow", "dotenv", "vault:vdp/{env}/vaultspeed-automation-framework", "env"]` | secret sources, highest first: `vault:<path>`, `dotenv`, `env`. `{env}` is the lower-case canonical environment (`ldv`), `{env_short}` its short name (`dev`). Separate from `[secrets].precedence`, which the dbt modules use |
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `project_dir` | path | `"."` | The framework checkout, relative to the current directory; `--framework-dir` / `$VDP_VAULTSPEED_DIR` override it. |
+| `secrets_precedence` | array of strings | `["vault:vdp/airflow", "dotenv", "vault:vdp/{env}/vaultspeed-automation-framework", "env"]` | Secret sources, highest first: `vault:<path>`, `dotenv`, `env`. `{env}` is the lower-case canonical environment (`ldv`), `{env_short}` its short name (`dev`). Separate from `[secrets].precedence`, which the dbt modules use. |
 
-`[vaultspeed.paths]` (relative to the checkout):
+**`[vaultspeed.paths]`** (`PathSettings`; relative to the checkout)
 
-| Key | Default | Meaning |
-|---|---|---|
-| `vaultspeed_dir` | `"vaultspeed"` | staging, deployed, airflow, ledger, logs |
-| `fmc_sources_file` | `"config/vaultspeed.json"` | the Python framework's source list; only `FMC_SOURCES[].SOURCE_NAME` is read; a missing file means no sources |
-| `dotenv_file` | `".devcontainer/.env"` | local secrets; ignored when absent |
-| `assets_dir` | `"assets"` | CA certificates; a CA file name is looked up as given (absolute, or present under the checkout), else here |
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `vaultspeed_dir` | path | `"vaultspeed"` | Directory holding staging, deployed, airflow, ledger and logs. |
+| `fmc_sources_file` | path | `"config/vaultspeed.json"` | The Python framework's source list; only `FMC_SOURCES[].SOURCE_NAME` is read; a missing file means no sources. |
+| `dotenv_file` | path | `".devcontainer/.env"` | Local secrets (values literal: no `$` expansion); ignored when absent, an error when it exists but cannot be read. |
+| `assets_dir` | path | `"assets"` | CA certificates (Vault and SingleStore); a CA file name is looked up as given (absolute, or present under the checkout), else here. |
 
-`[vaultspeed.planning]`:
+**`[vaultspeed.planning]`** (`PlanningSettings`)
 
-| Key | Default | Meaning |
-|---|---|---|
-| `excluded_job_substrings` | `["DDL_SCHEMAS", "DDL_INI", "DDL_CDC"]` | jobs whose name contains one are never executed (decision `excluded`) |
-| `excluded_path_substrings` | `["/MIGR/"]` | files whose path, with a leading `/`, contains one are never executed |
-| `standalone_drops` | `"skip"` | `"skip"` or `"execute"`: a DDL `DROP` that no `CREATE` follows. Skipping is the Python behaviour; executing would drop views nothing recreates |
-| `rdv_order_numbers` | `[5]` | DDL order numbers forming the raw-vault phase, which runs last. Must not be empty |
-| `protected_rebuild_order_numbers` | `[5]` | DDL order numbers whose existing tables are never dropped and re-created with a different definition (the planner refuses). Empty allows rebuilds |
-| `allow_downgrades` | `false` | let an older generation overwrite what a newer one deployed (deliberate rollbacks); off adds the downgrade guard |
-| `etl_layer_priority` | `["DELTA_FIREWALL_LAYER", "BUSINESS_VAULT_LAYER"]` | ETL layers that run before all other ETL, in this order |
-| `catalog_probe` | `true` | ask `information_schema` before running once-only DDL the ledger does not settle, and for `vanished` objects |
-| `classify_errors` | `true` | accept "already exists" style database errors as proof for the matching statement kinds |
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `excluded_job_substrings` | array of strings | `["DDL_SCHEMAS", "DDL_INI", "DDL_CDC"]` | Jobs whose name contains one are never executed (decision `excluded`). |
+| `excluded_path_substrings` | array of strings | `["/MIGR/"]` | Files whose path, with a leading `/`, contains one are never executed. |
+| `standalone_drops` | string | `"skip"` | `"skip"` or `"execute"`: a DDL `DROP` that no `CREATE` follows. Skipping is the Python behaviour; executing would drop views nothing recreates. |
+| `rdv_order_numbers` | array of integers | `[5]` | DDL order numbers forming the raw-vault phase, which runs last. Must not be empty. |
+| `protected_rebuild_order_numbers` | array of integers | `[5]` | DDL order numbers whose existing tables are never dropped and re-created with a different definition (the planner refuses). Empty allows rebuilds. |
+| `allow_downgrades` | bool | `false` | Let an older generation overwrite what a newer one deployed (deliberate rollbacks); off adds the downgrade guard. |
+| `etl_layer_priority` | array of strings | `["DELTA_FIREWALL_LAYER", "BUSINESS_VAULT_LAYER"]` | ETL layers that run before all other ETL, in this order. |
+| `catalog_probe` | bool | `true` | Ask `information_schema` before running once-only DDL the ledger does not settle, and for `vanished` objects. |
+| `classify_errors` | bool | `true` | Accept "already exists" style database errors as proof for the matching statement kinds. |
 
-`[vaultspeed.failure]`:
+**`[vaultspeed.failure]`** (`FailureSettings`)
 
-| Key | Default | Meaning |
-|---|---|---|
-| `pml` | `"halt-run"` | what a failing group does: `"continue"`, `"halt-source"` (skip the rest of the source) or `"halt-run"` (stop the run) |
-| `ddl`, `etl` | `"continue"` | as above; a `COMP` generation uses the stricter of the two, `FMC` always continues |
-| `skip_dependents` | `true` | skip groups touching an object whose CREATE failed earlier in the same source |
-| `archive_on_failure` | `false` | archive a zip although part of it failed (the Python behaviour); off keeps it staged so the next run retries only what did not run |
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `pml` | string | `"halt-run"` | What a failing group does: `"continue"`, `"halt-source"` (skip the rest of the source) or `"halt-run"` (stop the run). |
+| `ddl` | string | `"continue"` | Failure policy for DDL; a `COMP` generation uses the stricter of `ddl` and `etl`, `FMC` always continues. |
+| `etl` | string | `"continue"` | Failure policy for ETL; as above. |
+| `skip_dependents` | bool | `true` | Skip groups touching an object whose CREATE failed earlier in the same source. |
+| `archive_on_failure` | bool | `false` | Archive a zip even when part of it failed (the Python behaviour); off keeps it staged so the next run retries only what did not run. |
 
-`[vaultspeed.snapshot]` (the `deployed/` mirror): `ddl = "append"`, `etl = "overwrite"`, `pml = "overwrite"`; the values are
-`"append"`, `"overwrite"` and `"disabled"`.
+**`[vaultspeed.snapshot]`** (`SnapshotSettings`; the `deployed/` mirror)
 
-`[vaultspeed.ledger]`:
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `ddl` | string | `"append"` | `"append"`, `"overwrite"` or `"disabled"`: how `deployed/DDL/<dir>/<JOB>.sql` is kept; the mirror is documentation, never state. |
+| `etl` | string | `"overwrite"` | `"append"`, `"overwrite"` or `"disabled"`: how `deployed/ETL/<dir>/<JOB>.sql` is kept. |
+| `pml` | string | `"overwrite"` | `"append"`, `"overwrite"` or `"disabled"`: how `deployed/PML/<dir>/<JOB>.sql` is kept. |
 
-| Key | Default | Meaning |
-|---|---|---|
-| `backend` | `"database"` | `"database"`: the table `schema.table` on the SingleStore server the session connects to is the source of truth; `"jsonl"`: the JSONL file only. The table has no environment column and `schema`/`table` are not per environment: environments that share one server share one ledger unless each run gets its own `schema` (one `--config` file per environment) |
-| `schema`, `table` | `"edw_meta"`, `"vsaf_ledger"` | where the table lives; identifiers are `[A-Za-z0-9_]` only; the schema must exist, the table is created (and gains the `renamed_to` column when an older table lacks it) |
-| `mirror_jsonl` | `true` | also append every entry to `vaultspeed/ledger/<ENV>.jsonl` (written, never read, with the database backend) |
+**`[vaultspeed.ledger]`** (`LedgerSettings`)
 
-`[vaultspeed.history]`: `enabled = true`; `path = ".vdp/vaultspeed-history.duckdb"` (relative to the checkout; do not commit it).
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `backend` | string | `"database"` | `"database"`: `schema.table` on the SingleStore server is the source of truth; `"jsonl"`: the JSONL file only. |
+| `schema` | string | `"edw_meta"` | Database/schema holding the ledger table; identifiers are `[A-Za-z0-9_]` only; not per environment (give environments sharing a server separate `--config` files). |
+| `table` | string | `"vsaf_ledger"` | Table name in `schema`; identifiers are `[A-Za-z0-9_]` only; created automatically if missing. |
+| `mirror_jsonl` | bool | `true` | Also append every entry to `vaultspeed/ledger/<ENV>.jsonl` (written, never read, with the database backend). |
 
-`[vaultspeed.dags]`:
+**`[vaultspeed.history]`** (`HistorySettings`)
 
-| Key | Default | Meaning |
-|---|---|---|
-| `default_args` | `email` (eight placeholder addresses `person1@example.com` ... `person8@example.com`), `email_on_failure = true`, `email_on_retry = false`, `pool = "S2_dv_pool"` | array of `{ key, value }` tables (`[[vaultspeed.dags.default_args]]`) ensured in each DAG's `default_args` dictionary. Setting the key replaces the whole list. A value needs a Python literal form; a key must not be empty |
-| `mapping_outlet_prefixes` | `["hub", "lnk", "lnd", "sat", "lks", "lds", "ref"]` | mapping names with one of these prefixes get a SingleStore dataset outlet |
-| `publish_comp_dags` | `false` | also publish DAGs found in `COMP` zips (the Python framework published only `FMC`) |
-| `remote_dags_dir`, `remote_meta_dir` | `"/opt/apache_airflow/dags"`, `"/opt/apache_airflow/vaultspeed_mtd"` | upload targets on the Airflow host (metadata is uploaded before DAGs) |
-| `ssh_user`, `ssh_port` | `"airflow"`, `22` | SSH user and port; `AIRFLOW_URL`/`AIRFLOW_HOST` may carry a `:port`, which wins |
-| `known_hosts` | unset | `known_hosts` file for strict host-key checking; the user's default when unset |
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `enabled` | bool | `true` | Record every statement of an applying run in the local DuckDB file. |
+| `path` | path | `".vdp/vaultspeed-history.duckdb"` | Relative to the checkout; do not commit it. |
 
-`[vaultspeed.environments.<ENV>]` (one table per environment):
+**`[vaultspeed.dags]`** (`DagSettings`)
 
-| Key | Default | Meaning |
-|---|---|---|
-| `singlestore_ca_certificate` | `LDV`, `ABT`, custom: `"root_intermediate_nonprod.cert"`; `CBT`, `PRD`: `"root_intermediate_prod.cert"` | CA file (see `paths.assets_dir`); a value means TLS with chain and host name verified, empty means no TLS |
-| `database` | `"edw_dv_rdv"` | the environment's database: the connection database, the ledger's default database for unqualified names, the dataset zone in DAG URIs |
-| `singlestore_port` | `3306` | connection port |
-| `dataset_env` | `""` | token in `vdp://<token>/<database>/<source>` dataset URIs; empty derives it from the SingleStore host: the part from `rel1` to the next dot (`singlestore-rel1ldv.example.com` gives `rel1ldv`). A host without `rel1` and no value here stops every `plan` and `deploy` with exit 2 before anything runs (checked with `SINGLESTORE_HOST=localhost`), even when no FMC zip is staged |
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `default_args` | array of `{ key, value }` tables | `[{ key = "email", value = ["person1@example.com", "person2@example.com", "person3@example.com", "person4@example.com", "person5@example.com", "person6@example.com", "person7@example.com", "person8@example.com"] }, { key = "email_on_failure", value = true }, { key = "email_on_retry", value = false }, { key = "pool", value = "S2_dv_pool" }]` | Entries ensured in each DAG's `default_args` dictionary (`[[vaultspeed.dags.default_args]]`). Setting the key replaces the whole list. Values need a Python literal form; keys must not be empty. |
+| `mapping_outlet_prefixes` | array of strings | `["hub", "lnk", "lnd", "sat", "lks", "lds", "ref"]` | Mapping names with one of these prefixes get a SingleStore dataset outlet. |
+| `publish_comp_dags` | bool | `false` | Also publish DAGs found in `COMP` zips (the Python framework published only `FMC`). |
+| `remote_dags_dir` | string | `"/opt/apache_airflow/dags"` | Remote upload directory for rendered DAG `.py` files on the Airflow host. |
+| `remote_meta_dir` | string | `"/opt/apache_airflow/vaultspeed_mtd"` | Remote upload directory for DAG metadata files (uploaded before DAGs). |
+| `ssh_user` | string | `"airflow"` | SSH user for SFTP uploads (non-empty, must not start with `-`; no secret overrides it). |
+| `ssh_port` | integer | `22` | Default SSH port; `AIRFLOW_URL`/`AIRFLOW_HOST` may carry `:port`, which wins. |
+| `known_hosts` | path | not set | `known_hosts` file for strict host-key checking; the user's default when unset. |
 
-Built-in environments are always present with their own defaults; a partial section keeps the rest of that environment's
-defaults. `dev`, `val`, `prd` are the aliases of `LDV`, `ABT`, `PRD`; several spellings of one environment merge key by key,
-an alias winning a conflict whatever its case.
+**`[vaultspeed.environments.<ENV>]`** (`EnvironmentSettings`; one table per environment)
 
-### `[release_hub.vaultspeed]` and `[vaultspeed_release]`
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `singlestore_ca_certificate` | string | `LDV`, `ABT` and custom: `"root_intermediate_nonprod.cert"`; `CBT` and `PRD`: `"root_intermediate_prod.cert"` | CA file (see `paths.assets_dir`); a value means TLS with chain and host name verified, empty means no TLS. |
+| `database` | string | `"edw_dv_rdv"` | The environment's database: the connection database, the ledger's default database for unqualified names, and the dataset zone in DAG URIs. |
+| `singlestore_port` | integer | `3306` | SingleStore connection port (a `SINGLESTORE_PORT` secret is ignored). |
+| `dataset_env` | string | `""` | Token in `vdp://<token>/<database>/<source>` dataset URIs; empty derives it from the SingleStore host (`rel1...` up to the next dot). |
 
-| Key | Default | Meaning |
-|---|---|---|
-| `[release_hub.vaultspeed] enabled` | `true` | serve the VaultSpeed releases; `false` serves the dbt releases only |
-| `repo_dir` | `"/opt/vaultspeed"` | the hub's own clone of the framework repository |
-| `repo_url` | `"git@git.example.com:vdp/vaultspeed-automation-framework.git"` | its origin |
-| `gitlab_url` | `""` | the GitLab for sign-in rights and pipelines; empty falls back to `[release_hub].gitlab_url` |
-| `gitlab_project`, `push_url` | `""` | empty is derived from `repo_url` (`git@host:group/project.git` gives project `group/project` and push URL `https://host/group/project.git`) |
-| `[vaultspeed_release] environments` | `["LDV", "ABT", "CBT", "PRD"]` | environment branches, lowest first |
-| `auto_environments` | `["LDV"]` | environments CI feeds itself: every zip branch is merged automatically |
-| `direct_merge_environments` | `["LDV", "ABT"]` | environments that may receive single zip branches (the others only release branches) |
-| `main` | `"main"` | the neutral skeleton branch |
-| `zip_prefix`, `release_prefix` | `"release/"`, `"feature/"` | zip branches (VaultSpeed's agent; never written by the tools) and release branches |
-| `ticket_prefix` | `"INTEL"` | Jira project prefix read from the comment headers in zips |
-| `staging_dir`, `pml_dir`, `archive_dir`, `logs_dir` | `"vaultspeed/staging/release"`, `"vaultspeed/staging/pre_model_input"`, `"vaultspeed/deployed/archive"`, `"vaultspeed/logs"` | the repository paths the flows and the status read |
-| `skeleton_excluded` | `vaultspeed/staging/release/`, `.../pre_model_input/`, `vaultspeed/deployed/`, `vaultspeed/airflow/`, `vaultspeed/ledger/`, `vaultspeed/logs/`, `logs/` | path prefixes a commit on `main` may never touch |
+**`[vaultspeed_release]`** (`VsReleaseSettings`)
 
-The hub side also uses `[release_hub]` (sign-in `auth`, `keep_jobs`, `git_timeout_secs`, `conflict_timeout_secs`, `state_dir`;
-the VaultSpeed job history is kept in `<state_dir>/vaultspeed`, in memory when `state_dir` is empty).
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `environments` | array of strings | `["LDV", "ABT", "CBT", "PRD"]` | Environment branches, lowest first. |
+| `auto_environments` | array of strings | `["LDV"]` | Environments CI feeds itself: every zip branch is merged automatically. |
+| `direct_merge_environments` | array of strings | `["LDV", "ABT"]` | Environments that may receive single zip branches (others only release branches). |
+| `main` | string | `"main"` | The neutral skeleton branch. |
+| `zip_prefix` | string | `"release/"` | Branches VaultSpeed's agent creates, one per zip; never written by the tools. |
+| `release_prefix` | string | `"feature/"` | Release branches (`feature/2026_DROP25.1`). |
+| `ticket_prefix` | string | `"INTEL"` | Jira project prefix read from the comment headers in zips. |
+| `staging_dir` | string | `"vaultspeed/staging/release"` | Repository path where zip branches and environments stage release zips. |
+| `pml_dir` | string | `"vaultspeed/staging/pre_model_input"` | Repository path holding staged PML scripts. |
+| `archive_dir` | string | `"vaultspeed/deployed/archive"` | Repository path where deployed zips are archived. |
+| `logs_dir` | string | `"vaultspeed/logs"` | Repository path where per-source `deploy_errors_*.csv` files are checked. |
+| `skeleton_excluded` | array of strings | `["vaultspeed/staging/release/", "vaultspeed/staging/pre_model_input/", "vaultspeed/deployed/", "vaultspeed/airflow/", "vaultspeed/ledger/", "vaultspeed/logs/", "logs/"]` | Path prefixes a commit on `main` may never touch (normalized before checking). |
+| `outdated_after` | integer | `200` | Spring cleaning: a zip branch is outdated when its zip number is this much or more below the newest generation's. |
+<!-- config-tables:end -->
+
+Built-in environments (`LDV`, `ABT`, `CBT`, `PRD`) are always present with their own defaults; a partial section keeps the rest of that environment's defaults. `dev`, `val`, `prd` are the aliases of `LDV`, `ABT`, `PRD`; several spellings of one environment merge key by key, an alias winning a conflict whatever its case. A host without `rel1` and no `dataset_env` stops `plan` and `deploy` with exit 2 before anything runs.
+
+The hub extension in `release-ui` reads `[vaultspeed_release]` together with its own `[release_hub.vaultspeed]` (clone, origin, GitLab
+project, `enabled`) and `[release_hub]`; see its `README.md` ("The VaultSpeed extension").
 
 ## 5. Crates and architecture
 
@@ -372,22 +388,23 @@ the VaultSpeed job history is kept in `<state_dir>/vaultspeed`, in memory when `
 | `vdp-ssh` | system OpenSSH: strict host keys, atomic SFTP uploads, checked remote commands, `SshAccess::from_secrets`. It moved here from `vdp-rust-utils`, which has no use for it | `src/lib.rs` |
 | `vdp-vaultspeed` | config, staged sources, planner, executor, engine, ledger (database or JSONL), history port, reports, and the wiring | `src/lib.rs`, `src/wiring.rs` |
 | `vdp-vaultspeed-history` | the DuckDB object history | `src/lib.rs`, `src/schema.sql`, `src/record.rs` |
-| `vdp-vaultspeed-release` | release rules, guards, zip status, plan preview, flows `build_release`, `merge_into_environment`, `commit_files`, `reset_branch` | `src/lib.rs`, `src/flows/` |
-| `vdp-vaultspeed-hub` | the VaultSpeed side of the release hub: `VsHub`, `VaultspeedExtension` (segment `vaultspeed`), `VaultspeedHubSettings` | `src/extension.rs` |
-| `vdp-vaultspeed-cli` | the composition root and the `vdp-vaultspeed` binary (`doc = false`) | `src/args.rs`, `src/help.rs`, `src/commands/`, `src/hub.rs` |
+| `vdp-vaultspeed-release` | release rules, guards, zip status, plan preview, flows `build_release`, `merge_into_environment`, `commit_files`, `reset_branch`, `delete_branches`; the cleanup overview (`cleanup::report`) | `src/lib.rs`, `src/flows/` |
+| `vdp-vaultspeed-cli` | the composition root and the `vdp-vaultspeed` binary (`doc = false`) | `src/args.rs`, `src/help.rs`, `src/commands/` |
+
+The hub extension (`vdp-vaultspeed-hub`) is not here: it lives in `release-ui`, which uses `vdp-vaultspeed`,
+`vdp-vaultspeed-domain` and `vdp-vaultspeed-release` through its submodule of this repository.
 
 External crates only this workspace needs: `duckdb` (bundled), `tree-sitter` and `tree-sitter-python`, `sqlformat`,
-`similar`, `zip`, `csv`. The features `ts` of `vdp-vaultspeed-hub` and `vdp-vaultspeed-release` switch on the TypeScript
-bindings (`cargo test -p vdp-vaultspeed-hub --features ts export_bindings`; `VDP_TS_OUT=<file>` writes them, appended to the
-hub's own types by `vdp_release_hub::typescript_with`).
+`similar`, `zip`, `csv`. The feature `ts` of `vdp-vaultspeed-release` derives the TypeScript bindings of its types; the
+export itself (`cargo test -p vdp-vaultspeed-hub --features ts export_bindings`) runs in `release-ui`.
 
 ```
-vdp-vaultspeed-cli  composition root: args, bootstrap (secrets, session, Airflow), commands, hub::extensions
+vdp-vaultspeed-cli  composition root: args, bootstrap (secrets, session, Airflow), commands
  |- vdp-vaultspeed          engine -> planner, executor, ledger, sources, report; wiring picks the implementations
  |    |- vdp-vaultspeed-sql, vdp-vaultspeed-dags, vdp-ssh          adapters on the domain's types
  |    '- vdp-vaultspeed-domain                                     pure, depends on nothing here
  |- vdp-vaultspeed-history  DuckDB adapter of ChangeRecorder (domain only)
- '- vdp-vaultspeed-hub -> vdp-vaultspeed-release -> vdp-vaultspeed (plan previews)
+ '- vdp-vaultspeed-release -> vdp-vaultspeed (plan previews)        used by release-ui's hub extension
 ```
 
 Layering: the domain does no IO; the engine depends on traits (`LedgerReader`/`LedgerWriter`, `CatalogProbe`,
@@ -395,9 +412,8 @@ Layering: the domain does no IO; the engine depends on traits (`LedgerReader`/`L
 `IdempotencyPolicy`, `ExecutionGuard`, `PhaseStrategy`, `DagPublisher`, `RemoteTransport`, `ReportSink`, `ChangeRecorder`);
 **`vdp_vaultspeed::wiring` is the only place that picks implementations**. The CLI acquires the infrastructure (secrets,
 ADBC session, Airflow transport, ledger) and calls `wiring::engine_with_history`; the hub's plan preview calls `wiring::engine`
-with an offline infrastructure. Both therefore plan identically. `vdp-vaultspeed-cli` embeds `vdp-cli` and
-`vdp-release-ui-cli` as libraries: it parses their global options, runs every command that is not `vaultspeed` through
-`vdp_release_ui_cli::run_command`, and starts the hub through `vdp_release_ui_cli::hub::serve` with the VaultSpeed extension.
+with an offline infrastructure. Both therefore plan identically. `vdp-vaultspeed-cli` embeds `vdp-cli` as a library: it
+parses its global options and runs every command that is not `vaultspeed` through `vdp_cli::commands::run_command`.
 
 Design rules: the ledger decides what runs and the history only records; offline mode touches no Vault, database or Airflow;
 a run with failures is `Outcome::Failures` (exit 1), not an error; options are named structs; secrets use a precedence chain
@@ -525,11 +541,11 @@ The `history` commands (section 3) read the same file for the selected environme
 edw.hub_x` prints the statements of that object, `--all` lists every lifespan that used the name (a name is reused when a
 table is renamed away or dropped and created again), `history objects` lists the objects.
 
-## 7. VaultSpeed releases and the hub extension
+## 7. VaultSpeed releases
 
-**Release management has no command line.** The release flows exist only through the hub (`vdp-vaultspeed release serve`);
-`vdp-vaultspeed-release` is used by `vdp-vaultspeed-hub`, and the CLI crate uses only its `VsReleaseSettings` to configure the
-hub (the crate docs saying "used by the CLI" are stale).
+**Release management has no command line.** The release flows exist only through the release hub of `release-ui`
+(`vdp-release-ui release serve`, whose extension `vdp-vaultspeed-hub` calls `vdp-vaultspeed-release`); `vdp-vaultspeed-cli`
+uses `vdp-vaultspeed-release` only in `dev-dependencies` for configuration table contract tests.
 
 Branch model (decisions the flows keep):
 
@@ -538,29 +554,20 @@ Branch model (decisions the flows keep):
 - The environment branches `LDV`, `ABT`, `CBT`, `PRD` sit on top of `main` and carry their own deploys. `LDV` is fed
   automatically by CI; `LDV` and `ABT` also take direct merges of single zip branches. Nothing flows back or sideways: a source
   that contains an environment's own commits is refused, and nothing is based on an environment branch.
-- `release/<n>_<TYPE>` is one branch per zip, created by VaultSpeed's agent and **never written** by the tools.
+- `release/<n>_<TYPE>` is one branch per zip, created by VaultSpeed's agent and **never written** by the tools. Spring
+  cleaning may **delete** one on origin once it is done (merged or archived everywhere, never promoted, or outdated), as it
+  may a release branch; `main` and the environments are never deleted.
 - `feature/<DROP>` (`2026_DROP25.1`) is the release: built from `main`, collecting zip branches and PML scripts. The `.n`
   numbers VaultSpeed releases within one DROP.
 - Merges into environments use GitLab's merge message (`Merge branch '<source>' into '<ENV>'`), which CI deploys on; a direct fix
   may not look like one. A reset is a force push with the dropped commits listed.
 
-Every write flow can run as a preview (`dry_run`), and a real run takes a lease on what the preview saw. The flows run inside a
-job that was already accepted (202): a branch that moved since the preview, a refused source or a conflict that is aborted ends
-that job as failed, with the message in the job (preview again), not as an HTTP error. Routes, under `/api/v1/vaultspeed/`:
-
-| Route | Does |
-|---|---|
-| `GET /status[?jira=refresh]` | zips, environments, releases; 409 until the repository is cloned |
-| `POST /repo/clone`, `/repo/sync`, `/repo/repair`, `/repo/reclone` | jobs on the hub's own clone |
-| `GET /pipeline?sha=` | the GitLab pipeline for a commit |
-| `GET /file`, `/tree`, `/history`, `/changes`, `/changes/file` | what origin has: a file, a directory, a branch's history, changed files and diffs |
-| `POST /releases`, `/merges`, `/commits`, `/resets` | jobs: build a release, merge into an environment, a direct fix, reset a branch (each with a dry run) |
-| `GET /jobs`, `/jobs/{id}`, `/jobs/{id}/conflict`; `POST /jobs/{id}/resolution` | the jobs, and the decision at a conflict |
-
-Reading needs a sign-in, each write the GitLab right on the branch it changes (push, or force push for resets and recreated
-releases; clone, re-clone, repair and a conflict decision need a push right on `main` or an environment; `POST /repo/sync`
-needs none beyond the sign-in), and jobs run one at a time. The full model (flows, guards, rights, jobs, status codes) is in
-`.agents/skills/vdp-vaultspeed-framework/references/release-model.md`. Settings: section 4.
+Every write flow can run as a preview (`dry_run`), and a real run takes a lease on what the preview saw. In the hub the flows
+run inside a job that was already accepted (202): a branch that moved since the preview, a refused source or a conflict that
+is aborted ends that job as failed, with the message in the job (preview again), not as an HTTP error. The flows, guards,
+status and plan preview are in `.agents/skills/vdp-vaultspeed-framework/references/release-model.md`; settings: section 4.
+The hub extension (routes below `/api/v1/vaultspeed/`, rights, jobs, status codes, `[release_hub.vaultspeed]`) lives in
+`release-ui`: its `README.md` ("The VaultSpeed extension") and its skill's `references/vaultspeed-extension.md`.
 
 ## 8. Using it with the workshop
 
@@ -605,8 +612,8 @@ would have nothing to deploy until someone stages content.
 1. **Binary.** Either a stage in `infrastructure/dbt-singlestore-dev-image/Dockerfile` after `vdp-build` (copying its shape,
    `cargo build --release --locked -p vdp-vaultspeed-cli` in `vaultspeed-framework`, skipped with a message when the folder is
    absent, the binary installed next to `vdp` so `vdp vaultspeed ...` finds it), or a dedicated image. Both need
-   `vdp-rust-utils`, `release-ui` and `vaultspeed-framework` in one build context (`src/`) and pay for compiling DuckDB and
-   tree-sitter. Keep new Dockerfile lines outside the span the Studio scenario `same-toolbox` quotes, then run
+   `vaultspeed-framework` and the `vdp-rust-utils` its path dependencies name in one build context and pay for compiling
+   DuckDB and tree-sitter. Keep new Dockerfile lines outside the span the Studio scenario `same-toolbox` quotes, then run
    `docker exec workshop-studio python -m studio.catalog --check`.
 2. **A framework checkout** with the layout of section 3 (`vaultspeed/staging/...`, `config/vaultspeed.json`), mounted or
    cloned where the process runs. The workshop's GitLab holds `dbt-vdp`; a framework repository would be a second project.
@@ -618,8 +625,8 @@ would have nothing to deploy until someone stages content.
    `paths.dotenv_file`) or the process environment; leave `AIRFLOW_URL`/`AIRFLOW_HOST` unset (DAGs are then only rendered).
    Which workshop user may create the ledger table and run DDL on the environment's databases is not decided here.
 6. **Runner:** a compose service, a CI job or a manual step that runs `vdp-vaultspeed --config <env>.toml --env <env> vaultspeed
-   plan`, then `deploy`; `release serve` with the extension would additionally need its own GitLab project for the framework
-   repository (`[release_hub.vaultspeed]`).
+   plan`, then `deploy`. The VaultSpeed releases in the hub are `release-ui`'s (`vdp-release-ui release serve`,
+   `[release_hub.vaultspeed]`) and would additionally need a GitLab project for the framework repository.
 7. **Documents to update when done** (all say "standalone, not in the stack" today): root `README.md` and `CLAUDE.md`, the
    architecture skill (section 12), `infrastructure/dbt-singlestore-dev-image/README.md`, and in this workspace `README.md`
    (sections 1 and 8), `CLAUDE.md` and the skill's "How it fits the stack".
@@ -628,8 +635,8 @@ would have nothing to deploy until someone stages content.
 
 ## 9. Testing and verification
 
-About 183 `#[test]` functions (counted with grep; 182 run without `--features ts`) and 10 doc tests: the `lib.rs` of each of
-the nine crates has a runnable example, and `vdp-ssh` has a second one that is compile-only (`no_run`). Everything runs without
+184 tests (with and without `--features ts`) and 9 doc tests: the `lib.rs` of each of
+the eight crates has a runnable example, and `vdp-ssh` has a second one that is compile-only (`no_run`). Everything runs without
 a database, Vault, Airflow host or GitLab.
 
 | Crate | `#[test]`s (about) | What they cover |
@@ -640,41 +647,39 @@ a database, Vault, Airflow host or GitLab.
 | `vdp-ssh` | 6 | secrets to endpoint, shell quoting, the SFTP batch script |
 | `vdp-vaultspeed` | 80 | config (6), engine with fake executors (20), planner on a `MemoryLedger` with the real pipeline and runner (9, the rename rules), ledgers (20: memory, JSONL, a fake SQL session, composite, overlay, import), executor (6: runner, classifier, probe), reports (5), sources (11), wiring (3) |
 | `vdp-vaultspeed-history` | 9 | lifespans across renames, drops, re-creations, satisfied and failed statements, reopening a file |
-| `vdp-vaultspeed-release` | 7 | release names and guards, zip names and tickets, one zip change comparison |
-| `vdp-vaultspeed-hub` | 5 | route status codes, result type names, the clone lifecycle on a local bare repository, and (only with `--features ts`) the TypeScript export |
-| `vdp-vaultspeed-cli` | 19 | argument parsing and the help rules (8), the hub extension's GitLab resolution (1), one command (1), and `tests/process.rs` (9): the binary as a process, `--help` lists `vdp` and VaultSpeed commands, `release serve --help`, the `history` commands on a seeded file, NDJSON log, `dags render` of a missing file |
+| `vdp-vaultspeed-release` | 12 | release names and guards (what may be written, what may be deleted), zip names and tickets, two zip change comparisons (one a new zip and an unknown revision); `tests/cleanup.rs`: the cleanup overview and `delete_branches` against a throw-away repository |
+| `vdp-vaultspeed-cli` | 20 | argument parsing (`dbt` arguments as typed) and the help rules (9), one command (1), the Vault CA of the secret chain (1), and `tests/process.rs` (9): the binary as a process, `--help` lists `vdp` and VaultSpeed commands, `release serve` is not a command (exit 2), the `history` commands on a seeded file, NDJSON log, `dags render` of a missing file |
 
-In Docker, without a Rust toolchain on the host, from the repository root:
+In Docker, without a Rust toolchain on the host: the workshop repository keeps its own copies of the three workspaces under
+`infrastructure/dbt-singlestore-dev-image/src/`; from its root:
 
 ```
 make rust-check W=vaultspeed-framework       # fmt, clippy (all features, -D warnings), tests, docs
 make rust-test W=vaultspeed-framework S="-p vdp-vaultspeed"   # only tests; S= goes to cargo test
-make rust-check                              # all three workspaces, after a change in vdp-rust-utils or release-ui
+make rust-check                              # all three workspaces
 ```
 
 The toolchain image is `workshop-rust-check` (`infrastructure/rust-check/`, `rust:1.96-trixie` with a C and C++ compiler for DuckDB and tree-sitter, the
-version read from `ARG RUST_VERSION` of the dev image `Dockerfile`). It runs as the host user and mounts the whole `src/` folder, because this
-workspace reaches the other two by path. The cargo registry and the build output live in Docker volumes (`make rust-clean` removes them), so no
+version read from `ARG RUST_VERSION` of the dev image `Dockerfile`). It runs as the host user and mounts the whole `src/` folder. The cargo registry and the build output live in Docker volumes (`make rust-clean` removes them), so no
 13 GB `target/` appears next to the sources; the first run compiles DuckDB and takes long. `CARGO_BUILD_JOBS=<n>` limits the parallelism;
-`make rust-cargo W=vaultspeed-framework S="<cargo arguments>"` runs any other cargo command. The TypeScript export writes a file you choose
-(`VDP_TS_OUT`): run that one with a host `cargo`. With a host `cargo`, in this folder:
+`make rust-cargo W=vaultspeed-framework S="<cargo arguments>"` runs any other cargo command. With a host `cargo`, in this folder:
 
 ```
+git submodule update --init --recursive
 cargo fmt --check
 cargo clippy --workspace --all-targets
 cargo test --workspace
 RUSTDOCFLAGS=-Dwarnings cargo doc --workspace --no-deps
-cargo test -p vdp-vaultspeed-hub --features ts export_bindings
 ```
 
-This workspace depends on `vdp-rust-utils` and `release-ui`, and a change to their public API is not verified until this one
-builds and passes too. `cargo check` is not enough: run `cargo build --workspace --locked` and then
-`cargo test --workspace --locked` here, and, when API types of the hub changed, regenerate the TypeScript bindings
-(`VDP_TS_OUT=<file> cargo test -p vdp-vaultspeed-hub --features ts export_bindings`).
+This workspace depends on `vdp-rust-utils` (the submodule) only. A new `vdp-rust-utils` arrives by bumping the submodule
+pointer, and is not verified until this workspace builds and passes with it. `cargo check` is not enough: run
+`cargo build --workspace --locked` and then `cargo test --workspace --locked` here. A change to a public item here
+(`vdp-vaultspeed-release`, `vdp-vaultspeed`, `vdp-vaultspeed-domain`, or a serialised type behind `ts`) can break
+`release-ui`: bump this repository's pointer there, build and test it, and regenerate the TypeScript bindings there.
 
-Measured with `cargo test --workspace --locked` on Rust 1.96 (2026-11-20): 182 tests and 10 doc tests pass, none fail or
-are ignored. That includes `wiring::tests::dataset_env_follows_the_python_convention`. Without `--features ts` the hub crate
-has 4 tests (`tests/hub.rs` 3, `tests/clone_lifecycle.rs` 1).
+Measured with `cargo test --workspace --locked` on host Rust 1.100 (2026-11-30, against the reviewed vdp-rust-utils): 184 tests and 9 doc tests pass, none fail or
+are ignored. That includes `wiring::tests::dataset_env_follows_the_python_convention`.
 
 Not covered here: the SQL ledger, the catalog probe and the executor against a real SingleStore through ADBC; Vault; the
 Airflow host and SFTP; the GitLab API and Jira; the release flows, the status, the `EnvironmentCommits` guard and the plan
@@ -683,16 +688,17 @@ real VaultSpeed zips compared with the Python framework.
 
 ## 10. Known gaps
 
-- No live-service tests (SingleStore, Vault, Airflow host, GitLab, Jira); the real ADBC session is `vdp-db` in the sibling.
+- No live-service tests (SingleStore, Vault, Airflow host, GitLab, Jira); the real ADBC session is `vdp-db` in `vdp-rust-utils`.
 - No fixture zips and no Python golden masters ship in this copy, although defaults and comments refer to the Python
   framework's behaviour; there is no parity check.
 - The release flows (`build_release`, `merge_into_environment`, `commit_files`, `reset_branch`), the status, the
-  `EnvironmentCommits` guard and the plan preview have no tests here (`VsRules::guard` has one); the hub tests cover route
-  status codes and the clone lifecycle only.
+  `EnvironmentCommits` guard and the plan preview have no tests here (`VsRules::guard` has one; the cleanup overview and
+  `delete_branches` are tested against a throw-away repository in `crates/vdp-vaultspeed-release/tests/cleanup.rs`); the hub extension's tests
+  (in `release-ui`) cover route status codes and the clone lifecycle only.
 - The DAG transformers for default arguments and outlets have no tests; the crate's only doctest runs `EnsureImport`.
 - One SQL ledger per SingleStore server, not per environment (section 6): environments on one server need one `--config` file
   each with its own `[vaultspeed.ledger] schema`.
-- There is no command line for releases; the hub is the only way.
+- There is no command line for releases; the hub of `release-ui` is the only way.
 - `[vaultspeed.dags].ssh_user`: the field's comment says a `username` secret overrides it; the wiring passes no user secret
   names, so the configured user is always used.
 - The JSON report is written to `<checkout>/logs/` while the CSVs go to `<checkout>/vaultspeed/logs/<source>/`, and the

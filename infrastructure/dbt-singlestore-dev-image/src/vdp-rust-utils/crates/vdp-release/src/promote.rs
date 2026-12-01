@@ -2,11 +2,15 @@
 //! `check_deploy_type_for_main`, `deploy_existing_release`).
 
 use serde::{Deserialize, Serialize};
-use vdp_git::{Applied, ApplyOptions, Choice, OnConflict, Operation, PushMode, Strategy, Vcs};
+use vdp_git::{
+    Applied, ApplyOptions, Choice, Follow, OnConflict, Operation, PushMode, Strategy, Vcs,
+};
 use vdp_jira::FixVersion;
 
 use crate::analysis::CommitInfo;
-use crate::conflicts::{Conflicts, ResolutionAction, plain_report};
+use crate::conflicts::{Conflicts, ResolutionAction, outside, plain_report};
+use crate::flow::check_clean;
+use crate::options::{Losses, Rollback, RunMode};
 use crate::scan::merge_branch_name;
 use crate::{BranchRules, ReleaseError, ReleaseOnly, release_only, remote_ref};
 
@@ -15,8 +19,9 @@ use crate::{BranchRules, ReleaseError, ReleaseOnly, release_only, remote_ref};
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[serde(rename_all = "snake_case")]
 pub enum PromotionKind {
-    /// A new release: main is reset to the merge-base of the source and main, the release is merged with
-    /// `--no-ff`, and main is pushed with a lease.
+    /// A new release: main is reset to the merge-base of main and the release (a commit of the source), the
+    /// release is merged with `--no-ff`, and main is pushed with a lease. Main then holds exactly the release's
+    /// content, also when it held a newer release before (a rollback).
     New,
     /// A patch of the release main already has: merged with `--no-ff` on top of main.
     Patch,
@@ -104,7 +109,7 @@ fn newer_release_on_main(
     let main = remote_ref(&rules.main);
     let base = vcs.merge_base(&remote_ref(&rules.source), &main)?;
     let newest = vcs
-        .log(&base, &main, true)?
+        .log(&base, &main, Follow::FirstParent)?
         .iter()
         .filter(|c| c.is_merge())
         .filter_map(|c| merge_branch_name(&c.message))
@@ -126,6 +131,30 @@ pub struct PromoteOptions {
     pub accept_rollback: bool,
     /// The commits a new promotion drops from main were shown and accepted.
     pub accept_losses: bool,
+    /// The release head as the preview saw it ([`Promoted::release_head`]): refused if it moved since.
+    #[serde(default)]
+    pub expect_release: Option<String>,
+}
+
+impl PromoteOptions {
+    /// [`RunMode::Preview`] for `dry_run`.
+    pub const fn run_mode(&self) -> RunMode {
+        RunMode::from_dry_run(self.dry_run)
+    }
+
+    /// Whether rolling main back to an older release was accepted.
+    pub const fn rollback(&self) -> Rollback {
+        if self.accept_rollback {
+            Rollback::Accept
+        } else {
+            Rollback::Refuse
+        }
+    }
+
+    /// Whether dropping main's own commits was accepted.
+    pub const fn losses(&self) -> Losses {
+        Losses::accepted_when(self.accept_losses)
+    }
 }
 
 /// The result of a promotion.
@@ -140,7 +169,10 @@ pub struct Promoted {
     pub rollback_from: Option<String>,
     /// main before (pass it back to execute exactly what was previewed).
     pub main_before: String,
-    /// For a new release: what main is reset to.
+    /// The release head promoted (pass it back as [`PromoteOptions::expect_release`]).
+    #[serde(default)]
+    pub release_head: String,
+    /// For a new release: what main is reset to (the merge-base of main and the release).
     pub merge_base: Option<String>,
     /// For a new release: commits main has that neither the release nor the source has; the reset drops them.
     pub losses: Vec<ReleaseOnly>,
@@ -217,6 +249,12 @@ impl Promotion<'_> {
             let resolution = resolve(&report);
             match resolution.action {
                 ResolutionAction::Continue => {
+                    if let Some(path) = outside(&resolution, &conflict) {
+                        self.vcs.abort_op(Operation::Merge)?;
+                        return Err(ReleaseError::Invalid(format!(
+                            "{path} is not one of the conflicting files of the merge of {release}; nothing was pushed"
+                        )));
+                    }
                     for (path, choice) in &resolution.choices {
                         self.vcs.resolve_path(path, (*choice).into())?;
                     }
@@ -261,53 +299,111 @@ impl Promotion<'_> {
         .collect())
     }
 
-    /// A rollback and dropped commits need explicit acceptance.
-    fn check_accepted(
+    /// Every refusal, for both modes. A preview fails where the run would, except for what the release manager
+    /// accepts after seeing the preview (a rollback, dropped commits): the preview reports those in its result and
+    /// names the acceptance the run needs.
+    fn check_refusals(
         &self,
         result: &Promoted,
         options: &PromoteOptions,
     ) -> Result<(), ReleaseError> {
         let (main, branch) = (&self.rules.main, &result.branch);
-        if let Some(newer) = &result.rollback_from
-            && !options.accept_rollback
+        if let Some(expected) = &options.expect_main
+            && *expected != result.main_before
         {
-            return Err(ReleaseError::Refused(format!(
-                "{main} has {newer}; promoting the older {branch} rolls it back: accept that explicitly"
+            return Err(ReleaseError::Stale(format!(
+                "{main} moved since the preview; preview again"
             )));
         }
-        if !result.losses.is_empty() && !options.accept_losses {
-            return Err(ReleaseError::Refused(format!(
-                "the new promotion drops {} commit(s) from {main} that {} does not have: bring them to {} or accept the loss",
+        if let Some(expected) = &options.expect_release
+            && *expected != result.release_head
+        {
+            return Err(ReleaseError::Stale(format!(
+                "{branch} on origin moved since the preview; preview again"
+            )));
+        }
+        if result.nothing_to_promote && result.kind == Some(PromotionKind::Patch) {
+            return Ok(());
+        }
+        if let Some(base) = &result.merge_base {
+            self.check_base(result, base)?;
+        }
+        check_clean(self.vcs)?;
+        let mode = options.run_mode();
+        if let Some(newer) = &result.rollback_from
+            && options.rollback() == Rollback::Refuse
+        {
+            let reason = format!("{main} has {newer}; promoting the older {branch} rolls it back");
+            self.refuse_unless_preview(mode, &reason, "accept_rollback")?;
+        }
+        if !result.losses.is_empty() && options.losses() == Losses::Refuse {
+            let reason = format!(
+                "the new promotion drops {} commit(s) from {main} that {} does not have (bring them to {} or accept the loss)",
                 result.losses.len(),
                 self.rules.source,
                 self.rules.source
-            )));
+            );
+            self.refuse_unless_preview(mode, &reason, "accept_losses")?;
         }
         Ok(())
     }
 
-    /// Promotes the release `branch` to main, as detected or as `options.kind` says; with `options.dry_run` it only
-    /// reports what would happen.
+    /// A new promotion resets main to `base`, which must be on the source: otherwise main already has part of the
+    /// release (a patch of the release main has), and the reset would keep commits no release of the source has.
+    fn check_base(&self, result: &Promoted, base: &str) -> Result<(), ReleaseError> {
+        let source = remote_ref(&self.rules.source);
+        if self.vcs.is_ancestor(base, &source)? {
+            return Ok(());
+        }
+        Err(ReleaseError::Invalid(format!(
+            "{} already has {} of {}, which {} does not have: this is a patch of the release {} has; promote it as a patch",
+            self.rules.main,
+            &base[..base.len().min(8)],
+            result.branch,
+            self.rules.source,
+            self.rules.main
+        )))
+    }
+
+    /// Something the release manager accepts after seeing the preview: refused in a run, reported in a preview.
+    fn refuse_unless_preview(
+        &self,
+        mode: RunMode,
+        reason: &str,
+        acceptance: &str,
+    ) -> Result<(), ReleaseError> {
+        match mode {
+            RunMode::Apply => Err(ReleaseError::Refused(format!(
+                "{reason}: accept that explicitly"
+            ))),
+            RunMode::Preview => {
+                (self.progress)(&format!(
+                    "[dry run] {reason}: the run needs it accepted ({acceptance})"
+                ));
+                Ok(())
+            }
+        }
+    }
+
+    /// Promotes the release `branch` to main, as detected or as `options.kind` says. In preview mode
+    /// (`options.dry_run`) it applies the same refusals and only reports what would happen.
     ///
     /// # Errors
     ///
-    /// [`ReleaseError::Invalid`] when `branch` is not a release branch or does not exist on origin; [`ReleaseError::Stale`]
-    /// when main moved since the preview (`options.expect_main`); [`ReleaseError::Refused`] when a rollback or dropped
-    /// commits were not accepted, or the work tree is dirty; [`ReleaseError::Apply`] / [`ReleaseError::Aborted`] when a
-    /// step fails or the release manager stops; [`ReleaseError::Git`] when another git operation fails (including a
-    /// rejected push).
+    /// [`ReleaseError::Invalid`] when `branch` is not a release branch or does not exist on origin, or a new promotion is
+    /// asked for a release main already has part of (a patch); [`ReleaseError::Stale`] when main or the release moved since
+    /// the preview (`options.expect_main`, `options.expect_release`); [`ReleaseError::Refused`] when a rollback or dropped
+    /// commits were not accepted (not in a preview), or the work tree is dirty; [`ReleaseError::Apply`] /
+    /// [`ReleaseError::Aborted`] when a step fails or the release manager stops; [`ReleaseError::Git`] when the fetch or
+    /// another git operation fails (including a rejected push).
     pub fn run(&self, branch: &str, options: &PromoteOptions) -> Result<Promoted, ReleaseError> {
-        if let Err(error) = self.vcs.fetch_all() {
-            (self.progress)(&format!(
-                "fetch failed (continuing with local refs): {}",
-                vdp_core::display_chain(&error)
-            ));
-        }
         let branch = self.rules.release_target(branch)?;
+        self.vcs.fetch_all()?;
         let release = remote_ref(&branch);
         let main = self.rules.main.clone();
         let main_remote = remote_ref(&main);
-        self.vcs
+        let release_head = self
+            .vcs
             .rev_parse(&release)
             .map_err(|_| ReleaseError::Invalid(format!("{release} does not exist")))?;
         let found = detect(self.vcs, &branch, self.rules)?;
@@ -316,40 +412,26 @@ impl Promotion<'_> {
             found.main_head.short, found.main_head.subject, found.reason
         ));
         let kind = options.kind.unwrap_or(found.kind);
-        let main_before = self.vcs.rev_parse(&main_remote)?;
         let mut result = Promoted {
             branch: branch.clone(),
             kind: Some(kind),
-            dry_run: options.dry_run,
+            dry_run: options.run_mode().is_preview(),
             reason: found.reason,
             nothing_to_promote: found.nothing_to_promote,
             rollback_from: found.rollback_from,
-            main_before: main_before.clone(),
+            main_before: self.vcs.rev_parse(&main_remote)?,
+            release_head,
             ..Promoted::default()
         };
-        if let Some(expected) = &options.expect_main
-            && *expected != main_before
-        {
-            return Err(ReleaseError::Stale(format!(
-                "{main} moved since the preview; preview again"
-            )));
-        }
-        if result.nothing_to_promote && kind == PromotionKind::Patch {
-            (self.progress)(&format!(
-                "nothing to promote: {branch} is already on {main}"
-            ));
-            return Ok(result);
-        }
         if let Some(newer) = &result.rollback_from {
             (self.progress)(&format!(
                 "{main} has {newer}, newer than {branch}: promoting it rolls {main} back"
             ));
         }
         if kind == PromotionKind::New {
-            result.merge_base = Some(
-                self.vcs
-                    .merge_base(&remote_ref(&self.rules.source), &main_remote)?,
-            );
+            // Main and the release share this commit of the source: main reset to it and the release merged
+            // gives exactly the release's content, whatever newer release main had.
+            result.merge_base = Some(self.vcs.merge_base(&main_remote, &result.release_head)?);
             result.losses = self.losses(&release, &main_remote)?;
             for lost in &result.losses {
                 (self.progress)(&format!(
@@ -358,25 +440,36 @@ impl Promotion<'_> {
                 ));
             }
         }
-        if options.dry_run {
-            if let Some(base) = &result.merge_base {
-                (self.progress)(&format!(
-                    "[dry run] would reset {main} to {}",
-                    &base[..base.len().min(12)]
-                ));
-            }
+        self.check_refusals(&result, options)?;
+        if result.nothing_to_promote && kind == PromotionKind::Patch {
             (self.progress)(&format!(
-                "[dry run] would merge {branch} into {main} (--no-ff) and push"
+                "nothing to promote: {branch} is already on {main}"
             ));
             return Ok(result);
         }
-        self.check_accepted(&result, options)?;
-        if self.vcs.is_dirty()? {
-            return Err(ReleaseError::Refused(
-                "the work tree has uncommitted changes; commit or stash them first".into(),
-            ));
+        match options.run_mode() {
+            RunMode::Preview => {
+                if let Some(base) = &result.merge_base {
+                    (self.progress)(&format!(
+                        "[dry run] would reset {main} to {}",
+                        &base[..base.len().min(12)]
+                    ));
+                }
+                (self.progress)(&format!(
+                    "[dry run] would merge {branch} into {main} (--no-ff) and push"
+                ));
+                Ok(result)
+            }
+            RunMode::Apply => self.apply(&release, result),
         }
-        self.vcs.checkout_reset(&main, &main_remote)?;
+    }
+
+    /// The writes: main reset (a new release), the merge and the push, leased on main as it was read.
+    fn apply(&self, release: &str, mut result: Promoted) -> Result<Promoted, ReleaseError> {
+        let main = self.rules.main.clone();
+        let branch = result.branch.clone();
+        let main_before = result.main_before.clone();
+        self.vcs.checkout_reset(&main, &main_before)?;
         if let Some(base) = &result.merge_base {
             (self.progress)(&format!(
                 "resetting {main} to the merge-base {}",
@@ -386,8 +479,11 @@ impl Promotion<'_> {
         }
         (self.progress)(&format!("merging {branch} into {main}"));
         let message = format!("Merge branch '{branch}' into {main}");
-        self.merge(&release, &message)?;
-        (self.progress)(&format!("pushing {main} (leased on {})", &main_before[..8]));
+        self.merge(release, &message)?;
+        (self.progress)(&format!(
+            "pushing {main} (leased on {})",
+            &main_before[..main_before.len().min(8)]
+        ));
         self.vcs
             .push(&main, PushMode::Expect(Some(main_before.clone())))?;
         result.main_head = Some(self.vcs.rev_parse(&main)?);

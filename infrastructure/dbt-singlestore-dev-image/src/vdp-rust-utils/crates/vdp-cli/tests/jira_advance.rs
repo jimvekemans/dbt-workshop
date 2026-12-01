@@ -236,11 +236,11 @@ fn failures_go_to_stderr_advances_to_stdout_each_in_ticket_order_with_exit_1() {
         run.stderr,
         [
             format!(
-                " WARN INTEL-2: Jira request {0}/rest/api/2/issue/INTEL-2?{fields} failed: http status: 404",
+                " WARN INTEL-2: Jira request {0}/rest/api/2/issue/INTEL-2?{fields} failed: HTTP 404: gone",
                 jira.url
             ),
             format!(
-                " WARN INTEL-4: Jira request {0}/rest/api/2/issue/INTEL-4?{fields} failed: http status: 404",
+                " WARN INTEL-4: Jira request {0}/rest/api/2/issue/INTEL-4?{fields} failed: HTTP 404: gone",
                 jira.url
             ),
         ]

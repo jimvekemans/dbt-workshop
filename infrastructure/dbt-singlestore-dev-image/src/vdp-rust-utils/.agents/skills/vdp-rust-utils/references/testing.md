@@ -1,7 +1,7 @@
 # Testing
 
 Read when you add or change a test, run the quality gate, or need to know what this tree does and does not verify. Counts are
-from `cargo test --workspace --locked` on this tree (default features, debug profile): 282 tests in all, 0 ignored.
+from `cargo test --workspace --locked` on this tree (default features, debug profile): 446 tests in all (308 unit, 116 integration, 22 doc), 0 ignored.
 
 ## The gate
 
@@ -21,12 +21,13 @@ for f in sources release sql qa; do cargo clippy -p vdp-cli --all-targets --no-d
 ```
 
 - `--all-features` on the workspace also enables `vdp-release/ts` (TypeScript bindings of the API types through `ts-rs`, used by
-  the release-ui sibling). `cargo test --workspace` runs with default features only, so after touching the API types of
+  release-ui). `cargo test --workspace` runs with default features only, so after touching the API types of
   `vdp-release` also run `cargo test -p vdp-release --features ts`; no test target in the default run covers that feature.
 - Clap doc comments become help text and rustdoc: wrap `[section]` and `<placeholder>` in backticks.
 - `unsafe_code` is forbidden by the workspace lints; `unreachable_pub` and `missing_debug_implementations` warn; `missing_errors_doc`
   warns, so every public `Result` function has a `# Errors` section.
-- The two sibling workspaces consume this workspace by path. After a change to a public item run the siblings' builds too (see
+- The two consuming workspaces pin this repository as a git submodule (`vaultspeed-framework` directly, `release-ui` through the
+  framework). After a change to a public item build and test both with the candidate commit before the pointer is bumped (see
   `image-and-consumers.md`); the image build does not exercise them.
 
 ## Test layers and what exists
@@ -37,29 +38,33 @@ for f in sources release sql qa; do cargo clippy -p vdp-cli --all-targets --no-d
 | Process tests | `crates/vdp-cli/tests/*.rs` | the built `vdp` as a child process (`CARGO_BIN_EXE_vdp`): exit codes, stdout and stderr |
 | Real git | `crates/vdp-git/tests/repo.rs` | `GitCli` against throw-away repositories |
 | HTTP stand-ins | `crates/vdp-jira/tests/http_contract.rs`, tests in `vdp-secrets` and `vdp-cli` | a local `tiny_http` server in place of Jira and Vault |
-| Doc tests | the crate-level `# Example` in each crate's `lib.rs` (12), plus `vdp-git` and `vdp-sources` (second example, `no_run`), `vdp_secrets::SecretProvider`, and `vdp-core` (`batch.rs` 3, `present.rs` 2) | public API examples; the ones that touch git or a database are `no_run` (`vdp-db`, `vdp-git`, `vdp-sources`) |
+| Doc tests | the crate-level `# Example` in each crate's `lib.rs` (12), plus `vdp-git` and `vdp-sources` (second example, `no_run`), `vdp_sql::quote_table`, `vdp_secrets::VaultTimeouts`, `vdp_secrets::SecretProvider`, and `vdp-core` (`batch.rs` 3, `present.rs` 2) | public API examples; the ones that touch git or a database are `no_run` (`vdp-db`, `vdp-git`, `vdp-sources`) |
 
 Counts per target (`cargo test` output):
 
 | Crate | Unit | Integration | Doc |
 |---|---:|---|---:|
-| `vdp-cli` | 27 | `config_reference` 3, `doctor` 1, `dry_run` 2, `environment_aliases` 3, `external` 10, `git_timeout` 2, `jira_advance` 3, `log_json` 11, `no_script_names` 2, `no_vault` 4 | 1 |
-| `vdp-core` | 35 | none | 6 |
-| `vdp-db` | 14 | none | 1 |
-| `vdp-dbt` | 29 | none | 1 |
-| `vdp-git` | 22 | `repo` 9 | 2 |
-| `vdp-jira` | 13 | `http_contract` 11 | 1 |
-| `vdp-qa` | 4 | none | 1 |
-| `vdp-release` | 21 | none | 1 |
-| `vdp-secrets` | 9 | none | 2 |
-| `vdp-sources` | 15 | none | 2 |
-| `vdp-sql` | 2 | none | 1 |
+| `vdp-cli` | 47 | `config_reference` 3, `dbt_arguments` 2, `doctor` 4, `dry_run` 3, `environment_aliases` 3, `external` 10, `git_timeout` 2, `jira_advance` 3, `log_json` 11, `no_script_names` 2, `no_vault` 4 | 1 |
+| `vdp-core` | 46 | `service_milestone` 1 | 6 |
+| `vdp-db` | 22 | none | 1 |
+| `vdp-dbt` | 45 | none | 1 |
+| `vdp-git` | 25 | `repo` 24 | 2 |
+| `vdp-jira` | 18 | `http_contract` 21 | 1 |
+| `vdp-qa` | 7 | none | 1 |
+| `vdp-release` | 22 | `flows` 22 | 1 |
+| `vdp-secrets` | 30 | none | 3 |
+| `vdp-sources` | 26 | `preview` 1 | 2 |
+| `vdp-sql` | 10 | none | 2 |
 | `vdp-sql-script` | 10 | none | 1 |
-| Total | 201 | 61 | 20 |
+| Total | 308 | 116 | 22 |
 
 What the process tests pin:
-- `doctor.rs`: `env doctor` honours `$VDP_ADBC_DRIVER`. `dry_run.rs`: `sql run --dry-run` prints the exact preview and writes nothing; a
-  missing file is exit 2 with one message. `environment_aliases.rs`: with a workshop-shaped `vdp.toml` (`dev`, `val`, `prd`) the aliases select
+- `doctor.rs`: `env doctor` honours `$VDP_ADBC_DRIVER`; for `CBT`, `env doctor` checks the Vault CA apart from the SingleStore CA and
+  `env show` prints it; the `dbt profile` check (missing profiles.yml, a good profile, an unknown `--target`); an invalid `[dbt]` section
+  is a FAIL line and every later check still runs (exit 1). `dry_run.rs`: `sql run --dry-run` writes the statements to the preview file
+  (`--preview-file`, or the default `logs/preview/sql-run-<UTC time>.sql`), prints how many and where, and writes no CSV; a
+  missing file is exit 2 with one message. `dbt_arguments.rs`: a stand-in engine (`$VDP_DBT_BIN`) receives every argument after
+  `vdp dbt` exactly as typed (`--target`, `-q`, `--project-dir` included), and the same through a `dbt` link. `environment_aliases.rs`: with a workshop-shaped `vdp.toml` (`dev`, `val`, `prd`) the aliases select
   `LDV`, `ABT`, `PRD`, an unknown environment lists the four built-ins once, and `{env_short}` renders the run-results table.
 - `external.rs`: with the built `vdp` copied into a directory of its own and `PATH` set to a directory the test fills, `vdp vaultspeed ...`
   and `vdp release-ui ...` pass the original arguments (global options first included, the command name dropped for `release-ui`) and
@@ -81,18 +86,30 @@ What the process tests pin:
   connection is a fatal transport error, bad JSON is a response error, basic authentication and the sprint field are sent.
 
 Unit-test highlights per crate:
-- `vdp-core`: layering, partial overrides, typos are errors, aliases and canonical sections merge (`config.rs`); services created
-  once, failures cached, cycles reported (`context.rs`); batch outcomes; table and panel rendering.
+- `vdp-core`: layering, partial overrides, typos are errors, aliases and canonical sections merge, the built-in environment defaults
+  (`CBT`: production Vault, non-production SingleStore CA) and the Vault CA fallback (`config.rs`); the two CA accessors (`context.rs`); services created
+  once, failures cached, cycles reported, a second thread waits, a panicking factory is retried (`context.rs`); errors name the
+  file with the mistake, custom environment spellings merge across files (`config.rs`); the `initialized` milestone, alone in
+  `tests/service_milestone.rs` (a tracing-core callsite race made it flaky among the unit tests); batch outcomes; table and panel rendering.
 - `vdp-dbt`: guard rules and the bypasses of the old wrapper (`guard.rs`); scan rules (`argv/scan.rs`); `--vars` and `--args` reading and
   repair (`argv/yaml_arg.rs`, `argv/mod.rs`); engine exit codes and that captured runs add environment variables to the child only
   (`engine.rs`); grammar parsing from fish completions (`flags/generate.rs`); engine lookup skipping the wrapper (`locate.rs`);
   profile rendering (`profile.rs`); dbt1048 parsing (`missing.rs`); `VDP_ENV` is the canonical name (`wrapper.rs`).
 - `vdp-secrets`: first provider wins, `child_env` has every key once; Vault login, token revoke once, external token never revoked,
-  revoke timeout.
-- `vdp-release`: policy matrix and EDROP rule (`policy.rs`), branch rules and the guard (`rules.rs`), the scan (`scan/mod.rs`: revert
-  depth, pseudo-tickets, dev violations, back-merges, compare state), changelog round trip.
-- `vdp-sources`: YAML tree, editor insertion, generated files, database prefix mapping.
-- `vdp-cli` unit: argument parsing, help text rules (`args.rs`), the secret chain with a fake Vault (`bootstrap/secrets.rs`),
+  revoke timeout, request timeouts, CA bundles, Vault's `errors` in messages without secrets, KV numbers and booleans, plain-http
+  warning, empty URL; the dotenv syntax table (no `$` expansion, errors that never quote the line), unreadable and dangling files.
+- `vdp-release`: policy matrix and EDROP rule (`policy.rs`), branch rules, the guard and no release branch for an EDROP (`rules.rs`),
+  the scan (`scan/mod.rs`: revert depth, pseudo-tickets, dev violations, back-merges, compare state), changelog round trip.
+  `tests/flows.rs` drives the flows on real git (a bare origin, a developer's clone, the release manager's clone through `GitCli`,
+  a hand-written Jira): a new promotion and a rollback give main the release's tree, a forced new promotion of a patch is refused,
+  a patch keeps the other releases' changelogs, a failed fetch stops the flows, a promotion is bound to the previewed release
+  head, a ticket merged twice is wholly out or wholly in, previews fail where runs fail and write nothing, EDROP branches are
+  neither cut nor ranked, git errors and unreadable changelogs are reported, a resolution may only decide the conflict's files.
+- `vdp-sources`: YAML tree, editor insertion, generated files (malformed shapes are errors), the emitter's round trip of awkward
+  text, database prefix mapping, `column_order` values, the disk and preview adapters, the unreadable-directory warning.
+  `tests/preview.rs`: `add`, `refresh` and `trim` with `PreviewFiles` leave the project byte for byte unchanged and record exactly
+  what `DiskFiles` then writes and removes.
+- `vdp-cli` unit: argument parsing, help text rules (`args.rs`), the secret chain with a fake Vault, logged in to with the Vault CA (`bootstrap/secrets.rs`),
   hand-off table (`external.rs`), exit code mapping (`runtime.rs`), command helpers with fakes.
 
 ## How fakes are built
@@ -116,7 +133,8 @@ the behaviour they pinned is still guarded.
   few invocations by hand (`dbt build -s x`, `dbt --select a b build`, `dbt run-operation m --args '{a:1}'`).
 - Golden parity fixtures against the Python implementation (wrapper, sources YAML, referenced sources, QA) and their tests.
 - Release scenario tests (a bare origin with `dev`, `main` and work clones: the `dev` invariant, re-enable, recreate losses, scope,
-  promotion detection, conflict pause, changelog) and the real-repository release tests. `vdp-release` has only the unit tests above.
+  promotion detection, conflict pause, changelog) and the real-repository release tests of the original; this tree has the smaller
+  `vdp-release/tests/flows.rs` above.
 - Live suites (`#[ignore]`, opt-in through environment variables): the undefined-source scenario on a copy of a dbt project over a
   running SingleStore, and the `SqlSession` contract against the real ADBC driver (parameters of every kind, typed results, scripts,
   error codes, routine bodies).

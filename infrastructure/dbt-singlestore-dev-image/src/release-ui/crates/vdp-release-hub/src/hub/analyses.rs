@@ -53,7 +53,14 @@ impl Hub {
         fix_version
             .parse::<FixVersion>()
             .map_err(|e| HubError::BadRequest(format!("fix_version: {e}")))?;
-        let branch = branch.unwrap_or_else(|| format!("{}{fix_version}", release.branch_prefix));
+        let branch = match branch {
+            Some(branch) => branch,
+            // A release cuts this branch: never one of its own for an emergency (EDROP) fix version, which goes
+            // into a patch of an existing release. Refused now rather than after the analysis was reviewed.
+            None => self
+                .rules
+                .release_to_cut(&format!("{}{fix_version}", release.branch_prefix))?,
+        };
         Ok((
             AnalysisRequest {
                 kind: create.kind,
@@ -70,7 +77,8 @@ impl Hub {
     /// # Errors
     ///
     /// [`HubError::Conflict`] when there is no clone yet; [`HubError::Busy`] when another job is running; [`HubError::Internal`] when the job's thread cannot be started; [`HubError::BadRequest`] when a patch has no release branch, the branch is not a release branch or is
-    /// outside the newest two, or the fix version is missing or invalid. The analysis itself runs in the job.
+    /// outside the newest two, the fix version is missing or invalid, or a release is for an emergency (EDROP) fix
+    /// version (it goes into a patch). The analysis itself runs in the job.
     pub fn create_analysis(self: &Arc<Self>, create: &AnalysisCreate) -> Result<Job, HubError> {
         self.require_clone()?;
         let (request, branch) = self.request_for(create)?;
@@ -129,8 +137,8 @@ impl Hub {
                 vdp_core::display_chain(&error)
             )
         })?;
-        let tracker = match &self.tracker {
-            Ok(tracker) => Some(tracker.as_ref()),
+        let tracker = match self.jira.get() {
+            Ok(tracker) => Some(tracker),
             Err(why) => {
                 log.warn(format!("Jira is not available: {why}"));
                 None
@@ -143,7 +151,7 @@ impl Hub {
         let analysis = Analyser {
             vcs: &git,
             rules: &self.rules,
-            tracker,
+            tracker: tracker.as_deref(),
             jira_base_url: self.config.jira_base_url.clone(),
             ticket_prefix: self.config.release.ticket_prefix.clone(),
             excluded: self.config.excluded_fix_versions.clone(),

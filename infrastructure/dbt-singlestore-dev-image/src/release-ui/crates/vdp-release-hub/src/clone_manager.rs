@@ -23,6 +23,8 @@ pub struct CloneConfig {
     pub protected_branch: String,
     /// When true, `git()` reads and injects the clone's local `user.name`/`user.email`.
     pub inject_clone_identity: bool,
+    /// The identity used while the clone has none of its own (the git identity of the user who started the hub).
+    pub fallback_identity: Option<Identity>,
     /// Error message when `require_clone` sees no repository yet.
     pub not_cloned_error: String,
     /// Error message when `clone_repo` sees a repository already exists.
@@ -47,12 +49,27 @@ impl CloneManager {
         &self.config
     }
 
-    /// The configured identity of the clone (`user.name`/`user.email`).
+    /// The identity commits are made with: the clone's own (`user.name`/`user.email` in its git config), else the
+    /// configured fallback.
     ///
     /// # Errors
     ///
     /// [`HubError::Internal`] when git cannot read its configuration.
     pub fn identity(&self) -> Result<Option<GitIdentity>, HubError> {
+        Ok(self.local_identity()?.or_else(|| {
+            self.config.fallback_identity.as_ref().map(|i| GitIdentity {
+                name: i.name.clone(),
+                email: i.email.clone(),
+            })
+        }))
+    }
+
+    /// The clone's own identity (`user.name`/`user.email` in its git config), without the fallback.
+    ///
+    /// # Errors
+    ///
+    /// [`HubError::Internal`] when git cannot read its configuration.
+    pub fn local_identity(&self) -> Result<Option<GitIdentity>, HubError> {
         let git = GitCli::new(&self.config.repo_dir);
         if !git.is_repository() {
             return Ok(None);
@@ -61,6 +78,11 @@ impl CloneManager {
             name: i.name,
             email: i.email,
         }))
+    }
+
+    /// Whether [`CloneManager::identity`] is the fallback, as the clone has no identity of its own.
+    pub fn identity_inherited(&self) -> bool {
+        self.config.fallback_identity.is_some() && matches!(self.local_identity(), Ok(None))
     }
 
     /// A git client for the clone, with the write guard and timeout of the configuration and, when configured, the clone's
@@ -92,10 +114,15 @@ impl CloneManager {
     ///
     /// # Errors
     ///
-    /// [`HubError::Conflict`] when there is no clone yet.
+    /// [`HubError::Conflict`] when there is no clone yet, or while a clone job is still running: `git clone` creates
+    /// `.git` at once but its refs only at the end, so a read in between would fail on a missing `origin/<branch>`.
     pub fn require_clone(&self) -> Result<GitCli, HubError> {
         let git = self.git();
-        if git.is_repository() {
+        let cloning = self
+            .jobs
+            .active()
+            .is_some_and(|job| job.kind == JobKind::Clone);
+        if git.is_repository() && !cloning {
             Ok(git)
         } else {
             Err(HubError::Conflict(self.config.not_cloned_error.clone()))
@@ -115,17 +142,16 @@ impl CloneManager {
     ///
     /// # Errors
     ///
-    /// [`HubError::BadRequest`] when there is no URL; [`HubError::Conflict`] when a clone exists or the directory is not
+    /// [`HubError::BadRequest`] when there is no URL or it starts with `-`; [`HubError::Conflict`] when a clone exists or the directory is not
     /// empty; [`HubError::Busy`] when another job is running; [`HubError::Internal`] when the job's thread cannot be started. Failures of the clone itself end the job as failed.
     pub fn clone_repo(&self, request: &CloneRequest) -> Result<Job, HubError> {
-        let url = request
-            .url
-            .clone()
-            .filter(|u| !u.trim().is_empty())
-            .unwrap_or_else(|| self.config.repo_url.clone());
-        if url.trim().is_empty() {
-            return Err(HubError::BadRequest("no repository URL".into()));
-        }
+        let url = clone_url(
+            &request
+                .url
+                .clone()
+                .filter(|u| !u.trim().is_empty())
+                .unwrap_or_else(|| self.config.repo_url.clone()),
+        )?;
         if self.git().is_repository() {
             return Err(HubError::Conflict(self.config.already_cloned_error.clone()));
         }
@@ -158,19 +184,34 @@ impl CloneManager {
     ///
     /// # Errors
     ///
+    /// [`HubError::BadRequest`] when there is no URL or it starts with `-` (nothing is removed then);
+    /// [`HubError::Conflict`] when the directory has files but is not a git clone (nothing is removed then);
     /// [`HubError::Busy`] when another job is running; [`HubError::Internal`] when the job's thread cannot be started. Failures of the clone itself end the job as failed.
     pub fn reclone(&self, request: &CloneRequest) -> Result<Job, HubError> {
-        let url = request
-            .url
-            .clone()
-            .filter(|u| !u.trim().is_empty())
-            .or_else(|| {
-                GitCli::new(&self.config.repo_dir)
-                    .origin_url()
-                    .ok()
-                    .flatten()
-            })
-            .unwrap_or_else(|| self.config.repo_url.clone());
+        // Everything in the directory goes: only when it is the clone, never some other folder `repo_dir` names.
+        let dir = &self.config.repo_dir;
+        if !self.git().is_repository()
+            && std::fs::read_dir(dir).is_ok_and(|mut entries| entries.next().is_some())
+        {
+            return Err(HubError::Conflict(format!(
+                "{} is not a git clone, so nothing is removed: check repo_dir, or empty the directory yourself",
+                dir.display()
+            )));
+        }
+        // Checked before the job, which removes the clone first: git would refuse this URL only after that.
+        let url = clone_url(
+            &request
+                .url
+                .clone()
+                .filter(|u| !u.trim().is_empty())
+                .or_else(|| {
+                    GitCli::new(&self.config.repo_dir)
+                        .origin_url()
+                        .ok()
+                        .flatten()
+                })
+                .unwrap_or_else(|| self.config.repo_url.clone()),
+        )?;
         let manager = self.clone();
         self.jobs
             .start(JobKind::Clone, format!("re-clone {url}"), move |log| {
@@ -288,6 +329,22 @@ impl CloneManager {
         }
         true
     }
+}
+
+/// `url` trimmed, when git may be given it as the URL to clone. An empty one, or one that starts with `-` (git
+/// would read it as an option, `--upload-pack=<command>`), is a 400 here, before any job starts; `vdp_git` refuses
+/// the same at the git call, but only inside the job (a re-clone has removed the clone by then).
+fn clone_url(url: &str) -> Result<String, HubError> {
+    let url = url.trim();
+    if url.is_empty() {
+        return Err(HubError::BadRequest("no repository URL".into()));
+    }
+    if url.starts_with('-') {
+        return Err(HubError::BadRequest(format!(
+            "`{url}` is not a repository URL: it starts with `-`"
+        )));
+    }
+    Ok(url.to_owned())
 }
 
 /// The clone in `dir`: cloned, origin, HEAD, last fetch and (while no job runs) its health.
@@ -427,6 +484,7 @@ mod tests {
                 detach_target: "origin/dev".into(),
                 protected_branch: "dev".into(),
                 inject_clone_identity: true,
+                fallback_identity: None,
                 not_cloned_error: "not cloned".into(),
                 already_cloned_error: "already cloned".into(),
             },
@@ -455,5 +513,84 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(10));
         }
         panic!("tidy test job timed out");
+    }
+
+    #[test]
+    fn reclone_removes_a_clone_only_never_some_other_directory() {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().join("documents");
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(folder.join("keep.txt"), "mine\n").unwrap();
+        let jobs = Arc::new(Jobs::new(4, None));
+        let mgr = CloneManager::new(
+            CloneConfig {
+                repo_dir: folder.clone(),
+                repo_url: "/nowhere.git".into(),
+                guard: WriteGuard::default(),
+                git_timeout: None,
+                detach_target: "origin/main".into(),
+                protected_branch: "main".into(),
+                inject_clone_identity: true,
+                fallback_identity: None,
+                not_cloned_error: "not cloned".into(),
+                already_cloned_error: "already cloned".into(),
+            },
+            Arc::clone(&jobs),
+        );
+        let refused = mgr.reclone(&CloneRequest { url: None });
+        assert!(
+            matches!(&refused, Err(HubError::Conflict(m)) if m.contains("not a git clone")),
+            "{refused:?}"
+        );
+        assert!(jobs.list().is_empty());
+        assert_eq!(
+            std::fs::read_to_string(folder.join("keep.txt")).unwrap(),
+            "mine\n"
+        );
+    }
+
+    #[test]
+    fn a_running_clone_job_counts_as_not_cloned() {
+        let dir = tempfile::tempdir().unwrap();
+        let clone = dir.path().join("clone");
+        // What `git clone` leaves behind before its refs arrive.
+        std::fs::create_dir_all(clone.join(".git")).unwrap();
+        let jobs = Arc::new(Jobs::new(4, None));
+        let mgr = CloneManager::new(
+            CloneConfig {
+                repo_dir: clone,
+                repo_url: String::new(),
+                guard: WriteGuard::default(),
+                git_timeout: None,
+                detach_target: "origin/main".into(),
+                protected_branch: "main".into(),
+                inject_clone_identity: true,
+                fallback_identity: None,
+                not_cloned_error: "not cloned".into(),
+                already_cloned_error: "already cloned".into(),
+            },
+            Arc::clone(&jobs),
+        );
+        assert!(mgr.require_clone().is_ok());
+
+        let (release, hold) = std::sync::mpsc::channel::<()>();
+        let job = jobs
+            .start(JobKind::Clone, "clone", move |_| {
+                hold.recv().unwrap();
+                Ok(JobResult::Repo {
+                    repo: RepoStatus::default(),
+                })
+            })
+            .unwrap();
+        assert!(matches!(mgr.require_clone(), Err(HubError::Conflict(m)) if m == "not cloned"));
+
+        release.send(()).unwrap();
+        for _ in 0..200 {
+            if jobs.get(&job.id, 0).unwrap().status != crate::jobs::JobStatus::Running {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert!(mgr.require_clone().is_ok());
     }
 }

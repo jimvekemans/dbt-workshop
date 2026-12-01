@@ -5,12 +5,16 @@
 //! through a rename round trip. This module reads the object's lifespan (see
 //! [`vdp_vaultspeed_domain::current_lifespan`]) and turns it into a verdict about one CREATE statement.
 
+use std::collections::HashSet;
+
 use vdp_vaultspeed_domain::{
-    LedgerEntry, Lifespan, ObjectKey, ObjectType, Statement, StatementKind, current_lifespan,
+    Fingerprint, LedgerEntry, Lifespan, ObjectKey, ObjectType, Statement, StatementKind,
+    current_lifespan,
 };
 
 use crate::ledger::LedgerReader;
 use crate::planner::PlanError;
+use crate::planner::staleness::matches_any_fingerprint;
 
 /// What the object's lifespan says about a CREATE statement.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -29,12 +33,20 @@ pub(crate) fn same_change(entry: &LedgerEntry, statement: &Statement) -> bool {
     entry.raw_fp == Some(statement.raw_fp) || entry.effective_fp == statement.effective_fp
 }
 
-/// The lifespan of whatever lives under definition key `key`.
+/// The lifespan of whatever lives under definition key `key`, ignoring entries from groups later in
+/// the current plan.
 pub(crate) fn lifespan_of(
     ledger: &dyn LedgerReader,
     key: &ObjectKey,
+    later_in_plan: &HashSet<Fingerprint>,
 ) -> Result<Lifespan, PlanError> {
-    current_lifespan(&key.to_string(), &mut |k| ledger.object_history(k)).map_err(PlanError::from)
+    current_lifespan::<PlanError>(&key.to_string(), &mut |k| {
+        Ok(ledger
+            .object_history(k)?
+            .into_iter()
+            .filter(|e| !matches_any_fingerprint(e, later_in_plan))
+            .collect())
+    })
 }
 
 /// The verdict for a CREATE of a table, view, procedure or function; `None` for anything else, and
@@ -43,6 +55,7 @@ pub(crate) fn lifespan_of(
 pub(crate) fn definition_verdict(
     ledger: &dyn LedgerReader,
     statement: &Statement,
+    later_in_plan: &HashSet<Fingerprint>,
 ) -> Result<Option<DefinitionVerdict>, PlanError> {
     let StatementKind::Create {
         object: ObjectType::Table | ObjectType::View | ObjectType::Procedure | ObjectType::Function,
@@ -54,7 +67,7 @@ pub(crate) fn definition_verdict(
     let Some(key) = statement.definition_key() else {
         return Ok(None);
     };
-    let span = lifespan_of(ledger, &key)?;
+    let span = lifespan_of(ledger, &key, later_in_plan)?;
     if span.lives {
         return Ok(span
             .origin
@@ -68,7 +81,8 @@ pub(crate) fn definition_verdict(
     };
     let key_text = key.to_string();
     let created_before = ledger.object_history(&key_text)?.iter().any(|entry| {
-        entry.sequence < ended_by.sequence
+        !matches_any_fingerprint(entry, later_in_plan)
+            && entry.sequence < ended_by.sequence
             && !entry.is_rename()
             && entry.begins_definition_of(&key_text)
             && same_change(entry, statement)

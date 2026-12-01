@@ -1,4 +1,4 @@
-//! The long help (`--help`) of `vdp-vaultspeed`: what it adds to `vdp-release-ui`, and the `vaultspeed` commands.
+//! The long help (`--help`) of `vdp-vaultspeed`: what it adds to `vdp`, and the `vaultspeed` commands.
 //!
 //! The short help (`-h`) is the one-line `about` and `help` in [`crate::args`]. The texts are wrapped by hand (clap
 //! does not wrap without its `wrap_help` feature): lines of a `long_about` or `after_long_help` stay within 96
@@ -7,21 +7,19 @@
 pub(crate) const ROOT_LONG_ABOUT: &str = "\
 The vdp toolkit with the VaultSpeed Automation Framework.
 
-`vdp-vaultspeed` is the whole `vdp-release-ui` command line (`vdp`'s, plus `release serve`) and adds
-`vaultspeed`: deployments of PML scripts and VaultSpeed generations to SingleStore and Airflow, the
-ledger of what was deployed, rewrite-rule and DAG tooling, and the local object history. Here
-`release serve` also serves the VaultSpeed releases. Every other command works as in `vdp`, with the
-same options and help (`vdp-vaultspeed <command> --help`).";
+`vdp-vaultspeed` is the whole `vdp` command line and adds `vaultspeed`: deployments of PML scripts
+and VaultSpeed generations to SingleStore and Airflow, the ledger of what was deployed, rewrite-rule
+and DAG tooling, and the local object history. Every other command works as in `vdp`, with the
+same options and help (`vdp-vaultspeed <command> --help`). The release hub with the VaultSpeed
+releases is `vdp-release-ui release serve`.";
 
 pub(crate) const ROOT_AFTER_LONG_HELP: &str = "\
-What this binary adds to `vdp` and `vdp-release-ui`:
+What this binary adds to `vdp`:
   vaultspeed plan | deploy         show what a deployment would run, changing nothing | run it
   vaultspeed ledger import | stats seed the ledger from the legacy `deployed` files | summarise it
   vaultspeed rules test            how the pipeline splits, rewrites and classifies a SQL file
   vaultspeed dags render           the DAG diffs of an FMC zip, a directory or a .py file
   vaultspeed history object | objects  what happened to a database object | the known objects
-  release serve                    the release hub of `vdp-release-ui`, plus the VaultSpeed
-                                   releases (below /api/v1/vaultspeed/)
 
 Environments (--env):
   LDV, ABT, CBT, PRD, or a name configured as [environments.<name>]. `dev`, `val` and `prd` are
@@ -33,21 +31,65 @@ Environments (--env):
 Configuration:
   The same vdp.toml as `vdp`, layered the same way, later files winning key by key:
     built-in defaults < /etc/vdp/vdp.toml < <dbt project>/vdp.toml < --config FILE ($VDP_CONFIG)
-  The `vaultspeed` commands read [vaultspeed] (checkout, secret precedence, paths, planning,
-  failure handling, ledger, history, DAGs, and per environment the database, port and certificate)
-  and work on the framework checkout (--framework-dir, else [vaultspeed].project_dir). `release
-  serve` reads [release_hub], [notify] and, for the VaultSpeed releases, [release_hub.vaultspeed],
-  [vaultspeed_release] and [vaultspeed]. Secrets come from Vault, the dotenv file and the
-  environment (--no-vault skips Vault); the `vaultspeed` commands take their order from
-  [vaultspeed].secrets_precedence.
+  The `vaultspeed` commands read [vaultspeed] on the framework checkout (--framework-dir, else
+  [vaultspeed].project_dir). Secrets come from Vault, the dotenv file and the environment
+  (--no-vault skips Vault); `vaultspeed` uses [vaultspeed].secrets_precedence, other commands use
+  [secrets].precedence. `--target` and `--profiles-dir` are dbt-only and refused by `vaultspeed`.
+
+Configuration keys (`[section]`, then keys; the README has every default):
+  [vaultspeed]       project_dir, secrets_precedence
+  [vaultspeed.paths] vaultspeed_dir, fmc_sources_file, dotenv_file, assets_dir
+  [vaultspeed.planning]
+                     excluded_job_substrings, excluded_path_substrings, standalone_drops,
+                     rdv_order_numbers, protected_rebuild_order_numbers, allow_downgrades,
+                     etl_layer_priority, catalog_probe, classify_errors
+  [vaultspeed.failure]
+                     pml, ddl, etl, skip_dependents, archive_on_failure
+  [vaultspeed.snapshot]
+                     ddl, etl, pml
+  [vaultspeed.ledger]
+                     backend, schema, table, mirror_jsonl
+  [vaultspeed.history]
+                     enabled, path
+  [vaultspeed.dags]  default_args, mapping_outlet_prefixes, publish_comp_dags, remote_dags_dir,
+                     remote_meta_dir, ssh_user, ssh_port, known_hosts
+  [vaultspeed.environments.<ENV>]
+                     singlestore_ca_certificate, database, singlestore_port, dataset_env
+  `vdp` sections:    [core], [secrets], [environments.<name>], [dbt], [sources], [git], [jira],
+                     [release], [qa] (`vdp --help` lists their keys); [vaultspeed_release],
+                     [release_hub], [notify] belong to `vdp-release-ui`.
+
+Environment variables:
+  TARGET_BRANCH         `vaultspeed` environment before $DBT_DEPLOY_TARGET
+  DBT_DEPLOY_TARGET     environment when --env and $TARGET_BRANCH are unset
+  VDP_VAULTSPEED_DIR    --framework-dir for `vaultspeed` commands
+  VDP_PROJECT_DIR, VDP_CONFIG, VDP_NO_VAULT, VDP_LOG_JSON
+                        as --project-dir, --config, --no-vault and --log-json
+  VDP_LOG               tracing filter (`debug`, `vdp_vaultspeed=debug`) for both log sinks
+  CI_COMMIT_SHA         recorded as `git_sha` in the ledger and object history
+  VDP_ADBC_DRIVER       SingleStore ADBC driver file before [core].adbc_driver
+  VDP_DBT_BIN           dbt binary when [dbt].binary is empty
+  KEYVAULT_ROLE_ID, KEYVAULT_SECRET_ID, KEYVAULT_ROLE_ID_LDV_ABT, KEYVAULT_SECRET_ID_LDV_ABT,
+  KEYVAULT_ROLE_ID_CBT_PRD, KEYVAULT_SECRET_ID_CBT_PRD
+                        Vault AppRole ids from dotenv or the process environment
+  SINGLESTORE_HOST, SINGLESTORE_SERVER, SINGLESTORE_URL
+  SINGLESTORE_USER, SINGLESTORE_USERNAME
+  SINGLESTORE_PASS, SINGLESTORE_PASSWORD, SINGLESTORE_PWD
+                        SingleStore connection secrets (through secrets_precedence; `dags render`
+                        also reads $SINGLESTORE_HOST as default --host)
+  AIRFLOW_URL, AIRFLOW_HOST, AIRFLOW_PRIVATE_KEY (`private_key`)
+                        Airflow SFTP upload secrets for applying deployments
+  CI_PROJECT_DIR, DBT_PROFILES_DIR, DBT_TARGET, DBT_TARGET_PATH, DBT_LOG_PATH,
+  DBT_ALLOW_EXPERIMENTAL_ADAPTERS, GIT_SSH_COMMAND, GIT_SSH, HTTPS_PROXY, HTTP_PROXY,
+  ALL_PROXY, NO_PROXY, XDG_CACHE_HOME, HOME, PATH
+                        used by `vdp` commands (`vdp --help` gives details)
 
 Exit codes:
   0  success
   1  the command ran, but some of its work failed: statements of a deployment that failed or were
-     refused, a DAG that did not render, an object the history does not know, a failed check
+     refused, a DAG that did not render or publish, an object the history does not know
   2  setup or usage error: bad arguments, unreadable configuration, unknown environment, a
      service that cannot be reached, a refused operation
-  `release serve` runs until it is stopped; it exits with 2 when it cannot start.
 
 Logging:
   Logs go to stderr: info by default, debug with -v, warnings and errors only with -q. $VDP_LOG (a
@@ -107,21 +149,22 @@ the run goes on and skips only the groups that touch an object whose CREATE fail
 reports are written.
 
 Reads: [vaultspeed], the secrets, the staged files, the ledger. Connects to SingleStore, and
-uploads the DAGs of generations to the Airflow host over SSH when the AIRFLOW_URL or AIRFLOW_HOST
-secret is set (otherwise they are only rendered into the checkout, with a warning).
+uploads DAGs of published generations to the Airflow host over SFTP (applying a generation with
+published DAGs requires an AIRFLOW_URL or AIRFLOW_HOST secret, and fails if transport is missing).
 Changes: the SingleStore database; the ledger (a table, plus the mirror
 `vaultspeed/ledger/<ENV>.jsonl`); the `vaultspeed/deployed/` mirror and the archive of processed
 zips; the rendered DAGs in `vaultspeed/airflow/` and on the Airflow host; the local object history
 (when [vaultspeed.history].enabled); and the reports below.
 Reports: the console report, a JSON report `logs/vsaf_<ENV>_<run id>.json` in the checkout, a CSV of
-the failed statements per source in `vaultspeed/logs/<source>/`, and the files of --report-out and
---junit.
+the failed statements per source in `vaultspeed/logs/<source>/`, and the files of --report-out,
+--junit and --sql-out.
 --preview (alias --dry-run) plans and renders everything and changes none of the above. `plan` is
 the same as `deploy --preview`.
 
-Exit codes: 1 when the report has failures (statements that failed, or were refused); 2 on a setup
-error: invalid configuration, secrets or connection, a --files generation that is not staged, or
---offline without --preview.";
+Exit codes: 1 when the report has failures (statements that failed or were refused, or DAGs that
+failed to render or publish); 2 on a setup error (invalid configuration, missing checkout, secrets
+or connection, a --files generation that is not staged, `--offline` without `--preview`, or
+`--target`/`--profiles-dir`).";
 
 pub(crate) const DEPLOY_AFTER_LONG_HELP: &str = "\
 Examples:
@@ -145,34 +188,39 @@ statements: execute (new, changed, stale, vanished, ...), skip (already applied,
 refuse, and why. The statements are not executed, the ledger and the `deployed/` mirror are not
 written, the DAGs are only rendered (not saved or uploaded), and nothing is recorded in the object
 history. The ledger and the catalog are still read from the database, unless --offline: then only
-the JSONL ledger is used and neither the database, Vault nor Airflow is touched.
+the JSONL ledger (or legacy `deployed/` baseline when missing) is used and neither the database,
+Vault nor Airflow is touched.
 
 Reads: [vaultspeed], the secrets (not with --offline), the staged files, the ledger.
 Changes: only the reports: the console report, a JSON report in `logs/` of the checkout, and the
-files of --report-out and --junit.
+files of --report-out, --junit and --sql-out.
 
 Exit codes: 1 when the plan has failures (a group that would be refused, for example a protected
-rebuild); 2 on a setup error: invalid configuration, secrets or connection, a --files generation
-that is not staged.";
+rebuild); 2 on a setup error: invalid configuration, missing checkout, secrets or connection, or a
+--files generation that is not staged.";
 
 pub(crate) const PLAN_AFTER_LONG_HELP: &str = "\
 Examples:
   # What would run on dev?
   vdp-vaultspeed --env dev vaultspeed plan
 
-  # Every decision and DAG diff, saved as a JSON report
-  vdp-vaultspeed --env dev vaultspeed plan --explain --report-out plan.json
+  # Every decision and DAG diff, saved as a JSON report and a SQL preview
+  vdp-vaultspeed --env dev vaultspeed plan --explain --report-out plan.json --sql-out plan.sql
 
-  # Without database or Vault: from the JSONL ledger only
+  # Without database or Vault: from the JSONL ledger (or legacy deployed/) only
   vdp-vaultspeed --env dev vaultspeed plan --offline
 
   # One generation only
   vdp-vaultspeed --env val vaultspeed plan --files 1134_FMC";
 
 pub(crate) const RUN_OFFLINE_LONG: &str = "\
-Use only the JSONL ledger (`vaultspeed/ledger/<ENV>.jsonl`): no database, no Vault, no
-Airflow. Nothing can be applied this way, so `deploy --offline` needs --preview (use
-`plan --offline`).";
+Use only the offline baseline (`vaultspeed/ledger/<ENV>.jsonl` or legacy `deployed/`):
+no database, no Vault, no Airflow. Nothing can be applied this way, so `deploy
+--offline` requires `--preview` (or use `plan --offline`).";
+
+pub(crate) const PLAN_OFFLINE_LONG: &str = "\
+Use only the offline baseline (`vaultspeed/ledger/<ENV>.jsonl`, or legacy `deployed/`
+when no JSONL file exists yet): no database, no Vault, no Airflow.";
 
 pub(crate) const RUN_FILES_LONG: &str = "\
 Limit the generations to these, by label (the zip's file name without `.zip`), e.g.
@@ -196,6 +244,10 @@ checkout as well.";
 pub(crate) const RUN_JUNIT_LONG: &str = "\
 Also write a JUnit XML report to this file, relative to the current directory, for
 GitLab's test reports.";
+
+pub(crate) const RUN_SQL_OUT_LONG: &str = "\
+Also write every statement that would run (or ran) to this SQL file, relative to the
+current directory, with `DELIMITER ;;` around multi-statement routines.";
 
 pub(crate) const LEDGER_LONG_ABOUT: &str = "\
 Ledger maintenance.
@@ -269,11 +321,11 @@ framework checkout; the deployment applies them to every statement before it run
 pub(crate) const RULES_TEST_LONG_ABOUT: &str = "\
 Show how the pipeline splits, rewrites and classifies a SQL file.
 
-Runs the file through the same pipeline a deployment uses for the artifact kind and prints, per
-statement: its number, kind (CREATE, ALTER, ...), target object, the rules that rewrote it and the
-fingerprint of the raw text, followed by a unified diff from the raw to the effective statement.
-DDL is split, stripped of comments (unless they carry SHARD KEY hints) and rewritten by the DDL
-rules; ETL is split and rewritten by the ETL rules.
+Runs the file through the same environment-aware pipeline a deployment uses for the artifact kind
+and prints, per statement: its number, kind (CREATE, ALTER, ...), target object, the rules that
+rewrote it and the fingerprint of the raw text, followed by a unified diff from the raw to the
+effective statement. DDL is decoded as in deploy, rejects session directives (USE/SET), strips
+comments (unless SHARD KEY hints) and runs DDL rules; ETL is decoded, split and runs ETL rules.
 
 Reads: the file, the rules of the checkout, [vaultspeed]. It does not connect to the database or
 Vault, and changes nothing.
@@ -415,26 +467,3 @@ Examples:
 
 pub(crate) const HISTORY_OBJECTS_STATUS_LONG: &str = "\
 Only the objects with this status: `live` or `dropped`. Default: both.";
-
-pub(crate) const SERVE_EXTENSION_NOTE: &str = "\
-In `vdp-vaultspeed` the hub also serves the VaultSpeed releases, below `/api/v1/vaultspeed/`: the
-zip inventory per environment, DROP release branches of the VaultSpeed Automation Framework
-repository (a clone of its own, [release_hub.vaultspeed].repo_dir, default /opt/vaultspeed) and
-their merges into the environment branches. It reads [release_hub.vaultspeed] (enabled, repo_dir,
-repo_url, gitlab_url, gitlab_project, push_url), [vaultspeed_release] and [vaultspeed]. Set
-`[release_hub.vaultspeed] enabled = false` to serve the dbt releases only.";
-
-pub(crate) const SERVE_AFTER_LONG_HELP: &str = "\
-Examples:
-  # The hub with the dbt releases and the VaultSpeed releases
-  vdp-vaultspeed release serve
-
-  # Local use: the built frontend next to the API, on loopback only
-  vdp-vaultspeed --env dev release serve --bind 127.0.0.1 --port 8765 \\
-    --ui-dir ../release-ui-frontend/build
-
-  # A frontend started with `npm run dev`, on another origin
-  vdp-vaultspeed release serve --cors-origin http://localhost:5173
-
-  # Validate the dbt releases with dbt before they are pushed
-  vdp-vaultspeed release serve --validate";

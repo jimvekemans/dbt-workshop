@@ -3,7 +3,8 @@
 use serde::{Deserialize, Serialize};
 use vdp_git::{FileChange, PushMode};
 
-use super::{FlowContext, changed_files, check_lease, origin};
+use super::{FlowContext, changed_files, check_lease, origin, require_clean};
+use crate::settings::normalize_repo_path;
 use crate::{VsError, VsRules};
 
 /// One file to write or delete in a direct fix.
@@ -52,8 +53,10 @@ pub fn commit_files(
         vcs,
         rules,
         expect,
+        expect_sources: _,
         control,
     } = *ctx;
+    require_clean(vcs)?;
     vcs.fetch_all()?;
     let branch = request.branch.as_str();
     let is_main = branch == rules.settings.main;
@@ -76,8 +79,15 @@ pub fn commit_files(
     if request.edits.is_empty() {
         return Err(VsError::Invalid("no files to change".into()));
     }
+    let mut changes = Vec::with_capacity(request.edits.len());
+    for edit in &request.edits {
+        changes.push(FileChange {
+            path: normalize_repo_path(&edit.path)?,
+            content: edit.content.clone().map(String::into_bytes),
+        });
+    }
     if is_main {
-        rules.check_skeleton(request.edits.iter().map(|e| e.path.as_str()))?;
+        rules.check_skeleton(changes.iter().map(|c| c.path.as_str()))?;
     }
     let origin_head = if control.dry_run {
         vcs.remote_head(branch)?
@@ -86,14 +96,6 @@ pub fn commit_files(
     }
     .ok_or_else(|| VsError::Invalid(format!("{branch} does not exist on origin")))?;
     vcs.checkout_reset(branch, &origin(branch))?;
-    let changes: Vec<FileChange> = request
-        .edits
-        .iter()
-        .map(|e| FileChange {
-            path: e.path.trim().to_owned(),
-            content: e.content.clone().map(String::into_bytes),
-        })
-        .collect();
     let commit = vcs.commit_changes(&changes, message)?;
     let files = match &commit {
         Some(c) => changed_files(vcs, &origin_head, c)?,

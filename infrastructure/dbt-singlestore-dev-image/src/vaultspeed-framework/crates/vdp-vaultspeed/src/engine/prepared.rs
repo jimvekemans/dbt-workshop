@@ -1,4 +1,6 @@
-use vdp_vaultspeed_domain::{SourcePlan, SourceReport};
+use std::collections::BTreeSet;
+
+use vdp_vaultspeed_domain::{RelPath, SourcePlan, SourceReport};
 
 use crate::engine::milestone::MilestoneGuard;
 use crate::executor::FailurePolicy;
@@ -10,11 +12,10 @@ pub(super) enum Preparation {
     Planned {
         plan: SourcePlan,
         dags: DagFiles,
+        loaded_files: BTreeSet<RelPath>,
     },
     /// The files could not be read or interpreted; nothing can be planned.
-    Unloadable {
-        message: String,
-    },
+    Unloadable { message: String },
 }
 
 /// One source, loaded and planned against the ledger as it was at that moment, but not executed.

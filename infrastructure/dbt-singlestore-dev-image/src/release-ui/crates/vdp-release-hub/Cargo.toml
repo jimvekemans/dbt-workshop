@@ -12,6 +12,7 @@ publish.workspace = true
 ts = ["dep:ts-rs", "vdp-release/ts", "vdp-notify/ts"]
 
 [dependencies]
+secrecy.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
@@ -24,10 +25,10 @@ vdp-git.workspace = true
 vdp-jira.workspace = true
 vdp-notify.workspace = true
 vdp-release.workspace = true
+vdp-secrets.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
-vdp-secrets.workspace = true
 
 [lints]
 workspace = true

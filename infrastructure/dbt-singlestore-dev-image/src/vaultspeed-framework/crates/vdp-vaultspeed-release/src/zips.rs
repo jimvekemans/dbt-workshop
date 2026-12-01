@@ -106,7 +106,8 @@ impl ZipCache {
     ///
     /// # Errors
     ///
-    /// [`VsError::Zip`] when the zip is not at that revision or cannot be read; [`VsError::Git`] when git fails.
+    /// [`VsError::Zip`] when the revision has no file at that path or the zip cannot be read; [`VsError::Git`] when the
+    /// revision does not exist or git fails.
     pub fn get(&self, vcs: &dyn Vcs, lookup: ZipLookup<'_>) -> Result<ZipInfo, VsError> {
         let ZipLookup {
             rev,

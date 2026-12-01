@@ -1,7 +1,7 @@
 //! The orchestration of one run.
 //!
 //! [`Engine`] depends only on abstractions (discoveries, handlers, planner, runner,
-//! lifecycles, DAG stage); `vsaf-cli` decides which implementations to plug in. Sources
+//! lifecycles, DAG stage); [`wiring`](crate::wiring) and the CLI decide which implementations to plug in. Sources
 //! are processed one at a time in priority order (PML first), and each source is planned
 //! *after* the previous one has executed, so its plan sees everything that ran before it.
 //!

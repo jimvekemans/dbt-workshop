@@ -93,4 +93,25 @@ mod tests {
         assert_eq!(verdict(&["build", "--help"], None), Verdict::NotGuarded);
         assert_eq!(verdict(&["run", "-h"], None), Verdict::NotGuarded);
     }
+
+    /// dbt's deprecated `--models` / `-m` are `--select` (hidden aliases in dbt-clap-core).
+    #[test]
+    fn models_and_m_select() {
+        assert_eq!(verdict(&["run", "-m", "x"], None), Verdict::Selected);
+        assert_eq!(
+            verdict(&["build", "--models", "x"], None),
+            Verdict::Selected
+        );
+        assert_eq!(verdict(&["build", "--models=x"], None), Verdict::Selected);
+        assert_eq!(verdict(&["run", "-mx"], None), Verdict::Selected);
+        let argv: Vec<OsString> = ["run", "-m", "x", "--models", "y"]
+            .iter()
+            .map(OsString::from)
+            .collect();
+        let scanned = scan(&argv, &Grammar::embedded());
+        assert!(scanned.is_certain(), "{scanned:?}");
+        assert_eq!(scanned.values(&argv, "select"), ["x", "y"]);
+        // The scan reads the aliases; dbt still receives them as typed.
+        assert_eq!(crate::argv::prepare(&argv, &scanned).0, argv);
+    }
 }

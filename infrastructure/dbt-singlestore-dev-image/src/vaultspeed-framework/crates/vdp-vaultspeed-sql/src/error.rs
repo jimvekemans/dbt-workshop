@@ -26,8 +26,16 @@ pub enum SqlError {
         source: std::io::Error,
     },
 
+    #[error("invalid capture group in rewrite rule `{rule}`: {detail}")]
+    InvalidRuleGroup { rule: String, detail: String },
+
     #[error(
         "client directive `{directive}` is not SQL and cannot be executed; remove it from the script"
     )]
     UnsupportedDirective { directive: String },
+
+    #[error(
+        "session directive `{directive}` is not allowed in DDL scripts; configure the environment database in [vaultspeed.environments]"
+    )]
+    UnsupportedSessionDirective { directive: String },
 }

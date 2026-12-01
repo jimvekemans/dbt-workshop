@@ -9,7 +9,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use serde::{Deserialize, Serialize};
 use vdp_release::{ConflictReport, Outcome, Promoted, Resolution};
 
-use crate::api::RepoStatus;
+use crate::api::{DagEdit, RepoStatus};
 use crate::error::HubError;
 
 /// Milliseconds since the epoch.
@@ -31,6 +31,8 @@ pub enum JobKind {
     Patch,
     Promotion,
     Repair,
+    /// DROP-specific steps committed to the release DAG on a release branch.
+    Dag,
     /// A job of a hub extension, under the extension's own name for it (e.g. `vs_release`).
     #[serde(untagged)]
     Other(String),
@@ -91,6 +93,9 @@ pub enum JobResult {
     },
     Promotion {
         promoted: Promoted,
+    },
+    Dag {
+        edit: DagEdit,
     },
     /// What a job of a hub extension produced: its own document, which carries its own `type`.
     #[serde(untagged)]

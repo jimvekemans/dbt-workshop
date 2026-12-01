@@ -88,7 +88,11 @@ pub fn tokenize(input: &str) -> Vec<Token<'_>> {
                 pos = scan_while(input, pos, char::is_whitespace);
                 TokenKind::Whitespace
             }
-            '-' if bytes.get(pos + 1) == Some(&b'-') => {
+            '-' if bytes.get(pos + 1) == Some(&b'-')
+                && bytes
+                    .get(pos + 2)
+                    .is_none_or(|&b| b.is_ascii_whitespace() || b.is_ascii_control()) =>
+            {
                 pos = scan_line(input, pos);
                 TokenKind::LineComment
             }
@@ -226,15 +230,24 @@ mod tests {
     }
 
     #[test]
-    fn minus_is_punct_unless_doubled() {
+    fn minus_is_punct_unless_doubled_with_whitespace() {
         assert_eq!(
-            kinds("a-1 --c"),
+            kinds("a-1 a--1 -- c"),
             vec![
                 (TokenKind::Word, "a"),
                 (TokenKind::Punct, "-"),
                 (TokenKind::Number, "1"),
-                (TokenKind::LineComment, "--c"),
+                (TokenKind::Word, "a"),
+                (TokenKind::Punct, "-"),
+                (TokenKind::Punct, "-"),
+                (TokenKind::Number, "1"),
+                (TokenKind::LineComment, "-- c"),
             ]
         );
+    }
+
+    #[test]
+    fn double_dash_at_eof_is_line_comment() {
+        assert_eq!(kinds("--"), vec![(TokenKind::LineComment, "--")]);
     }
 }

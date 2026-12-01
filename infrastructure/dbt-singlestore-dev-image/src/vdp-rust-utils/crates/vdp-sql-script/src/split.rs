@@ -65,6 +65,14 @@ impl StatementSplitter for RoutineAwareSplitter {
     }
 }
 
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+enum RoutineBody {
+    #[default]
+    Prologue,
+    InDeclare,
+    Entered,
+}
+
 /// Tracks whether a `;` ends the current statement.
 #[derive(Debug, Default)]
 struct StatementState {
@@ -72,8 +80,8 @@ struct StatementState {
     head: Vec<String>,
     head_decided: bool,
     in_routine: bool,
+    body: RoutineBody,
     depth: u32,
-    body_closed: bool,
 }
 
 impl StatementState {
@@ -82,7 +90,7 @@ impl StatementState {
     const NON_BLOCK_ENDS: [&'static str; 5] = ["IF", "LOOP", "WHILE", "REPEAT", "FOR"];
 
     fn may_terminate(&self) -> bool {
-        !self.in_routine || self.body_closed
+        !self.in_routine || (self.depth == 0 && self.body != RoutineBody::InDeclare)
     }
 
     fn observe(&mut self, token: &Token<'_>, next_word: Option<&str>) {
@@ -92,7 +100,12 @@ impl StatementState {
         if !self.in_routine || token.kind != TokenKind::Word {
             return;
         }
-        if token.is_word("BEGIN") || token.is_word("CASE") {
+        if self.body != RoutineBody::Entered && self.depth == 0 && token.is_word("DECLARE") {
+            self.body = RoutineBody::InDeclare;
+        } else if token.is_word("BEGIN") {
+            self.body = RoutineBody::Entered;
+            self.depth += 1;
+        } else if token.is_word("CASE") {
             self.depth += 1;
         } else if token.is_word("END") {
             let closes_block = !next_word.is_some_and(|w| {
@@ -102,9 +115,6 @@ impl StatementState {
             });
             if closes_block && self.depth > 0 {
                 self.depth -= 1;
-                if self.depth == 0 {
-                    self.body_closed = true;
-                }
             }
         }
     }
@@ -203,6 +213,34 @@ mod tests {
         let script =
             "DROP VIEW IF EXISTS v; CREATE VIEW v AS SELECT CASE WHEN 1 THEN 2 END AS c; SELECT 1;";
         assert_eq!(split(script).len(), 3);
+    }
+
+    #[test]
+    fn routines_without_begin_split_at_statement_end() {
+        let fn_simple = "CREATE FUNCTION f() RETURNS INT RETURN 1; DROP TABLE t;";
+        assert_eq!(
+            split(fn_simple),
+            vec!["CREATE FUNCTION f() RETURNS INT RETURN 1", "DROP TABLE t"]
+        );
+
+        let fn_case = "CREATE FUNCTION f(x INT) RETURNS INT AS RETURN CASE WHEN x > 0 THEN 1 ELSE 0 END; DROP TABLE t;";
+        assert_eq!(
+            split(fn_case),
+            vec![
+                "CREATE FUNCTION f(x INT) RETURNS INT AS RETURN CASE WHEN x > 0 THEN 1 ELSE 0 END",
+                "DROP TABLE t"
+            ]
+        );
+
+        let trigger =
+            "CREATE TRIGGER tr BEFORE INSERT ON t FOR EACH ROW SET NEW.a = 1; DROP TABLE t;";
+        assert_eq!(
+            split(trigger),
+            vec![
+                "CREATE TRIGGER tr BEFORE INSERT ON t FOR EACH ROW SET NEW.a = 1",
+                "DROP TABLE t"
+            ]
+        );
     }
 
     #[test]

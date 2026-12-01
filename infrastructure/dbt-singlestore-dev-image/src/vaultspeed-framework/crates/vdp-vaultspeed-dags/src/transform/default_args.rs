@@ -47,12 +47,29 @@ impl DagTransformer for DefaultArgsEntry {
             .named_children(&mut cursor)
             .filter(|n| n.kind() == "pair")
             .collect();
-        let present = pairs.iter().any(|pair| {
+        let existing = pairs.iter().find(|pair| {
             pair.child_by_field_name("key")
                 .and_then(|key| string_content(doc, key))
                 .is_some_and(|key| key == self.key)
         });
-        if present {
+        if let Some(pair) = existing {
+            if let Some(val) = pair.child_by_field_name("value") {
+                let desired = self.value.to_string();
+                let current = doc.node_text(val).trim();
+                let differs = match (string_content(doc, val), &self.value) {
+                    (Some(cur), PyLiteral::Str(exp)) => cur != exp,
+                    _ => current != desired,
+                };
+                if differs {
+                    tracing::warn!(
+                        dag = doc.name(),
+                        key = %self.key,
+                        existing = current,
+                        desired = %desired,
+                        "default_args already contains key with a differing value; keeping existing"
+                    );
+                }
+            }
             return Ok(Vec::new());
         }
 

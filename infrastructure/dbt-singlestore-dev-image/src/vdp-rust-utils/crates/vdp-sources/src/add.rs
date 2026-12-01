@@ -8,6 +8,7 @@ use vdp_core::{BatchOutcome, BatchReport};
 
 use crate::catalog::Catalog;
 use crate::editor::{self, TableEntry};
+use crate::files::SourceFiles;
 use crate::index::SourceIndex;
 use crate::{SourceTarget, SourcesError, SourcesSettings, generated, similar};
 
@@ -43,7 +44,8 @@ impl fmt::Display for AddRequest {
     }
 }
 
-/// What was done for a request that did not fail.
+/// What was done for a request that did not fail. Under a preview adapter ([`crate::RunMode::Preview`]) `Added` and
+/// `Refreshed` are what would have been done: ask the adapter's [`SourceFiles::run_mode`] before wording them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AddSuccess {
     /// Inserted into a hand-written file, or added to a generated one.
@@ -80,7 +82,8 @@ pub struct AddOptions<'a> {
     pub settings: &'a SourcesSettings,
     pub catalog: &'a dyn Catalog,
     pub requests: &'a [AddRequest],
-    pub dry_run: bool,
+    /// Where the changed files go: [`crate::DiskFiles`], or [`crate::PreviewFiles`] to only record them.
+    pub files: &'a dyn SourceFiles,
 }
 
 impl std::fmt::Debug for AddOptions<'_> {
@@ -91,25 +94,27 @@ impl std::fmt::Debug for AddOptions<'_> {
             .field("settings", &self.settings)
             .field("catalog", &"<catalog>")
             .field("requests", &self.requests)
-            .field("dry_run", &self.dry_run)
+            .field("run_mode", &self.files.run_mode())
             .finish()
     }
 }
 
-/// Adds the requested tables. With `dry_run`, decides everything (including the database lookups) but writes
-/// nothing.
+/// Adds the requested tables, writing through `options.files`. With [`crate::PreviewFiles`] it decides everything
+/// (including the database lookups) and only records what it would write.
 ///
 /// # Errors
 ///
-/// [`SourcesError::Yaml`] when a source file under `model_paths` cannot be parsed; [`SourcesError::Io`] when a file
-/// cannot be read or written; [`SourcesError::Catalog`] when the database lookup fails. A table that cannot be added to a
-/// hand-written file is not an error: it is reported as a failure in the [`AddReport`].
+/// [`SourcesError::Yaml`] when a source file under `model_paths` cannot be parsed, or a generated file is not shaped like
+/// a source file; [`SourcesError::Render`] when a generated file would not read back as what was rendered (it is not
+/// written); [`SourcesError::Io`] when a file cannot be read or written; [`SourcesError::Catalog`] when the database
+/// lookup fails. A table that cannot be added to a hand-written file is not an error: it is reported as a failure in the
+/// [`AddReport`].
 pub fn add(options: AddOptions<'_>) -> Result<AddReport, SourcesError> {
     let job = Job {
         generated_dir: options.project_root.join(&options.settings.generated_dir),
         settings: options.settings,
         catalog: options.catalog,
-        dry_run: options.dry_run,
+        files: options.files,
     };
     let mut results = Vec::new();
     // Group per source so each file is read and written once per source.
@@ -135,7 +140,7 @@ struct Job<'a> {
     generated_dir: PathBuf,
     settings: &'a SourcesSettings,
     catalog: &'a dyn Catalog,
-    dry_run: bool,
+    files: &'a dyn SourceFiles,
 }
 
 impl Job<'_> {
@@ -265,7 +270,7 @@ impl Job<'_> {
                 editor::InsertTable {
                     source: name,
                     entry,
-                    include_columns: self.settings.include_columns,
+                    columns: self.settings.columns(),
                 },
             ) {
                 Ok(next) => {
@@ -282,8 +287,8 @@ impl Job<'_> {
             };
             results.push((request_for(requested, entry), outcome));
         }
-        if !self.dry_run && results.iter().any(|(_, o)| !o.is_failed()) {
-            std::fs::write(file, &text).map_err(io)?;
+        if results.iter().any(|(_, o)| !o.is_failed()) {
+            self.files.write(file, &text)?;
         }
         Ok(results)
     }
@@ -302,12 +307,14 @@ impl Job<'_> {
             target,
             generated::TablesUpdate {
                 tables,
-                include_columns: self.settings.include_columns,
+                columns: self.settings.columns(),
             },
-        );
-        if !self.dry_run {
-            generated::write(file, &doc)?;
-        }
+        )
+        .map_err(|detail| SourcesError::Yaml {
+            path: file.to_owned(),
+            detail,
+        })?;
+        generated::write(self.files, file, &doc)?;
         Ok(tables
             .iter()
             .map(|entry| {
@@ -401,7 +408,7 @@ mod tests {
             settings: &settings,
             catalog: &FakeCatalog,
             requests: &requests,
-            dry_run: true,
+            files: &crate::PreviewFiles::new(),
         })
         .unwrap();
 

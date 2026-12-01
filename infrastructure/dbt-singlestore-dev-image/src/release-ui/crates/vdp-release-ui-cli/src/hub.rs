@@ -1,8 +1,8 @@
 //! `release serve`: starts the release hub.
 //!
-//! [`serve`] is the whole command. The hub knows dbt releases only; a binary that serves further repositories
-//! passes a factory ([`ExtensionFactory`]) that builds their [`HubExtension`]s (`vdp-vaultspeed` adds the VaultSpeed
-//! releases). `vdp-release-ui` itself passes [`no_extensions`].
+//! [`serve`] is the whole command. The hub itself knows dbt releases only; further repositories come from a factory
+//! ([`ExtensionFactory`]) that builds their [`HubExtension`]s. `vdp-release-ui` passes
+//! [`crate::vaultspeed::extensions`] (the VaultSpeed releases, when `[release_hub.vaultspeed]` enables them).
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -10,14 +10,15 @@ use std::sync::Arc;
 use anyhow::{Context as _, Result, bail};
 use vdp_core::{Context, Outcome};
 use vdp_dbt::DbtEngine;
-use vdp_jira::{IssueTracker, JiraSettings};
-use vdp_notify::{NotifySettings, SmtpMailer};
+use vdp_git::Identity;
+use vdp_jira::{IssueTracker, JiraClient, JiraSettings};
+use vdp_notify::{Mailer, NotifySettings, SmtpMailer};
 use vdp_release::ReleaseSettings;
 use vdp_release_hub::{
-    GitLab, Hub, HubConfig, HubExtension, HubServer, HubSettings, ServeOptions, Validator,
-    non_empty,
+    Account, GitLab, Hub, HubConfig, HubExtension, HubServer, HubSettings, Integrations,
+    JiraHandle, ServeOptions, ServerCredentials, Validator, Verification, non_empty, verify_jira,
 };
-use vdp_secrets::SecretProvider;
+use vdp_secrets::{ExposeSecret, MapProvider, SecretProvider, SecretString};
 
 use crate::args::ServeArgs;
 
@@ -28,31 +29,188 @@ pub struct ExtensionInputs<'a> {
     pub settings: &'a HubSettings,
     /// Whether sign-in is on, so the extension must know its GitLab.
     pub sign_in: bool,
-    /// The Jira client, when Jira is configured.
-    pub tracker: Option<Arc<dyn IssueTracker>>,
+    /// The hub's Jira: a client when one is configured, replaced when Jira credentials are saved in the UI.
+    pub jira: Arc<JiraHandle>,
+}
+
+/// The git identity of the user who starts the hub (`git config --global user.name` and `user.email`), when both
+/// are set. Without sign-in, commits use it while the clone has no identity of its own.
+fn user_identity() -> Option<Identity> {
+    let get = |key: &str| {
+        let output = std::process::Command::new("git")
+            .args(["config", "--global", "--get", key])
+            .output()
+            .ok()?;
+        let value = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+        (output.status.success() && !value.is_empty()).then_some(value)
+    };
+    let identity = Identity {
+        name: get("user.name")?,
+        email: get("user.email")?,
+    };
+    identity.is_complete().then_some(identity)
+}
+
+/// Without sign-in commits need an identity: the starting user's, until the clone has one of its own. With sign-in
+/// they use the signed-in person's, so none is taken over.
+fn startup_identity(sign_in: bool) -> Option<Identity> {
+    if sign_in {
+        return None;
+    }
+    let identity = user_identity();
+    match &identity {
+        Some(i) => tracing::info!(
+            "commits use the git identity of {} (git config --global) until the clone has its own",
+            i.name
+        ),
+        None => tracing::info!(
+            "no git identity in git config --global: set one in the UI before releasing"
+        ),
+    }
+    identity
+}
+
+/// A secret's value, trimmed, when it has one (blank counts as absent).
+fn secret(secrets: &dyn SecretProvider, key: &str) -> Option<SecretString> {
+    secrets
+        .get(key)
+        .map(|value| SecretString::from(value.expose_secret().trim()))
+        .filter(|value| !value.expose_secret().is_empty())
+}
+
+/// What the secrets hold that is not secret itself (an account, a sender address), as text.
+fn named(secrets: &dyn SecretProvider, key: &str) -> Option<String> {
+    secret(secrets, key).map(|value| value.expose_secret().to_owned())
+}
+
+/// What the server's secrets hold for an integration: its account and secret, or the secret alone (the account
+/// is then the user's email: Jira account, SMTP account and git identity are one person).
+fn server_credentials(
+    secrets: &dyn SecretProvider,
+    account_key: &str,
+    secret_key: &str,
+    label: &str,
+) -> ServerCredentials {
+    let found = ServerCredentials::from_secrets(
+        named(secrets, account_key).as_deref(),
+        secret(secrets, secret_key),
+    );
+    if matches!(found, ServerCredentials::SecretOnly(_)) {
+        tracing::info!(
+            "{label}: {secret_key} is set without {account_key}, so the account is the user's email"
+        );
+    }
+    found
+}
+
+/// How an account becomes a Jira client and a mailer: with the same `[jira]` and `[notify]` settings and secret
+/// names as at start. The account is one saved in the UI, or the user's email with the server's own token or
+/// password. Credentials the server's secrets hold cannot be replaced from the UI.
+fn integrations(
+    jira: &JiraSettings,
+    notify: &NotifySettings,
+    secrets: &dyn SecretProvider,
+) -> Integrations {
+    let base_url = jira.base_url.trim().to_owned();
+    let sprint_field = jira.sprint_field.clone();
+    let settings = notify.clone();
+    // The server's sender, if it has one, stays the sender of a saved account.
+    let server_from = named(secrets, &notify.from_secret);
+    // The account and token of the server's own secrets, for checking them on Jira (`None`: not both there).
+    let server_account = named(secrets, &jira.user_secret)
+        .zip(secret(secrets, &jira.token_secret))
+        .map(|(user, secret)| Account { user, secret });
+    let check_url = base_url.clone();
+    Integrations {
+        jira_check: Box::new(move |account: Option<&Account>| {
+            match account.or(server_account.as_ref()) {
+                Some(account) => verify_jira(&check_url, account),
+                None => Verification::Unchecked,
+            }
+        }),
+        jira: Box::new(move |account: &Account| {
+            if base_url.is_empty() {
+                return Err("[jira].base_url is not set, so Jira cannot be reached".into());
+            }
+            let client = JiraClient::new(
+                &base_url,
+                &SecretString::from(account.user.clone()),
+                &account.secret,
+            )
+            .with_sprint_field(&sprint_field);
+            Ok(Arc::new(client) as Arc<dyn IssueTracker>)
+        }),
+        smtp: Box::new(move |account: &Account| {
+            // The sender: `[notify].from`, else the server's `from_secret`, else the account itself.
+            let mut secrets = MapProvider::new("the user's account")
+                .with(settings.user_secret.clone(), account.user.clone())
+                .with(
+                    settings.password_secret.clone(),
+                    account.secret.expose_secret(),
+                );
+            if let Some(from) = server_from.clone() {
+                secrets.insert(settings.from_secret.clone(), from);
+            }
+            Arc::new(SmtpMailer::new(settings.clone(), &secrets)) as Arc<dyn Mailer>
+        }),
+        jira_server: server_credentials(secrets, &jira.user_secret, &jira.token_secret, "Jira"),
+        smtp_server: server_credentials(
+            secrets,
+            &notify.user_secret,
+            &notify.password_secret,
+            "SMTP",
+        ),
+    }
+}
+
+/// The personal GitLab token of the server's secrets (`[release_hub].token_secret`), which the hub signs in with
+/// by itself. Only with sign-in on: without it nobody signs in.
+fn server_token(
+    settings: &HubSettings,
+    secrets: &dyn SecretProvider,
+    sign_in: bool,
+) -> Option<SecretString> {
+    let key = non_empty(&settings.token_secret)?;
+    let token = secret(secrets, &key)?;
+    if sign_in {
+        tracing::info!("{key} is set: the hub signs in to GitLab with it by itself");
+        Some(token)
+    } else {
+        tracing::info!("{key} is set but sign-in is off ([release_hub].auth = \"none\"): not used");
+        None
+    }
+}
+
+/// The hub's Jira: the client of the server's secrets when they hold the account and its token. A token without
+/// an account is not a failure: the hub builds the client once it knows its user.
+fn jira_handle(ctx: &Context, integrations: &Integrations) -> Arc<JiraHandle> {
+    let tracker = ctx
+        .service::<Arc<dyn IssueTracker>>()
+        .map_err(|e| vdp_core::display_chain(&e));
+    if let Err(why) = &tracker
+        && !matches!(integrations.jira_server, ServerCredentials::SecretOnly(_))
+    {
+        tracing::warn!("Jira is not available, analyses will lack Jira data: {why}");
+    }
+    JiraHandle::new(tracker)
+}
+
+/// Signs the hub in with the GitLab token of its own secrets, when it has one: now, so the first request does not
+/// wait for GitLab and the log says who the hub works as.
+fn sign_in_server(hub: &Hub) {
+    if let Some(user) = hub.server_user() {
+        tracing::warn!(
+            "the hub is signed in as {} ({}) with the GitLab token of its own secrets: everyone who reaches it \
+             acts as them",
+            user.name,
+            user.username
+        );
+    }
 }
 
 /// Builds the hub extensions of a binary (further repositories next to the dbt one).
 pub type ExtensionFactory<'a> =
     &'a dyn Fn(&Context, &ExtensionInputs<'_>) -> Result<Vec<Arc<dyn HubExtension>>>;
-
-/// The factory of `vdp-release-ui`: no extensions. A `[release_hub.<segment>]` table that nothing serves is said, not ignored.
-///
-/// # Errors
-///
-/// Never fails: the `Result` is the signature of an [`ExtensionFactory`].
-#[allow(clippy::unnecessary_wraps, reason = "an `ExtensionFactory`")]
-pub fn no_extensions(
-    _: &Context,
-    inputs: &ExtensionInputs<'_>,
-) -> Result<Vec<Arc<dyn HubExtension>>> {
-    for segment in inputs.settings.extensions.keys() {
-        tracing::warn!(
-            "[release_hub.{segment}] is set, but this binary serves no such release extension"
-        );
-    }
-    Ok(Vec::new())
-}
 
 /// dbt with `[release] validate` in the clone; the first error lines are the reason.
 fn validator(ctx: &Context, args: Vec<String>) -> Result<Validator> {
@@ -68,7 +226,8 @@ fn validator(ctx: &Context, args: Vec<String>) -> Result<Validator> {
     }))
 }
 
-/// `release serve`, with the extensions `extensions` builds (`vdp-release-ui` passes [`no_extensions`]).
+/// `release serve`, with the extensions `extensions` builds (`vdp-release-ui` passes
+/// [`crate::vaultspeed::extensions`]).
 ///
 /// # Errors
 ///
@@ -112,23 +271,21 @@ pub fn serve(ctx: &Context, args: &ServeArgs, extensions: ExtensionFactory<'_>) 
         port.unwrap_or(settings.port)
     );
 
-    let tracker = ctx
-        .service::<Arc<dyn IssueTracker>>()
-        .map_err(|e| vdp_core::display_chain(&e));
-    if let Err(why) = &tracker {
-        tracing::warn!("Jira is not available, analyses will lack Jira data: {why}");
-    }
     let secrets = ctx.service::<Arc<dyn SecretProvider>>()?;
+    let integrations = integrations(&jira, &notify, secrets.as_ref());
+    let jira_handle = jira_handle(ctx, &integrations);
     let validator = (*validate || settings.validate)
         .then(|| validator(ctx, release.validate.clone()))
         .transpose()?;
     let gitlab = GitLab::from_hub_settings(&settings)?;
+    let user_identity = startup_identity(gitlab.is_some());
+    let server_token = server_token(&settings, secrets.as_ref(), gitlab.is_some());
     let extensions = extensions(
         ctx,
         &ExtensionInputs {
             settings: &settings,
             sign_in: gitlab.is_some(),
-            tracker: tracker.as_ref().ok().cloned(),
+            jira: Arc::clone(&jira_handle),
         },
     )?;
     let hub = Hub::new(
@@ -145,14 +302,19 @@ pub fn serve(ctx: &Context, args: &ServeArgs, extensions: ExtensionFactory<'_>) 
             conflict_timeout: std::time::Duration::from_secs(settings.conflict_timeout_secs),
             state_dir: non_empty(&settings.state_dir).map(PathBuf::from),
             gitlab,
+            user_identity,
+            release_dag: non_empty(&settings.release_dag),
         },
         vdp_release_hub::HubServices {
-            tracker,
+            jira: jira_handle,
             mailer: Arc::new(SmtpMailer::new(notify, secrets.as_ref())),
             validator,
             extensions,
+            integrations: Some(integrations),
+            server_token,
         },
     );
+    sign_in_server(&hub);
     let server = HubServer::bind(
         &addr,
         ServeOptions {
