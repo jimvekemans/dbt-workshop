@@ -1,46 +1,93 @@
-- id: flows
-  title: Eén onderwerp van begin tot einde
-  blurb: Langere flows over één onderwerp, waarbij elke stap aangeduid is als vandaag al in gebruik of als volgende stap.
-  scenarios:
-    - rehearsing-a-change
-    - developers-toolbox
-    - from-change-to-package
-    - guards-inside-every-run
-    - the-night-steered-from-airflow
-- id: sources
-  title: Wanneer de data verandert
-  blurb: De webshop draait op feeds van andere teams en bedrijven. Een feed kan van formaat veranderen, te laat komen of kapot aankomen.
-  scenarios:
-    - switchover-date
-    - late-delivery
-    - skip-one-table
-    - strict-where-it-matters
-- id: changes
-  title: Wanneer de code verandert
-  blurb: Elke wijziging aan de rapporten wordt eerst getest, nagekeken en netjes gehouden voor ze iemand bereikt.
+# The chapters of the presentation, in the order a project grows: every group is one moment of that growth. `growth`
+# says the moment, `why` why it hurts then (what the room gets when the chapter opens; `say` is for the presenter).
+# `minutes` is the time the chapter takes in the general talk (opening plus one slide per scenario); with the
+# introduction (10) and the closing overview (10) the talk adds up to 140 minutes. The scenarios themselves, with their
+# questions and demos, are extra. The rows of the comparison with dbt Cloud that belong to a chapter are in
+# `_intro.yaml` (`chapter: <id>`).
+- id: team
+  minutes: 18
+  title: Het team groeit
+  blurb: Meer developers werken aan dezelfde rapporten. Iedereen krijgt dezelfde tools, een eigen werkplek en dezelfde huisregels.
+  growth: Het begint met één developer en één laptop. Dan komt er een tweede bij.
+  why:
+    - text: "Twee developers builden dezelfde tabel, en de laatste wint."
+      say: "Niemand doet iets fout: ze werken gewoon tegelijk in dezelfde database."
+    - text: "Op elke laptop staat een andere versie van de tools."
+    - text: "Iedereen schrijft code op zijn eigen manier."
   scenarios:
     - same-toolbox
     - own-workbench
     - house-rules
+    - developers-toolbox
+- id: changes
+  minutes: 15
+  title: Elke wijziging raakt iemand anders
+  blurb: Elke wijziging aan de rapporten wordt eerst getest, nagekeken en netjes gehouden voor ze iemand bereikt.
+  growth: Het project telt tientallen tabellen die op elkaar steunen. Een kleine wijziging draagt ver.
+  why:
+    - text: "Wat bij jou werkt, breekt een rapport drie stappen verder."
+    - text: "Bij elke wijziging alles opnieuw testen duurt te lang."
+    - text: "Nakijken met het blote oog houdt geen enkel team vol."
+  scenarios:
     - checked-before-merge
     - only-what-changed
+    - rehearsing-a-change
+- id: daily
+  minutes: 24
+  title: Het moet elke nacht vanzelf draaien
+  blurb: De nachtelijke load draait vanzelf. Als ze mislukt, krijgen mensen één duidelijke mail en een snelle weg terug.
+  growth: Mensen rekenen elke ochtend op de rapporten. Niemand zit 's nachts klaar om op een knop te drukken.
+  why:
+    - text: "dbt is een commando: iets moet het starten, op het juiste moment."
+    - text: "Mislukt de nacht, dan moet iemand het weten voor de eerste vergadering."
+    - text: "Alles opnieuw runnen na één fout kost uren."
+  scenarios:
+    - the-night-steered-from-airflow
+    - one-clear-mail
+    - redo-only-what-failed
+    - every-run-on-record
+    - rebuild-without-downtime
+- id: sources
+  minutes: 18
+  title: De buitenwereld verandert mee
+  blurb: De webshop draait op feeds van andere teams en bedrijven. Een feed kan van formaat veranderen, te laat komen of kapot aankomen.
+  growth: De data komt van andere teams en bedrijven. Die veranderen zonder het te vragen.
+  why:
+    - text: "Een feed komt te laat, kapot of in een nieuw formaat aan."
+    - text: "Eén slechte feed mag de andere rapporten niet stilleggen."
+    - text: "Wat in development mag, mag daarom nog niet in productie."
+  scenarios:
+    - late-delivery
+    - skip-one-table
+    - switchover-date
+    - strict-where-it-matters
 - id: releases
-  title: Wanneer we releasen
-  blurb: Nieuwe versies bereiken de webshop in een vaste volgorde, kunnen in seconden teruggedraaid worden en kunnen niet in het geheim aangepast worden.
+  minutes: 30
+  title: Meer omgevingen, meer teams
+  blurb: Nieuwe versies bereiken de webshop in een vaste volgorde, kunnen in seconden teruggedraaid worden en zijn altijd gedocumenteerd.
+  growth: Er komen omgevingen bij, en teams die samen releasen. Wat draait waar, en hoe keer je terug?
+  why:
+    - text: "Niemand weet zeker welke code in productie draait."
+    - text: "Eén team is niet klaar, en de release wacht op iedereen."
+    - text: "Na een foute release telt elke minuut."
   scenarios:
     - numbered-versions
+    - from-change-to-package
+    - one-team-not-ready
+    - production-waits
     - back-in-seconds
     - docs-match-version
     - docs-front-page
-    - one-team-not-ready
-    - production-waits
-    - no-secret-fixes
-    - right-keys-only
-- id: daily
-  title: Elke dag
-  blurb: De nachtelijke load draait vanzelf. Als ze mislukt, krijgen mensen één duidelijke mail en een snelle weg terug.
+- id: platform
+  minutes: 15
+  title: Het platform proper en veilig houden
+  blurb: Na jaren zit een platform vol. Rechten, manuele ingrepen en oude tabellen blijven enkel onder controle als het platform er zelf op let.
+  growth: Na een paar jaar zit het platform vol oude tabellen, uitzonderingen en mensen met te veel rechten.
+  why:
+    - text: "Wie te veel mag, maakt vroeg of laat een fout in productie."
+    - text: "Een snelle manuele fix wordt een stil verschil tussen de omgevingen."
+    - text: "Wat niemand opkuist, blijft staan en zaait verwarring."
   scenarios:
-    - one-clear-mail
-    - redo-only-what-failed
-    - rebuild-without-downtime
-    - every-run-on-record
+    - right-keys-only
+    - no-secret-fixes
+    - guards-inside-every-run

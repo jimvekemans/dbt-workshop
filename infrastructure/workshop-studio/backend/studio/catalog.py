@@ -20,7 +20,7 @@ from pydantic import ValidationError
 from . import names
 from .actions import base
 from .config import Settings
-from .models import (ENVIRONMENTS, OUTCOME_MAX, GlossaryFile, Group, GroupsFile, OutcomeCheck, Quiz, RoadmapFile,
+from .models import (ENVIRONMENTS, OUTCOME_MAX, GlossaryFile, Group, GroupsFile, IntroFile, OutcomeCheck, Quiz, RoadmapFile,
                      Scenario, Step)
 from .templating import TemplateContext, TemplateError, render, render_input, render_item
 
@@ -59,6 +59,7 @@ class Catalog:
     scenarios: dict[str, Scenario]
     blocks: dict[str, list[dict[str, Any]]] = field(default_factory=dict)   # resolved code, per scenario id
     roadmap: RoadmapFile | None = None                                      # `_roadmap.yaml`, the closing overview
+    intro: IntroFile | None = None                                          # `_intro.yaml`, before the first scenario
 
     def groups_payload(self, recorded: Callable[[Scenario], bool]) -> list[dict[str, Any]]:
         """The home page: groups in file order with their scenarios in the order of the group's `scenarios` list (a
@@ -67,7 +68,8 @@ class Catalog:
         for group in self.groups:
             members = [self.scenarios[i] for i in group.scenarios if i in self.scenarios]
             if members:
-                out.append({"id": group.id, "title": group.title, "blurb": group.blurb, "scenarios": [
+                out.append({"id": group.id, "title": group.title, "blurb": group.blurb, "growth": group.growth,
+                            "why": [p.model_dump() for p in group.why], "minutes": group.minutes, "scenarios": [
                     {"id": s.id, "kind": s.kind, "title": s.title, "promise": s.promise, "minutes": s.minutes,
                      "environment": s.environment, "related": [r.model_dump() for r in s.related],
                      "feature": s.feature, "status": s.status, "why": s.why, "tech": s.tech,
@@ -75,7 +77,7 @@ class Catalog:
                      "steps": [{"id": st.id, "title": st.title, "feature": st.feature, "status": st.status,
                                 "why": st.why, "tech": st.tech, "reality": st.reality, "quiz": _quiz(st.quiz)}
                                for st in s.demo.steps],
-                     "idea": _idea_preview(s),
+                     "idea": _idea_preview(s), "pain": s.problem.headline,
                      "recorded": recorded(s)} for s in members]})
         return out
 
@@ -83,6 +85,10 @@ class Catalog:
         """The closing overview's own text and its extra rows (the rows of flows and scenarios come from the groups
         payload); None when there is no `_roadmap.yaml`."""
         return self.roadmap.model_dump() if self.roadmap else None
+
+    def intro_payload(self) -> dict[str, Any] | None:
+        """The introduction as written; None when there is no `_intro.yaml`."""
+        return self.intro.model_dump() if self.intro else None
 
     def scenario_payload(self, scenario_id: str, ctx: TemplateContext,
                          usual_seconds: Callable[[str], float | None] = lambda step_id: None,
@@ -206,15 +212,44 @@ def _load_roadmap(path: Path, glossary: dict[str, str], problems: list[str]) -> 
     return roadmap
 
 
+def _load_intro(path: Path, glossary: dict[str, str], known_ids: set[str], group_ids: set[str],
+                problems: list[str]) -> IntroFile | None:
+    """`_intro.yaml` is optional; when it is there it is checked like the other `_*.yaml` files, and every scenario
+    and chapter a row points at must exist."""
+    if not path.is_file():
+        return None
+    data = _read_yaml(path, problems)
+    if data is None:
+        return None
+    try:
+        intro = IntroFile.model_validate(data)
+    except ValidationError as e:
+        problems.extend(_describe(e, path.name))
+        return None
+    for term in sorted({m for s in _strings(intro.model_dump()) for m in TERM.findall(s)} - set(glossary)):
+        problems.append(f"{path.name}: glossary term [[{term}]] is not in _glossary.yaml")
+    for section in intro.sections:
+        for row in section.rows:
+            for scenario_id in row.see:
+                if scenario_id not in known_ids:
+                    problems.append(f"{path.name}: section '{section.id}', row '{row.topic}': there is no scenario "
+                                    f"'{scenario_id}'")
+            if row.chapter is not None and row.chapter not in group_ids:
+                problems.append(f"{path.name}: section '{section.id}', row '{row.topic}': there is no chapter "
+                                f"(group) '{row.chapter}'")
+    return intro
+
+
 def load_catalog(settings: Settings, today: Callable[[], date] = date.today) -> Catalog:
-    """Load `_groups.yaml`, `_glossary.yaml`, `_roadmap.yaml` and every scenario; raise CatalogError listing every
-    problem."""
+    """Load `_groups.yaml`, `_glossary.yaml`, `_roadmap.yaml`, `_intro.yaml` and every scenario; raise CatalogError
+    listing every problem."""
     problems: list[str] = []
     groups = _load_groups(settings.scenarios_dir / "_groups.yaml", problems)
     glossary = _load_glossary(settings.scenarios_dir / "_glossary.yaml", problems)
     roadmap = _load_roadmap(settings.scenarios_dir / "_roadmap.yaml", glossary, problems)
     files = sorted(p for p in settings.scenarios_dir.glob("*.yaml") if not p.name.startswith("_"))
     known_ids = {p.stem for p in files}
+    intro = _load_intro(settings.scenarios_dir / "_intro.yaml", glossary, known_ids, {g.id for g in groups}, problems)
     scenarios: dict[str, Scenario] = {}
     blocks: dict[str, list[dict[str, Any]]] = {}
     for path in files:
@@ -230,7 +265,7 @@ def load_catalog(settings: Settings, today: Callable[[], date] = date.today) -> 
     problems.extend(_check_order(groups, scenarios))
     if problems:
         raise CatalogError(problems)
-    return Catalog(groups, glossary, scenarios, blocks, roadmap)
+    return Catalog(groups, glossary, scenarios, blocks, roadmap, intro)
 
 
 def _check_order(groups: list[Group], scenarios: dict[str, Scenario]) -> list[str]:

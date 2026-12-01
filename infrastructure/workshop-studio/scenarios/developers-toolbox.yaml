@@ -1,6 +1,6 @@
 id: developers-toolbox
 kind: flow
-group: flows
+group: team
 title: "De toolbox van de developer: een vangnet per vergissing"
 promise: Elke developer werkt in één toolbox die veelgemaakte vergissingen stopt op het moment dat ze gebeuren.
 minutes: 14

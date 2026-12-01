@@ -1,0 +1,52 @@
+/* The introduction on the audience screen. Sizes are shares of the 64 x 36 rem canvas. */
+.points { gap: 1.8rem; }
+.list { list-style: none; display: grid; gap: 1.3rem; font-size: 2.1rem; line-height: 1.28; max-width: 52rem; }
+.list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.1rem; align-items: start; text-wrap: pretty; }
+.list li::before { content: ''; width: 0.9rem; height: 0.9rem; margin-top: 0.5em; border-radius: 50%; background: var(--accent); }
+
+/* the three columns of a comparison, named before the first row */
+.columns { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+.columnCard { padding: 1.3rem 1.4rem; border-radius: 1.1rem; border: 0.12rem solid var(--line-strong); background: var(--surface); font-size: 1.5rem; font-weight: 700; line-height: 1.2; text-wrap: balance; }
+
+/* one row of the comparison: the topic, the three cells one press at a time, and the list so far under them */
+.row { grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 1rem; padding-top: 0.4rem; }
+.topic { font-size: 2.9rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; max-width: 30ch; text-wrap: balance; }
+.cells { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; align-items: stretch; }
+.cell { display: grid; align-content: start; gap: 0.8rem; min-width: 0; padding: 1.3rem 1.4rem; border-radius: 1.2rem; border: 0.12rem solid var(--line-strong); background: var(--surface); box-shadow: var(--shadow-md); }
+/* room for two lines, so the three texts start at the same height whatever the length of a column's name */
+.column { min-height: 2.5em; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; line-height: 1.25; text-transform: uppercase; color: var(--ink-2); }
+.text { font-size: 1.45rem; line-height: 1.32; text-wrap: pretty; }
+.ours { border-color: var(--accent); border-width: 0.2rem; background: var(--accent-soft); }
+.ours .column { color: var(--accent-text); }
+.badge { font-size: 1rem; }
+.trail { list-style: none; display: flex; flex-wrap: wrap; gap: 0.45rem 0.6rem; }
+.crumb { padding: 0.15em 0.8em; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink-2); font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
+.crumb[data-now] { border-color: var(--ink); background: var(--ink); color: var(--on-ink); }
+
+/* a picture in the introduction: the title small, the picture in the room that is left */
+.picture { grid-template-rows: auto auto minmax(0, 1fr); align-content: stretch; gap: 1rem; padding-top: 0.4rem; }
+
+/* the path: the chapters in the order a project grows, one per press */
+.pathFrame { grid-template-rows: auto auto minmax(0, 1fr); align-content: stretch; gap: 1.1rem; padding-top: 0.4rem; }
+.path { list-style: none; display: grid; gap: 0.7rem; }
+.chapter { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: start; }
+.number { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 50%; background: var(--ink); color: var(--on-ink); font-weight: 800; font-size: 1.2rem; }
+.chapterText { display: grid; gap: 0.1rem; line-height: 1.25; }
+.chapterText b { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.01em; }
+.chapterText span { font-size: 1.15rem; color: var(--ink-2); text-wrap: pretty; }
+
+/* the opening of a chapter: the moment, large, then why it hurts */
+.growth { font-size: 3rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; max-width: 26ch; text-wrap: balance; }
+.growth[data-small] { font-size: 2rem; max-width: 40ch; letter-spacing: -0.02em; }
+.listFrame { grid-template-rows: auto auto minmax(0, 1fr); gap: 1rem; padding-top: 0.4rem; }
+.scenarios { list-style: none; counter-reset: sc; display: grid; gap: 0.7rem; max-width: 50rem; }
+.scenarios li { counter-increment: sc; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.8rem; font-size: 1.5rem; font-weight: 600; line-height: 1.25; text-wrap: balance; }
+.scenarios li::before { content: counter(sc); color: var(--ink-2); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* one scenario as a topic of the talk: what goes wrong, the idea, its picture */
+.topicFrame { grid-template-rows: auto auto auto minmax(0, 1fr); gap: 1rem; padding-top: 0.4rem; }
+.pain, .idea { display: grid; gap: 0.3rem; }
+.painLabel { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
+.painText { font-size: 3rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; max-width: 26ch; text-wrap: balance; }
+.pain[data-small] .painText { font-size: 1.6rem; max-width: 50ch; letter-spacing: -0.015em; color: var(--ink-2); }
+.ideaText { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.12; max-width: 34ch; text-wrap: balance; }

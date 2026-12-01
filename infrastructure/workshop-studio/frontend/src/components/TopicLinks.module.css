@@ -1,0 +1,17 @@
+/* The quick ways into a scenario: small, calm, always in the same order (question, scenario, demo). */
+.links { display: grid; gap: var(--space-2); justify-items: start; width: 100%; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.link { display: inline-flex; align-items: center; min-height: 1.9rem; padding: 0 0.8em; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: var(--text-sm); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.link[data-kind='question'] { border-color: var(--accent); color: var(--accent-text); background: var(--accent-soft); }
+.link[data-kind='demo'] { border-color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .link:hover { border-color: var(--ink); color: var(--ink); } }
+.meta { font-size: var(--text-xs); color: var(--ink-2); }
+.votes { font-size: var(--text-sm); font-weight: 700; color: var(--ink-2); }
+.stages { font-size: var(--text-sm); width: 100%; }
+.stages summary { cursor: pointer; font-weight: 700; color: var(--ink-2); }
+.stages ol { list-style: none; display: grid; gap: var(--space-2); margin-top: var(--space-2); }
+.stages li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.stage { flex: 1 1 12rem; min-width: 0; }
+.links[data-compact] .meta { display: none; }
+.links[data-compact] .link { min-height: 1.6rem; font-size: var(--text-xs); padding: 0 0.7em; }
+.link[data-kind='tech'] { border-style: dashed; font-family: var(--font-mono); font-weight: 600; }

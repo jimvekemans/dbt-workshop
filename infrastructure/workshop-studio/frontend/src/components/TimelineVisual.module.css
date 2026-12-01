@@ -35,3 +35,8 @@
 .figure[data-compact] .marker::before { display: none; }
 .figure[data-compact] .markerLabel { padding: 0.15em 0.7em; }
 .figure[data-compact] .state > span:last-child { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the audience screen builds a picture up: a group that is not shown yet keeps its place, the newest one fades in */
+.day[data-hidden], .marker[data-hidden] { visibility: hidden; }
+.day[data-new] { animation: appear var(--dur-slow) var(--ease-out) both; }
+@keyframes appear { from { opacity: 0; } }

@@ -1,0 +1,14 @@
+/* Shared by every frame of the audience screen. The root size follows the window (Stage.module.css): the canvas is
+   64rem wide and 36rem high, so every size here is a share of the projector, whatever its resolution. */
+.frame { display: grid; align-content: center; gap: 1.5rem; min-width: 0; min-height: 0; height: 100%; }
+.top { align-content: start; }
+.kicker { font-size: 0.82rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
+.title { font-size: 4.2rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1.04; max-width: 20ch; text-wrap: balance; }
+.note { font-size: 1.5rem; color: var(--ink-2); max-width: 40ch; }
+.headline { font-size: 2.9rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; max-width: 26ch; text-wrap: balance; }
+.headline[data-small] { font-size: 1.7rem; max-width: 44ch; letter-spacing: -0.02em; }
+/* what a press just added comes in softly; nothing moves (a shifted piece would count as overflow of its box) */
+.enter { animation: enter var(--dur-slow) var(--ease-out) both; }
+@keyframes enter { from { opacity: 0; } }
+/* a piece that is not shown yet keeps its place, so nothing jumps when it appears */
+.hidden { visibility: hidden; }

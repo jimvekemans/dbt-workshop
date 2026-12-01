@@ -1,6 +1,6 @@
 id: from-change-to-package
 kind: flow
-group: flows
+group: releases
 title: Van goedgekeurde wijziging tot een opgeslagen package
 promise: Een goedgekeurde wijziging krijgt een nummer, een package en een bewaarde beschrijving en blijft zo te volgen.
 minutes: 12

@@ -14,7 +14,14 @@ default: the three fully written mock scenarios `switchover-date`, `one-clear-ma
 (parallel pages in the interaction sweep, default 4), `SKIP_SWEEP=1` (skip the slow per-control sweep), `NO_TAB=1` (skip
 the Tab-order pass after each screenshot, the `tab` entry in `inventory.json`), `PW_VERSION` (Playwright version and
 the tag of the container image, default `1.56.0`), `AXE_VERSION` (axe-core version installed in the container, default
-`4.10.2`).
+`4.10.2`), `ONLY_STAGE=1` (only the audience screen of the chosen scenarios, see below), `STAGE_W` / `STAGE_H` (the size
+of the audience window, default 1280 x 720), `CPUS` (a CPU limit for the container, for example `CPUS=6`). The audience
+walk also writes `stage-index.json`: every slide in the order it was shown, with its beat and the frame it belongs to.
+
+**The audience screen.** For every walked scenario the run also opens two windows in one browser, lets the presenter's
+window drive (`Publieksscherm`, then PageDown per beat; a demo step is started with its own button) and photographs the
+audience window (`#/stage`, 1280 x 720) after every press: `NN-stage-<scenario>-<part>-<n>-<beat>.png`. It asserts per
+frame that nothing is taller or wider than the window and that no text for the presenter is on it.
 
 The app is in Flemish, so the harness selects and asserts by the Flemish labels (the mock's own scenario content stays English). Everything mock-specific (scenario ids, which step fails, replay ids) is in `CONFIG` at the top of `capture.mjs`.
 The scenario list is taken from `GET /api/catalog` when reachable (the mock is in-browser, so it falls back to CONFIG).

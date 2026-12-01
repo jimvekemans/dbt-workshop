@@ -75,3 +75,53 @@ describe('CompareVisual', () => {
     expect(screen.queryByText('In orde')).toBeNull()
   })
 })
+
+describe('partial reveal (audience screen)', () => {
+  const flow: Flow = {
+    type: 'flow',
+    nodes: [{ id: 'a', label: 'One', state: 'ok' }, { id: 'b', label: 'Two', state: 'ok' }, { id: 'c', label: 'Three', state: 'ok' }],
+    links: [['a', 'b'], ['b', 'c']],
+    caption: 'cap',
+  }
+  const timeline: Timeline = { type: 'timeline', days, marker: { after: 1, label: 'The format changes' }, caption: 'cap' }
+  const compare: Compare = { type: 'compare', left: { title: 'L', items: ['a'], state: 'bad' }, right: { title: 'R', items: ['b'], state: 'ok' }, caption: 'cap' }
+
+  it('flow: later stages and the arrow into them are hidden but stay mounted; the newest is marked', () => {
+    const { container } = render(<FlowVisual visual={flow} shown={2} showCaption={false} />)
+    expect(screen.getByText('Three')).toBeInTheDocument()
+    const nodes = container.querySelectorAll('ol > li > div')
+    expect([...nodes].map((n) => n.hasAttribute('data-hidden'))).toEqual([false, false, true])
+    // connector 0 (into stage 1) is shown, connector 1 (into stage 2) is not
+    const links = container.querySelectorAll('[aria-hidden="true"][data-hidden], span[aria-hidden="true"]')
+    expect([...links].map((l) => l.hasAttribute('data-hidden'))).toEqual([false, true])
+    expect(container.querySelectorAll('[data-new]')).toHaveLength(2) // stage 1 and the arrow into it
+    expect(container.querySelector('figcaption')!.hasAttribute('data-hidden')).toBe(true)
+  })
+  it('timeline: both lists follow the groups, the marker appears with the group after it', () => {
+    // groups: Mon | Tue | Wed tot Fri | Sat (the marker sits after Tue)
+    const { container, rerender } = render(<TimelineVisual visual={timeline} shown={3} />)
+    const state = () => ({
+      cols: [...container.querySelectorAll('ol')[0]!.querySelectorAll('li > div[data-state]')].map((d) => d.hasAttribute('data-hidden')),
+      rows: [...container.querySelectorAll('ol')[1]!.querySelectorAll('li > div[data-state]')].map((d) => d.hasAttribute('data-hidden')),
+      markers: [...container.querySelectorAll('[role="note"]')].map((m) => m.hasAttribute('data-hidden')),
+    })
+    expect(state()).toEqual({ cols: [false, false, false, false, false, true], rows: [false, false, false, true], markers: [false, false] })
+    rerender(<TimelineVisual visual={timeline} shown={2} />)
+    expect(state()).toEqual({ cols: [false, false, true, true, true, true], rows: [false, false, true, true], markers: [true, true] })
+    expect(screen.getAllByText('1,200 delivered')).toHaveLength(2)
+  })
+  it('compare: left first, then right', () => {
+    const { container, rerender } = render(<CompareVisual visual={compare} shown={0} />)
+    expect([...container.querySelectorAll('section')].map((x) => x.hasAttribute('data-hidden'))).toEqual([true, true])
+    rerender(<CompareVisual visual={compare} shown={1} />)
+    expect([...container.querySelectorAll('section')].map((x) => x.hasAttribute('data-hidden'))).toEqual([false, true])
+    expect(container.querySelectorAll('[data-new]')).toHaveLength(1)
+  })
+  it('without the props nothing is hidden or marked', () => {
+    for (const ui of [<FlowVisual key="f" visual={flow} />, <TimelineVisual key="t" visual={timeline} />, <CompareVisual key="c" visual={compare} />]) {
+      const { container, unmount } = render(ui)
+      expect(container.querySelectorAll('[data-hidden], [data-new]')).toHaveLength(0)
+      unmount()
+    }
+  })
+})

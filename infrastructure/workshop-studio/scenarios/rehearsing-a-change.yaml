@@ -1,6 +1,6 @@
 id: rehearsing-a-change
 kind: flow
-group: flows
+group: changes
 title: De testrun van een voorstel, vangnet per vangnet
 promise: Zes testruns missen elk één vangnet en tonen de schade; de zevende heeft elk vangnet.
 minutes: 12

@@ -4,6 +4,7 @@ import type { InputValue, InputValues, Scenario } from '../api/types'
 import { useStudio } from '../lib/studio'
 import { demoFor, demoIsOpen, stepBlockedReason, stepState } from '../lib/store'
 import { defaultsFor } from '../lib/inputs'
+import { inputsStore } from '../lib/stage/cursor'
 import { Prose } from '../components/Term'
 import { Button } from '../components/Button'
 import { Callout } from '../components/Callout'
@@ -108,7 +109,12 @@ export function DemoPart({ scenario, focusStep }: { scenario: Scenario; focusSte
                 blocked={stepBlockedReason(server, scenario, entry, i)}
                 values={replay ? defaultsFor(def.inputs) : (values[def.id] ?? {})}
                 onValue={(id, v) => setValue(def.id, id, v)}
-                onRun={() => void actions.runStep(scenario.id, def.id, replay ? defaultsFor(def.inputs) : (values[def.id] ?? {}))}
+                onRun={() => {
+                  const chosen = replay ? defaultsFor(def.inputs) : (values[def.id] ?? {})
+                  // the audience screen tells what was chosen
+                  inputsStore.write({ key: `${scenario.id}/${def.id}`, values: chosen })
+                  void actions.runStep(scenario.id, def.id, chosen)
+                }}
                 replay={replay}
                 beforeFor={(stepId, type) => finalEvidence(stepState(d, stepId), type)}
               />

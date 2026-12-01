@@ -81,11 +81,19 @@ export interface CatalogScenario {
   first_pick?: boolean
   /** Optional: the idea part in short, for the preview on the home page. Without it the tile has no preview. */
   idea?: CatalogIdea | null
+  /** Optional: what goes wrong without it, in one line (the headline of part 1): the topic's slide in its chapter. */
+  pain?: string | null
 }
 export interface CatalogGroup {
   id: string
   title: string
   blurb: string
+  /** Optional: a group is a chapter of the presentation; this is the moment in a project's growth it is about. */
+  growth?: string | null
+  /** Optional: why that moment hurts, what the room gets when the chapter opens. */
+  why?: IntroPoint[]
+  /** Optional: minutes the chapter takes in the general talk (its opening and one slide per scenario). */
+  minutes?: number | null
   scenarios: CatalogScenario[]
 }
 /** One row of the closing overview that has no demo of its own. */
@@ -104,8 +112,50 @@ export interface Roadmap {
   closing?: string | null
   extras: RoadmapExtra[]
 }
+/** One sentence of the introduction. `say` is for the presenter only: it never reaches the audience screen. */
+export interface IntroPoint {
+  text: string
+  say?: string | null
+}
+/** One row of a comparison in the introduction: a topic and what each of the three columns says about it. */
+export interface IntroRow {
+  topic: string
+  cells: string[]
+  /** The badge on the last cell. */
+  status?: FeatureStatus | null
+  /** Scenarios that show it. */
+  see?: string[]
+  /** The chapter (group id) that tells this row when it opens; without one it is told in the introduction. */
+  chapter?: string | null
+  say?: string | null
+}
+export interface IntroSection {
+  id: string
+  title: string
+  /** `picture`: one visual, built piece by piece. `path`: the chapters in order, each with its moment of growth. */
+  kind: 'points' | 'compare' | 'picture' | 'path'
+  points: IntroPoint[]
+  columns: string[]
+  rows: IntroRow[]
+  visual?: Visual | null
+  /** A picture: false shows it whole in one press (with its caption); otherwise it is built piece by piece. */
+  build?: boolean | null
+  /** With a picture or the path: what the presenter tells. */
+  say?: string | null
+}
+/** What the presenter tells before the first scenario (`_intro.yaml`). */
+export interface Intro {
+  kicker?: string | null
+  title: string
+  lead?: string | null
+  /** Optional: minutes the introduction takes in the general talk. */
+  minutes?: number | null
+  sections: IntroSection[]
+}
 export interface Catalog {
   groups: CatalogGroup[]
+  /** Optional: the introduction. Absent or null: there is no such page and no card for it. */
+  intro?: Intro | null
   /** Optional: the closing overview. Absent or null: there is no such page and no card for it. */
   roadmap?: Roadmap | null
   glossary: Record<string, string>

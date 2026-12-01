@@ -417,6 +417,81 @@ class RoadmapFile(Strict):
     extras: list[RoadmapExtra] = []
 
 
+# --- the introduction ---------------------------------------------------------------------------------------------
+
+class IntroPoint(Strict):
+    """One sentence the room gets, alone. `say` is what the presenter tells with it; it never reaches the room."""
+    text: str = Field(min_length=1, max_length=160)
+    say: str | None = Field(default=None, min_length=1, max_length=400)
+
+
+class IntroRow(Strict):
+    """One row of a comparison: a topic and what each of the three columns says about it, shown one cell at a time."""
+    topic: str = Field(min_length=1, max_length=60)
+    cells: list[Annotated[str, Field(min_length=1, max_length=170)]] = Field(min_length=3, max_length=3)
+    status: Status | None = None                                  # the badge on the last cell
+    see: list[Annotated[str, Field(pattern=KEBAB)]] = Field(default=[], max_length=4)   # scenarios that show it
+    # The chapter (group id) that tells this row: it is then shown when that chapter opens, not in the introduction.
+    chapter: str | None = Field(default=None, pattern=IDENT)
+    say: str | None = Field(default=None, min_length=1, max_length=400)
+
+
+class IntroSection(Strict):
+    """`points`: sentences, one press each. `compare`: three columns and rows told cell by cell (a row with a
+    `chapter` is told when that chapter opens). `picture`: one visual, built up piece by piece. `path`: the chapters
+    in order, each with the moment in a project's growth it is about (taken from `_groups.yaml`)."""
+    id: str = Field(pattern=KEBAB)
+    title: str = Field(min_length=1, max_length=70)
+    kind: Literal["points", "compare", "picture", "path"] = "points"
+    points: list[IntroPoint] = Field(default=[], max_length=6)
+    columns: list[Annotated[str, Field(min_length=1, max_length=40)]] = []
+    rows: list[IntroRow] = Field(default=[], max_length=12)
+    visual: Visual | None = None
+    build: bool = True              # a picture: False shows it whole in one press, True builds it piece by piece
+    say: str | None = Field(default=None, min_length=1, max_length=400)   # with a picture or the path, for the presenter
+
+    @model_validator(mode="after")
+    def _shape(self) -> "IntroSection":
+        if self.kind != "picture" and self.visual is not None:
+            raise ValueError(f"A section of kind '{self.kind}' has no 'visual'.")
+        if self.kind in ("picture", "path"):
+            if self.kind == "picture" and self.visual is None:
+                raise ValueError("A section of kind 'picture' needs a 'visual'.")
+            if self.points or self.columns or self.rows:
+                raise ValueError(f"A section of kind '{self.kind}' has no 'points', 'columns' or 'rows'.")
+            return self
+        if self.kind == "points":
+            if not self.points:
+                raise ValueError("A section of kind 'points' needs at least one point.")
+            if self.columns or self.rows:
+                raise ValueError("A section of kind 'points' has no 'columns' or 'rows'.")
+        else:
+            if len(self.columns) != 3:
+                raise ValueError("A section of kind 'compare' needs exactly three 'columns'.")
+            if not self.rows:
+                raise ValueError("A section of kind 'compare' needs at least one row.")
+            if self.points:
+                raise ValueError("A section of kind 'compare' has no 'points'.")
+        return self
+
+
+class IntroFile(Strict):
+    """`_intro.yaml`: what the presenter tells before the first scenario, in sections that build up one press at a
+    time: plain points, and comparisons of three columns."""
+    kicker: str | None = Field(default=None, min_length=1, max_length=60)
+    title: str = Field(min_length=1, max_length=90)
+    lead: str | None = Field(default=None, min_length=1, max_length=300)
+    minutes: int | None = Field(default=None, ge=1, le=60)        # how long the introduction takes in the general talk
+    sections: list[IntroSection] = Field(min_length=1, max_length=8)
+
+    @model_validator(mode="after")
+    def _unique(self) -> "IntroFile":
+        ids = [s.id for s in self.sections]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Two sections have the same id.")
+        return self
+
+
 # --- group and glossary files ------------------------------------------------------------------------------------
 
 class Group(Strict):
@@ -424,6 +499,13 @@ class Group(Strict):
     title: str = Field(min_length=1, max_length=60)
     blurb: str = Field(default="", max_length=200)
     scenarios: list[str] = Field(default_factory=list)   # the scenario ids of this group, in the order they are shown
+    # A group is a chapter of the presentation. `growth`: the moment in a project's growth it is about; `why`: why
+    # that hurts (what the room gets when the chapter opens, each with an optional `say` for the presenter).
+    growth: str | None = Field(default=None, min_length=1, max_length=160)
+    why: list[IntroPoint] = Field(default=[], max_length=4)
+    # How long the chapter takes in the general talk (its opening and one slide per scenario), in minutes. The
+    # scenarios themselves, with their questions and demos, are extra: the presenter dives in when there is reason to.
+    minutes: int | None = Field(default=None, ge=1, le=90)
 
 
 class GroupsFile(Strict):

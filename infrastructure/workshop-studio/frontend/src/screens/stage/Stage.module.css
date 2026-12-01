@@ -1,0 +1,13 @@
+/* The audience screen. Its text follows the size of its own window, not the presenter's choice: the canvas is always
+   64rem wide and 36rem high (16:9), so a frame that fits here fits every projector. --stage-scale is the presenter's
+   nudge from the dock. */
+:global(html[data-stage]) { font-size: calc(min(1.5625vw, 2.7778vh) * var(--stage-scale, 1)); scroll-padding: 0; }
+:global(html[data-stage] body) { overflow: hidden; }
+
+.stage { position: fixed; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr); padding: 2.2rem 3.2rem; background: var(--bg); color: var(--ink); overflow: hidden; cursor: default; }
+.stage:focus { outline: none; }
+/* the room looks at the presenter: nothing on the wall, the state behind it is kept */
+.cover { position: fixed; inset: 0; z-index: 10; background: #000; }
+.chip { position: fixed; top: 0.9rem; right: 1.1rem; z-index: 5; display: inline-flex; align-items: center; gap: 0.4em; padding: 0.15em 0.8em; border-radius: 999px; border: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--warn); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+/* the audience window lost the studio: a quiet sign for the presenter, no banner for the room */
+.dot { position: fixed; right: 0.7rem; bottom: 0.7rem; z-index: 5; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--warn); }

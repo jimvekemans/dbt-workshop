@@ -12,7 +12,7 @@
 .node[data-state='bad'] { border-style: solid; border-width: 3px; }
 .node[data-state='idle'] { border-style: dashed; background: var(--surface-2); }
 .node[data-state='fix'] { border-width: 4px; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent); }
-.fix { justify-self: start; padding: 0.1em 0.7em; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: var(--text-sm); font-weight: 700; }
+.fix { justify-self: start; white-space: nowrap; padding: 0.1em 0.7em; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: var(--text-sm); font-weight: 700; }
 .label { font-size: var(--text-lg); font-weight: 700; line-height: 1.2; color: var(--ink); }
 .note { font-size: var(--text-sm); color: var(--ink-2); line-height: 1.4; }
 
@@ -53,3 +53,17 @@
 .figure[data-compact] .note, .figure[data-compact] .fix { display: none; }
 /* the state word ("Wacht") of a node stays for screen readers; the compact chip shows the icon and the label only */
 .figure[data-compact] .state > span:last-child { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the audience screen builds a picture up: a stage that is not shown yet keeps its place, the newest one fades in */
+.nodes[data-hidden], .link[data-hidden] { visibility: hidden; }
+.nodes[data-new], .link[data-new] { animation: appear var(--dur-slow) var(--ease-out) both; }
+@keyframes appear { from { opacity: 0; } }
+
+/* On the audience screen a picture is drawn as large as fits (screens/stage/Fit.tsx). A box must then never be
+   narrower than its longest word: the picture gets wider instead, and is drawn a size smaller, so no label runs out of
+   its box or under the next one. */
+:global(html[data-stage]) .stage, :global(html[data-stage]) .nodes, :global(html[data-stage]) .node { min-width: min-content; }
+:global(html[data-stage]) .nodes { grid-template-columns: repeat(var(--m, 1), minmax(min-content, 1fr)); }
+@container (min-width: 36rem) {
+  :global(html[data-stage]) .nodes { grid-template-columns: minmax(min-content, 1fr); }
+}

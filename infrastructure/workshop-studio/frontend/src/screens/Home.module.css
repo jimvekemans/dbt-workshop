@@ -17,3 +17,8 @@
 .quiz { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4) var(--space-6); padding: var(--space-5) var(--space-6); border-radius: var(--radius-xl); background: var(--accent-soft); border: 2px solid var(--accent); }
 .quizText { display: grid; gap: var(--space-2); max-width: 60ch; font-size: var(--text-lg); line-height: 1.45; }
 .quizTitle { font-size: var(--text-2xl); line-height: 1.1; letter-spacing: -0.02em; }
+.h1[data-long] { font-size: clamp(2rem, 3.2vw + 0.6rem, 3.8rem); max-width: 24ch; }
+.intro { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4) var(--space-6); padding: var(--space-5) var(--space-6); border-radius: var(--radius-xl); background: var(--surface-2); border: 3px solid var(--ink); }
+.growth { font-size: var(--text-lg); font-weight: 600; max-width: 60ch; line-height: 1.4; }
+.opening { font-weight: 700; }
+.minutes { font-weight: 400; color: var(--ink-2); }

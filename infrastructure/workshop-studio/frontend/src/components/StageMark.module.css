@@ -1,0 +1,11 @@
+/* The presenter's tag on a block: quiet until the room sees it. */
+.mark { display: inline-flex; align-items: center; gap: 0.45em; justify-self: start; width: fit-content; min-height: 1.6rem; padding: 0.05em 0.7em; border-radius: 999px; border: 1px dashed var(--line-strong); background: transparent; color: var(--ink-2); font-size: var(--text-xs); font-weight: 700; white-space: nowrap; }
+.dot { width: 0.55em; height: 0.55em; border-radius: 50%; border: 1.5px solid currentColor; }
+.mark[data-state='shown'] { border-style: solid; }
+.mark[data-state='shown'] .dot { background: currentColor; opacity: 0.5; }
+.mark[data-state='live'] { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
+.mark[data-state='live'] .dot { background: currentColor; }
+@media (hover: hover) and (pointer: fine) { .mark:not([data-state='live']):hover { border-color: var(--accent); color: var(--accent-text); } }
+
+/* the block the room sees now has a line beside it; what is still to come is a little quieter */
+:global(html[data-stage-on] [data-beat-state='live']) { box-shadow: -0.5rem 0 0 -0.2rem var(--accent); }

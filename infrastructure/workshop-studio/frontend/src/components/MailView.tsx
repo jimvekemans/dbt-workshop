@@ -17,6 +17,8 @@ const base = (px: number) =>
 
 /** The tallest the mail's frame may be before it scrolls on its own: 70 % of the window. */
 const MAX_SHARE = 0.7
+/** On the audience screen the mail gets this share of the window; what does not fit is cut off, not scrolled. */
+const STAGE_SHARE = 0.46
 
 function useWindowHeight(): number {
   const [h, setH] = useState(() => (typeof window === 'undefined' ? 800 : window.innerHeight))
@@ -35,11 +37,14 @@ export function MailView({ data, recorded = false }: { data: MailData; recorded?
   const [full, setFull] = useState(false)
   const winH = useWindowHeight()
   const root = typeof document === 'undefined' ? 16 : parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
-  const px = Math.max(15, Math.round(root * 0.8))
+  // On the audience screen the mail is read from the back of a room: large text, and only as much of the mail as fits
+  // (its top, where the answer is) instead of the whole mail drawn small. No button there either.
+  const onStage = typeof document !== 'undefined' && document.documentElement.hasAttribute('data-stage')
+  const px = onStage ? Math.round(root * 0.95) : Math.max(15, Math.round(root * 0.8))
   const doc = useMemo(() => (mail ? `<!doctype html><meta charset="utf-8">${CSP}${base(px)}${mail.html}` : ''), [mail, px])
   if (!mail) return <EmptyNote>{(!data.found && data.empty) || 'Er is nog geen mail binnengekomen.'}</EmptyNote>
   const empty = !mail.html.trim()
-  const max = Math.max(8 * root, Math.floor(winH * MAX_SHARE))
+  const max = Math.max(8 * root, Math.floor(winH * (onStage ? STAGE_SHARE : MAX_SHARE)))
   // as tall as the mail, up to 70 % of the window, then the frame scrolls on its own
   const height = content ? Math.min(max, Math.max(6 * root, content)) : undefined
   const scrolls = !!content && content > max
@@ -50,7 +55,7 @@ export function MailView({ data, recorded = false }: { data: MailData; recorded?
   }
   return (
     <div className={styles.wrap}>
-      <div className={styles.mail}>
+      <div className={styles.mail} data-cut={onStage && scrolls ? '' : undefined}>
         <dl className={styles.head}>
           <dt>Onderwerp</dt>
           <dd className={styles.subject}>{mail.subject}</dd>
@@ -70,7 +75,8 @@ export function MailView({ data, recorded = false }: { data: MailData; recorded?
             className={styles.frame}
             style={height ? { height } : undefined}
             title={`Mail: ${mail.subject}`}
-            tabIndex={scrolls ? 0 : -1}
+            tabIndex={scrolls && !onStage ? 0 : -1}
+            scrolling={onStage ? 'no' : undefined}
             sandbox="allow-same-origin"
             srcDoc={doc}
             referrerPolicy="no-referrer"
@@ -78,7 +84,7 @@ export function MailView({ data, recorded = false }: { data: MailData; recorded?
           />
         )}
       </div>
-      {!empty && (
+      {!empty && !onStage && (
         <div>
           <Button icon={<ExternalIcon size="0.9em" />} onClick={() => setFull(true)}>
             Mail op volledige grootte openen

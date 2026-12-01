@@ -1,7 +1,7 @@
 # Workshop Studio: frontend
 
-Presenter-driven web app for a projector: a home page with the scenarios in groups (26 in five groups today, the first
-group holds the five flows), and inside each scenario four parts (What goes wrong, The idea, The code, Live demo). A
+Presenter-driven web app for a projector: a home page with the scenarios in groups (26 in six groups today, the chapters
+of one story; five of them are flows), and inside each scenario four parts (What goes wrong, The idea, The code, Live demo). A
 scenario of `kind: flow` is a long one (up to 8 demo steps and 8 code blocks; its card says "Flow · N stages"; with more
 than 4 steps the demo part, and with more than 3 blocks the code part, gets a map of jump buttons). A step, code block or
 scenario may carry a status badge ("In place today" / "Next step"), and a closing card at the end of the home page opens
@@ -55,6 +55,42 @@ catalog (`quiz` on a scenario and on its `steps`, both optional: without any, th
 content). `#/s/<id>/demo?step=<step>` scrolls to that step once the demo is open. The mock has five sample questions
 (`MOCK_QUIZ` and `withQuiz` in `src/dev/mockFlow.ts`).
 
+**The story.** The groups of the catalog are the chapters of one general talk (`lib/story.ts`: `chapters`,
+`chapterRows`, `chapterOf`, and `afterIntro` / `afterChapter` / `afterScenario`, which say where "next" leads: the
+introduction, chapter after chapter, the closing overview; a scenario leads back to its chapter). A scenario is one
+slide of its chapter (beats `t:<id>` in `chapterBeats`) and otherwise a dive: `components/TopicLinks.tsx` are the three
+ways in (question, parts, demo; `diveHref`), on a chapter's page and in `components/StoryRail.tsx`, the column beside
+the page that follows the audience screen's current block and shows the plan of the talk against the clock
+(`storyPlan`, `plannedAt`; `minutes` of the intro and of a group, else `TALK_MINUTES`). The driver remembers the beat a
+page of the talk was left on, so coming back from a dive shows the same slide. `#/intro` (`screens/Intro.tsx`) shows the
+catalog's optional `intro` (the backend's `_intro.yaml`): sections of points, a picture, the path of the chapters and a
+comparison of three columns, each with an optional `say` for the presenter. `#/c/<group id>` (`screens/Chapter.tsx`) is
+the opening of a chapter: its `growth`, its `why` points, the rows of the comparison whose `chapter` names it, and its
+scenarios. The home page takes its kicker and title from the introduction, gets a card "Open de inleiding" and shows
+every group as "Hoofdstuk n van m" with its moment and a link to its opening; without any of that it is as before
+(title from `lib/workshop.ts`, plain groups). Audience slides: `screens/stage/IntroFrame.tsx`, `ChapterFrame.tsx` and
+the shared `CompareRowFrame.tsx` (beats in `introBeats` and `chapterBeats`, `lib/stage/beats.ts`). The mock has a
+sample (`MOCK_INTRO` and `MOCK_CHAPTERS` in `src/dev/mockFlow.ts`).
+
+**The audience screen.** `#/stage` (`screens/stage/Stage.tsx`, chosen in `main.tsx` instead of `App`, so none of the
+app's chrome, keys or redirects mount there) is the window for the projector: it shows the page the presenter is on one
+*beat* at a time. `lib/stage/beats.ts` turns a screen into its beats (a pure function of the content; each beat has
+`gates` that say when it may be shown, and both windows show the last open beat at or before the position);
+`lib/stage/cursor.ts` holds the shared position and the small stores next to it (`localStorage`, followed through the
+`storage` event, the pattern of `lib/quiz.ts`); `lib/stage/screen.ts` decides which screen an address is (a scenario
+that still has its question is that question); `lib/stage/driver.tsx` is the presenter's side (the keys are in `App.tsx`,
+the strip is `components/StageDock.tsx`, the tags on the blocks are `components/StageMark.tsx` with `useBeatBlock`).
+One frame per screen in `screens/stage/` (`QuestionFrame`, `ProblemFrame`, `IdeaFrame`, `CodeFrame` with `StageCode`,
+`DemoFrame`, `IntroFrame`, `ChapterFrame` with `CompareRowFrame`, `RoadmapFrame`, `TitleFrame`), and `BridgeFrame` for
+the slide between the talk and a side trip: the position also carries `bridge` (`leave` or `return`), `topic` (the
+scenario of the trip) and `tech` (a technical deep-dive, opened with `?tech=1` on a scenario's code part: the code
+frame then shows the file path and the `tech` keywords). The audience window's root size follows its own window (`Stage.module.css`:
+the canvas is always 64rem by 36rem), and `Fit` draws a picture, code block or evidence card as large as fits, so a
+frame never scrolls. The visuals take `shown` (pieces visible) and `showCaption`; a hidden piece keeps its place. A
+block of a presenter's page that is a beat carries `data-beat-block`, and a test per screen checks that these equal
+the `block` values of `beatsFor()`. On the mock every tab has its own fake studio, so a tab opened on `#/stage` follows
+the tab that drives over a `BroadcastChannel` (`dev/mock.ts`): open `/?mock`, press "Publieksscherm".
+
 Without Node on the host, the launch config `studio-frontend-mock-docker` (and any script, as
 `docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/web" -w /web node:26-alpine npm test`) runs the same
 commands in the Node image the studio's Dockerfile builds with.
@@ -86,4 +122,5 @@ Optional contract fields the UI renders when present and ignores when absent (th
 Third-round optional fields (all may be absent): run_history `tables_not_run`, `tables_failed`, `tables_left_out`, `checks_passed`, `checks_failed`, `checks_warned`, `checks_not_run`, `retry` (the chip says "No problems" only without failure and warning, "1 warning" amber, otherwise "Problems"; the run a step caused is "This run", a retry "Retry"); tasks rows `not_needed`, `part`, `parts` (a skipped row in a run without failure is "Not needed" anyway; repeated "one part" rows are numbered); pipeline `rehearsed: {tables, checks, tables_total, seconds, names}` (one large line "<n> of <total> tables rehearsed" with a proportion bar and a quiet line); a table column `unit` and a table item/data `footer`; any item `caption` (shown only once it has data; a mail's caption is its reading guide, one line per hint); result `reasons` as strings or as `{label, left, right, same}` (a small comparison table, stacked at 390 px; headings from `data.label_title`, `left_title`, `right_title`). Number cards keep a trail of the values they showed (from the successive states). In replay the evidence says "Recorded <date>", Stop is hidden and one line says what is fixed in the recording. The mock has a test scenario `states-test` (and `stress-test`) at the end of "releases" that shows all of this.
 
 - Keyboard: `/` or Ctrl/Cmd+K opens the scenario switcher; left and right arrows move between the four parts (not while
-  typing or using a slider); Esc closes popovers and dialogs.
+  typing or using a slider); Esc closes popovers and dialogs. While the window drives the audience screen, PageDown /
+  PageUp, the arrows and Space (not on a button) move the room one beat, `.` blanks it and Shift + arrow changes the part.

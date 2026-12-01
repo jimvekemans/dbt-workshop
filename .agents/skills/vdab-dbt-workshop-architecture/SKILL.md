@@ -23,7 +23,10 @@ description: >-
   (`infrastructure/workshop-studio/`, part of the default stack) is the only thing that fills them: a deterministic
   feeder seeds 90 days of a made-up web shop per environment, keeps today's rows arriving, and replays the last days
   under a demo's conditions. It also builds each environment once and deploys the baseline version to validation and
-  production. Its scenarios, engine and clean-up model are described in `infrastructure/workshop-studio/README.md`.
+  production. It is also the presenter's app: one talk in six chapters (`scenarios/_groups.yaml`) with an introduction
+  (`_intro.yaml`), a closing page, a question per scenario, and an audience screen (`#/stage`, a second browser window
+  that follows the presenter's; frontend only, state in `localStorage`). Its scenarios, engine and clean-up model are
+  described in `infrastructure/workshop-studio/README.md`.
 - `infrastructure/dbt-singlestore-base-image/src/` holds git submodules (large); leave them out of searches.
   `.claude/skills/*` are symlinks to `.agents/skills/*`, except `dbt-base-image`, which lives in `.claude/skills/`
   itself. The Rust workspaces under `infrastructure/dbt-singlestore-dev-image/src/` have `target/` folders: leave them
@@ -334,7 +337,7 @@ Three tracked Cargo workspaces (Rust 1.96), each with its own skill. Only `vdp` 
 | Workspace | Binary (crate to build) | Built where | Consumers | Skill |
 | :-- | :-- | :-- | :-- | :-- |
 | `vdp-rust-utils` | `vdp` (`cargo build --release --locked -p vdp-cli`) | dev image, stage `vdp-build` (`rust:1.96-trixie`); a prebuilt `./vdp` wins; with neither the image has plain `dbt` | `.devcontainer` + `vdp.toml`, the `vdp:` tasks in `.vscode/tasks.json`, pre-commit (`dbt parse`) and `tests/setup_tests.sh` (both call `dbt`, the link), Workshop Studio | `src/vdp-rust-utils/.agents/skills/vdp-rust-utils/SKILL.md` |
-| `release-ui` | `vdp-release-ui` (`-p vdp-release-ui-cli`) | by hand, in no image | none in the stack | `src/release-ui/.agents/skills/vdp-release-ui/SKILL.md` |
+| `release-ui` | `vdp-release-ui` (`-p vdp-release-ui-cli`) | by hand, in no image | none in the stack (also includes `vdp-vaultspeed-hub` and SvelteKit `frontend/`) | `src/release-ui/.agents/skills/vdp-release-ui/SKILL.md` |
 | `vaultspeed-framework` | `vdp-vaultspeed` (`-p vdp-vaultspeed-cli`) | by hand, in no image | none in the stack | `src/vaultspeed-framework/.agents/skills/vdp-vaultspeed-framework/SKILL.md` |
 
 - In the dev image `dbt` on the PATH is a link to `vdp`; the real engine is `/usr/local/libexec/dbt/dbt` (`VDP_DBT_BIN`).
@@ -342,7 +345,7 @@ Three tracked Cargo workspaces (Rust 1.96), each with its own skill. Only `vdp` 
 - `vdp vaultspeed ...` and `vdp release-ui ...` replace `vdp` by `vdp-vaultspeed` / `vdp-release-ui`, found next to `vdp`
   or on `PATH`; without the binary `vdp` says so and exits 2. Neither workspace is referenced by compose, the Makefile,
   nginx, the overview, CI or `vdp.toml`.
-- Path dependencies run `vdp-rust-utils` <- `release-ui` <- `vaultspeed-framework`: keep the three folders side by side.
+- Path dependencies run `vdp-rust-utils` <- `vaultspeed-framework` <- `release-ui`: keep the three folders side by side.
 - **Checks run in Docker, not on the host.** `make rust-check` (fmt, clippy, tests, docs; `vdp-rust-utils` also clippy per
   cargo feature), `make rust-test` (`S=` goes to `cargo test`) and `make rust-cargo S="<cargo arguments>"` run in the image
   `workshop-rust-check:<version>` (`infrastructure/rust-check/`: `rust:<version>-trixie` plus rustfmt and clippy under the

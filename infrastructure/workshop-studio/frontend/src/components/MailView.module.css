@@ -9,3 +9,6 @@
 .frame:focus-visible { outline: 3px solid var(--ring); outline-offset: -3px; }
 .fullSubject { font-weight: 700; color: var(--ink); margin-bottom: var(--space-2); }
 .fullFrame { display: block; width: 100%; height: min(70vh, 48rem); border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: #fff; }
+/* the audience screen shows the top of a long mail: a soft edge says that it goes on */
+.mail[data-cut] { position: relative; }
+.mail[data-cut]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2.2rem; background: linear-gradient(to bottom, rgb(255 255 255 / 0), #fff); pointer-events: none; }

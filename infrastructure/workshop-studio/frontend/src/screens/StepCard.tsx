@@ -8,6 +8,8 @@ import { InputField } from '../components/InputField'
 import { RichText } from '../components/Term'
 import { Status, StatusMark } from '../components/Status'
 import { StatusBadge } from '../components/StatusBadge'
+import { EvidencePair } from '../components/EvidencePair'
+import { StageMark } from '../components/StageMark'
 import { TechLine } from '../components/TechLine'
 import { QuizStrip } from '../components/QuizStrip'
 import { Reality } from '../components/Reality'
@@ -18,6 +20,8 @@ import { isWaiting, itemKey, useQuiz } from '../lib/quiz'
 import { valueWords } from '../lib/inputs'
 import { usualText } from '../lib/format'
 import { cx } from '../lib/cx'
+import { ACTION_STATE, STEP_WORDS, actionSummary, stepView } from '../lib/stepView'
+import { useBeatBlock } from '../lib/stage/driver'
 import styles from './StepCard.module.css'
 
 interface Props {
@@ -36,10 +40,7 @@ interface Props {
   beforeFor?: (stepId: string, type: string) => LiveEvidence | null
 }
 
-const ACTION_STATE = { todo: 'idle', running: 'running', done: 'ok', failed: 'bad' } as const
 const wide = (t: string) => ['bars', 'mail', 'run_history', 'table', 'pipeline', 'tasks', 'versions'].includes(t)
-/** Small pictures stand side by side as "Before | After"; big ones (charts, tables, lists) are stacked, each complete. */
-const PAIRED = new Set(['versions', 'number', 'result', 'pipeline', 'freshness'])
 
 /** The label of a step's button: the same text is used in "press ... to start again". */
 export function buttonLabel(def: StepDef, status: string, replay: boolean): string {
@@ -57,14 +58,8 @@ export function StepCard({ scenarioId, index, total, def, state, blocked, values
   const quiz = useQuiz()
   // what really happened would give the answer away: it waits until the question of this step was asked or skipped
   const holdReality = !!def.quiz && quiz.opening && isWaiting(quiz, itemKey(scenarioId, def.id))
-  const status = state?.status ?? 'todo'
-  const running = status === 'running'
-  const done = status === 'done'
-  const failed = status === 'failed'
-  const stopped = status === 'stopped'
-  const notQuite = done && state?.outcome_kind === 'not_quite'
-  const evidence = state && state.evidence.length > 0 ? state.evidence : def.show
-  const failedAction = state?.actions.find((a) => a.status === 'failed')
+  const beatBlock = useBeatBlock(`step:${def.id}`)
+  const { status, running, done, failed, stopped, notQuite, evidence, failedAction, outcomeText } = stepView(def, state)
   const withDetails = (state?.actions ?? []).filter((a) => a.details)
   // the technical names behind the plain words of a table's cells belong here, never in the cell itself
   const rowDetails = evidence.flatMap((e) => {
@@ -90,7 +85,6 @@ export function StepCard({ scenarioId, index, total, def, state, blocked, values
   const usual = usualText(def.usual_seconds)
   const label = buttonLabel(def, status, replay)
   const locked = blocked !== null && !running
-  const outcomeText = state?.outcome || def.outcome
   const waitsForStep = locked && /^Rond eerst /.test(blocked ?? '')
   const waitingText = waitsForStep ? `Verschijnt na stap ${index}.` : 'Verschijnt nadat je op de knop hierboven drukt.'
 
@@ -108,7 +102,7 @@ export function StepCard({ scenarioId, index, total, def, state, blocked, values
   }, [status])
 
   return (
-    <article ref={ref} className={cx(styles.card, running && styles.running, done && styles.done, failed && styles.failed, locked && styles.locked)} aria-labelledby={`step-${def.id}`} data-status={status}>
+    <article ref={ref} className={cx(styles.card, running && styles.running, done && styles.done, failed && styles.failed, locked && styles.locked)} aria-labelledby={`step-${def.id}`} data-status={status} {...beatBlock}>
       <header className={styles.head}>
         <span className={styles.num} aria-hidden="true">
           {done ? '✓' : failed ? '!' : index + 1}
@@ -117,6 +111,7 @@ export function StepCard({ scenarioId, index, total, def, state, blocked, values
           <p className="kicker">
             Stap {index + 1} van {total}
           </p>
+          <StageMark block={`step:${def.id}`} />
           <h3 id={`step-${def.id}`} ref={heading} tabIndex={-1} className={styles.title}>
             <RichText text={def.title} />
           </h3>
@@ -130,11 +125,11 @@ export function StepCard({ scenarioId, index, total, def, state, blocked, values
         </div>
         <span className={styles.stat}>
           {status === 'todo' && <Status state="idle">{locked ? 'Nog niet' : 'Kan starten'}</Status>}
-          {running && <Status state="running">Bezig</Status>}
+          {running && <Status state="running">{STEP_WORDS.running}</Status>}
           {running && usual && <span className={styles.usual}>{usual}</span>}
-          {done && <Status state="ok">Klaar</Status>}
-          {failed && <Status state="bad">Mislukt</Status>}
-          {stopped && <Status state="idle">Gestopt</Status>}
+          {done && <Status state="ok">{STEP_WORDS.done}</Status>}
+          {failed && <Status state="bad">{STEP_WORDS.failed}</Status>}
+          {stopped && <Status state="idle">{STEP_WORDS.stopped}</Status>}
         </span>
       </header>
 
@@ -201,7 +196,7 @@ export function StepCard({ scenarioId, index, total, def, state, blocked, values
               <StatusMark state={ACTION_STATE[a.status]} />
               <span>
                 <b>{a.label}</b>
-                {a.summary && a.summary.replace(/\.$/, '') !== a.label.replace(/\.$/, '') && <span className={styles.sum}> {a.summary}</span>}
+                {actionSummary(a) && <span className={styles.sum}> {actionSummary(a)}</span>}
               </span>
             </li>
           ))}
@@ -225,18 +220,7 @@ export function StepCard({ scenarioId, index, total, def, state, blocked, values
               const after = <EvidenceView item={ev} stepStatus={status} previous={versionBaselines[key]} trail={numberTrails[key]} waitingText={waitingText} />
               if (!before) return <div key={i} className={wide(ev.type) ? styles.wide : undefined}>{after}</div>
               return (
-                <div key={i} className={cx(styles.wide, styles.pair)} data-layout={PAIRED.has(ev.type) ? 'side' : 'stack'}>
-                  <div className={styles.beforeSide} role="group" aria-label="Voor">
-                    <p className={styles.sideLabel}>Voor</p>
-                    <div className={styles.old} inert>
-                      <EvidenceView item={before} stepStatus="done" />
-                    </div>
-                  </div>
-                  <div className={styles.afterSide} role="group" aria-label="Na">
-                    <p className={cx(styles.sideLabel, styles.afterLabel)}>Na</p>
-                    {after}
-                  </div>
-                </div>
+                <EvidencePair key={i} before={before} after={after} className={styles.wide} />
               )
             })}
           </div>

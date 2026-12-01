@@ -1,0 +1,16 @@
+/* Parts 1 and 2 on the audience screen. Sizes are shares of the 64 x 36 rem canvas. */
+.picture { grid-template-rows: auto auto minmax(0, 1fr); align-content: start; gap: 0.9rem; }
+.picture[data-lone] { grid-template-rows: none; align-content: center; gap: 1.5rem; }
+.fit { min-height: 0; }
+
+.cost { grid-template-rows: auto auto minmax(0, 1fr); align-content: stretch; gap: 1.2rem; padding-top: 0.4rem; }
+.costBody { display: grid; gap: 1.4rem; justify-items: start; }
+.costBox { font-size: 2.1rem; line-height: 1.3; max-width: 52rem; }
+.costBox > div { padding: 1.4rem 1.8rem; gap: 1.2rem; flex-wrap: nowrap; }
+.costBox p, .costBox div { max-width: none; }
+.reality { max-width: 52rem; }
+
+.points { align-content: start; gap: 1.8rem; grid-template-rows: auto auto minmax(0, 1fr); }
+.list { list-style: none; display: grid; gap: 1.2rem; font-size: 1.9rem; line-height: 1.3; max-width: 50rem; }
+.list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.1rem; align-items: start; text-wrap: pretty; }
+.list li::before { content: ''; width: 0.9rem; height: 0.9rem; margin-top: 0.5em; border-radius: 50%; background: var(--accent); }

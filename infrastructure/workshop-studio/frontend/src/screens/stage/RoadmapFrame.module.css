@@ -1,0 +1,21 @@
+/* The closing overview on the audience screen: names only, one group per slide. */
+.lead { font-size: 1.6rem; line-height: 1.4; max-width: 44ch; color: var(--ink-2); text-wrap: pretty; }
+.counts { display: flex; flex-wrap: wrap; gap: 0.8rem 2.4rem; font-size: 1.4rem; }
+.counts span { display: inline-flex; align-items: center; gap: 0.7rem; }
+.counts b { font-size: 2.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.closing { font-size: 2.6rem; font-weight: 700; line-height: 1.22; letter-spacing: -0.02em; max-width: 30ch; text-wrap: balance; }
+.room { font-size: 1.5rem; color: var(--ink-2); }
+
+.group { grid-template-rows: auto auto minmax(0, 1fr); gap: 1rem; }
+.badge { font-size: 1.2rem; }
+.blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 1.4rem 2.4rem; align-items: start; }
+.block { display: grid; gap: 0.6rem; min-width: 0; break-inside: avoid; }
+.blockTitle { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.02em; color: var(--ink-2); }
+.rows { list-style: none; display: grid; gap: 0.5rem; }
+.row { font-size: 1.5rem; font-weight: 600; line-height: 1.25; padding-left: 1.1rem; border-left: 0.3rem solid var(--line-strong); text-wrap: balance; }
+
+/* a chapter in the closing overview: today on the left, next steps on the right */
+.columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 2.6rem; align-items: start; }
+.columns .badge { display: flex; align-items: center; gap: 0.7rem; font-size: 1.1rem; }
+.columns .badge b { font-size: 1.6rem; font-weight: 800; }
+.columns .row { font-size: 1.25rem; }

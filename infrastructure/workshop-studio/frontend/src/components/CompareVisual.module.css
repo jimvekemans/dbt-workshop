@@ -23,3 +23,8 @@
 .figure[data-compact] .state { font-size: 0.72rem; }
 .figure[data-compact] .items { display: none; }
 .figure[data-compact] .state > span:last-child { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the audience screen builds a picture up: a side that is not shown yet keeps its place, the newest one fades in */
+.side[data-hidden] { visibility: hidden; }
+.side[data-new] { animation: appear var(--dur-slow) var(--ease-out) both; }
+@keyframes appear { from { opacity: 0; } }

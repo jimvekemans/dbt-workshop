@@ -1,8 +1,8 @@
 # Workshop Studio
 
 The presenter's app for the workshop. It walks a non-technical audience through small scenarios (four parts each:
-what goes wrong, the idea, the code, a live demo; there are 26 today in five groups, see `scenarios/` and `_groups.yaml`;
-the first group holds five longer "flows") and ends with a closing overview of what is in place today and what comes
+what goes wrong, the idea, the code, a live demo; there are 26 today in six chapters that follow the growth of a
+project, see `scenarios/` and `_groups.yaml`; five of them are longer "flows") and ends with a closing overview of what is in place today and what comes
 next. The live demo drives the real stack: it feeds data, triggers
 Airflow, commits to GitLab, changes settings and shows what happens. Every scenario can be started alone, in any
 order; whatever an earlier demo left behind is cleaned up first. A quiz goes with it: every scenario and every stage of
@@ -74,6 +74,129 @@ every stage of the five flows that has a `feature` (53 questions).
   and on its `steps`, and in `GET /api/scenarios/<id>`) and never the answers. "Nieuwe sessie: antwoorden en klok
   wissen" on the quiz page clears a rehearsal before the real session; the route stays.
 
+## The story: introduction, chapters, closing
+
+The presentation is one general talk that follows how a project grows, planned at about 140 minutes. "Next" on the
+audience screen's clicker leads through it: the introduction, chapter after chapter, the closing overview. The
+scenarios are folded into that talk: every scenario gets **one slide in its chapter** (what goes wrong, the idea, its
+picture piece by piece). Its question for the room, its four parts and its live demo are **dives**: the presenter takes
+one when the room asks or when a topic deserves more, and comes back to the slide the talk was on.
+
+**The story rail** is the column on the right of the presenter's window (on the introduction, a chapter, a scenario
+and a question; never on the audience screen; the arrow hides it, the choice is kept in `localStorage`,
+`studio-story-rail`; there is none on a window narrower than 1100 px). It shows:
+
+- "Volgens plan: minuut 46 van 140", and once the clock runs ("Klok starten", the same clock as the quiz page) how long
+  the session is going and whether that is ahead of or behind the plan;
+- the chapter, and "Bij dit onderwerp": the scenario of the slide the audience screen is on (or the scenarios a row of
+  the comparison points at), each with **Vraag**, **Scenario** and **Demo** (a flow also lists the question and "Live"
+  of each stage); under it the other scenarios of the chapter, with the same three ways in. A question that was asked
+  carries a tick and what the room chose;
+- on a scenario or a question: "Terug naar het verhaal", which opens the chapter on the slide it was left at.
+
+"Scenario" opens part 1 without the question first (the question has its own button). The Back / Next bar at the end
+of a scenario also leads back to its chapter.
+
+**Side trips are told to the room.** The room is mostly non-technical, so the talk never depends on a side trip, and
+a side trip never leaves the room behind:
+
+- Leaving the talk (any of the buttons) first shows a slide "Even dieper": the title of the topic and "Waar het over
+  gaat" (its idea in one plain sentence), and that the talk goes on afterwards. The first press then starts the trip.
+- **Techniek** is the fourth button, for a listener who asks how it really works: the code of the topic (part 3: the
+  real lines dimmed, one note lit at a time), and only then also the real names on the wall (the file's path and the
+  scenario's `tech` keywords). Its leaving slide says "voor wie het technisch wil" and adds "Om te kunnen volgen": up
+  to three words of the scenario that have a glossary explanation, so the rest of the room can follow the detour.
+- Coming back shows "Terug naar het verhaal": the chapter, and "Waar we waren" with the topic and its idea. The next
+  press shows the slide the talk was left on.
+
+**The plan in minutes**: `minutes` of `_intro.yaml` (default 10), `minutes` of each group in `_groups.yaml` (default: 3
+for the opening plus 4 per scenario) and 10 for the closing overview. Today: 10 + 18 + 15 + 24 + 18 + 30 + 15 + 10 =
+140. The home page shows each chapter's share. Dives are extra: the plan is the talk without them.
+
+**Chapters** are the groups of `scenarios/_groups.yaml`, in file order. Besides `id`, `title`, `blurb` and `scenarios`
+a group may say (both optional; without them the group is a plain list as before):
+
+- `growth` (up to 160 characters): the moment in a project's growth the chapter is about ("Er komt een tweede developer
+  bij"), shown on the home page, on the path of the introduction and first when the chapter opens;
+- `why` (up to 4 points, each `text` up to 160 and optional `say` up to 400 for the presenter): why that moment hurts.
+- `minutes` (1 to 90): the time the chapter takes in the talk (see above).
+
+Every chapter has a page, `#/c/<group id>` ("Open het hoofdstuk" on the home page). On the audience screen: a title
+slide, the moment, the reasons one by one, its rows of the comparison cell by cell, the titles of what the chapter
+shows, and then one slide per scenario (the headline of its part 1 as "Wat loopt er mis", the headline of its part 2 as
+"Het idee", and the picture of part 2 piece by piece). Next at the end goes to the next chapter, after the last one to
+the closing overview. On the page every scenario is a card with the same three ways in as the rail.
+
+**The introduction** is `#/intro` ("Open de inleiding" on the home page, which also takes its kicker and title from
+it). The content is `scenarios/_intro.yaml` (optional; without it there is no page and no card, and the home page keeps
+its built-in title):
+
+- `kicker` (up to 60 characters), `title` (up to 90), `lead` (up to 300; shown on the home card and on the page, not on
+  the audience screen), and `sections` (1 to 8, each with an `id` in kebab case, a `title` of up to 70 and a `kind`).
+- `kind: points` (the default): 1 to 6 `points`, each `text` (up to 160, what the room gets) and optional `say` (up to
+  400: what the presenter tells with it, shown on the page only).
+- `kind: picture`: one `visual` (the same three types as in a scenario: `flow`, `timeline`, `compare`), built up piece
+  by piece, or whole in one press with `build: false` (for a picture the room knows at a glance), and an optional `say`.
+- `kind: path`: no content of its own: the chapters in order, each with its `growth`, one per press; optional `say`.
+- `kind: compare`: exactly three `columns` (labels of up to 40) and 1 to 12 `rows`: `topic` (up to 60), `cells`
+  (exactly three, each up to 170, in the order of the columns), optional `status: today|next` (the badge on the last
+  cell), `see` (up to 4 scenario ids that show it: links on the page), `say`, and `chapter` (a group id). A row with a
+  `chapter` is told when that chapter opens; a row without one is told in the introduction, after the slide that names
+  the three columns. That is how the difference with the paid product is made clear bit by bit, where it belongs.
+- It is checked like the other `_*.yaml` files (`python -m studio.catalog --check`: unknown keys, lengths, a `see` or a
+  `chapter` that does not exist, a `[[term]]` that is not in the glossary) and served as `intro` in `GET /api/catalog`
+  (null without the file); a group's `growth` and `why` are in `groups`.
+
+This is the one place where visible text names the tools (dbt-core, dbt Cloud, the adapter): the difference between
+them is its subject. The scenarios keep their plain words.
+
+## The audience screen (presenter mode)
+
+A page shows everything at once, and a room that reads ahead does not listen. So the presenter can open a second
+window, the audience screen (`#/stage`, "Publieksscherm" in the top bar), drag it to the projector and press F for full
+screen. It shows only what the presenter is talking about and builds up one press at a time; the presenter's own window
+keeps the full pages (they are the guidance text). Nothing changes while it is not opened.
+
+- **One press, one beat.** Every screen starts with a neutral title slide. Then:
+
+  | Presenter is on | The room gets, in this order |
+  |---|---|
+  | a question | the situation, sentence by sentence; the question; choice A, B (, C) with the hands counted live; then the impact of each choice, the platform's choice with its badge, "Bij ons gebeurd", what the room chose and the takeaway |
+  | part 1 | the headline; the picture piece by piece (a flow per stage, a timeline per group of days, a comparison left then right); its caption; "Wat het kost"; "Bij ons gebeurd" |
+  | part 2 | the headline; the three points one by one; the picture piece by piece; its caption |
+  | part 3 | per block: the title over the dimmed code; then one note at a time, with its line lit |
+  | part 4 | per step: the title; while it runs the progress lines and the values chosen; every evidence card alone and large (a "Voor / Na" pair in two presses); the outcome; "Bij ons gebeurd" |
+  | the introduction | per section its title, then each point, each piece of a picture or each chapter of the path; for a comparison its column names, then one slide per row that no chapter tells, cell by cell |
+  | a chapter | the moment of growth; why it hurts, point by point; its rows of the comparison, cell by cell; the titles of its scenarios; then per scenario one slide: what goes wrong, the idea, its picture piece by piece |
+  | the closing page | the intro; one slide per chapter (and one per area of rows without a demo) with what is in place today beside the next steps; the closing line |
+  | leaving for a side trip, coming back | "Even dieper" with what the trip is about (a technical one also explains up to three words); "Terug naar het verhaal" with where the talk was |
+
+  Never on the audience screen: the story of part 1, the demo's intro, a step's "Wat er gebeurt", inputs and buttons,
+  technical names and details, the top bar, the clock and the line for the presenter. So `headline`, `cost`, `points`,
+  the notes of a picture and of a code block, captions and `outcome` have to stand without the story.
+- **The dock** (a row under the top bar while this window drives): "Op het scherm" (what the room sees), "Hierna" (what
+  the next press shows, or why it waits), Vorige / Volgende, "Scherm zwart", the text size of the audience screen and
+  "Stoppen". Each block of the page carries a small tag (on the audience screen now, shown, not yet); a click on a tag
+  puts that block on the audience screen.
+- **Keys** (in either window): PageDown / PageUp (a presentation clicker) and the right / left arrow move one beat;
+  Space too, unless a button has the focus; `.` blanks the audience screen. Shift + arrow changes the part. A, B, C and
+  Enter keep their meaning on a question. Next at the end of a page goes on (question, then the scenario or the step;
+  part 1 to 4).
+- **A mail** is shown at reading size and cut off where the slide ends (its top, where the answer is), never whole and
+  small; the button to open it at full size is only on the presenter's page.
+- **A demo step is never started by "next".** The step's own button starts it and puts it on the audience screen at
+  that moment; the evidence can be shown as soon as the step runs, the outcome when it is done.
+- **It cannot show too much.** The impacts, the feature's name and "Bij ons gebeurd" stay closed until the answer is
+  revealed, the outcome until the step is done. "Opnieuw vragen" or starting a demo again takes them off the audience
+  screen too.
+- **Where it is kept:** in the browser only (`localStorage`: `studio-stage-v1` the position, `studio-stage-alive` the
+  audience window's sign of life, `studio-stage-intent` a key pressed there, `studio-stage-mirror` and
+  `studio-stage-inputs` what the presenter's window knows of the running demo, `studio-stage-prefs` the text size). The
+  backend knows nothing about it. Both windows must be in the same browser on the same address: open the audience screen
+  with the button, not by typing another host name (`localhost` and `127.0.0.1` do not see each other). One window
+  drives at a time: the one whose button was pressed last.
+- With one screen only (a mirrored projector) there is no place for the presenter's window; that case is not built yet.
+
 ## The data
 
 The studio is the only thing that fills the landing tables (`<env>_landing.raw_*`). There is no simulated calendar:
@@ -99,7 +222,7 @@ current time. So the dbt checks that compare with the real clock (freshness, "no
 
 | What | Where | Notes |
 |---|---|---|
-| Scenarios, groups, glossary, closing overview | `scenarios/*.yaml`, `_groups.yaml`, `_glossary.yaml`, `_roadmap.yaml` | bind-mounted read-only: edit, then restart the service. `_groups.yaml` lists each group's `scenarios` in the order they are shown (home page, "Scenario N of M", previous/next); every scenario file must be listed once, under its own group. `_roadmap.yaml` is optional (see "Add a scenario", step 5) |
+| Scenarios, groups, glossary, introduction, closing overview | `scenarios/*.yaml`, `_groups.yaml`, `_glossary.yaml`, `_intro.yaml`, `_roadmap.yaml` | bind-mounted read-only: edit, then restart the service. `_groups.yaml` lists each group's `scenarios` in the order they are shown (home page, "Scenario N of M", previous/next); every scenario file must be listed once, under its own group. `_roadmap.yaml` is optional (see "Add a scenario", step 5) |
 | Code changes a demo commits | `patches/<name>/` (`_patch.yaml` plus full files) | bind-mounted read-only |
 | Recordings | `recordings/<scenario>.json` | bind-mounted read-write; written after every successful live step |
 | Touched set, feeder state, git baseline | volume `workshop_studio_state` at `/data` | |

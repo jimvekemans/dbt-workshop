@@ -17,18 +17,18 @@ quiz:
   situation: Elke avond stuurt de pakjesdienst de pakketscans van de dag. Vandaag blijven ze uit. Er verschijnt geen fout en de nacht toont dezelfde oude cijfers.
   question: Wat doet de nacht met een feed die niet aankomt?
   options:
-    - label: Alles laten wachten tot de feed aankomt
-      impact: Niemand leest oude cijfers, maar elk rapport blijft liggen, ook de rapporten die niets met de pakjesdienst te maken hebben.
-      tone: bad
-    - label: Elke nacht nakijken welke feed laat is, en de rest laten laden
-      impact: Het team ziet welke feed laat is en kan de afzender aanspreken. De andere rapporten zijn op tijd. Dit kan het platform nog niet.
+    - label: De rapporten die van die feed afhangen tegenhouden, de rest laden
+      impact: "Niemand leest oude cijfers als nieuwe. Maar de klantendienst heeft vanochtend geen rapport, terwijl dat van gisteren voor de meeste vragen nog volstond."
+      tone: warn
+    - label: Alles laden, en melden welke feed laat is
+      impact: "Het team ziet welke feed laat is en kan de afzender aanspreken. De andere rapporten zijn op tijd. De prijs: wie het rapport leest, moet weten dat de scans oud zijn. Dit kan het platform nog niet."
       tone: good
       platform: true
     - label: Niets melden en laden met wat er is
       impact: "Zo gaat het vandaag: de klantendienst belooft leverdata op basis van oude cijfers, tot een manager het na twee dagen merkt."
       tone: bad
   takeaway: Een late feed is een gesprek met de afzender, geen reden om alles stil te leggen.
-  minutes: 2
+  minutes: 3
 
 problem:
   headline: De pakjesdienst valt stil en twee dagen lang merkt niemand het

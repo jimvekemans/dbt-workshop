@@ -1,0 +1,11 @@
+/* Between the talk and a side trip: what the trip is about, and on the way back where the talk was. */
+.context { display: grid; gap: 0.3rem; padding: 1.1rem 1.4rem; border-radius: 1rem; background: var(--surface-2); border-left: 0.4rem solid var(--accent); max-width: 48rem; }
+.label { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
+.topic { font-size: 1.3rem; font-weight: 700; color: var(--ink-2); }
+.idea { font-size: 1.9rem; font-weight: 700; line-height: 1.22; text-wrap: balance; }
+.terms { display: grid; gap: 0.5rem; max-width: 52rem; }
+.terms dl { display: grid; gap: 0.5rem; margin: 0; }
+.terms dl > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1rem; align-items: baseline; }
+.terms dt { font-size: 1.25rem; font-weight: 800; }
+.terms dd { margin: 0; font-size: 1.2rem; line-height: 1.35; color: var(--ink); text-wrap: pretty; }
+.back { font-size: 1.1rem; color: var(--ink-2); }

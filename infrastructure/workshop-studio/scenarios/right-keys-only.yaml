@@ -1,5 +1,5 @@
 id: right-keys-only
-group: releases
+group: platform
 title: De robot die development buildt, kan productie niet aanraken
 promise: Elke omgeving heeft een eigen robot die enkel daar werkt, dus een vergissing beschadigt productie niet.
 minutes: 2

@@ -12,9 +12,12 @@ image and three environments, and how Airflow, tests and a failure e-mail guard 
 
 The stack ships **without data**: the landing tables are empty until the Workshop Studio starts. The Studio
 (`infrastructure/workshop-studio/`, http://localhost:8085) fills them with a small made-up web shop, keeps new data
-arriving, and presents short scenarios and five longer flows for a non-technical audience: what goes wrong, the idea,
-the code and a live demo on this stack. A closing page sorts what is in place today from the next steps. It cleans up
-after each demo by itself. See its
+arriving, and presents the workshop to a mostly non-technical audience as one talk of about 140 minutes that follows
+the growth of a project: an introduction, six chapters and a closing page that sorts what is in place today from the
+next steps. Every chapter gives each of its scenarios (26, five of them longer flows) one slide; the scenario itself
+(what goes wrong, the idea, the code and a live demo on this stack), its question for the room and a technical
+deep-dive are side trips the presenter takes on request. A second window, the audience screen, shows the room one
+thing per press while the presenter keeps the full page. The Studio cleans up after each demo by itself. See its
 [README](infrastructure/workshop-studio/README.md).
 
 ## Prerequisites
@@ -112,7 +115,7 @@ three next to the Rust sources of the dev image:
 - [Release flow](.agents/skills/dbt-release-flow/SKILL.md): branches, tags, CI jobs, deploys, `dbt_release`
 - [Reload pipeline](.agents/skills/dbt-reload-pipeline/SKILL.md): blue/green reloads with `dbt_reload`
 - [Base image](.claude/skills/dbt-base-image/SKILL.md): the dbt Fusion + ADBC driver image
-- [Studio scenarios](.agents/skills/workshop-studio-scenarios/SKILL.md): adding or changing a Workshop Studio scenario
+- [Studio scenarios](.agents/skills/workshop-studio-scenarios/SKILL.md): adding or changing a Workshop Studio scenario, question, chapter or the introduction
 - [vdp toolkit](infrastructure/dbt-singlestore-dev-image/src/vdp-rust-utils/.agents/skills/vdp-rust-utils/SKILL.md): the Rust toolkit that fronts `dbt` in the dev image
 - [Release hub](infrastructure/dbt-singlestore-dev-image/src/release-ui/.agents/skills/vdp-release-ui/SKILL.md): the release UI's backend (standalone, not part of the stack)
 - [VaultSpeed deployer](infrastructure/dbt-singlestore-dev-image/src/vaultspeed-framework/.agents/skills/vdp-vaultspeed-framework/SKILL.md): the VaultSpeed framework's deployer (standalone, not part of the stack)

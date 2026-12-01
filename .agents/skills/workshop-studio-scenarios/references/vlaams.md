@@ -100,6 +100,18 @@ wijziging, fout, mail, bestand, instelling, stap, nacht.
 | the presenter's picked questions | de route |
 | how it goes today (a choice the platform still makes) | "Zo gaat het vandaag:" aan het begin van de impact |
 | what really happened at the client (the `reality` line) | "Bij ons gebeurd" (de kop boven de regel; in de regel zelf: verleden tijd, aantallen wel, datums en namen niet) |
+| the audience screen (the second window for the projector) | het publieksscherm ("Publieksscherm volgt", "Publieksscherm is niet open") |
+| what the room sees now / what the next press shows | "Op het scherm" / "Hierna" |
+| the tag on a block of the presenter's page | "Op het publieksscherm" / "Al getoond" / "Nog niet getoond" |
+| to blank the audience screen | "Scherm zwart" / "Scherm tonen" |
+| the picture of part 1 or 2, its line of text | tekening, onderschrift |
+| the talk as a whole, a chapter of it, a scenario inside a chapter | het verhaal, hoofdstuk ("Hoofdstuk 2 van 6"), onderwerp |
+| a side trip from the talk, and the way back | "Even dieper" (op het publieksscherm), zijsprong (voor de presentator), "Terug naar het verhaal", "Waar we waren" |
+| the quick ways into a scenario (story rail) | Vraag, Scenario, Demo, Techniek |
+| what belongs to the current slide / the rest of the chapter | "Bij dit onderwerp" / "Ook in dit hoofdstuk" |
+| the plan of the talk against the clock | "Volgens plan: minuut 46 van 140", "Bezig: 51 min", "op schema", "5 min achter", "3 min voor" |
+| the three columns of the comparison | "In dbt Cloud", "In een standaard dbt-core project", "Zelf gebouwd bij VDAB" |
+| a topic's slide | "Wat loopt er mis", "Het idee" |
 | a repair after a release went out | herstelling |
 | the shared branch all work is merged into | het gedeelde werk |
 

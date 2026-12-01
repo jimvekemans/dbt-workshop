@@ -3,11 +3,14 @@ name: workshop-studio-scenarios
 description: >-
   How to add or change a scenario of the Workshop Studio (infrastructure/workshop-studio): choosing a scenario that
   fits (inside dbt or about the tooling around it: CI, releases, access, documentation, the developer toolbox), the
-  four-part scenario file (also as a long "flow" with status labels and the closing page), the content rules for a non-technical audience, the demo building blocks (actions,
-  evidence, inputs, honest outcomes, clean-up), patches, adding a backend action or evidence type, and the loop of
-  validating, running live, recording, capturing and persona-reviewing. Use it whenever a scenario, demo step,
-  scenario text, glossary term, patch or studio action is added, changed, debugged or reviewed, or when someone asks
-  what the studio can demonstrate.
+  four-part scenario file (also as a long "flow" with status labels and the closing page), the question for the room,
+  the story around the scenarios (the introduction, the chapters of `_groups.yaml`, the comparison with dbt Cloud, what
+  reaches the audience screen and what stays with the presenter, side trips and the technical deep-dive), the content
+  rules for a non-technical audience, the demo building blocks (actions, evidence, inputs, honest outcomes, clean-up),
+  patches, adding a backend action or evidence type, and the loop of validating, running live, recording, capturing and
+  persona-reviewing. Use it whenever a scenario, demo step, question, chapter, introduction text, scenario text,
+  glossary term, patch or studio action is added, changed, debugged or reviewed, or when someone asks what the studio
+  can demonstrate or how the talk is built.
 ---
 
 # Adding a scenario to the Workshop Studio
@@ -51,7 +54,7 @@ Scenarios need not be about dbt models. The stack offers at least these subjects
 
 | Area | Where it lives | Existing scenarios |
 |---|---|---|
-| One subject from start to finish (group `flows`, kind `flow`) | several mechanisms of one route, every stage marked "in place today" or "next step" | `rehearsing-a-change`, `developers-toolbox`, `from-change-to-package`, `guards-inside-every-run`, `the-night-steered-from-airflow` |
+| One subject from start to finish (kind `flow`, one per chapter where it fits) | several mechanisms of one route, every stage marked "in place today" or "next step" | `rehearsing-a-change`, `developers-toolbox`, `from-change-to-package`, `guards-inside-every-run`, `the-night-steered-from-airflow` |
 | Feeds that change, arrive late or broken | feeder conditions, source freshness, Airflow variables | `switchover-date`, `late-delivery`, `skip-one-table`, `strict-where-it-matters` |
 | Working on code safely | developer image, per-developer prefixes, pre-commit, CI verify | `same-toolbox`, `own-workbench`, `house-rules`, `checked-before-merge`, `only-what-changed` |
 | Releasing | tags, packaged versions, release branch, manual production job, docs sites, drift audit, database roles | `numbered-versions`, `back-in-seconds`, `docs-match-version`, `docs-front-page`, `one-team-not-ready`, `production-waits`, `no-secret-fixes`, `right-keys-only` |
@@ -66,10 +69,11 @@ do (a notification that was never sent, three developers where the demo had two)
 | What | Where |
 |---|---|
 | The scenario | `scenarios/<id>.yaml` (file name = id, lower case with dashes) |
-| Its place on the home page | `scenarios/_groups.yaml`: add the id to one group's ordered `scenarios` list |
+| Its place in the story | `scenarios/_groups.yaml`: the groups are the chapters, in the order a project grows; add the id to one chapter's ordered `scenarios` list (section 4d) |
 | Words that need explaining | `scenarios/_glossary.yaml`, used as `[[term]]` in body text |
 | The question for the room | the `quiz` block in the scenario file (scenario or step), pages `#/quiz` and `#/quiz/<id>[/<step>]` |
 | What really happened at the client | the `reality` line in the scenario file (scenario or step), shown as "Bij ons gebeurd"; facts in `client-history-report.md` |
+| The introduction (what the workshop is about, before the first scenario) | `scenarios/_intro.yaml` (optional), route `#/intro`; fields in the studio README, section "The introduction" |
 | The closing page (what is in place today, what comes next) | `scenarios/_roadmap.yaml` (optional), route `#/roadmap` in the frontend |
 | Code a demo commits to GitLab | `patches/<name>/_patch.yaml` (`title`, `message`, `ops` with `path` / `find` / `replace`, or full files) |
 | What the demo showed last time | `recordings/<id>.json`, written by every successful live step |
@@ -280,6 +284,66 @@ under "Wat het kost", and in the step card of a stage (once that stage's questio
 After a new export of the client repository, redo the analysis before trusting these lines: several are about a
 state that changes (what is in the newest release, how many checks can stop a load).
 
+## 4c. What reaches the room: the audience screen
+
+The presenter can show a scenario on a second window, the audience screen, which builds a page up one press at a time
+(the studio README, section "The audience screen", says how it works). It changes what a text has to do:
+
+1. **The room never sees** `problem.story`, `demo.intro`, a step's `say`, `tech`, inputs or their `help`. They are the
+   presenter's guidance. Nothing the room needs may stand only there.
+2. **The room sees, each on its own:** `headline`s, `cost`, each of the three `points`, the boxes of a picture with
+   their `note` and the `caption`, a code block's title, `file_label` and each note, a step's `title`, `feature` and
+   badge, every evidence `title` and `caption`, the `outcome`, `reality`, and of a question every sentence of the
+   `situation`, the `question`, each `label`, each `impact` and the `takeaway`. Each must make sense when it is the
+   only new thing on the wall.
+3. **A picture is told in its order**: a flow per stage from left to right, a timeline per group of equal days, a
+   comparison left then right. Write box notes so that each adds one step of the story.
+4. **A situation is shown sentence by sentence.** Keep its sentences whole and in the order they are told; a sentence
+   that only makes sense after the next one does not work.
+5. **A code note is read alone**, large, next to dimmed code: it names what the line does in the story, never "this
+   line" without saying what.
+
+## 4d. The story: introduction, chapters, where a scenario belongs
+
+The presentation is one thread that follows the growth of a project, and one clicker leads through it (the studio
+README, section "The story", has the fields). `scenarios/_intro.yaml` paints the general picture first: what a data
+project does, why it matters, the path of the chapters, what the workshop covers (dbt-core and the SingleStore adapter,
+open source and local, no real data, not dbt Cloud) and the three questions asked at every step. `_groups.yaml` holds
+the chapters: today the team grows (`team`), every change touches someone else (`changes`), it has to run every night
+(`daily`), the outside world changes (`sources`), more environments and teams (`releases`), keeping the platform clean
+and safe (`platform`). The rules:
+
+0. **A scenario is one slide of the talk and a dive.** In its chapter it gets one slide: the `headline` of its
+   `problem` ("Wat loopt er mis"), the `headline` of its `idea` ("Het idee") and the picture of the idea, piece by
+   piece. So those two headlines and that picture must carry the scenario on their own, in about four minutes of
+   talking. The question, the four parts and the demo are what the presenter opens from the story rail when the room
+   asks for more; the talk never depends on them. A chapter's `minutes` are its share of the 140-minute talk.
+   The room is mostly non-technical (the owner's choice of 2026-12-01): technical depth is a side trip on request
+   ("Techniek" in the story rail), which shows part 3 with the real names. Before it, the audience screen explains up
+   to three `[[terms]]` of the scenario ("Om te kunnen volgen"), taken from its idea and its code notes in that order:
+   so mark the words a non-technical listener needs there, and keep each glossary explanation readable aloud. The
+   `tech` keywords and the file path appear on the wall only in that side trip.
+1. **A scenario belongs to the chapter whose growing pain it answers**, not to the tool it uses. Inside a chapter the
+   order goes from the simple idea to the deep dive: the short scenarios first or the flow where it tells the story
+   best. A new chapter is justified by a new moment of growth, not by a new tool.
+2. **A chapter opens with the pain, never with the solution.** `growth` is the moment ("Er komt een tweede developer
+   bij"), `why` is what goes wrong then, in sentences the room recognises without knowing the tools. The solution is
+   what the scenarios show.
+3. **The comparison is told where it belongs.** A row of the comparison (what dbt Cloud brings, what a plain dbt-core
+   project has, what was built at the client) names its `chapter` and is told when that chapter opens; only a row that
+   fits no chapter stays in the introduction.
+4. **The introduction and the chapter openings are the one place that names the tools.** The difference between
+   dbt-core and dbt Cloud is their subject, so rule 4 of section 4 does not hold there. Everything else of section 4
+   does.
+5. **A cell is read alone**, large, next to its column name: one sentence, no "see above".
+6. **The third column is honest.** A row gets `status: today` or `next` only when all of it is; a mixed row has no
+   badge and its `say` tells which part is a next step. It never claims more than the status labels of the scenarios
+   in its `see` list.
+7. **The paid product is the yardstick, not the subject**: say what it brings in a plain sentence, without praise or
+   blame, and only what is certain. The cells about it were written from memory, not from its documentation: check
+   them when the product changes.
+8. **`say` is the presenter's**: it may name macros, flags and anecdotes; it never reaches the room.
+
 ## 5. Demo building blocks
 
 Actions (`do:` and `setup:` items; each validates its parameters at load time):
@@ -402,6 +466,18 @@ Checklist (each line was a real finding at least once):
   what the demo shows, and does "Zo gaat het vandaag" only stand next to a `status: next`?
 - "Bij ons gebeurd": is every number in the line in `client-history-report.md`, without a date or a name, and does it
   still agree with the status label next to it?
+- The audience screen: walk the scenario with the audience screen open (or `ONLY_STAGE=1 SCENARIOS=<id>` of the
+  capture harness). Does every press add exactly one thing, and does each make sense without the story?
+
+**Sitting through the talk.** For the presentation as a whole (not one scenario), let reviewers experience only what
+the room gets: capture the audience screen on the real studio (`CPUS=6 STAGE_W=960 STAGE_H=540 ONLY_STAGE=1 NO_TAB=1
+BASE_URL=http://127.0.0.1:8085/ SCENARIOS=<the side trips> OUT=<folder> infrastructure/workshop-studio/frontend/e2e/run.sh`;
+it plays recordings, nothing changes), take from `stage-index.json` the last slide of every frame in the order of the
+talk, add what the presenter says with each (the `say` lines, a topic's story and points), and give two personas that
+folder and nothing else: a non-technical analyst and a practitioner. On 2026-12-01 they asked for opposite things
+(plain words and a human opening; the real mechanism), which is why technical depth is a side trip with its own
+bridge slides. Their shared findings were about pace: an opening that starts too slowly, questions with one obvious
+answer, a side trip that is too long, a closing page that is a list.
 
 For a real check, give the YAML, the recording and the captured screens to a reviewer with a persona (some
 technical knowledge, no data background) who must not edit anything and must return findings as

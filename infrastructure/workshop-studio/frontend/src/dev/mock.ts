@@ -50,11 +50,32 @@ export function createMockBackend(params: URLSearchParams): Backend {
     demo: null,
   }
 
+  // ------------------------------------------------------------ two windows
+  // Every tab has its own fake studio. The presenter's window and the audience screen (`#/stage`) must see the same
+  // demo, so the tab that drives shares every state it emits, and a tab opened on `#/stage` follows that one instead
+  // of running a studio of its own (the real backend sends one state to every window).
+  const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('studio-mock')
+  const follower = window.location.hash.replace(/^#\/?/, '').split('?')[0] === 'stage'
+  let remote: ServerState | null = null
+  if (channel) {
+    channel.onmessage = (e: MessageEvent<{ type: 'state'; state: ServerState } | { type: 'hello' }>) => {
+      if (e.data.type === 'hello') {
+        if (!follower && !offline) channel.postMessage({ type: 'state', state: structuredClone(S) })
+      } else if (follower) {
+        const state = e.data.state
+        remote = state
+        listeners.forEach((l) => l.onState(structuredClone(state)))
+      }
+    }
+    if (follower) channel.postMessage({ type: 'hello' })
+  }
+
   // ------------------------------------------------------------ plumbing
   const emit = () => {
-    if (offline) return
+    if (offline || follower) return
     const snap = structuredClone(S)
     listeners.forEach((l) => l.onState(snap))
+    channel?.postMessage({ type: 'state', state: snap })
   }
   const later = (fn: () => void, ms: number) => {
     const t = setTimeout(() => {
@@ -76,14 +97,15 @@ export function createMockBackend(params: URLSearchParams): Backend {
   const busy = () => {
     if (S.job) throw new ApiError(`Please wait: "${S.job.label}" is still running.`, 409)
   }
-  const reply = () => structuredClone(S)
+  const reply = () => structuredClone(remote ?? S)
   const startJob = (kind: 'prepare' | 'step' | 'cleanup', scenario: string | null, step: string | null, label: string) => {
     S.job = { kind, scenario, step, label, started: Date.now() / 1000, cancellable: true, actions: [] }
     S.notice = null
   }
 
   // The first check of the stack: a job without a scenario, one baseline entry at a time.
-  if (!liveOff) {
+  if (follower) S.baseline = { status: 'ready', detail: 'Following the window that drives.', progress: [] }
+  else if (!liveOff) {
     startJob('prepare', null, null, 'Checking that the demo stack is ready')
     const stepMs = 5000 / BASELINE.length
     BASELINE.forEach((_, i) =>
@@ -322,7 +344,7 @@ export function createMockBackend(params: URLSearchParams): Backend {
     subscribe(sub) {
       listeners.add(sub)
       sub.onConnection(!offline)
-      if (!offline) sub.onState(structuredClone(S))
+      if (!offline) sub.onState(structuredClone(remote ?? S))
       return () => listeners.delete(sub)
     },
   }

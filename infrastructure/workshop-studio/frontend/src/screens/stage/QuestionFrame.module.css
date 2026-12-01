@@ -1,0 +1,50 @@
+/* The question for the room on the audience screen. Sizes are shares of the 64 x 36 rem canvas. */
+.ask { gap: 1.4rem; }
+/* with the choices on screen: the question on top, the choices in the room that is left (drawn smaller when they are long) */
+.ask[data-options] { grid-template-rows: auto auto minmax(0, 1fr); align-content: stretch; padding-top: 0.4rem; }
+.situation { font-size: 2.3rem; line-height: 1.32; max-width: 34ch; color: var(--ink); text-wrap: pretty; }
+.situation[data-small] { font-size: 1.45rem; line-height: 1.4; max-width: 60ch; color: var(--ink-2); }
+.ask[data-options] .situation { display: none; }
+.question { font-size: 4rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1.04; max-width: 22ch; text-wrap: balance; }
+.question[data-small] { font-size: 2.1rem; max-width: 40ch; letter-spacing: -0.025em; line-height: 1.1; }
+
+.options { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; align-items: stretch; margin-top: 0.4rem; }
+.options[data-count='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.options[data-count='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.option {
+  --tone: var(--ink); --tone-bg: var(--surface); --tone-line: var(--line-strong);
+  display: grid; align-content: start; min-width: 0; border-radius: 1.2rem; border: 0.12rem solid var(--tone-line); background: var(--tone-bg); box-shadow: var(--shadow-md);
+  transition: border-color var(--dur-med) var(--ease-out), background-color var(--dur-med) var(--ease-out);
+}
+.good { --tone: var(--good); --tone-bg: var(--good-bg); --tone-line: var(--good-line); }
+.warn { --tone: var(--warn); --tone-bg: var(--warn-bg); --tone-line: var(--warn-line); }
+.bad { --tone: var(--bad); --tone-bg: var(--bad-bg); --tone-line: var(--bad-line); }
+.platform { border-color: var(--tone); border-width: 0.22rem; }
+/* the letter and the hands on one row, the choice under it over the full width of the card: three cards side by side leave no room beside the letter */
+.pick { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'letter votes' 'label label'; align-items: center; gap: 0.8rem 0.9rem; padding: 1.2rem 1.3rem; }
+.letter { grid-area: letter; display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--ink); color: var(--on-ink); font-weight: 800; font-size: 1.4rem; }
+.label { grid-area: label; font-size: 1.45rem; font-weight: 700; line-height: 1.22; overflow-wrap: break-word; text-wrap: balance; }
+.votes { grid-area: votes; justify-self: end; display: flex; align-items: baseline; gap: 0.45rem; font-variant-numeric: tabular-nums; line-height: 1; }
+.votes b { font-size: 2.2rem; font-weight: 800; }
+.votes small { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+
+.result { display: grid; align-content: start; gap: 0.6rem; padding: 0 1.3rem 1.2rem; }
+.bar { display: block; height: 0.45rem; border-radius: 999px; background: color-mix(in srgb, var(--tone) 16%, transparent); overflow: hidden; }
+.fill { display: block; height: 100%; border-radius: 999px; background: var(--tone); transition: width var(--dur-slow) var(--ease-out); }
+.tone { display: flex; align-items: center; gap: 0.5rem; color: var(--tone); font-weight: 800; font-size: 1.15rem; }
+.tone svg { flex: none; --mark-ink: var(--tone-bg); }
+.impact { font-size: 1.12rem; line-height: 1.4; color: var(--ink); text-wrap: pretty; }
+.ours { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--tone-line); font-size: 1rem; }
+.oursRoom { min-height: 3.2rem; }
+.feature { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.shown { display: inline-flex; padding: 0.12em 0.7em; border-radius: 999px; border: 1px solid var(--good); color: var(--good); font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
+
+/* the question on top; what happened and what to remember in the room that is left (drawn smaller when they are long) */
+.after { grid-template-rows: auto auto minmax(0, 1fr); align-content: stretch; gap: 1.2rem; padding-top: 0.4rem; }
+.afterBody { display: grid; gap: 1.4rem; justify-items: start; }
+.recap { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem 0.9rem; font-size: 1.35rem; font-weight: 700; }
+.recapLabel { max-width: 40ch; }
+.reality { max-width: 46rem; }
+.lesson { display: grid; gap: 0.5rem; padding: 1.2rem 1.5rem; border-radius: 1rem; background: var(--surface-2); border-left: 0.4rem solid var(--ink); max-width: 46rem; }
+.verdict { font-weight: 800; font-size: 1.3rem; }
+.takeaway { font-size: 1.9rem; line-height: 1.3; text-wrap: pretty; }

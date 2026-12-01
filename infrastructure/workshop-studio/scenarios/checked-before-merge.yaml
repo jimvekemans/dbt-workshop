@@ -49,7 +49,7 @@ idea:
   points:
     - De automatische testrun buildt enkel opnieuw wat de wijziging raakt, plus de rapporten die ervan afhangen.
     - Dat gebeurt in een [[sandbox]], een privékopie in de database met de naam van de wijziging, en daar lopen alle checks.
-    - Bij rood is de wijziging geblokkeerd, en de sandbox wordt achteraf altijd weggegooid.
+    - Bij rood is de wijziging geblokkeerd, en de sandbox wordt achteraf weggegooid.
   visual:
     type: flow
     nodes:

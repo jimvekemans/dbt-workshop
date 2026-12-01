@@ -1,4 +1,5 @@
 import { cx } from '../lib/cx'
+import { useStageDriver } from '../lib/stage/driver'
 import styles from './Stepper.module.css'
 
 export interface StepperPart {
@@ -14,6 +15,8 @@ interface Props {
 
 export function Stepper({ parts, current, onSelect, label = 'Delen van dit scenario' }: Props) {
   const ci = parts.findIndex((p) => p.id === current)
+  // while this window drives the audience screen, the plain arrows move the room one beat
+  const stageOn = useStageDriver().on
   return (
     <nav aria-label={label} className={styles.nav}>
       <ol className={styles.list}>
@@ -45,7 +48,7 @@ export function Stepper({ parts, current, onSelect, label = 'Delen van dit scena
         Deel {ci + 1} van {parts.length} · {parts[ci]?.name}
       </p>
       <p className={styles.keys} aria-hidden="true">
-        ← → toetsen wisselen tussen de delen
+        {stageOn ? '← → sturen het publieksscherm · Shift + ← → wisselen tussen de delen' : '← → toetsen wisselen tussen de delen'}
       </p>
     </nav>
   )

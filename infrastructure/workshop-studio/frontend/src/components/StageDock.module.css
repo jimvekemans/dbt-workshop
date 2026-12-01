@@ -1,0 +1,21 @@
+/* One row under the top bar, only while this window drives the audience screen. Its height is --dock-h. */
+.dock { background: var(--accent-soft); color: var(--ink); border-bottom: 2px solid var(--accent); }
+.inner { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--gutter); min-height: var(--dock-h, 3.25rem); display: grid; grid-template-columns: auto minmax(0, 1.1fr) minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-5); }
+.state { display: inline-flex; align-items: center; gap: 0.5em; font-size: var(--text-xs); font-weight: 700; white-space: nowrap; color: var(--ink-2); }
+.lamp { width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--warn); }
+.state[data-alive] .lamp { background: var(--good); }
+.link { background: none; border: 0; padding: 0; color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 0.18em; }
+.line { display: grid; min-width: 0; line-height: 1.2; }
+.k { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
+.v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); }
+b.v { font-size: var(--text-md); font-weight: 800; }
+.v[data-waits] { color: var(--warn); font-weight: 700; }
+.controls { display: flex; align-items: center; gap: var(--space-2); }
+.count { font-size: var(--text-xs); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-2); margin-right: var(--space-1); }
+.btn { min-height: 2.1rem; padding-block: 0; white-space: nowrap; }
+.size { display: inline-flex; align-items: center; }
+.small { font-size: 0.8em; font-weight: 700; }
+.large { font-size: 1.15em; font-weight: 700; }
+@media (max-width: 1100px) { .inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-block: var(--space-2); } .state { grid-column: 1 / -1; } .controls { grid-column: 1 / -1; flex-wrap: wrap; } }
+
+:global(html[data-stage-on]) { --dock-h: 3.25rem; scroll-padding-top: calc(6rem + var(--dock-h)); }

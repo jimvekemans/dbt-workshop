@@ -1,4 +1,7 @@
 import { useEffect, useMemo } from 'react'
+import { BeatBlock, StageMark } from '../components/StageMark'
+import { roadmapAreas } from '../lib/stage/beats'
+import { useBeatBlock } from '../lib/stage/driver'
 import { useStudio } from '../lib/studio'
 import { buildRoadmap } from '../lib/roadmap'
 import { quizItems, score, useQuiz } from '../lib/quiz'
@@ -37,7 +40,7 @@ function Row({ row }: { row: RoadmapRow }) {
   )
 }
 
-function Section({ section }: { section: RoadmapSection }) {
+function Section({ section, areas }: { section: RoadmapSection; areas: string[] }) {
   const today = section.status === 'today'
   const id = `rm-${section.status}`
   return (
@@ -47,7 +50,7 @@ function Section({ section }: { section: RoadmapSection }) {
       </h2>
       {section.count === 0 && <p className={styles.none}>{today ? 'Er is nog niets gemarkeerd als in gebruik.' : 'Er zijn geen volgende stappen gemarkeerd.'}</p>}
       {section.groups.map((g) => (
-        <div key={g.id} className={styles.groupBlock}>
+        <BeatBlock key={g.id} block={`g:${g.id}`} className={styles.groupBlock}>
           <h3 className={styles.groupTitle}>
             <RichText text={g.title} />
           </h3>
@@ -67,17 +70,17 @@ function Section({ section }: { section: RoadmapSection }) {
               </ul>
             </div>
           ))}
-        </div>
+        </BeatBlock>
       ))}
       {section.areas.map((a) => (
-        <div key={a.area} className={styles.groupBlock}>
+        <BeatBlock key={a.area} block={`a:${areas.indexOf(a.area)}`} className={styles.groupBlock}>
           <h3 className={styles.groupTitle}>{plainText(a.area)}</h3>
           <ul className={styles.rows}>
             {a.rows.map((r) => (
               <Row key={r.key} row={r} />
             ))}
           </ul>
-        </div>
+        </BeatBlock>
       ))}
     </section>
   )
@@ -90,6 +93,8 @@ export function Roadmap() {
   const view = useMemo(() => buildRoadmap(catalog), [catalog])
   const quiz = useQuiz()
   const room = useMemo(() => score(quizItems(catalog), quiz), [catalog, quiz])
+  const introBlock = useBeatBlock('intro')
+  const closingBlock = useBeatBlock('closing')
 
   useEffect(() => {
     document.title = roadmap ? `${plainText(roadmap.title)} · Workshop Studio` : 'Workshop Studio'
@@ -137,7 +142,7 @@ export function Roadmap() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.head}>
+      <header className={styles.head} {...introBlock}>
         <p className="kicker">Het einde van de workshop</p>
         <h1 className={styles.h1} id="part-heading" tabIndex={-1}>
           <RichText text={roadmap.title} />
@@ -145,6 +150,7 @@ export function Roadmap() {
         <p className={styles.lead}>
           <RichText text={roadmap.intro} />
         </p>
+        <StageMark block="intro" />
       </header>
 
       {view.total === 0 ? (
@@ -152,7 +158,7 @@ export function Roadmap() {
           Er is nog niets gemarkeerd als al in gebruik of als volgende stap.
         </p>
       ) : (
-        view.sections.map((section) => <Section key={section.status} section={section} />)
+        view.sections.map((section) => <Section key={section.status} section={section} areas={roadmapAreas(catalog)} />)
       )}
 
       {room.counted > 0 && (
@@ -161,9 +167,10 @@ export function Roadmap() {
         </p>
       )}
 
-      {roadmap.closing && (
-        <p className={styles.closing}>
+      {roadmap.closing?.trim() && (
+        <p className={styles.closing} {...closingBlock}>
           <RichText text={roadmap.closing} />
+          <StageMark block="closing" />
         </p>
       )}
       <div className={styles.actions}>{back}</div>

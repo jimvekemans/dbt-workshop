@@ -1,7 +1,9 @@
 import type { CSSProperties } from 'react'
+import { WORKSHOP_KICKER, WORKSHOP_TITLE } from '../lib/workshop'
 import { useStudio } from '../lib/studio'
 import { flatScenarios } from '../lib/store'
 import { quizItems } from '../lib/quiz'
+import { chapterHref, chapterMinutes, chapters, hasOpening } from '../lib/story'
 import { StatusRow } from '../components/StatusRow'
 import { ScenarioCard } from '../components/ScenarioCard'
 import { SkeletonLines } from '../components/Skeleton'
@@ -29,12 +31,15 @@ export function Home() {
   const pick = (catalog?.first_pick && flat.find((e) => e.id === catalog.first_pick)?.id) || flat.find((e) => e.first_pick)?.id || flat[0]?.id
   const pickNumber = flat.findIndex((e) => e.id === pick) + 1
   const questions = quizItems(catalog).length
+  const intro = catalog?.intro ?? null
+  // the groups are the chapters of one story as soon as one of them says which moment of growth it is about
+  const story = (catalog?.groups ?? []).some((g) => hasOpening(catalog, g))
   let n = 0
   return (
     <div className={styles.page}>
       <header className={styles.hero}>
-        <p className="kicker">Een workshop voor datateams</p>
-        <h1 className={styles.h1}>Rapporten correct houden terwijl alles errond verandert</h1>
+        {intro ? intro.kicker && <p className="kicker">{plainText(intro.kicker)}</p> : <p className="kicker">{WORKSHOP_KICKER}</p>}
+        <h1 className={styles.h1} data-long={intro ? '' : undefined}>{intro ? plainText(intro.title) : WORKSHOP_TITLE}</h1>
         <p className={styles.lead}>
           {total > 0 ? `${total} korte verhalen` : 'Korte verhalen'} over hoe een datateam de rapporten van het bedrijf correct houdt. Elk verhaal heeft vier delen: wat er misloopt, het idee, de code en een live demo. Ze staan los van elkaar: begin waar je wil.
         </p>
@@ -46,6 +51,25 @@ export function Home() {
       </header>
 
       <StatusRow />
+
+      {intro && (
+        <section className={styles.intro} aria-labelledby="intro-h" data-intro-card="">
+          <div className={styles.quizText}>
+            <p className="kicker">Voor we beginnen</p>
+            <h2 id="intro-h" className={styles.quizTitle}>
+              De inleiding
+            </h2>
+            {intro.lead && (
+              <p>
+                <RichText text={intro.lead} />
+              </p>
+            )}
+          </div>
+          <LinkButton variant="primary" size="lg" href="#/intro" icon={<ArrowRightIcon />}>
+            Open de inleiding
+          </LinkButton>
+        </section>
+      )}
 
       {questions > 0 && (
         <section className={styles.quiz} aria-labelledby="quiz-h" data-quiz-card="">
@@ -75,12 +99,20 @@ export function Home() {
         </Callout>
       )}
 
-      {catalog?.groups.map((g) => (
-        <section key={g.id} className={styles.group} aria-labelledby={`g-${g.id}`}>
+      {chapters(catalog).map((g) => (
+        <section key={g.id} className={styles.group} aria-labelledby={`g-${g.id}`} data-chapter={g.id}>
+          {story && <p className="kicker">Hoofdstuk {g.number} van {g.total}</p>}
           <h2 id={`g-${g.id}`} className={styles.groupTitle}>
             <RichText text={g.title} />
           </h2>
+          {g.growth && <p className={styles.growth}><RichText text={g.growth} /></p>}
           {g.blurb && <p className={styles.blurb}><RichText text={g.blurb} /></p>}
+          {story && (
+            <p className={styles.opening}>
+              <a href={chapterHref(g.id)}>Open het hoofdstuk</a>
+              <span className={styles.minutes}> · ongeveer {chapterMinutes(g)} min in het verhaal</span>
+            </p>
+          )}
           <ul className={styles.grid} style={{ '--cols': columnsFor(g.scenarios.length), ...(columnsFor(g.scenarios.length) >= 4 ? { '--card-title': 'var(--text-lg)' } : {}) } as CSSProperties}>
             {g.scenarios.map((s) => (
               <ScenarioCard key={s.id} s={s} number={++n} firstPick={s.id === pick} />

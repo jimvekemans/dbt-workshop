@@ -139,7 +139,8 @@ def create_app(settings: Settings | None = None, *, registry: bool = True,
         recorded = lambda sc: {s.id for s in sc.demo.steps} <= recorder.current_steps(  # noqa: E731
             sc.id, {s.id: [i["type"] for i in s.show] for s in sc.demo.steps})
         return {"groups": catalog.groups_payload(recorded), "glossary": catalog.glossary,
-                "roadmap": catalog.roadmap_payload(), "overview_url": settings.overview_url}
+                "roadmap": catalog.roadmap_payload(), "intro": catalog.intro_payload(),
+                "overview_url": settings.overview_url}
 
     @app.get("/api/scenarios/{scenario_id}")
     def get_scenario(scenario_id: str) -> dict[str, Any]:

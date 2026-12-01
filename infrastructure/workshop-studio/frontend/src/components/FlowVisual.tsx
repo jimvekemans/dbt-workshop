@@ -59,7 +59,7 @@ export function flowLayout(visual: Pick<Flow, 'nodes' | 'links'>): FlowLayout {
 const at = (p: number, count: number) => ((p + 0.5) / count) * 100
 
 /** The arrows between two neighbouring stages: one line per link, one head per box that receives. Drawn for both directions; CSS shows one. */
-function Connector({ from, to, edges, broken }: { from: FlowNode[]; to: FlowNode[]; edges: FlowLayout['edges']; broken: (a: FlowNode, b: FlowNode) => boolean }) {
+function Connector({ from, to, edges, broken, hidden, fresh }: { from: FlowNode[]; to: FlowNode[]; edges: FlowLayout['edges']; broken: (a: FlowNode, b: FlowNode) => boolean; hidden?: boolean; fresh?: boolean }) {
   const heads = new Map<number, boolean>()
   const lines = edges.map((e) => {
     const bad = broken(from[e.from[1]]!, to[e.to[1]]!)
@@ -70,7 +70,7 @@ function Connector({ from, to, edges, broken }: { from: FlowNode[]; to: FlowNode
   })
   const style = (bad: boolean) => ({ stroke: bad ? 'var(--bad)' : 'currentColor', strokeDasharray: bad ? '4 5' : undefined })
   return (
-    <span className={styles.link} aria-hidden="true">
+    <span className={styles.link} aria-hidden="true" data-hidden={hidden ? '' : undefined} data-new={fresh ? '' : undefined}>
       <svg className={styles.hLines} viewBox="0 0 48 100" preserveAspectRatio="none">
         {lines.map((l, i) => (
           <path key={i} d={`M0 ${l.ya} C 20 ${l.ya}, 20 ${l.yb}, 40 ${l.yb}`} style={style(l.bad)} />
@@ -89,10 +89,13 @@ function Connector({ from, to, edges, broken }: { from: FlowNode[]; to: FlowNode
 }
 
 /** Boxes left to right, every one with an arrow in and an arrow out except the first and the last. A box that is fine says nothing; one may be the fix ("De oplossing").
- *  `compact`: the small version of the home-page preview (labels only, chips that wrap, no arrows drawn). */
-export function FlowVisual({ visual, compact }: { visual: Flow; compact?: boolean }) {
+ *  `compact`: the small version of the home-page preview (labels only, chips that wrap, no arrows drawn).
+ *  `shown`: only the first n stages are visible (audience screen); the others keep their place. */
+export function FlowVisual({ visual, compact, shown, showCaption = true }: { visual: Flow; compact?: boolean; shown?: number; showCaption?: boolean }) {
   const { stages, edges } = flowLayout(visual)
   const broken = (a: FlowNode, b: FlowNode) => [visualTone(a.state), visualTone(b.state)].some((t) => t === 'bad' || t === 'idle')
+  const hiddenAt = (i: number) => shown !== undefined && i >= shown
+  const freshAt = (i: number) => shown !== undefined && i === shown - 1
   return (
     <figure className={styles.figure} data-compact={compact ? '' : undefined}>
       <ol className={styles.flow}>
@@ -101,7 +104,7 @@ export function FlowVisual({ visual, compact }: { visual: Flow; compact?: boolea
           const here = edges.filter((e) => e.from[0] === si)
           return (
             <li key={si} className={styles.stage} style={{ '--m': nodes.length } as React.CSSProperties} data-fork={nodes.length > 1 ? '' : undefined}>
-              <div className={styles.nodes}>
+              <div className={styles.nodes} data-hidden={hiddenAt(si) ? '' : undefined} data-new={freshAt(si) ? '' : undefined}>
                 {nodes.map((n) => {
                   const st = visualTone(n.state)
                   return (
@@ -118,12 +121,12 @@ export function FlowVisual({ visual, compact }: { visual: Flow; compact?: boolea
                   )
                 })}
               </div>
-              {next && <Connector from={nodes} to={next} edges={here} broken={broken} />}
+              {next && <Connector from={nodes} to={next} edges={here} broken={broken} hidden={hiddenAt(si + 1)} fresh={freshAt(si + 1)} />}
             </li>
           )
         })}
       </ol>
-      <VisualCaption text={visual.caption} />
+      <VisualCaption text={visual.caption} hidden={!showCaption} />
     </figure>
   )
 }

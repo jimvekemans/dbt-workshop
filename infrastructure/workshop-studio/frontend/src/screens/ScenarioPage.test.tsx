@@ -53,12 +53,13 @@ describe('ScenarioPage', () => {
     expect(await screen.findByRole('link', { name: /Terug naar: One broken feed must not stop every report/ })).toBeInTheDocument()
   })
 
-  it('on the last part the primary button goes to the next scenario, and is hidden while the demo is made ready', async () => {
+  it('on the last part the primary button leads back to the talk (the chapter of the scenario), and is hidden while the demo is made ready', async () => {
     const { push } = mount(<ScenarioPage id={sc.id} part="demo" />, null)
     await push(baseServer)
-    expect(await screen.findByRole('link', { name: /Volgende: .+/ })).toBeInTheDocument()
+    const back = await screen.findByRole('link', { name: /Terug naar het verhaal: hoofdstuk \d+/ })
+    expect(back.getAttribute('href')).toMatch(/^#\/c\//)
     await push({ ...baseServer, job: { kind: 'prepare', scenario: sc.id, step: null, label: 'Getting ready', started: 1, cancellable: true }, demo: { scenario: sc.id, status: 'preparing', message: '', steps: [] } })
-    expect(screen.queryByRole('link', { name: /Volgende: .+/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: /Terug naar het verhaal: hoofdstuk/ })).toBeNull()
     expect(screen.queryByText('Verwant, niet verplicht:')).toBeNull()
   })
 

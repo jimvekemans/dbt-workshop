@@ -13,21 +13,21 @@ related:
 reality: "De foutmail bestaat van in de eerste maanden. Later kwam er één verfijning bij: runs die iemand met de hand start om iets te testen, sturen geen mail meer, zodat de mailbox leesbaar blijft."
 
 quiz:
-  situation: "Om 03:10 stopt de nachtelijke load door een fout. De persoon van wacht moet 's morgens snel weten wat er misliep, terwijl collega's in de chat al vragen wat er gebeurd is."
-  question: "Hoe komt de persoon van wacht aan de oorzaak?"
+  situation: "Om 03:10 stopt de nachtelijke load door een fout. De collega die die week van wacht is, moet 's morgens snel weten wat er misliep, terwijl anderen in de chat al vragen wat er gebeurd is."
+  question: "Hoe laat je weten dat de nacht mislukt is?"
   options:
-    - label: "Eén korte mail met de mislukte check bovenaan laten sturen"
+    - label: "Bij elke mislukte stap meteen een melding sturen"
+      impact: "Niets blijft onopgemerkt en wie wil, kan vroeg beginnen. Maar één oorzaak laat vaak meerdere stappen mislukken: dat wordt een reeks meldingen waarin de eerste oorzaak zoek raakt."
+      tone: warn
+    - label: "Eén mail per mislukte nacht sturen, met de mislukte check bovenaan"
       impact: "De mail noemt de mislukte check, telt wat geslaagd, mislukt en niet gerund is, en komt één keer per nacht. De logregels staan eronder, voor wie ze wil nalezen."
       tone: good
       platform: true
-    - label: "Een mail met het volledige log erin laten sturen"
-      impact: "De mail is er meteen, maar de ene regel die telt zit nog altijd tussen honderden andere. Het zoekwerk verhuist van het log naar de mail."
-      tone: warn
-    - label: "Elke mislukte stap meteen een eigen mail laten sturen"
-      impact: "Niets blijft onopgemerkt. Maar mislukken er meerdere stappen, dan krijgt de persoon van wacht een reeks mails en moet die zelf uitzoeken welke de oorzaak is."
+    - label: "Geen mail, wel een scherm dat toont hoe de laatste nacht liep"
+      impact: "Er komt geen enkele mail bij en iedereen kan het zelf nakijken. Maar iemand moet eraan denken om te kijken, en wie kijkt, zoekt nog altijd zelf de oorzaak."
       tone: warn
   takeaway: "Een goede foutmail zegt wat er misliep, niet alles wat er gebeurd is."
-  minutes: 2
+  minutes: 3
 
 problem:
   headline: De nacht mislukt en de oorzaak zit begraven in honderden regels

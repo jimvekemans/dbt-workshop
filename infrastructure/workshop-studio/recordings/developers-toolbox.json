@@ -118,7 +118,7 @@
      ]
     },
     {
-     "t": 2.01,
+     "t": 2.02,
      "actions": [
       {
        "label": "Developer één werkt in de toolbox",
@@ -141,7 +141,7 @@
        "type": "number",
        "title": "Tabellen in de eigen kopieën van developer één",
        "data": {
-        "value": 2,
+        "value": 3,
         "unit": "tabellen",
         "compare": null
        }
@@ -158,7 +158,7 @@
      ]
     },
     {
-     "t": 4.02,
+     "t": 4.03,
      "actions": [
       {
        "label": "Developer één werkt in de toolbox",
@@ -181,7 +181,7 @@
        "type": "number",
        "title": "Tabellen in de eigen kopieën van developer één",
        "data": {
-        "value": 21,
+        "value": 15,
         "unit": "tabellen",
         "compare": null
        }
@@ -238,7 +238,7 @@
      ]
     },
     {
-     "t": 8.03,
+     "t": 8.04,
      "actions": [
       {
        "label": "Developer één werkt in de toolbox",
@@ -261,7 +261,7 @@
        "type": "number",
        "title": "Tabellen in de eigen kopieën van developer één",
        "data": {
-        "value": 29,
+        "value": 26,
         "unit": "tabellen",
         "compare": null
        }
@@ -278,13 +278,13 @@
      ]
     },
     {
-     "t": 8.19,
+     "t": 9.41,
      "actions": [
       {
        "label": "Developer één werkt in de toolbox",
        "status": "done",
-       "summary": "Zonder guard werden 29 tabellen gebuild in 6 seconden.",
-       "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 6.5 s\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [33 of 50 in 0.40s]\n    Passed test  not_null_stg_carrier_events_event_id [35 of 50 in 0.09s]\n    Passed test  unique_stg_carrier_events_event_id [36 of 50 in 0.10s]\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [37 of 50 in 0.10s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.34s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [38 of 50 in 0.22s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [39 of 50 in 0.12s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [40 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.12s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [42 of 50 in 0.07s]\n    Passed test  assert_delivery_status_consistent [43 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 4.51s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [44 of 50 in 0.08s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [45 of 50 in 0.31s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [49 of 50 in 0.02s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [47 of 50 in 0.27s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [48 of 50 in 0.28s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.01s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [6.5s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success"
+       "summary": "Zonder guard werden 29 tabellen gebuild in 8 seconden.",
+       "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 7.8 s\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [33 of 50 in 0.15s]\n Succeeded model pu_dev1.pu_dev1_int_web_top_pages (table) [35 of 50 in 0.64s]\n Succeeded model pu_dev1.pu_dev1_mart_web_journeys (table) [36 of 50 in 0.23s]\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [37 of 50 in 0.40s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.48s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [38 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [39 of 50 in 0.25s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [40 of 50 in 0.13s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.13s]\n    Passed test  assert_delivery_status_consistent [42 of 50 in 0.10s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [43 of 50 in 0.13s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 5.00s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [45 of 50 in 0.23s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.11s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [44 of 50 in 0.57s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [47 of 50 in 0.03s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [48 of 50 in 0.53s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [49 of 50 in 0.59s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.02s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [7.8s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success"
       }
      ],
      "evidence": [
@@ -301,7 +301,7 @@
        "type": "number",
        "title": "Tabellen in de eigen kopieën van developer één",
        "data": {
-        "value": 29,
+        "value": 26,
         "unit": "tabellen",
         "compare": null
        }
@@ -318,13 +318,13 @@
      ]
     },
     {
-     "t": 8.19,
+     "t": 9.41,
      "actions": [
       {
        "label": "Developer één werkt in de toolbox",
        "status": "done",
-       "summary": "Zonder guard werden 29 tabellen gebuild in 6 seconden.",
-       "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 6.5 s\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [33 of 50 in 0.40s]\n    Passed test  not_null_stg_carrier_events_event_id [35 of 50 in 0.09s]\n    Passed test  unique_stg_carrier_events_event_id [36 of 50 in 0.10s]\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [37 of 50 in 0.10s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.34s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [38 of 50 in 0.22s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [39 of 50 in 0.12s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [40 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.12s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [42 of 50 in 0.07s]\n    Passed test  assert_delivery_status_consistent [43 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 4.51s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [44 of 50 in 0.08s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [45 of 50 in 0.31s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [49 of 50 in 0.02s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [47 of 50 in 0.27s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [48 of 50 in 0.28s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.01s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [6.5s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success"
+       "summary": "Zonder guard werden 29 tabellen gebuild in 8 seconden.",
+       "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 7.8 s\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [33 of 50 in 0.15s]\n Succeeded model pu_dev1.pu_dev1_int_web_top_pages (table) [35 of 50 in 0.64s]\n Succeeded model pu_dev1.pu_dev1_mart_web_journeys (table) [36 of 50 in 0.23s]\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [37 of 50 in 0.40s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.48s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [38 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [39 of 50 in 0.25s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [40 of 50 in 0.13s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.13s]\n    Passed test  assert_delivery_status_consistent [42 of 50 in 0.10s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [43 of 50 in 0.13s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 5.00s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [45 of 50 in 0.23s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.11s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [44 of 50 in 0.57s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [47 of 50 in 0.03s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [48 of 50 in 0.53s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [49 of 50 in 0.59s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.02s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [7.8s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success"
       },
       {
        "label": "Developer één werkt in de toolbox",
@@ -347,7 +347,7 @@
        "type": "number",
        "title": "Tabellen in de eigen kopieën van developer één",
        "data": {
-        "value": 29,
+        "value": 26,
         "unit": "tabellen",
         "compare": null
        }
@@ -364,13 +364,13 @@
      ]
     },
     {
-     "t": 8.19,
+     "t": 9.41,
      "actions": [
       {
        "label": "Developer één werkt in de toolbox",
        "status": "done",
-       "summary": "Zonder guard werden 29 tabellen gebuild in 6 seconden.",
-       "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 6.5 s\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [33 of 50 in 0.40s]\n    Passed test  not_null_stg_carrier_events_event_id [35 of 50 in 0.09s]\n    Passed test  unique_stg_carrier_events_event_id [36 of 50 in 0.10s]\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [37 of 50 in 0.10s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.34s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [38 of 50 in 0.22s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [39 of 50 in 0.12s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [40 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.12s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [42 of 50 in 0.07s]\n    Passed test  assert_delivery_status_consistent [43 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 4.51s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [44 of 50 in 0.08s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [45 of 50 in 0.31s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [49 of 50 in 0.02s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [47 of 50 in 0.27s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [48 of 50 in 0.28s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.01s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [6.5s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success"
+       "summary": "Zonder guard werden 29 tabellen gebuild in 8 seconden.",
+       "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 7.8 s\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [33 of 50 in 0.15s]\n Succeeded model pu_dev1.pu_dev1_int_web_top_pages (table) [35 of 50 in 0.64s]\n Succeeded model pu_dev1.pu_dev1_mart_web_journeys (table) [36 of 50 in 0.23s]\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [37 of 50 in 0.40s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.48s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [38 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [39 of 50 in 0.25s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [40 of 50 in 0.13s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.13s]\n    Passed test  assert_delivery_status_consistent [42 of 50 in 0.10s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [43 of 50 in 0.13s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 5.00s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [45 of 50 in 0.23s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.11s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [44 of 50 in 0.57s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [47 of 50 in 0.03s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [48 of 50 in 0.53s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [49 of 50 in 0.59s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.02s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [7.8s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success"
       },
       {
        "label": "Developer één werkt in de toolbox",
@@ -393,7 +393,7 @@
        "type": "number",
        "title": "Tabellen in de eigen kopieën van developer één",
        "data": {
-        "value": 29,
+        "value": 26,
         "unit": "tabellen",
         "compare": null
        }
@@ -410,13 +410,13 @@
      ]
     },
     {
-     "t": 10.04,
+     "t": 10.05,
      "actions": [
       {
        "label": "Developer één werkt in de toolbox",
        "status": "done",
-       "summary": "Zonder guard werden 29 tabellen gebuild in 6 seconden.",
-       "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 6.5 s\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [33 of 50 in 0.40s]\n    Passed test  not_null_stg_carrier_events_event_id [35 of 50 in 0.09s]\n    Passed test  unique_stg_carrier_events_event_id [36 of 50 in 0.10s]\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [37 of 50 in 0.10s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.34s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [38 of 50 in 0.22s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [39 of 50 in 0.12s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [40 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.12s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [42 of 50 in 0.07s]\n    Passed test  assert_delivery_status_consistent [43 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 4.51s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [44 of 50 in 0.08s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [45 of 50 in 0.31s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [49 of 50 in 0.02s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [47 of 50 in 0.27s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [48 of 50 in 0.28s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.01s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [6.5s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success"
+       "summary": "Zonder guard werden 29 tabellen gebuild in 8 seconden.",
+       "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 7.8 s\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [33 of 50 in 0.15s]\n Succeeded model pu_dev1.pu_dev1_int_web_top_pages (table) [35 of 50 in 0.64s]\n Succeeded model pu_dev1.pu_dev1_mart_web_journeys (table) [36 of 50 in 0.23s]\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [37 of 50 in 0.40s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.48s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [38 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [39 of 50 in 0.25s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [40 of 50 in 0.13s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.13s]\n    Passed test  assert_delivery_status_consistent [42 of 50 in 0.10s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [43 of 50 in 0.13s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 5.00s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [45 of 50 in 0.23s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.11s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [44 of 50 in 0.57s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [47 of 50 in 0.03s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [48 of 50 in 0.53s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [49 of 50 in 0.59s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.02s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [7.8s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success"
       },
       {
        "label": "Developer één werkt in de toolbox",
@@ -430,8 +430,8 @@
        "type": "result",
        "title": "Zonder de guard",
        "data": {
-        "summary": "Zonder guard werden 29 tabellen gebuild in 6 seconden.",
-        "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 6.5 s\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [33 of 50 in 0.40s]\n    Passed test  not_null_stg_carrier_events_event_id [35 of 50 in 0.09s]\n    Passed test  unique_stg_carrier_events_event_id [36 of 50 in 0.10s]\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [37 of 50 in 0.10s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.34s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [38 of 50 in 0.22s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [39 of 50 in 0.12s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [40 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.12s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [42 of 50 in 0.07s]\n    Passed test  assert_delivery_status_consistent [43 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 4.51s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [44 of 50 in 0.08s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [45 of 50 in 0.31s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [49 of 50 in 0.02s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [47 of 50 in 0.27s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [48 of 50 in 0.28s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.01s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [6.5s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success",
+        "summary": "Zonder guard werden 29 tabellen gebuild in 8 seconden.",
+        "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 7.8 s\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [33 of 50 in 0.15s]\n Succeeded model pu_dev1.pu_dev1_int_web_top_pages (table) [35 of 50 in 0.64s]\n Succeeded model pu_dev1.pu_dev1_mart_web_journeys (table) [36 of 50 in 0.23s]\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [37 of 50 in 0.40s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.48s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [38 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [39 of 50 in 0.25s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [40 of 50 in 0.13s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.13s]\n    Passed test  assert_delivery_status_consistent [42 of 50 in 0.10s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [43 of 50 in 0.13s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 5.00s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [45 of 50 in 0.23s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.11s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [44 of 50 in 0.57s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [47 of 50 in 0.03s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [48 of 50 in 0.53s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [49 of 50 in 0.59s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.02s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [7.8s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success",
         "data": {
          "reasons": [],
          "refused": false,
@@ -439,7 +439,7 @@
           {
            "expect": "success",
            "exit": 0,
-           "seconds": 6.5
+           "seconds": 7.8
           }
          ]
         }
@@ -466,13 +466,13 @@
      ]
     },
     {
-     "t": 10.09,
+     "t": 11.28,
      "actions": [
       {
        "label": "Developer één werkt in de toolbox",
        "status": "done",
-       "summary": "Zonder guard werden 29 tabellen gebuild in 6 seconden.",
-       "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 6.5 s\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [33 of 50 in 0.40s]\n    Passed test  not_null_stg_carrier_events_event_id [35 of 50 in 0.09s]\n    Passed test  unique_stg_carrier_events_event_id [36 of 50 in 0.10s]\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [37 of 50 in 0.10s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.34s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [38 of 50 in 0.22s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [39 of 50 in 0.12s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [40 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.12s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [42 of 50 in 0.07s]\n    Passed test  assert_delivery_status_consistent [43 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 4.51s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [44 of 50 in 0.08s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [45 of 50 in 0.31s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [49 of 50 in 0.02s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [47 of 50 in 0.27s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [48 of 50 in 0.28s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.01s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [6.5s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success"
+       "summary": "Zonder guard werden 29 tabellen gebuild in 8 seconden.",
+       "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 7.8 s\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [33 of 50 in 0.15s]\n Succeeded model pu_dev1.pu_dev1_int_web_top_pages (table) [35 of 50 in 0.64s]\n Succeeded model pu_dev1.pu_dev1_mart_web_journeys (table) [36 of 50 in 0.23s]\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [37 of 50 in 0.40s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.48s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [38 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [39 of 50 in 0.25s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [40 of 50 in 0.13s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.13s]\n    Passed test  assert_delivery_status_consistent [42 of 50 in 0.10s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [43 of 50 in 0.13s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 5.00s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [45 of 50 in 0.23s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.11s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [44 of 50 in 0.57s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [47 of 50 in 0.03s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [48 of 50 in 0.53s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [49 of 50 in 0.59s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.02s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [7.8s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success"
       },
       {
        "label": "Developer één werkt in de toolbox",
@@ -486,8 +486,8 @@
        "type": "result",
        "title": "Zonder de guard",
        "data": {
-        "summary": "Zonder guard werden 29 tabellen gebuild in 6 seconden.",
-        "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 6.5 s\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [33 of 50 in 0.40s]\n    Passed test  not_null_stg_carrier_events_event_id [35 of 50 in 0.09s]\n    Passed test  unique_stg_carrier_events_event_id [36 of 50 in 0.10s]\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [37 of 50 in 0.10s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.34s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [38 of 50 in 0.22s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [39 of 50 in 0.12s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [40 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.12s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [42 of 50 in 0.07s]\n    Passed test  assert_delivery_status_consistent [43 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 4.51s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [44 of 50 in 0.08s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [45 of 50 in 0.31s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [49 of 50 in 0.02s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [47 of 50 in 0.27s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [48 of 50 in 0.28s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.01s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [6.5s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success",
+        "summary": "Zonder guard werden 29 tabellen gebuild in 8 seconden.",
+        "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 7.8 s\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [33 of 50 in 0.15s]\n Succeeded model pu_dev1.pu_dev1_int_web_top_pages (table) [35 of 50 in 0.64s]\n Succeeded model pu_dev1.pu_dev1_mart_web_journeys (table) [36 of 50 in 0.23s]\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [37 of 50 in 0.40s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.48s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [38 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [39 of 50 in 0.25s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [40 of 50 in 0.13s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.13s]\n    Passed test  assert_delivery_status_consistent [42 of 50 in 0.10s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [43 of 50 in 0.13s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 5.00s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [45 of 50 in 0.23s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.11s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [44 of 50 in 0.57s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [47 of 50 in 0.03s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [48 of 50 in 0.53s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [49 of 50 in 0.59s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.02s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [7.8s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success",
         "data": {
          "reasons": [],
          "refused": false,
@@ -495,7 +495,7 @@
           {
            "expect": "success",
            "exit": 0,
-           "seconds": 6.5
+           "seconds": 7.8
           }
          ]
         }
@@ -522,13 +522,13 @@
      ]
     },
     {
-     "t": 10.09,
+     "t": 11.28,
      "actions": [
       {
        "label": "Developer één werkt in de toolbox",
        "status": "done",
-       "summary": "Zonder guard werden 29 tabellen gebuild in 6 seconden.",
-       "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 6.5 s\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [33 of 50 in 0.40s]\n    Passed test  not_null_stg_carrier_events_event_id [35 of 50 in 0.09s]\n    Passed test  unique_stg_carrier_events_event_id [36 of 50 in 0.10s]\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [37 of 50 in 0.10s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.34s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [38 of 50 in 0.22s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [39 of 50 in 0.12s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [40 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.12s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [42 of 50 in 0.07s]\n    Passed test  assert_delivery_status_consistent [43 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 4.51s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [44 of 50 in 0.08s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [45 of 50 in 0.31s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [49 of 50 in 0.02s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [47 of 50 in 0.27s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [48 of 50 in 0.28s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.01s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [6.5s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success"
+       "summary": "Zonder guard werden 29 tabellen gebuild in 8 seconden.",
+       "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 7.8 s\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [33 of 50 in 0.15s]\n Succeeded model pu_dev1.pu_dev1_int_web_top_pages (table) [35 of 50 in 0.64s]\n Succeeded model pu_dev1.pu_dev1_mart_web_journeys (table) [36 of 50 in 0.23s]\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [37 of 50 in 0.40s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.48s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [38 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [39 of 50 in 0.25s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [40 of 50 in 0.13s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.13s]\n    Passed test  assert_delivery_status_consistent [42 of 50 in 0.10s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [43 of 50 in 0.13s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 5.00s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [45 of 50 in 0.23s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.11s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [44 of 50 in 0.57s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [47 of 50 in 0.03s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [48 of 50 in 0.53s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [49 of 50 in 0.59s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.02s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [7.8s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success"
       },
       {
        "label": "Developer één werkt in de toolbox",
@@ -542,8 +542,8 @@
        "type": "result",
        "title": "Zonder de guard",
        "data": {
-        "summary": "Zonder guard werden 29 tabellen gebuild in 6 seconden.",
-        "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 6.5 s\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [33 of 50 in 0.40s]\n    Passed test  not_null_stg_carrier_events_event_id [35 of 50 in 0.09s]\n    Passed test  unique_stg_carrier_events_event_id [36 of 50 in 0.10s]\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [37 of 50 in 0.10s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.34s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [38 of 50 in 0.22s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [39 of 50 in 0.12s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [40 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.12s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [42 of 50 in 0.07s]\n    Passed test  assert_delivery_status_consistent [43 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 4.51s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [44 of 50 in 0.08s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [45 of 50 in 0.31s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [49 of 50 in 0.02s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [47 of 50 in 0.27s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [48 of 50 in 0.28s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.01s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [6.5s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success",
+        "summary": "Zonder guard werden 29 tabellen gebuild in 8 seconden.",
+        "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 7.8 s\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [33 of 50 in 0.15s]\n Succeeded model pu_dev1.pu_dev1_int_web_top_pages (table) [35 of 50 in 0.64s]\n Succeeded model pu_dev1.pu_dev1_mart_web_journeys (table) [36 of 50 in 0.23s]\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [37 of 50 in 0.40s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.48s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [38 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [39 of 50 in 0.25s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [40 of 50 in 0.13s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.13s]\n    Passed test  assert_delivery_status_consistent [42 of 50 in 0.10s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [43 of 50 in 0.13s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 5.00s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [45 of 50 in 0.23s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.11s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [44 of 50 in 0.57s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [47 of 50 in 0.03s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [48 of 50 in 0.53s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [49 of 50 in 0.59s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.02s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [7.8s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success",
         "data": {
          "reasons": [],
          "refused": false,
@@ -551,7 +551,7 @@
           {
            "expect": "success",
            "exit": 0,
-           "seconds": 6.5
+           "seconds": 7.8
           }
          ]
         }
@@ -588,13 +588,13 @@
      ]
     },
     {
-     "t": 10.09,
+     "t": 11.28,
      "actions": [
       {
        "label": "Developer één werkt in de toolbox",
        "status": "done",
-       "summary": "Zonder guard werden 29 tabellen gebuild in 6 seconden.",
-       "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 6.5 s\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [33 of 50 in 0.40s]\n    Passed test  not_null_stg_carrier_events_event_id [35 of 50 in 0.09s]\n    Passed test  unique_stg_carrier_events_event_id [36 of 50 in 0.10s]\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [37 of 50 in 0.10s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.34s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [38 of 50 in 0.22s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [39 of 50 in 0.12s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [40 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.12s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [42 of 50 in 0.07s]\n    Passed test  assert_delivery_status_consistent [43 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 4.51s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [44 of 50 in 0.08s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [45 of 50 in 0.31s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [49 of 50 in 0.02s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [47 of 50 in 0.27s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [48 of 50 in 0.28s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.01s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [6.5s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success"
+       "summary": "Zonder guard werden 29 tabellen gebuild in 8 seconden.",
+       "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 7.8 s\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [33 of 50 in 0.15s]\n Succeeded model pu_dev1.pu_dev1_int_web_top_pages (table) [35 of 50 in 0.64s]\n Succeeded model pu_dev1.pu_dev1_mart_web_journeys (table) [36 of 50 in 0.23s]\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [37 of 50 in 0.40s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.48s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [38 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [39 of 50 in 0.25s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [40 of 50 in 0.13s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.13s]\n    Passed test  assert_delivery_status_consistent [42 of 50 in 0.10s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [43 of 50 in 0.13s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 5.00s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [45 of 50 in 0.23s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.11s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [44 of 50 in 0.57s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [47 of 50 in 0.03s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [48 of 50 in 0.53s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [49 of 50 in 0.59s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.02s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [7.8s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success"
       },
       {
        "label": "Developer één werkt in de toolbox",
@@ -608,8 +608,8 @@
        "type": "result",
        "title": "Zonder de guard",
        "data": {
-        "summary": "Zonder guard werden 29 tabellen gebuild in 6 seconden.",
-        "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 6.5 s\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [33 of 50 in 0.40s]\n    Passed test  not_null_stg_carrier_events_event_id [35 of 50 in 0.09s]\n    Passed test  unique_stg_carrier_events_event_id [36 of 50 in 0.10s]\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [37 of 50 in 0.10s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.34s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [38 of 50 in 0.22s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [39 of 50 in 0.12s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [40 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.12s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [42 of 50 in 0.07s]\n    Passed test  assert_delivery_status_consistent [43 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 4.51s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [44 of 50 in 0.08s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.07s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [45 of 50 in 0.31s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [49 of 50 in 0.02s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [47 of 50 in 0.27s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [48 of 50 in 0.28s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.01s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [6.5s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success",
+        "summary": "Zonder guard werden 29 tabellen gebuild in 8 seconden.",
+        "details": "image dbt-singlestore-dev:1.11.11; pu_dev1 with the password in the environment\n$ /usr/local/libexec/dbt/dbt build --target default\nexit code 0, 7.8 s\n    Passed test  accepted_values_stg_carrier_events_event_type__picked_up__in_transit__delivered [33 of 50 in 0.15s]\n Succeeded model pu_dev1.pu_dev1_int_web_top_pages (table) [35 of 50 in 0.64s]\n Succeeded model pu_dev1.pu_dev1_mart_web_journeys (table) [36 of 50 in 0.23s]\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [37 of 50 in 0.40s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_deliveries (table) [34 of 50 in 0.48s]\n Succeeded model pu_dev1.pu_dev1_dbt_table_performance (view) [38 of 50 in 0.11s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record [39 of 50 in 0.25s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_date_window_id [40 of 50 in 0.13s]\n    Passed test  dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey [41 of 50 in 0.13s]\n    Passed test  assert_delivery_status_consistent [42 of 50 in 0.10s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey [43 of 50 in 0.13s]\n Succeeded model pu_dev1.pu_dev1_datum (table) [25 of 50 in 5.00s]\n Succeeded model pu_dev1.pu_dev1_dummy_reload_pit_with_deps (incremental) [45 of 50 in 0.23s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_reload_pit_with_deps_pit_key [46 of 50 in 0.11s]\n Succeeded model pu_dev1.pu_dev1_fct_olist_orders (table) [44 of 50 in 0.57s]\n    Passed test  dbt_utils_unique_combination_of_columns_fct_olist_orders_order_hkey [47 of 50 in 0.03s]\n Succeeded model pu_dev1.pu_dev1_mart_olist_management_kpi (table) [48 of 50 in 0.53s]\n Succeeded model pu_dev1.pu_dev1_mart_web_conversion (table) [49 of 50 in 0.59s]\n    Passed test  assert_web_checkouts_attributed [50 of 50 in 0.02s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'default' [7.8s]\nProcessed: 1 hook | 29 models | 21 tests\nSummary: 51 total | 51 success",
         "data": {
          "reasons": [],
          "refused": false,
@@ -617,7 +617,7 @@
           {
            "expect": "success",
            "exit": 0,
-           "seconds": 6.5
+           "seconds": 7.8
           }
          ]
         }
@@ -657,13 +657,13 @@
    "summary": "Met de guard werd het commando meteen geweigerd en werd niets gebuild.",
    "outcome": "Hetzelfde vergeetachtige commando buildde zonder de guard een hele reeks tabellen opnieuw, en de developer moest op allemaal wachten. Met de guard werd het meteen geweigerd en werd niets gebuild.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T22:03:04+00:00",
+   "recorded_at": "2026-12-01T12:37:38+00:00",
    "durations": [
-    14.9,
     10.2,
     10.1,
     10.0,
-    10.1
+    10.1,
+    11.3
    ],
    "show": [
     "result",
@@ -4201,12 +4201,12 @@
  },
  "prepare": {
   "durations": [
-   1.4,
    10.1,
    5.7,
    5.4,
-   5.6
+   5.6,
+   14.4
   ]
  },
- "recorded_at": "2026-11-21T22:03:25+00:00"
+ "recorded_at": "2026-12-01T12:37:38+00:00"
 }

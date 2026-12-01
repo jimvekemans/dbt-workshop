@@ -1,6 +1,6 @@
 id: guards-inside-every-run
 kind: flow
-group: flows
+group: platform
 title: "Kleine regels in elke load die stille schade tegenhouden"
 promise: Zes kleine regels in de code houden elke load in orde; de schade die elk voorkomt, zie je op het scherm.
 minutes: 16

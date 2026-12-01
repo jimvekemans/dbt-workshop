@@ -5,50 +5,50 @@
    "inputs": {},
    "frames": [
     {
-     "t": 0.02,
+     "t": 0.01,
      "actions": [],
      "evidence": [
       {
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:09:37.392076238Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "9 minuten geleden"
+          "last_data": "31 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "15 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "24 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "13 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -59,10 +59,10 @@
        "data": {
         "title": "de nachtelijke load",
         "run": {
-         "state": "done",
-         "state_text": "Klaar",
-         "started": "2026-11-21T22:09:23.799818+00:00",
-         "finished": "2026-11-21T22:09:38.242649+00:00"
+         "state": "failed",
+         "state_text": "Mislukt",
+         "started": "2026-12-01T16:16:56.739331+00:00",
+         "finished": "2026-12-01T16:17:06.571580+00:00"
         },
         "tasks": [
          {
@@ -72,11 +72,11 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
+          "label": "De foutmail versturen",
           "state": "done",
           "state_text": "Klaar"
          },
@@ -86,10 +86,9 @@
           "state_text": "Klaar"
          },
          {
-          "label": "De foutmail versturen",
-          "state": "skipped",
-          "state_text": "Overgeslagen",
-          "not_needed": true
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "done",
+          "state_text": "Klaar"
          }
         ]
        }
@@ -97,7 +96,7 @@
      ]
     },
     {
-     "t": 0.02,
+     "t": 0.01,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -111,43 +110,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:09:37.392076238Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "9 minuten geleden"
+          "last_data": "31 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "15 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "24 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "13 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -158,10 +157,10 @@
        "data": {
         "title": "de nachtelijke load",
         "run": {
-         "state": "done",
-         "state_text": "Klaar",
-         "started": "2026-11-21T22:09:23.799818+00:00",
-         "finished": "2026-11-21T22:09:38.242649+00:00"
+         "state": "failed",
+         "state_text": "Mislukt",
+         "started": "2026-12-01T16:16:56.739331+00:00",
+         "finished": "2026-12-01T16:17:06.571580+00:00"
         },
         "tasks": [
          {
@@ -171,11 +170,11 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
+          "label": "De foutmail versturen",
           "state": "done",
           "state_text": "Klaar"
          },
@@ -185,10 +184,9 @@
           "state_text": "Klaar"
          },
          {
-          "label": "De foutmail versturen",
-          "state": "skipped",
-          "state_text": "Overgeslagen",
-          "not_needed": true
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "done",
+          "state_text": "Klaar"
          }
         ]
        }
@@ -196,7 +194,7 @@
      ]
     },
     {
-     "t": 0.02,
+     "t": 0.01,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -210,43 +208,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:09:37.392076238Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "9 minuten geleden"
+          "last_data": "31 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "15 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "24 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "13 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -257,10 +255,10 @@
        "data": {
         "title": "de nachtelijke load",
         "run": {
-         "state": "done",
-         "state_text": "Klaar",
-         "started": "2026-11-21T22:09:23.799818+00:00",
-         "finished": "2026-11-21T22:09:38.242649+00:00"
+         "state": "failed",
+         "state_text": "Mislukt",
+         "started": "2026-12-01T16:16:56.739331+00:00",
+         "finished": "2026-12-01T16:17:06.571580+00:00"
         },
         "tasks": [
          {
@@ -270,11 +268,11 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
+          "label": "De foutmail versturen",
           "state": "done",
           "state_text": "Klaar"
          },
@@ -284,10 +282,9 @@
           "state_text": "Klaar"
          },
          {
-          "label": "De foutmail versturen",
-          "state": "skipped",
-          "state_text": "Overgeslagen",
-          "not_needed": true
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "done",
+          "state_text": "Klaar"
          }
         ]
        }
@@ -295,7 +292,7 @@
      ]
     },
     {
-     "t": 0.02,
+     "t": 0.01,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -315,43 +312,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:09:37.392076238Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "9 minuten geleden"
+          "last_data": "31 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "15 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "24 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "13 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -362,10 +359,10 @@
        "data": {
         "title": "de nachtelijke load",
         "run": {
-         "state": "done",
-         "state_text": "Klaar",
-         "started": "2026-11-21T22:09:23.799818+00:00",
-         "finished": "2026-11-21T22:09:38.242649+00:00"
+         "state": "failed",
+         "state_text": "Mislukt",
+         "started": "2026-12-01T16:16:56.739331+00:00",
+         "finished": "2026-12-01T16:17:06.571580+00:00"
         },
         "tasks": [
          {
@@ -375,11 +372,11 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
+          "label": "De foutmail versturen",
           "state": "done",
           "state_text": "Klaar"
          },
@@ -389,10 +386,9 @@
           "state_text": "Klaar"
          },
          {
-          "label": "De foutmail versturen",
-          "state": "skipped",
-          "state_text": "Overgeslagen",
-          "not_needed": true
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "done",
+          "state_text": "Klaar"
          }
         ]
        }
@@ -400,7 +396,7 @@
      ]
     },
     {
-     "t": 0.02,
+     "t": 0.01,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -420,43 +416,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:09:37.392076238Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "9 minuten geleden"
+          "last_data": "31 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "15 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "24 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "13 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -467,10 +463,10 @@
        "data": {
         "title": "de nachtelijke load",
         "run": {
-         "state": "done",
-         "state_text": "Klaar",
-         "started": "2026-11-21T22:09:23.799818+00:00",
-         "finished": "2026-11-21T22:09:38.242649+00:00"
+         "state": "failed",
+         "state_text": "Mislukt",
+         "started": "2026-12-01T16:16:56.739331+00:00",
+         "finished": "2026-12-01T16:17:06.571580+00:00"
         },
         "tasks": [
          {
@@ -480,11 +476,11 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
+          "label": "De foutmail versturen",
           "state": "done",
           "state_text": "Klaar"
          },
@@ -494,10 +490,9 @@
           "state_text": "Klaar"
          },
          {
-          "label": "De foutmail versturen",
-          "state": "skipped",
-          "state_text": "Overgeslagen",
-          "not_needed": true
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "done",
+          "state_text": "Klaar"
          }
         ]
        }
@@ -516,8 +511,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.391 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
       }
      ],
      "evidence": [
@@ -525,43 +520,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:09:37.392076238Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "9 minuten geleden"
+          "last_data": "31 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "15 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "24 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "13 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -572,10 +567,10 @@
        "data": {
         "title": "de nachtelijke load",
         "run": {
-         "state": "done",
-         "state_text": "Klaar",
-         "started": "2026-11-21T22:09:23.799818+00:00",
-         "finished": "2026-11-21T22:09:38.242649+00:00"
+         "state": "failed",
+         "state_text": "Mislukt",
+         "started": "2026-12-01T16:16:56.739331+00:00",
+         "finished": "2026-12-01T16:17:06.571580+00:00"
         },
         "tasks": [
          {
@@ -585,11 +580,11 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
+          "label": "De foutmail versturen",
           "state": "done",
           "state_text": "Klaar"
          },
@@ -599,10 +594,9 @@
           "state_text": "Klaar"
          },
          {
-          "label": "De foutmail versturen",
-          "state": "skipped",
-          "state_text": "Overgeslagen",
-          "not_needed": true
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "done",
+          "state_text": "Klaar"
          }
         ]
        }
@@ -621,8 +615,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.391 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -636,43 +630,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:09:37.392076238Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "9 minuten geleden"
+          "last_data": "31 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "15 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "24 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "13 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -683,10 +677,10 @@
        "data": {
         "title": "de nachtelijke load",
         "run": {
-         "state": "done",
-         "state_text": "Klaar",
-         "started": "2026-11-21T22:09:23.799818+00:00",
-         "finished": "2026-11-21T22:09:38.242649+00:00"
+         "state": "failed",
+         "state_text": "Mislukt",
+         "started": "2026-12-01T16:16:56.739331+00:00",
+         "finished": "2026-12-01T16:17:06.571580+00:00"
         },
         "tasks": [
          {
@@ -696,11 +690,11 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
+          "label": "De foutmail versturen",
           "state": "done",
           "state_text": "Klaar"
          },
@@ -710,10 +704,9 @@
           "state_text": "Klaar"
          },
          {
-          "label": "De foutmail versturen",
-          "state": "skipped",
-          "state_text": "Overgeslagen",
-          "not_needed": true
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "done",
+          "state_text": "Klaar"
          }
         ]
        }
@@ -721,7 +714,7 @@
      ]
     },
     {
-     "t": 2.03,
+     "t": 2.02,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -732,8 +725,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.391 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -747,43 +740,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:09:37.392076238Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "9 minuten geleden"
+          "last_data": "31 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "15 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "24 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "13 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -794,10 +787,10 @@
        "data": {
         "title": "de nachtelijke load",
         "run": {
-         "state": "done",
-         "state_text": "Klaar",
-         "started": "2026-11-21T22:09:23.799818+00:00",
-         "finished": "2026-11-21T22:09:38.242649+00:00"
+         "state": "failed",
+         "state_text": "Mislukt",
+         "started": "2026-12-01T16:16:56.739331+00:00",
+         "finished": "2026-12-01T16:17:06.571580+00:00"
         },
         "tasks": [
          {
@@ -807,11 +800,11 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
+          "label": "De foutmail versturen",
           "state": "done",
           "state_text": "Klaar"
          },
@@ -821,10 +814,9 @@
           "state_text": "Klaar"
          },
          {
-          "label": "De foutmail versturen",
-          "state": "skipped",
-          "state_text": "Overgeslagen",
-          "not_needed": true
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "done",
+          "state_text": "Klaar"
          }
         ]
        }
@@ -832,7 +824,7 @@
      ]
     },
     {
-     "t": 2.77,
+     "t": 2.66,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -843,8 +835,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.391 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -858,43 +850,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:09:37.392076238Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "9 minuten geleden"
+          "last_data": "31 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "15 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "24 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "13 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -905,10 +897,10 @@
        "data": {
         "title": "de nachtelijke load",
         "run": {
-         "state": "done",
-         "state_text": "Klaar",
-         "started": "2026-11-21T22:09:23.799818+00:00",
-         "finished": "2026-11-21T22:09:38.242649+00:00"
+         "state": "failed",
+         "state_text": "Mislukt",
+         "started": "2026-12-01T16:16:56.739331+00:00",
+         "finished": "2026-12-01T16:17:06.571580+00:00"
         },
         "tasks": [
          {
@@ -918,11 +910,11 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
+          "label": "De foutmail versturen",
           "state": "done",
           "state_text": "Klaar"
          },
@@ -932,10 +924,9 @@
           "state_text": "Klaar"
          },
          {
-          "label": "De foutmail versturen",
-          "state": "skipped",
-          "state_text": "Overgeslagen",
-          "not_needed": true
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "done",
+          "state_text": "Klaar"
          }
         ]
        }
@@ -943,7 +934,7 @@
      ]
     },
     {
-     "t": 4.05,
+     "t": 4.04,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -954,8 +945,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.391 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -969,43 +960,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:09:37.392076238Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "9 minuten geleden"
+          "last_data": "31 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "15 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "24 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "13 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -1018,7 +1009,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:10:00.304570+00:00",
+         "started": "2026-12-01T16:17:29.903742+00:00",
          "finished": null
         },
         "tasks": [
@@ -1029,8 +1020,8 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "running",
-          "state_text": "Bezig"
+          "state": "todo",
+          "state_text": "Wacht"
          },
          {
           "label": "De run bewaren zodat hij hervat kan worden",
@@ -1053,7 +1044,7 @@
      ]
     },
     {
-     "t": 5.78,
+     "t": 5.67,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -1064,8 +1055,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.391 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -1079,43 +1070,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:09:37.392076238Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "9 minuten geleden"
+          "last_data": "31 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "15 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "24 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "13 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -1128,7 +1119,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:10:00.304570+00:00",
+         "started": "2026-12-01T16:17:29.903742+00:00",
          "finished": null
         },
         "tasks": [
@@ -1139,8 +1130,8 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "running",
-          "state_text": "Bezig"
+          "state": "todo",
+          "state_text": "Wacht"
          },
          {
           "label": "De run bewaren zodat hij hervat kan worden",
@@ -1163,7 +1154,7 @@
      ]
     },
     {
-     "t": 6.07,
+     "t": 6.05,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -1174,8 +1165,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.391 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -1189,43 +1180,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:09:37.392076238Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "9 minuten geleden"
+          "last_data": "31 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "15 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "24 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "13 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -1238,7 +1229,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:10:00.304570+00:00",
+         "started": "2026-12-01T16:17:29.903742+00:00",
          "finished": null
         },
         "tasks": [
@@ -1273,7 +1264,7 @@
      ]
     },
     {
-     "t": 8.08,
+     "t": 8.07,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -1284,8 +1275,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.391 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -1299,43 +1290,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:09:37.392076238Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "9 minuten geleden"
+          "last_data": "31 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "15 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "24 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "13 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -1348,7 +1339,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:10:00.304570+00:00",
+         "started": "2026-12-01T16:17:29.903742+00:00",
          "finished": null
         },
         "tasks": [
@@ -1383,7 +1374,7 @@
      ]
     },
     {
-     "t": 8.8,
+     "t": 8.69,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -1394,8 +1385,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.391 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -1409,43 +1400,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:09:37.392076238Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "9 minuten geleden"
+          "last_data": "31 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "15 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "24 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "13 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -1458,7 +1449,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:10:00.304570+00:00",
+         "started": "2026-12-01T16:17:29.903742+00:00",
          "finished": null
         },
         "tasks": [
@@ -1493,7 +1484,7 @@
      ]
     },
     {
-     "t": 10.1,
+     "t": 10.09,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -1504,8 +1495,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.391 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -1519,43 +1510,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:09:37.392076238Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "9 minuten geleden"
+          "last_data": "31 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "15 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "24 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "13 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -1568,7 +1559,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:10:00.304570+00:00",
+         "started": "2026-12-01T16:17:29.903742+00:00",
          "finished": null
         },
         "tasks": [
@@ -1603,7 +1594,7 @@
      ]
     },
     {
-     "t": 11.81,
+     "t": 11.7,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -1614,8 +1605,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.391 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -1629,43 +1620,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:09:37.392076238Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "9 minuten geleden"
+          "last_data": "31 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "15 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "24 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "13 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -1678,7 +1669,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:10:00.304570+00:00",
+         "started": "2026-12-01T16:17:29.903742+00:00",
          "finished": null
         },
         "tasks": [
@@ -1713,7 +1704,7 @@
      ]
     },
     {
-     "t": 12.11,
+     "t": 12.1,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -1724,8 +1715,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.391 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -1739,43 +1730,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:09:37.392076238Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "9 minuten geleden"
+          "last_data": "31 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "15 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "24 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "13 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -1788,7 +1779,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:10:00.304570+00:00",
+         "started": "2026-12-01T16:17:29.903742+00:00",
          "finished": null
         },
         "tasks": [
@@ -1823,7 +1814,7 @@
      ]
     },
     {
-     "t": 14.13,
+     "t": 14.12,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -1834,8 +1825,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.391 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -1849,43 +1840,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:09:37.392076238Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "9 minuten geleden"
+          "last_data": "31 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "15 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "24 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "13 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -1898,7 +1889,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:10:00.304570+00:00",
+         "started": "2026-12-01T16:17:29.903742+00:00",
          "finished": null
         },
         "tasks": [
@@ -1909,18 +1900,18 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "running",
+          "state_text": "Bezig"
          },
          {
           "label": "De run bewaren zodat hij hervat kan worden",
-          "state": "running",
-          "state_text": "Bezig"
+          "state": "todo",
+          "state_text": "Wacht"
          },
          {
           "label": "Nakijken of elke feed recente data heeft",
-          "state": "running",
-          "state_text": "Bezig"
+          "state": "todo",
+          "state_text": "Wacht"
          },
          {
           "label": "De foutmail versturen",
@@ -1933,7 +1924,7 @@
      ]
     },
     {
-     "t": 14.83,
+     "t": 14.72,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -1944,13 +1935,13 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.391 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Bezig met de nachtelijke load: opstarten",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
@@ -1959,43 +1950,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:09:37.392076238Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "9 minuten geleden"
+          "last_data": "31 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "15 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "24 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "13 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -2008,7 +1999,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:10:00.304570+00:00",
+         "started": "2026-12-01T16:17:29.903742+00:00",
          "finished": null
         },
         "tasks": [
@@ -2019,18 +2010,18 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "running",
+          "state_text": "Bezig"
          },
          {
           "label": "De run bewaren zodat hij hervat kan worden",
-          "state": "running",
-          "state_text": "Bezig"
+          "state": "todo",
+          "state_text": "Wacht"
          },
          {
           "label": "Nakijken of elke feed recente data heeft",
-          "state": "running",
-          "state_text": "Bezig"
+          "state": "todo",
+          "state_text": "Wacht"
          },
          {
           "label": "De foutmail versturen",
@@ -2043,7 +2034,7 @@
      ]
     },
     {
-     "t": 16.14,
+     "t": 16.13,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -2054,13 +2045,13 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.391 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Bezig met de nachtelijke load: opstarten",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
@@ -2069,7 +2060,337 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
+        "sources": [
+         {
+          "label": "pakketscans",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "31 minuten geleden"
+         },
+         {
+          "label": "klantgegevens",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "21 minuten geleden"
+         },
+         {
+          "label": "betalingen",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "17 minuten geleden"
+         },
+         {
+          "label": "reviews",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "15 minuten geleden"
+         },
+         {
+          "label": "bestellingen",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "16 minuten geleden"
+         },
+         {
+          "label": "websitebezoeken",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "zonet"
+         }
+        ]
+       }
+      },
+      {
+       "type": "tasks",
+       "title": "De nachtelijke load, stap voor stap",
+       "data": {
+        "title": "de nachtelijke load",
+        "run": {
+         "state": "running",
+         "state_text": "Bezig",
+         "started": "2026-12-01T16:17:29.903742+00:00",
+         "finished": null
+        },
+        "tasks": [
+         {
+          "label": "Nakijken op manuele wijzigingen",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Alle rapporten builden",
+          "state": "running",
+          "state_text": "Bezig"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "Nakijken of elke feed recente data heeft",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "todo",
+          "state_text": "Wacht"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "t": 17.73,
+     "actions": [
+      {
+       "label": "De levering van pakketscans aanpassen",
+       "status": "done",
+       "summary": "De levering van pakketscans is gepauzeerd: er komt niets nieuws binnen.",
+       "details": "feed.condition dev carrier {'paused': True}"
+      },
+      {
+       "label": "De data van de laatste 3 dagen opnieuw sturen",
+       "status": "done",
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
+      },
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "freshness",
+       "title": "Wanneer elke feed voor het laatst aankwam",
+       "data": {
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
+        "sources": [
+         {
+          "label": "pakketscans",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "31 minuten geleden"
+         },
+         {
+          "label": "klantgegevens",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "21 minuten geleden"
+         },
+         {
+          "label": "betalingen",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "17 minuten geleden"
+         },
+         {
+          "label": "reviews",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "15 minuten geleden"
+         },
+         {
+          "label": "bestellingen",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "16 minuten geleden"
+         },
+         {
+          "label": "websitebezoeken",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "zonet"
+         }
+        ]
+       }
+      },
+      {
+       "type": "tasks",
+       "title": "De nachtelijke load, stap voor stap",
+       "data": {
+        "title": "de nachtelijke load",
+        "run": {
+         "state": "running",
+         "state_text": "Bezig",
+         "started": "2026-12-01T16:17:29.903742+00:00",
+         "finished": null
+        },
+        "tasks": [
+         {
+          "label": "Nakijken op manuele wijzigingen",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Alle rapporten builden",
+          "state": "running",
+          "state_text": "Bezig"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "Nakijken of elke feed recente data heeft",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "todo",
+          "state_text": "Wacht"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "t": 18.14,
+     "actions": [
+      {
+       "label": "De levering van pakketscans aanpassen",
+       "status": "done",
+       "summary": "De levering van pakketscans is gepauzeerd: er komt niets nieuws binnen.",
+       "details": "feed.condition dev carrier {'paused': True}"
+      },
+      {
+       "label": "De data van de laatste 3 dagen opnieuw sturen",
+       "status": "done",
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
+      },
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "freshness",
+       "title": "Wanneer elke feed voor het laatst aankwam",
+       "data": {
+        "generated_at": "2026-12-01T16:17:06.059352359Z",
+        "sources": [
+         {
+          "label": "pakketscans",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "31 minuten geleden"
+         },
+         {
+          "label": "klantgegevens",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "21 minuten geleden"
+         },
+         {
+          "label": "betalingen",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "17 minuten geleden"
+         },
+         {
+          "label": "reviews",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "15 minuten geleden"
+         },
+         {
+          "label": "bestellingen",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "16 minuten geleden"
+         },
+         {
+          "label": "websitebezoeken",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "zonet"
+         }
+        ]
+       }
+      },
+      {
+       "type": "tasks",
+       "title": "De nachtelijke load, stap voor stap",
+       "data": {
+        "title": "de nachtelijke load",
+        "run": {
+         "state": "running",
+         "state_text": "Bezig",
+         "started": "2026-12-01T16:17:29.903742+00:00",
+         "finished": null
+        },
+        "tasks": [
+         {
+          "label": "Nakijken op manuele wijzigingen",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Alle rapporten builden",
+          "state": "running",
+          "state_text": "Bezig"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "Nakijken of elke feed recente data heeft",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "todo",
+          "state_text": "Wacht"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "t": 20.16,
+     "actions": [
+      {
+       "label": "De levering van pakketscans aanpassen",
+       "status": "done",
+       "summary": "De levering van pakketscans is gepauzeerd: er komt niets nieuws binnen.",
+       "details": "feed.condition dev carrier {'paused': True}"
+      },
+      {
+       "label": "De data van de laatste 3 dagen opnieuw sturen",
+       "status": "done",
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
+      },
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "freshness",
+       "title": "Wanneer elke feed voor het laatst aankwam",
+       "data": {
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -2081,31 +2402,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -2118,8 +2439,228 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:10:00.304570+00:00",
+         "started": "2026-12-01T16:17:29.903742+00:00",
          "finished": null
+        },
+        "tasks": [
+         {
+          "label": "Nakijken op manuele wijzigingen",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Alle rapporten builden",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Nakijken of elke feed recente data heeft",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "todo",
+          "state_text": "Wacht"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "t": 20.74,
+     "actions": [
+      {
+       "label": "De levering van pakketscans aanpassen",
+       "status": "done",
+       "summary": "De levering van pakketscans is gepauzeerd: er komt niets nieuws binnen.",
+       "details": "feed.condition dev carrier {'paused': True}"
+      },
+      {
+       "label": "De data van de laatste 3 dagen opnieuw sturen",
+       "status": "done",
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
+      },
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: opstarten",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "freshness",
+       "title": "Wanneer elke feed voor het laatst aankwam",
+       "data": {
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
+        "sources": [
+         {
+          "label": "pakketscans",
+          "state": "late",
+          "state_text": "Laat",
+          "last_data": "2 dagen geleden"
+         },
+         {
+          "label": "klantgegevens",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "21 minuten geleden"
+         },
+         {
+          "label": "betalingen",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "17 minuten geleden"
+         },
+         {
+          "label": "reviews",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "16 minuten geleden"
+         },
+         {
+          "label": "bestellingen",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "16 minuten geleden"
+         },
+         {
+          "label": "websitebezoeken",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "zonet"
+         }
+        ]
+       }
+      },
+      {
+       "type": "tasks",
+       "title": "De nachtelijke load, stap voor stap",
+       "data": {
+        "title": "de nachtelijke load",
+        "run": {
+         "state": "running",
+         "state_text": "Bezig",
+         "started": "2026-12-01T16:17:29.903742+00:00",
+         "finished": null
+        },
+        "tasks": [
+         {
+          "label": "Nakijken op manuele wijzigingen",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Alle rapporten builden",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Nakijken of elke feed recente data heeft",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "todo",
+          "state_text": "Wacht"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "t": 22.17,
+     "actions": [
+      {
+       "label": "De levering van pakketscans aanpassen",
+       "status": "done",
+       "summary": "De levering van pakketscans is gepauzeerd: er komt niets nieuws binnen.",
+       "details": "feed.condition dev carrier {'paused': True}"
+      },
+      {
+       "label": "De data van de laatste 3 dagen opnieuw sturen",
+       "status": "done",
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
+      },
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: opstarten",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "freshness",
+       "title": "Wanneer elke feed voor het laatst aankwam",
+       "data": {
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
+        "sources": [
+         {
+          "label": "pakketscans",
+          "state": "late",
+          "state_text": "Laat",
+          "last_data": "2 dagen geleden"
+         },
+         {
+          "label": "klantgegevens",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "21 minuten geleden"
+         },
+         {
+          "label": "betalingen",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "17 minuten geleden"
+         },
+         {
+          "label": "reviews",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "16 minuten geleden"
+         },
+         {
+          "label": "bestellingen",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "16 minuten geleden"
+         },
+         {
+          "label": "websitebezoeken",
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "zonet"
+         }
+        ]
+       }
+      },
+      {
+       "type": "tasks",
+       "title": "De nachtelijke load, stap voor stap",
+       "data": {
+        "title": "de nachtelijke load",
+        "run": {
+         "state": "done",
+         "state_text": "Klaar",
+         "started": "2026-12-01T16:17:29.903742+00:00",
+         "finished": "2026-12-01T16:17:47.603295+00:00"
         },
         "tasks": [
          {
@@ -2154,7 +2695,7 @@
      ]
     },
     {
-     "t": 17.84,
+     "t": 23.76,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -2165,14 +2706,14 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.391 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
        "status": "done",
        "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
-       "details": "run studio__1795298998_a517fd: success; tasks: audit_environment_drift=success, dbt_build=success, persist_artifacts_to_state=success, dbt_source_freshness=success, send_failure_report=skipped"
+       "details": "run studio__1796141848_244f76: success; tasks: audit_environment_drift=success, dbt_build=success, persist_artifacts_to_state=success, dbt_source_freshness=success, send_failure_report=skipped"
       }
      ],
      "evidence": [
@@ -2180,7 +2721,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -2192,31 +2733,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -2227,10 +2768,10 @@
        "data": {
         "title": "de nachtelijke load",
         "run": {
-         "state": "running",
-         "state_text": "Bezig",
-         "started": "2026-11-21T22:10:00.304570+00:00",
-         "finished": null
+         "state": "done",
+         "state_text": "Klaar",
+         "started": "2026-12-01T16:17:29.903742+00:00",
+         "finished": "2026-12-01T16:17:47.603295+00:00"
         },
         "tasks": [
          {
@@ -2265,7 +2806,7 @@
      ]
     },
     {
-     "t": 17.85,
+     "t": 23.77,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -2276,14 +2817,14 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.391 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
        "status": "done",
        "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
-       "details": "run studio__1795298998_a517fd: success; tasks: audit_environment_drift=success, dbt_build=success, persist_artifacts_to_state=success, dbt_source_freshness=success, send_failure_report=skipped"
+       "details": "run studio__1796141848_244f76: success; tasks: audit_environment_drift=success, dbt_build=success, persist_artifacts_to_state=success, dbt_source_freshness=success, send_failure_report=skipped"
       }
      ],
      "evidence": [
@@ -2291,7 +2832,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -2303,31 +2844,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -2340,8 +2881,8 @@
         "run": {
          "state": "done",
          "state_text": "Klaar",
-         "started": "2026-11-21T22:10:00.304570+00:00",
-         "finished": "2026-11-21T22:10:14.044432+00:00"
+         "started": "2026-12-01T16:17:29.903742+00:00",
+         "finished": "2026-12-01T16:17:47.603295+00:00"
         },
         "tasks": [
          {
@@ -2376,7 +2917,7 @@
      ]
     },
     {
-     "t": 17.85,
+     "t": 23.77,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -2387,14 +2928,14 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.391 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (1.904 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 0, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
        "status": "done",
        "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
-       "details": "run studio__1795298998_a517fd: success; tasks: audit_environment_drift=success, dbt_build=success, persist_artifacts_to_state=success, dbt_source_freshness=success, send_failure_report=skipped"
+       "details": "run studio__1796141848_244f76: success; tasks: audit_environment_drift=success, dbt_build=success, persist_artifacts_to_state=success, dbt_source_freshness=success, send_failure_report=skipped"
       }
      ],
      "evidence": [
@@ -2402,7 +2943,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -2414,31 +2955,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -2451,8 +2992,8 @@
         "run": {
          "state": "done",
          "state_text": "Klaar",
-         "started": "2026-11-21T22:10:00.304570+00:00",
-         "finished": "2026-11-21T22:10:14.044432+00:00"
+         "started": "2026-12-01T16:17:29.903742+00:00",
+         "finished": "2026-12-01T16:17:47.603295+00:00"
         },
         "tasks": [
          {
@@ -2490,13 +3031,13 @@
    "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
    "outcome": "De pakketscans van de pakjesdienst staan op Laat (de nieuwste scan is 2 dagen oud), de andere 5 feeds zijn up-to-date en de nachtelijke load is toch afgerond.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T22:10:15+00:00",
+   "recorded_at": "2026-12-01T16:17:50+00:00",
    "durations": [
-    23.9,
-    17.7,
     17.8,
     17.8,
-    17.8
+    17.8,
+    20.8,
+    23.8
    ],
    "show": [
     "freshness",
@@ -2514,7 +3055,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -2526,31 +3067,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -2572,7 +3113,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -2584,31 +3125,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -2630,7 +3171,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -2642,31 +3183,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -2694,7 +3235,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -2706,31 +3247,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -2758,7 +3299,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -2770,31 +3311,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -2802,7 +3343,7 @@
      ]
     },
     {
-     "t": 0.09,
+     "t": 0.08,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -2813,8 +3354,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.739 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 348, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.208 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 304, 'raw_web_events': 1362}"
       }
      ],
      "evidence": [
@@ -2822,7 +3363,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -2834,31 +3375,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -2866,7 +3407,7 @@
      ]
     },
     {
-     "t": 0.09,
+     "t": 0.08,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -2877,8 +3418,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.739 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 348, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.208 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 304, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -2892,7 +3433,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -2904,31 +3445,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -2947,8 +3488,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.739 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 348, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.208 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 304, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -2962,7 +3503,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -2974,31 +3515,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -3006,7 +3547,7 @@
      ]
     },
     {
-     "t": 2.72,
+     "t": 2.67,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -3017,13 +3558,13 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.739 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 348, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.208 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 304, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Bezig met de nachtelijke load: Nakijken op manuele wijzigingen",
+       "summary": "Bezig met de nachtelijke load: opstarten",
        "details": ""
       }
      ],
@@ -3032,7 +3573,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -3044,31 +3585,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -3087,13 +3628,13 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.739 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 348, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.208 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 304, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Bezig met de nachtelijke load: Nakijken op manuele wijzigingen",
+       "summary": "Bezig met de nachtelijke load: opstarten",
        "details": ""
       }
      ],
@@ -3102,7 +3643,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -3114,31 +3655,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -3146,7 +3687,7 @@
      ]
     },
     {
-     "t": 5.73,
+     "t": 5.69,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -3157,8 +3698,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.739 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 348, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.208 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 304, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -3172,7 +3713,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -3184,31 +3725,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -3227,8 +3768,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.739 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 348, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.208 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 304, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -3242,7 +3783,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -3254,31 +3795,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -3297,8 +3838,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.739 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 348, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.208 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 304, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -3312,7 +3853,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -3324,31 +3865,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -3356,7 +3897,7 @@
      ]
     },
     {
-     "t": 8.75,
+     "t": 8.71,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -3367,8 +3908,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.739 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 348, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.208 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 304, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -3382,7 +3923,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -3394,31 +3935,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -3437,8 +3978,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.739 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 348, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.208 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 304, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -3452,7 +3993,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -3464,31 +4005,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -3496,7 +4037,7 @@
      ]
     },
     {
-     "t": 11.76,
+     "t": 11.72,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -3507,8 +4048,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.739 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 348, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.208 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 304, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -3522,7 +4063,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -3534,31 +4075,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -3577,8 +4118,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.739 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 348, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.208 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 304, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -3592,7 +4133,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -3604,31 +4145,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -3647,8 +4188,8 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.739 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 348, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.208 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 304, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
@@ -3662,7 +4203,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -3674,31 +4215,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -3706,7 +4247,7 @@
      ]
     },
     {
-     "t": 14.78,
+     "t": 14.73,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -3717,13 +4258,13 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.739 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 348, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.208 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 304, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
+       "summary": "Bezig met de nachtelijke load: opstarten",
        "details": ""
       }
      ],
@@ -3732,7 +4273,7 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:17:46.541491901Z",
         "sources": [
          {
           "label": "pakketscans",
@@ -3744,31 +4285,31 @@
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "21 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "zonet"
          }
         ]
        }
@@ -3787,13 +4328,13 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.739 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 348, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.208 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 304, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
+       "summary": "Bezig met de nachtelijke load: opstarten",
        "details": ""
       }
      ],
@@ -3802,43 +4343,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:18:06.018714571Z",
         "sources": [
          {
           "label": "pakketscans",
-          "state": "late",
-          "state_text": "Laat",
-          "last_data": "2 dagen geleden"
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "32 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "22 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "18 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "1 minuut geleden"
          }
         ]
        }
@@ -3846,7 +4387,7 @@
      ]
     },
     {
-     "t": 17.79,
+     "t": 17.75,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -3857,14 +4398,14 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.739 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 348, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.208 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 304, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
        "status": "done",
        "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
-       "details": "run studio__1795299016_fecf0d: success; tasks: audit_environment_drift=success, dbt_build=success, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=skipped"
+       "details": "run studio__1796141872_c9f523: success; tasks: audit_environment_drift=success, dbt_build=success, persist_artifacts_to_state=success, dbt_source_freshness=success, send_failure_report=skipped"
       }
      ],
      "evidence": [
@@ -3872,43 +4413,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:11.946555219Z",
+        "generated_at": "2026-12-01T16:18:06.018714571Z",
         "sources": [
          {
           "label": "pakketscans",
-          "state": "late",
-          "state_text": "Laat",
-          "last_data": "2 dagen geleden"
+          "state": "fresh",
+          "state_text": "Up-to-date",
+          "last_data": "32 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "22 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "18 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "1 minuut geleden"
          }
         ]
        }
@@ -3916,7 +4457,7 @@
      ]
     },
     {
-     "t": 17.8,
+     "t": 17.75,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -3927,14 +4468,14 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.739 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 348, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.208 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 304, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
        "status": "done",
        "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
-       "details": "run studio__1795299016_fecf0d: success; tasks: audit_environment_drift=success, dbt_build=success, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=skipped"
+       "details": "run studio__1796141872_c9f523: success; tasks: audit_environment_drift=success, dbt_build=success, persist_artifacts_to_state=success, dbt_source_freshness=success, send_failure_report=skipped"
       }
      ],
      "evidence": [
@@ -3942,43 +4483,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:31.865835337Z",
+        "generated_at": "2026-12-01T16:18:06.018714571Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "10 minuten geleden"
+          "last_data": "32 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "22 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "18 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "1 minuut geleden"
          }
         ]
        }
@@ -3986,7 +4527,7 @@
      ]
     },
     {
-     "t": 17.8,
+     "t": 17.75,
      "actions": [
       {
        "label": "De levering van pakketscans aanpassen",
@@ -3997,14 +4538,14 @@
       {
        "label": "De data van de laatste 3 dagen opnieuw sturen",
        "status": "done",
-       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.739 rijen binnengekomen).",
-       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 120, 'raw_olist_orders': 353, 'raw_olist_order_payments': 139, 'raw_olist_order_reviews': 65, 'raw_carrier_tracking_events': 348, 'raw_web_events': 1714}"
+       "summary": "Alle feeds van de laatste 3 dagen opnieuw verstuurd naar development met de huidige instellingen (2.208 rijen binnengekomen).",
+       "details": "feed.deliver dev days=3 feeds=all rows={'raw_olist_customers': 89, 'raw_olist_orders': 296, 'raw_olist_order_payments': 107, 'raw_olist_order_reviews': 50, 'raw_carrier_tracking_events': 304, 'raw_web_events': 1362}"
       },
       {
        "label": "De nachtelijke load starten",
        "status": "done",
        "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
-       "details": "run studio__1795299016_fecf0d: success; tasks: audit_environment_drift=success, dbt_build=success, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=skipped"
+       "details": "run studio__1796141872_c9f523: success; tasks: audit_environment_drift=success, dbt_build=success, persist_artifacts_to_state=success, dbt_source_freshness=success, send_failure_report=skipped"
       }
      ],
      "evidence": [
@@ -4012,43 +4553,43 @@
        "type": "freshness",
        "title": "Wanneer elke feed voor het laatst aankwam",
        "data": {
-        "generated_at": "2026-11-21T22:10:31.865835337Z",
+        "generated_at": "2026-12-01T16:18:06.018714571Z",
         "sources": [
          {
           "label": "pakketscans",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "10 minuten geleden"
+          "last_data": "32 minuten geleden"
          },
          {
           "label": "klantgegevens",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "22 minuten geleden"
          },
          {
           "label": "betalingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "26 minuten geleden"
+          "last_data": "18 minuten geleden"
          },
          {
           "label": "reviews",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "2 uur geleden"
+          "last_data": "16 minuten geleden"
          },
          {
           "label": "bestellingen",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "25 minuten geleden"
+          "last_data": "17 minuten geleden"
          },
          {
           "label": "websitebezoeken",
           "state": "fresh",
           "state_text": "Up-to-date",
-          "last_data": "14 minuten geleden"
+          "last_data": "1 minuut geleden"
          }
         ]
        }
@@ -4059,27 +4600,27 @@
    "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
    "outcome": "Alle 6 feeds zijn weer up-to-date, dus de check noemt geen late feed meer.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T22:10:33+00:00",
+   "recorded_at": "2026-12-01T16:18:08+00:00",
    "durations": [
     17.7,
     17.7,
-    17.7,
     20.7,
-    17.8
+    17.8,
+    17.7
    ],
    "show": [
     "freshness"
    ]
   }
  },
- "recorded_at": "2026-11-21T22:10:33+00:00",
+ "recorded_at": "2026-12-01T16:18:08+00:00",
  "prepare": {
   "durations": [
-   5.2,
-   15.4,
    16.5,
    15.5,
-   16.1
+   16.1,
+   1.4,
+   15.8
   ]
  }
 }

@@ -11,15 +11,24 @@ import { JobIndicator } from './components/JobIndicator'
 import { Callout } from './components/Callout'
 import { Button } from './components/Button'
 import { UiContext } from './lib/ui'
+import { StageDriverContext, useStageDriverState } from './lib/stage/driver'
+import { StageDock } from './components/StageDock'
+import { StoryRail } from './components/StoryRail'
 import { Home } from './screens/Home'
 import { ScenarioPage } from './screens/ScenarioPage'
 import { Roadmap } from './screens/Roadmap'
+import { Intro } from './screens/Intro'
+import { Chapter } from './screens/Chapter'
 import { QuizPage } from './screens/QuizPage'
 import { Question } from './screens/Question'
 
 function typingTarget(t: EventTarget | null): boolean {
   if (!(t instanceof HTMLElement)) return false
   return t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)
+}
+/** Space on one of these presses it; it must not also move the audience screen. */
+function pressable(t: EventTarget | null): boolean {
+  return t instanceof HTMLElement && !!t.closest('button, a, [role="switch"], [role="button"], summary')
 }
 
 export function App() {
@@ -29,6 +38,7 @@ export function App() {
   const [modeOpen, setModeOpen] = useState(false)
   const [lostPage, setLostPage] = useState(false)
   const ui = useMemo(() => ({ openMode: () => setModeOpen(true), openSwitcher: () => setSwitcher(true) }), [])
+  const stage = useStageDriverState(route)
 
   // a link that is no page of this app: go to the start page and say so; a scenario link with a missing or wrong part: use part 1
   useEffect(() => {
@@ -55,7 +65,26 @@ export function App() {
         setSwitcher(true)
         return
       }
-      if (route.name === 'scenario' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.shiftKey) {
+      // while this window drives the audience screen, the clicker keys and the arrows move the room one beat
+      if (stage.on) {
+        if (e.key === 'PageDown' || (e.key === 'ArrowRight' && !e.shiftKey) || (e.key === ' ' && !pressable(e.target))) {
+          e.preventDefault()
+          stage.next()
+          return
+        }
+        if (e.key === 'PageUp' || (e.key === 'ArrowLeft' && !e.shiftKey)) {
+          e.preventDefault()
+          stage.prev()
+          return
+        }
+        if (e.key === '.') {
+          e.preventDefault()
+          stage.toggleBlank()
+          return
+        }
+      }
+      // a whole part at once: the plain arrows, or Shift + arrow while the arrows move the audience screen
+      if (route.name === 'scenario' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && e.shiftKey === stage.on) {
         const i = PARTS.findIndex((p) => p.id === route.part)
         const target = PARTS[i + (e.key === 'ArrowRight' ? 1 : -1)]
         if (target) {
@@ -66,9 +95,10 @@ export function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [route])
+  }, [route, stage])
 
   return (
+    <StageDriverContext.Provider value={stage}>
     <UiContext.Provider value={ui}>
     <TermProvider glossary={catalog?.glossary ?? {}}>
       <a className="skip-link" href="#main">
@@ -76,6 +106,7 @@ export function App() {
       </a>
       <div className="chrome">
         <TopBar route={route} />
+        <StageDock />
         <ConnectionBanner />
       </div>
       <main id="main" tabIndex={-1} className="page">
@@ -91,6 +122,10 @@ export function App() {
           <ScenarioPage key={route.id} id={route.id} part={route.part} from={route.from} step={route.step} />
         ) : route.name === 'roadmap' ? (
           <Roadmap />
+        ) : route.name === 'intro' ? (
+          <Intro />
+        ) : route.name === 'chapter' ? (
+          <Chapter key={route.id} id={route.id} />
         ) : route.name === 'quiz' ? (
           <QuizPage />
         ) : route.name === 'question' ? (
@@ -99,10 +134,12 @@ export function App() {
           <Home />
         )}
       </main>
+      <StoryRail route={route} />
       <JobIndicator />
       <Switcher open={switcher} onClose={() => setSwitcher(false)} currentId={route.name === 'scenario' ? route.id : null} />
       <ModeDialog open={modeOpen} onClose={() => setModeOpen(false)} />
     </TermProvider>
     </UiContext.Provider>
+    </StageDriverContext.Provider>
   )
 }

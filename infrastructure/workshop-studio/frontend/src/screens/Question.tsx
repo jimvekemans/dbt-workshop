@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react'
+import type { ReactNode } from 'react'
 import type { QuizTone } from '../api/types'
 import { useStudio } from '../lib/studio'
 import { demoFor, demoIsOpen, demoIsPreparing, findCatalogScenario, stepState } from '../lib/store'
@@ -12,6 +13,8 @@ import { Button } from '../components/Button'
 import { LinkButton } from '../components/LinkButton'
 import { Callout } from '../components/Callout'
 import { Reality } from '../components/Reality'
+import { StageMark } from '../components/StageMark'
+import { useBeatBlock } from '../lib/stage/driver'
 import { StatusMark } from '../components/Status'
 import { StatusBadge } from '../components/StatusBadge'
 import { SkeletonLines } from '../components/Skeleton'
@@ -38,6 +41,15 @@ function pressable(t: EventTarget | null): boolean {
   return t instanceof HTMLElement && !!t.closest('button, a, [role="switch"], summary')
 }
 
+/** One choice of the question: a block of the page that the audience screen shows (see lib/stage). */
+function OptionItem({ index, className, tone, children }: { index: number; className: string; tone?: QuizTone; children: ReactNode }) {
+  return (
+    <li className={className} data-tone={tone} {...useBeatBlock(`opt:${index}`)}>
+      {children}
+    </li>
+  )
+}
+
 /** A question for the room: the situation, the choices with a count of raised hands, then what each choice leads to. */
 export function Question({ id, step }: { id: string; step?: string }) {
   const { catalog, catalogError, connected, server, actions } = useStudio()
@@ -49,6 +61,10 @@ export function Question({ id, step }: { id: string; step?: string }) {
   const revealed = answer?.revealed === true
   const count = item?.quiz.options.length ?? 0
   const now = useNow(state.startedAt !== null, 15000)
+  const situationBlock = useBeatBlock('situation')
+  const questionBlock = useBeatBlock('question')
+  const realityBlock = useBeatBlock('reality')
+  const takeawayBlock = useBeatBlock('takeaway')
 
   useEffect(() => {
     document.title = item ? `${plainText(item.quiz.question)} · Workshop Studio` : 'Workshop Studio'
@@ -150,11 +166,13 @@ export function Question({ id, step }: { id: string; step?: string }) {
         )}
       </header>
 
-      <p className={styles.situation}>
+      <p className={styles.situation} {...situationBlock}>
         <RichText text={q.situation} />
+        <StageMark block="situation" />
       </p>
-      <h1 className={styles.question} id="part-heading" tabIndex={-1}>
+      <h1 className={styles.question} id="part-heading" tabIndex={-1} {...questionBlock}>
         <RichText text={q.question} />
+        <StageMark block="question" />
       </h1>
 
       <ol className={styles.options} data-count={count}>
@@ -177,7 +195,7 @@ export function Question({ id, step }: { id: string; step?: string }) {
             </>
           )
           return (
-            <li key={i} className={cx(styles.option, revealed && styles[o.tone], revealed && o.platform && styles.platform)} data-tone={revealed ? o.tone : undefined}>
+            <OptionItem key={i} index={i} className={cx(styles.option, revealed && styles[o.tone], revealed && o.platform && styles.platform)} tone={revealed ? o.tone : undefined}>
               {revealed ? (
                 <div className={styles.pick}>{body}</div>
               ) : (
@@ -213,12 +231,20 @@ export function Question({ id, step }: { id: string; step?: string }) {
                   )}
                 </div>
               )}
-            </li>
+              <span className={styles.mark}>
+                <StageMark block={`opt:${i}`} />
+              </span>
+            </OptionItem>
           )
         })}
       </ol>
 
-      {revealed && <Reality size="lg" text={item.reality} />}
+      {revealed && item.reality?.trim() && (
+        <div className={styles.block} {...realityBlock}>
+          <Reality size="lg" text={item.reality} />
+          <StageMark block="reality" />
+        </div>
+      )}
 
       {!revealed ? (
         <div className={styles.actions}>
@@ -235,13 +261,14 @@ export function Question({ id, step }: { id: string; step?: string }) {
       ) : (
         <div className={styles.end}>
           {(said || q.takeaway) && (
-            <div className={styles.after} role="status">
+            <div className={styles.after} role="status" {...takeawayBlock}>
               {said && <p className={styles.verdict}>{said}</p>}
               {q.takeaway && (
                 <p className={styles.takeaway}>
                   <RichText text={q.takeaway} />
                 </p>
               )}
+              <StageMark block="takeaway" />
             </div>
           )}
           <div className={styles.actions}>

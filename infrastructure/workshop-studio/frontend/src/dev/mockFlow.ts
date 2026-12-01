@@ -1,7 +1,7 @@
 // A sample FLOW (a long scenario) and a sample closing overview for the mock: six stages with mixed statuses (the last
 // one, "everything switched on", has none), five code blocks with badges, and a `_roadmap.yaml` with two extra rows.
 // The mock adds the flow to its own group and the roadmap to the catalog (see mockContent.withFlowAndRoadmap).
-import type { Catalog, CatalogScenario, CodeBlockData, EvidenceItem, Quiz, Roadmap, Scenario, StepDef } from '../api/types'
+import type { Catalog, CatalogScenario, CodeBlockData, EvidenceItem, Intro, Quiz, Roadmap, Scenario, StepDef } from '../api/types'
 
 const codeBlock = (n: number, title: string, label: string, status?: 'today' | 'next'): CodeBlockData => ({
   title,
@@ -153,7 +153,52 @@ export function withFlowAndRoadmap(c: Catalog, recorded: (id: string) => boolean
   for (const s of out.groups.flatMap((g) => g.scenarios)) if (MOCK_TECH[s.id]) s.tech = MOCK_TECH[s.id]
   out.groups.push({ id: 'flows', title: 'The whole route', blurb: 'One long walk through every stage, with what is in place today and what is next.', scenarios: [entry] })
   out.roadmap = structuredClone(ROADMAP)
+  out.intro = structuredClone(MOCK_INTRO)
+  // two of the mock's groups are chapters with an opening; the others are plain groups
+  for (const g of out.groups) if (MOCK_CHAPTERS[g.id]) Object.assign(g, structuredClone(MOCK_CHAPTERS[g.id]))
   return out
+}
+
+// Two sample chapter openings (`growth` and `why` of `_groups.yaml`).
+export const MOCK_CHAPTERS: Record<string, { growth: string; why: { text: string; say?: string }[] }> = {
+  sources: { growth: 'The data comes from other teams, and they change without asking.', why: [{ text: 'A feed arrives late, broken or in a new format.', say: 'Everybody has a story like this.' }, { text: 'One bad feed must not stop the other reports.' }] },
+  daily: { growth: 'People count on the reports every morning.', why: [{ text: 'Something has to start the load, at the right moment.' }] },
+}
+
+// A sample introduction (`_intro.yaml` of the real studio): a picture, the path, sections of points and a comparison.
+export const MOCK_INTRO: Intro = {
+  kicker: 'Workshop dbt Enterprise',
+  title: 'Architecture, adapter extensions and release management',
+  lead: 'What a plain project lacks in a large organisation, and what was built to fill the gap.',
+  sections: [
+    {
+      id: 'picture', title: 'What a data project does', kind: 'picture', points: [], columns: [], rows: [], say: 'Start here, slowly.',
+      visual: { type: 'flow', nodes: [{ id: 'feeds', label: 'Feeds from other teams', state: 'idle', note: 'Orders, payments' }, { id: 'build', label: 'Tables are built', state: 'ok' }, { id: 'reports', label: 'Reports', state: 'ok', note: 'Ready every morning' }], links: [['feeds', 'build'], ['build', 'reports']], caption: 'As long as it is right, nobody notices it exists.' },
+    },
+    { id: 'path', title: 'A project grows, and every growth hurts somewhere', kind: 'path', points: [], columns: [], rows: [], say: 'This is the order of today.' },
+    {
+      id: 'scope', title: 'What today is about', kind: 'points', columns: [], rows: [],
+      points: [
+        { text: 'The open source tool and its adapter.', say: 'No licence and no account are needed to rebuild this.' },
+        { text: 'Everything runs on this laptop.' },
+        { text: 'No real data: a made-up webshop.', say: 'Not one row here is managed by the organisation.' },
+      ],
+    },
+    {
+      id: 'compare', title: 'What the paid version brings, and what you build yourself', kind: 'compare', points: [],
+      columns: ['In the paid version', 'In a plain project', 'Built here'],
+      rows: [
+        { topic: 'A place of their own per developer', cells: ['Every developer gets a schema of their own.', 'You arrange it yourself, per laptop.', 'Every developer builds copies with their name in front.'], status: 'today', see: ['switchover-date'], say: 'The macros that name a table do this.' },
+        { topic: 'Feeds that misbehave', cells: ['Freshness checks on every source.', 'The same checks, and nobody is told.', 'A late feed is reported, the rest still loads.'], status: 'next', see: ['late-delivery'], chapter: 'sources', say: 'Told when the chapter opens.' },
+        { topic: 'Knowing that something went wrong', cells: ['A notification per job.', 'An exit code and a log.', 'One clear mail after a failed night.'], status: 'today', see: ['one-clear-mail'] },
+        { topic: 'What is not there yet', cells: ['A lot more.', 'None of it.', 'Next steps: the closing overview lists them.'], status: 'next' },
+      ],
+    },
+    {
+      id: 'approach', title: 'How we go about it', kind: 'points', columns: [], rows: [],
+      points: [{ text: 'Short scenarios in four parts.' }, { text: 'First a question for the room, then the demo.' }],
+    },
+  ],
 }
 
 // Sample questions for the room (the quiz): one on two ordinary scenarios and one on three stages of the sample flow.

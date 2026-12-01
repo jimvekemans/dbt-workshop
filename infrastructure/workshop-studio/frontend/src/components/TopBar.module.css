@@ -20,3 +20,9 @@
 @media (max-width: 720px) { .brand span { display: none; } .brand { padding: 0; width: var(--tap); justify-content: center; } }
 @media (max-width: 560px) { .inner { gap: var(--space-1); } .switcher { padding: 0 var(--space-2); } .switcher svg { display: none; } .nav { padding: 0; min-width: 2.5rem; } .mid { gap: 0; } }
 @media (max-width: 480px) { .brand { display: none; } .switcher { padding: 0 var(--space-2); font-size: var(--text-sm); } .nav { min-width: 2.25rem; } .inner { padding: 0 var(--space-3); } }
+.stage { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+.stage[aria-pressed='true'] { border-color: var(--accent); color: var(--accent-text); background: var(--accent-soft); }
+@media (hover: hover) and (pointer: fine) { .stage:hover { border-color: var(--ink-2); color: var(--ink); } }
+.stageLamp { width: 0.6em; height: 0.6em; border-radius: 50%; border: 1.5px solid currentColor; }
+.stageLamp[data-alive] { background: var(--good); border-color: var(--good); }
+@media (max-width: 720px) { .stage { display: none; } }

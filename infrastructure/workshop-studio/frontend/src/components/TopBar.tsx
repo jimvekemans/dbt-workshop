@@ -4,6 +4,7 @@ import { useStudio } from '../lib/studio'
 import { useUi } from '../lib/ui'
 import { neighbours } from '../lib/store'
 import { quizItems } from '../lib/quiz'
+import { useStageDriver } from '../lib/stage/driver'
 import { ModeBadge } from './ModeBadge'
 import { ThemeToggle } from './ThemeToggle'
 import { TextSize } from './TextSize'
@@ -16,6 +17,7 @@ import styles from './TopBar.module.css'
 export function TopBar({ route }: { route: Route }) {
   const { catalog } = useStudio()
   const { openSwitcher } = useUi()
+  const stage = useStageDriver()
   const nb = route.name === 'scenario' ? neighbours(catalog, route.id) : null
   const here = nb && nb.index >= 0 ? nb : null
   const hasQuiz = quizItems(catalog).length > 0
@@ -76,6 +78,17 @@ export function TopBar({ route }: { route: Route }) {
           )}
         </div>
         <div className={styles.right}>
+          <button
+            type="button"
+            className={styles.stage}
+            aria-pressed={stage.on}
+            onClick={stage.start}
+            title={stage.on ? 'Dit venster stuurt het publieksscherm. Klik om het venster opnieuw te openen.' : 'Opent een tweede venster voor de beamer: de zaal ziet alleen waar je over praat'}
+          >
+            <span className={styles.stageLamp} data-alive={stage.alive ? '' : undefined} aria-hidden="true" />
+            <span className={styles.long}>Publieksscherm</span>
+            <span className={styles.short}>Publiek</span>
+          </button>
           <ModeBadge />
           <TechNamesToggle />
           <TextSize />

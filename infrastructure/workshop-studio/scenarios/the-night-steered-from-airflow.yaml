@@ -1,6 +1,6 @@
 id: the-night-steered-from-airflow
 kind: flow
-group: flows
+group: daily
 title: "Een nachtelijke load die regels volgt, niet enkel de klok"
 promise: Een lijst bepaalt wat gebuild wordt, de load start als zijn feeds binnen zijn en verwittigt de lezers.
 minutes: 18

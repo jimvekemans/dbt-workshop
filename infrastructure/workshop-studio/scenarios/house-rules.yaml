@@ -1,5 +1,5 @@
 id: house-rules
-group: changes
+group: team
 title: Slordige of risicovolle code wordt geweigerd bij het opslaan
 promise: Een robot kuist alle code op en weigert gekende slechte gewoontes, zodat reviewers zich op de inhoud richten.
 minutes: 2

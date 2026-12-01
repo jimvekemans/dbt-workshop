@@ -57,6 +57,7 @@ const texts = new Map() // screen -> Set
 const failures = []
 const assertions = []
 const shots = []
+const stageIndex = []
 const meta = {}
 let counter = 0
 let crashed = false
@@ -725,6 +726,103 @@ async function openDemo(P, id, { early = true, screen } = {}) {
   await P.page.waitForTimeout(500)
 }
 
+// ---------------------------------------------------------------- the audience screen, one screenshot per beat
+/**
+ * Two windows of one browser, as in the room: the presenter's window drives (the top-bar button, then PageDown per
+ * beat) and the audience window (`#/stage`, 1280 x 720) is photographed after every press. Asserts that no frame is
+ * taller or wider than its window (nothing scrolls on a projector) and that nothing for the presenter reaches the room.
+ */
+async function stageWalk(id) {
+  const A = await openPage({ name: 'presenter' }, '#/')
+  // the size of the audience window (the slides scale with it): STAGE_W x STAGE_H, 1280 x 720 unless said otherwise
+  const view = { w: Number(process.env.STAGE_W || 1280), h: Number(process.env.STAGE_H || 720) }
+  const stage = await A.ctx.newPage()
+  await stage.setViewportSize({ width: view.w, height: view.h })
+  await stage.goto(urlFor('#/stage'), { waitUntil: 'domcontentloaded' })
+  const S = { page: stage, ctx: A.ctx, buf: [], viewport: view, scheme: A.scheme, hash: '#/stage', name: 'stage' }
+  await A.page.waitForTimeout(IS_MOCK ? CONFIG.settleMs : 1500)
+  // this window drives; the second window is the page opened above, so the button must not open a third
+  await A.page.evaluate(() => (window.open = () => null))
+  await A.page.locator('header button[aria-pressed]', { hasText: /Publiek/ }).first().click()
+  await A.page.waitForSelector('[data-stage-dock]', { timeout: 8000 })
+  const dock = () =>
+    A.page.evaluate(() => {
+      const pos = JSON.parse(localStorage.getItem('studio-stage-v1') || '{}')
+      const next = [...document.querySelectorAll('[data-stage-dock] button')].find((b) => b.textContent.trim() === 'Volgende')
+      return { beat: pos.beat ?? null, screen: pos.screen ?? '', now: document.querySelector('[data-stage-now]')?.textContent || '', then: document.querySelector('[data-stage-next]')?.textContent || '', blocked: next?.getAttribute('aria-disabled') === 'true' }
+    })
+  const fits = () =>
+    stage.evaluate(() => {
+      const m = document.querySelector('main')
+      const boxes = [...document.querySelectorAll('[data-fit]')].map((b) => {
+        const inner = b.firstElementChild
+        const z = Number(getComputedStyle(inner).zoom) || 1
+        return inner.scrollHeight * z <= b.clientHeight + 2 && inner.scrollWidth * z <= b.clientWidth + 2
+      })
+      // a frame that is centred overflows at the top too, where nothing scrolls: look at what is drawn outside the window
+      const frame = m.firstElementChild
+      const outside = frame
+        ? [...frame.querySelectorAll('*')].filter((e) => !e.closest('[data-fit]') || e.matches('[data-fit]')).some((e) => {
+            const r = e.getBoundingClientRect()
+            return r.height > 0 && (r.top < -1 || r.bottom > innerHeight + 1 || r.right > innerWidth + 1)
+          })
+        : false
+      // a word that runs out of the box it is written in (a label of a picture next to its neighbour)
+      const spills = [...m.querySelectorAll('figure [data-state]')].some((e) => e.scrollWidth > e.clientWidth + 2)
+      return { ok: !outside && !spills && m.scrollHeight <= m.clientHeight + 1 && m.scrollWidth <= m.clientWidth + 1 && boxes.every(Boolean), text: m.innerText }
+    })
+  // `intro`: the introduction, the opening of every chapter and the closing page, which belong to no scenario
+  const openings = id === 'intro' ? await A.page.$$eval('a[href^="#/c/"]', (as) => [...new Set(as.map((a) => a.getAttribute('href')))]) : []
+  const routes = id === 'intro' ? [['intro', '#/intro'], ...openings.map((h) => [`chapter-${h.slice(4)}`, h]), ['roadmap', '#/roadmap']] : [['question', `#/quiz/${id}`], ['problem', `#/s/${id}/problem?from=${id}`], ['idea', `#/s/${id}/idea`], ['code', `#/s/${id}/code`], ['demo', `#/s/${id}/demo`]]
+  for (const [part, hash] of routes) {
+    await safe(`stage ${id} ${part}`, async () => {
+      const screen = `stage/${id}/${part}`
+      if (part === 'demo') await openDemo(A, id, { early: false, screen })
+      else await goHash(A, hash)
+      await A.page.waitForTimeout(600)
+      if (part === 'question' && (await A.page.getByText('Hier hoort geen vraag bij').count())) return
+      if (part === 'intro' && (await A.page.getByText('Er is nog geen inleiding').count())) return
+      let seen = new Set()
+      for (let n = 0; n < 80; n++) {
+        // the window in front is the one whose animations run: the room's while it is photographed
+        await stage.bringToFront()
+        await stage.waitForTimeout(650)
+        const d = await dock()
+        if (!seen.has(d.beat)) {
+          seen.add(d.beat)
+          const f = await fits()
+          const file = await snap(S, { screen, state: `${String(n).padStart(2, '0')}-${(d.beat ?? 'title').replace(/[^a-z0-9]+/gi, '-')}`, route: `#/stage (${hash})`, transient: true, full: false, label: `Audience screen, ${part}: ${d.now}` })
+          // stage-index.json: every slide in the order it was shown, with the frame it belongs to (to pick the last
+          // beat of each frame, or to follow a build-up)
+          const frame = await stage.evaluate(() => document.querySelector('main')?.getAttribute('data-stage-frame') || 'title')
+          stageIndex.push({ file: file ? file + '.png' : null, walk: id, part, hash, beat: d.beat ?? null, frame, now: d.now })
+          fs.writeFileSync(path.join(OUT, 'stage-index.json'), JSON.stringify(stageIndex, null, 2))
+          assert(`audience screen fits its window: ${id}/${part} @ ${d.beat ?? 'title'}`, f.ok)
+          assert(`audience screen has nothing for the presenter: ${id}/${part} @ ${d.beat ?? 'title'}`, !/Voor de presentator|Technische details|Wat er gebeurt|Overslaan|Meestal ongeveer/.test(f.text))
+        }
+        if (/^Start eerst de stap|^De stap is niet afgeraakt/.test(d.then)) {
+          // a demo step is always started by the presenter, never by "next"
+          await A.page.bringToFront()
+          const run = A.page.locator('article[data-status]:not([data-status="done"]) button[class*="primary"]:not([aria-disabled="true"])').first()
+          if (!(await run.count())) break
+          await run.click()
+          continue
+        }
+        if (/^Wacht tot de stap klaar is/.test(d.then)) {
+          await A.page.waitForTimeout(1000)
+          continue
+        }
+        if (d.blocked || /^Verder naar|^Terug naar|^Niets meer/.test(d.then)) break
+        await A.page.bringToFront()
+        await A.page.locator('#main').focus().catch(() => {})
+        await A.page.keyboard.press('PageDown')
+      }
+    })
+  }
+  await stage.close().catch(() => {})
+  await closeP(A)
+}
+
 // ---------------------------------------------------------------- scenario discovery
 async function discover(P) {
   const r = await P.page.evaluate(async () => {
@@ -767,6 +865,13 @@ async function main() {
   meta.recorded = disc?.scenarios.filter((s) => s.recorded).map((s) => s.id)
   const recordedId = disc?.scenarios.find((s) => s.recorded)?.id || CONFIG.replay.recorded
   const unrecordedId = disc?.scenarios.find((s) => s.recorded === false)?.id || CONFIG.replay.unrecorded
+  // ONLY_STAGE=1: just the audience screen of the chosen scenarios (quick while working on a frame)
+  if (process.env.ONLY_STAGE) {
+    for (const id of ['intro', ...written]) await safe(`stage walk ${id}`, () => stageWalk(id))
+    await restoreBackend().catch((e) => console.error('could not put the backend back', e))
+    await browser.close()
+    return
+  }
   const homeLinks = await H.page.$$eval('a', (as) => as.filter((a) => /localhost|127\.0\.0\.1/.test(a.getAttribute('href') || '') && !(a.getAttribute('href') || '').startsWith('#')).map((a) => ({ text: a.textContent.trim(), href: a.getAttribute('href'), target: a.target, rel: a.rel })))
   meta.external_links_on_home = homeLinks
 
@@ -1149,7 +1254,10 @@ async function main() {
     }
   })
 
-  // ---------- 6. The interaction sweep (parallel workers, each page has its own mock)
+  // ---------- 6. The audience screen, beat by beat
+  for (const id of ['intro', ...written]) await safe(`stage walk ${id}`, () => stageWalk(id))
+
+  // ---------- 7. The interaction sweep (parallel workers, each page has its own mock)
   if (!process.env.SKIP_SWEEP) {
     const jobs = [['home', '#/']]
     for (const id of written) for (const p of PARTS) jobs.push([`${id}/${p}`, `#/s/${id}/${p}`])
