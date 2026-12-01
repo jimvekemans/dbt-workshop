@@ -44,7 +44,7 @@ export function may(
   if (auth !== 'gitlab') return { ok: true, reason: null };
   const right = rightFor(user, branch);
   const ok = !!right && (need === 'push' ? right.push : right.force);
-  return { ok, reason: ok ? null : (right?.reason ?? `je mag niet ${need === 'push' ? 'pushen naar' : 'force-pushen naar'} ${branch}`) };
+  return { ok, reason: ok ? null : (right?.reason ?? `je mag ${branch} niet ${need === 'push' ? 'wijzigen' : 'overschrijven'} op GitLab`) };
 }
 
 /**
@@ -70,14 +70,14 @@ export function envTitle(zip: ZipRow, env: string): string {
   switch (envState(zip, env)) {
     case 'deployed': {
       const by = info?.deployed;
-      const archived = by ? `Gearchiveerd door de deploy van ${env}: ${by.subject} (${by.short}, ${commitDate(by.timestamp)}).` : '';
+      const archived = by ? `Uitgerold door de deploy van ${env}: ${by.subject} (${by.short}, ${commitDate(by.timestamp)}).` : '';
       return files ? `${archived}\nEen eerdere poging liet foutenbestanden achter:\n${files}` : archived;
     }
     case 'staged':
-      return `Gemerged in ${env}, nog niet gearchiveerd: wacht op de deploy van CI.`;
+      return `Samengevoegd in ${env}, nog niet uitgerold: wacht op de deploy van CI.`;
     case 'errors':
       return `De deploy van ${env} liet foutenbestanden achter en ${
-        info?.staged ? 'de zip staat nog in staging: de volgende deploy probeert opnieuw' : 'de zip is niet gearchiveerd'
+        info?.staged ? 'de zip staat nog klaargezet: de volgende deploy probeert opnieuw' : 'de zip is niet uitgerold'
       }.\n${files}`;
     default:
       return `Niet in ${env}.`;

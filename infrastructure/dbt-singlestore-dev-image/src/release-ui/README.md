@@ -93,6 +93,15 @@ The frontend reads the API through `frontend/src/lib/api/client.ts`. `types.ts` 
 leaves a field open for its extensions (`Status` and `SessionUser` by segment, `JobResult`'s open variant), `client.ts`
 defines the views this UI uses (`Job` with `VsJobResult`, `Status` with `vaultspeed: VsSummary`).
 
+**Who the pages are written for.** A release coordinator who knows tickets, DROPs and environments but not git. The pages say
+in plain Dutch what will happen before a button, and keep what a release engineer needs (hashes, git steps, the raw log, the
+server's own message) one click away in a collapsed `Technische details` or `Melding`. The shared pieces:
+`lib/labels.ts` (the server's enums as visible text: task kinds and states, step outcomes, Jira and mail readiness),
+`lib/problems.ts` with `ProblemCard` (an error as what happened and what to do; every page shows errors through it),
+`lib/paths.ts` with `Stepper` (the order of a dbt or VaultSpeed release, on every page of that path), `JobLog` (one status
+line, the log collapsed), `Tabs`, and the word list at `/woordenlijst`. The words the UI uses for git terms (werkkopie,
+weglaten, voorbeeld, overschrijven, live zetten, botsing, taak, aankondiging) are defined there; use the same ones in new text.
+
 **In Docker.** `make setup` builds the image from `Dockerfile` (the frontend and the release binary are built inside it; the host
 needs only Docker and the initialised submodules) and starts the container from `compose.yaml` on `127.0.0.1:8765` (`BIND`, `PORT`),
 with the UI and the API on that one port. It is the same hub as `make deploy`, not the local process; the two exclude each other on a
@@ -642,8 +651,8 @@ vdp-release-ui --no-vault --config hub.toml release serve --bind 127.0.0.1 --por
 
 ## Testing
 
-`cargo test --workspace --locked` runs 83 tests and 5 doc tests (all pass; `--all-features` adds the two `ts` export tests, of
-`vdp-release-hub` and `vdp-vaultspeed-hub`: 85 and 5). The frontend: `npm run check` (svelte-check) reports no errors and no
+`cargo test --workspace --locked` runs 89 tests and 5 doc tests (all pass; `--all-features` adds the two `ts` export tests, of
+`vdp-release-hub` and `vdp-vaultspeed-hub`: 91 and 5). The frontend: `npm run check` (svelte-check) reports no errors and no
 warnings, `npm run build` writes `frontend/build`.
 The TypeScript export writes 76 `export type` declarations. These counts are kept here only: update them when a route, type or test is added.
 Gates that pass on 1.96: `cargo fmt --check`, `cargo clippy --workspace --all-targets --all-features -- -D warnings`,

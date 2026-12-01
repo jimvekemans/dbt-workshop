@@ -29,7 +29,8 @@ framework submodule. `Cargo.toml` excludes `vaultspeed-framework` and `dbt-vdp` 
 | What | Where |
 |---|---|
 | HTTP routes, static frontend, CORS | `crates/vdp-release-hub/src/http.rs` (`route`, `HubServer`) |
-| The frontend | `frontend/src/`: `lib/api/types.ts` (generated, never edited), `lib/api/client.ts` (the calls, and the typed views `Job`, `Status` of the open extension fields), `routes/{dbt,vaultspeed,announce}/` |
+| The frontend | `frontend/src/`: `lib/api/types.ts` (generated, never edited), `lib/api/client.ts` (the calls, and the typed views `Job`, `Status` of the open extension fields), `routes/{dbt,vaultspeed,announce,woordenlijst}/` |
+| Visible text for a non-technical coordinator | `frontend/src/lib/labels.ts` (server enums as Dutch text), `lib/problems.ts` + `ProblemCard` (errors), `lib/paths.ts` + `Stepper` (the order of a release), `routes/woordenlijst/` (the word list); README "Who the pages are written for" |
 | The hub: analyses, releases, announcements, status | `crates/vdp-release-hub/src/hub/` |
 | DROP steps in the release DAG (new releases only) | `crates/vdp-release-hub/src/hub/dag.rs`, `frontend/src/lib/components/DagSteps.svelte` |
 | Jobs (one at a time, step log, conflict pause) | `crates/vdp-release-hub/src/jobs.rs` |
@@ -69,7 +70,7 @@ RUSTDOCFLAGS=-Dwarnings cargo doc --workspace --no-deps --locked
 VDP_TS_OUT=/tmp/api.ts cargo test -p vdp-vaultspeed-hub --features ts export_bindings   # the frontend's complete types.ts
 ```
 
-`make rust-check` runs the tests with the default features (83 tests, 5 doc tests); `--all-features` on the host adds the two `ts` export tests.
+`make rust-check` runs the tests with the default features (89 tests, 5 doc tests); `--all-features` on the host adds the two `ts` export tests.
 
 The frontend (`frontend/`, SvelteKit 5, static build; no Node on the host needed, Docker is enough):
 
@@ -105,6 +106,9 @@ The dev image, compose file and the stack's Makefile targets do not know this wo
 - Every leaf command needs `about`, `long_about`, `Examples:` and option help, within 100 columns (tests enforce it).
 - An API change updates `ts.rs`, regenerates `frontend/src/lib/api/types.ts` (`npm run types`), keeps `npm run check` clean, and updates
   `.agents/skills/vdp-release-ui/references/api.md` (or `vaultspeed-extension.md`) and the README route table.
+- The pages are written for a release coordinator who does not know git: a plain Dutch sentence before every button that changes
+  something, the words of `/woordenlijst` (werkkopie, weglaten, voorbeeld, live zetten, ...), server enums through `lib/labels.ts`, errors
+  through `ProblemCard`, and hashes, git steps, raw logs and raw server messages only inside a collapsed `details.tech` or `Melding`.
 - Extensions live below their own segment. Dependency direction: release-ui depends on `vaultspeed-framework` and `vdp-rust-utils` only
   through the submodules (path deps into them, no copied code); `vaultspeed-framework` never depends on release-ui; `vdp-rust-utils` depends on neither.
 - A change in `vdp-rust-utils` or `vaultspeed-framework` reaches this workspace by bumping a submodule pointer (`vdp-rust-utils` first in

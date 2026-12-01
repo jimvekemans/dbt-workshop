@@ -42,12 +42,37 @@ impl AnnouncementRow {
             summary: jira
                 .map(|j| j.summary.clone())
                 .filter(|s| !s.is_empty())
-                .unwrap_or(subject),
+                .unwrap_or_else(|| readable_subject(&subject)),
             fix_version: jira.map(|j| j.fix_versions.join(", ")).unwrap_or_default(),
             status: jira.map(|j| j.status.clone()).unwrap_or_default(),
             committed_by: latest.map(|c| c.author.clone()).unwrap_or_default(),
             reporter: jira.and_then(|j| j.reporter.clone()).unwrap_or_default(),
         }
+    }
+}
+
+/// A merge subject without its git wrappers, for the fallback summary: strips any number of leading
+/// `Revert "…"` / `Reapply "…"` wrappers, then a leading `Merge branch '…' into '…'` with the `: ` after it.
+/// Returns the whole subject when nothing readable is left.
+fn readable_subject(subject: &str) -> String {
+    let mut text = subject.trim();
+    while let Some(inner) = ["Revert \"", "Reapply \""]
+        .iter()
+        .find_map(|prefix| text.strip_prefix(prefix))
+        .and_then(|rest| rest.strip_suffix('"'))
+    {
+        text = inner.trim();
+    }
+    let title = text
+        .strip_prefix("Merge branch '")
+        .and_then(|rest| rest.split_once("' into '"))
+        .and_then(|(_, rest)| rest.split_once('\''))
+        .map_or(text, |(_, after)| after.strip_prefix(':').unwrap_or(after))
+        .trim();
+    if title.is_empty() {
+        subject.to_owned()
+    } else {
+        title.to_owned()
     }
 }
 
@@ -388,6 +413,93 @@ mod tests {
             included,
             excluded,
         }
+    }
+
+    fn ticket(subject: &str, jira: Option<&str>) -> TicketEntry {
+        use vdp_release::{Classification, CommitInfo, JiraInfo, TicketKind};
+        TicketEntry {
+            id: "INTEL-104".into(),
+            kind: TicketKind::Jira,
+            merges: vec![CommitInfo {
+                hash: "a".repeat(40),
+                short: "aaaaaaaa".into(),
+                author: "Dev".into(),
+                timestamp: 0,
+                subject: subject.into(),
+                position: Some(0),
+            }],
+            reverted_on_compare: None,
+            reenabled_on_compare: None,
+            already_on_compare: false,
+            also_mentions: vec![],
+            jira: jira.map(|summary| JiraInfo {
+                summary: summary.into(),
+                status: String::new(),
+                fix_versions: vec![],
+                assignee: None,
+                reporter: None,
+                components: vec![],
+                sprint: None,
+                url: String::new(),
+            }),
+            jira_error: None,
+            classification: Classification::NoFixVersion,
+            emergency: false,
+            selectable: true,
+            selected_by_default: false,
+        }
+    }
+
+    fn summary(subject: &str) -> String {
+        AnnouncementRow::from_ticket(&ticket(subject, None)).summary
+    }
+
+    #[test]
+    fn a_plain_subject_is_kept() {
+        assert_eq!(summary("Fix the orders model"), "Fix the orders model");
+    }
+
+    #[test]
+    fn a_merge_subject_keeps_its_title() {
+        assert_eq!(
+            summary("Merge branch 'feature/INTEL-104' into 'dev': INTEL-104 snapshot corrigeren"),
+            "INTEL-104 snapshot corrigeren"
+        );
+    }
+
+    #[test]
+    fn a_merge_subject_without_a_title_falls_back_to_the_whole_subject() {
+        let subject = "Merge branch 'feature/INTEL-104' into 'dev'";
+        assert_eq!(summary(subject), subject);
+    }
+
+    #[test]
+    fn a_revert_of_a_merge_shows_the_title() {
+        assert_eq!(
+            summary(
+                "Revert \"Merge branch 'feature/INTEL-104' into 'dev': INTEL-104 snapshot corrigeren\""
+            ),
+            "INTEL-104 snapshot corrigeren"
+        );
+    }
+
+    #[test]
+    fn a_reapply_of_a_revert_of_a_merge_shows_the_title() {
+        assert_eq!(
+            summary(
+                "Reapply \"Revert \"Merge branch 'feature/INTEL-104' into 'dev': INTEL-104 snapshot corrigeren\"\""
+            ),
+            "INTEL-104 snapshot corrigeren"
+        );
+    }
+
+    #[test]
+    fn a_jira_summary_is_never_cleaned() {
+        let row = AnnouncementRow::from_ticket(&ticket(
+            "Revert \"Merge branch 'a' into 'b': x\"",
+            Some("Revert \"Keep as written\""),
+        ));
+        assert_eq!(row.summary, "Revert \"Keep as written\"");
     }
 
     #[test]

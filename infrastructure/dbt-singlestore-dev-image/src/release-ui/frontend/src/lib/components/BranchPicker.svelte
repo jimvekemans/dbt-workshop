@@ -2,17 +2,21 @@
   import { api, message } from '$lib/api/client';
   import type { ReleaseBranch } from '$lib/api/types';
   import { commitDate } from '$lib/format';
+  import ProblemCard from './ProblemCard.svelte';
 
   let {
     value = $bindable(''),
     label = 'Release branch',
     writable = false,
+    preselect = false,
     onpick,
   }: {
     value?: string;
     label?: string;
     /** Only the newest two release branches can be picked (the others are read-only for the tools). */
     writable?: boolean;
+    /** Pick the newest pickable release branch when nothing is chosen yet (nothing when the list is empty). */
+    preselect?: boolean;
     onpick?: (branch: ReleaseBranch) => void;
   } = $props();
 
@@ -25,6 +29,11 @@
     try {
       branches = await api.releaseBranches();
       error = null;
+      if (!value && preselect) {
+        // The list is newest first; `read_only` ones cannot be picked when the tools write.
+        const newest = branches.find((b) => !(writable && b.role === 'read_only'));
+        if (newest) value = newest.name;
+      }
       const current = branches.find((b) => b.name === value);
       if (current) onpick?.(current);
     } catch (e) {
@@ -48,14 +57,14 @@
 <div class="picker">
   <div class="spread">
     <span class="label">{label}</span>
-    <button class="small ghost" onclick={load} disabled={loading}>Vernieuwen</button>
+    <button class="small ghost" onclick={load} disabled={loading}>Lijst vernieuwen</button>
   </div>
   {#if error}
-    <p class="notice error">{error}</p>
+    <ProblemCard message={error} actions={{ reload: load }} />
   {:else if loading && branches.length === 0}
-    <p class="muted">Release branches laden…</p>
+    <p class="muted">De release branches laden…</p>
   {:else if branches.length === 0}
-    <p class="muted">Nog geen release branches op origin.</p>
+    <p class="muted">Er staan nog geen release branches op GitLab.</p>
   {:else}
     <ul role="listbox" aria-label={label}>
       {#each branches as branch (branch.name)}
@@ -65,13 +74,13 @@
             aria-selected={branch.name === value}
             class:selected={branch.name === value}
             disabled={writable && branch.role === 'read_only'}
-            title={writable && branch.role === 'read_only' ? 'Read only: enkel de twee nieuwste release branches kunnen aangepast worden' : undefined}
+            title={writable && branch.role === 'read_only' ? 'Alleen de twee nieuwste release branches kunnen aangepast worden' : undefined}
             onclick={() => pick(branch.name)}
           >
             <span class="name mono">{branch.name}</span>
             <span class="meta">
-              {#if branch.role === 'newest'}<span class="pill info">nieuwste</span>{:else if branch.role === 'previous'}<span class="pill">vorige</span>{:else}<span class="pill" title="Read only voor de release tools">read only</span>{/if}
-              {#if branch.promoted}<span class="pill keep">op main</span>{/if}
+              {#if branch.role === 'newest'}<span class="pill info">nieuwste</span>{:else if branch.role === 'previous'}<span class="pill">vorige</span>{:else}<span class="pill" title="Alleen de twee nieuwste release branches kunnen aangepast worden">niet aanpasbaar</span>{/if}
+              {#if branch.promoted}<span class="pill keep" title="Deze release staat al op main">staat op main</span>{/if}
               <span class="muted">{commitDate(branch.timestamp)}</span>
             </span>
             <span class="subject muted">{branch.subject}</span>
@@ -79,6 +88,15 @@
         </li>
       {/each}
     </ul>
+    {#if writable && branches.some((b) => b.role === 'read_only')}
+      <p class="hint">Alleen de twee nieuwste release branches kunnen aangepast worden; oudere zijn grijs.</p>
+    {/if}
+    {#if value}
+      {@const chosen = branches.find((b) => b.name === value)}
+      <p class="hint">
+        Gekozen: <strong class="mono">{value}</strong>{#if chosen?.role === 'newest'}{' (de nieuwste)'}{/if}.
+      </p>
+    {/if}
   {/if}
 </div>
 

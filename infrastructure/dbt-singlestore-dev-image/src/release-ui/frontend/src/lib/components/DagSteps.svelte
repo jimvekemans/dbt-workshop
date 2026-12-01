@@ -11,6 +11,7 @@
   import ConfirmDialog from './ConfirmDialog.svelte';
   import DiffText from './DiffText.svelte';
   import JobLog from './JobLog.svelte';
+  import ProblemCard from './ProblemCard.svelte';
 
   let {
     branch,
@@ -105,77 +106,87 @@
 
 <section class="card dag">
   <div class="spread">
-    <h2>DROP-stappen in de release-DAG</h2>
-    <code class="muted">{path}</code>
+    <h2>Extra stappen in Airflow (de dbt_release DAG)</h2>
   </div>
 
   {#if phase === 'ask'}
     <p>
       {#if context === 'release'}
-        Heeft <strong>{drop}</strong> eigen stappen nodig in de <code>dbt_release</code> DAG, bijvoorbeeld een full
-        refresh, een run-operation of een onderhoudsstap die enkel bij deze DROP hoort?
+        Heeft deze release extra stappen nodig in Airflow (de <code>dbt_release</code> DAG), bijvoorbeeld een tabel die
+        volledig herladen moet worden? Andere voorbeelden zijn een run-operation of een onderhoudsstap die enkel bij
+        <strong>{drop}</strong> hoort.
       {:else}
-        <strong>{drop}</strong> is een nieuwe release die nog niet op main staat. Heeft ze eigen stappen nodig in de
-        <code>dbt_release</code> DAG? Leg ze vast vóór je promoot.
+        <strong>{drop}</strong> is een nieuwe release die nog niet op main staat. Heeft ze extra stappen nodig in
+        Airflow (de <code>dbt_release</code> DAG), bijvoorbeeld een tabel die volledig herladen moet worden? Leg ze vast
+        vóór je live zet.
       {/if}
     </p>
     <p class="muted">
-      Je bewerkt de DAG zoals ze op <code>{branch}</code> staat. De wijziging wordt daar gecommit en gepusht, en gaat
-      zo mee naar main bij de promotie. De source branch wordt niet aangeraakt.
+      Dit gaat over de release-stappen die Airflow uitvoert bij deze DROP. De wijziging wordt op <code>{branch}</code>
+      opgeslagen en gaat zo mee naar main bij het live zetten.
     </p>
     <div class="row">
-      <button class="primary" onclick={open}>{context === 'release' ? 'Ja, de DAG bewerken…' : 'De DAG bewerken…'}</button>
       {#if context === 'release'}
-        <button onclick={skip}>Nee, de DAG blijft zoals ze is</button>
+        <button onclick={skip}>Nee, geen extra stappen</button>
       {/if}
+      <button class="primary" onclick={open}>Ja, ik bewerk ze nu (voor ontwikkelaars)</button>
     </div>
+    <p class="hint">Weet je het niet: vraag het aan een ontwikkelaar. Dit kan tot de release live staat.</p>
+    <details class="tech">
+      <summary>Technische details</summary>
+      <p>Het bestand: <code>{path}</code>. De source branch wordt niet aangeraakt.</p>
+    </details>
   {:else if phase === 'skipped'}
     <p class="muted">
-      Geen DROP-stappen voor {drop}: de DAG blijft zoals ze op <code>{branch}</code> staat.
+      Geen extra stappen voor {drop}.
       <button class="small ghost" onclick={open}>Toch bewerken…</button>
     </p>
   {:else if phase === 'done' && edit}
     <p class="notice ok">
       {#if edit.pushed}
-        De DAG is gecommit op <code>{edit.branch}</code> (<code>{short(edit.commit)}</code>) en gepusht: de stappen
-        gaan mee naar main bij de promotie.
+        De release-stappen zijn opgeslagen op <code>{edit.branch}</code> en staan op GitLab: ze gaan mee naar main bij het
+        live zetten.
       {:else}
-        De DAG op <code>{edit.branch}</code> was al zo: er is niets gecommit.
+        De release-stappen op <code>{edit.branch}</code> waren al zo: er is niets opgeslagen.
       {/if}
     </p>
+    <details class="tech">
+      <summary>Technische details</summary>
+      <p>Commit <code>{short(edit.commit)}</code> in <code>{path}</code>.</p>
+    </details>
     <div class="row">
       <button class="small" onclick={open}>Nog iets wijzigen…</button>
     </div>
   {:else}
     {#if loading}
-      <p class="muted">De DAG van {branch} laden…</p>
+      <p class="muted">De release-stappen van {branch} laden…</p>
     {/if}
     {#if dag}
       {#if locked}
-        <p class="notice warn">Enkel-lezen: {dag.reason}</p>
+        <p class="notice warn">Je kan dit niet aanpassen: {dag.reason}</p>
       {:else if dag.content === null}
-        <p class="notice warn"><code>{dag.path}</code> bestaat nog niet op {branch}: opslaan maakt het bestand aan.</p>
+        <p class="notice warn">Op {branch} bestaat dit bestand nog niet: opslaan maakt het aan.</p>
       {:else}
         <p class="muted">
-          Zoals op <code>{branch}</code> bij <code>{short(dag.head)}</code>. Pas bijvoorbeeld de lijst
+          Dit zijn de stappen zoals ze nu op <code>{branch}</code> staan. Pas bijvoorbeeld de lijst
           <code>RELEASE_STATEMENTS</code> aan; de stappen lopen in die volgorde.
         </p>
       {/if}
       <CodeEditor bind:value={content} language={dag.path.endsWith('.py') ? 'python' : 'text'} readonly={locked} tall label={`Inhoud van ${dag.path} op ${branch}`} />
       {#if !locked}
         <label>
-          Commit message
-          <input bind:value={commitMessage} placeholder={`Release DAG steps ${drop}`} disabled={busy} />
-          <span class="hint">Leeg laten kan. Zet er geen ticketnummer in: de analyses lezen dat als een ticketwijziging.</span>
+          Omschrijving van de wijziging (optioneel)
+          <input bind:value={commitMessage} placeholder={`bv. Release-stappen ${drop}`} disabled={busy} />
+          <span class="hint">Zet er geen ticketnummer in: de ticketoverzichten lezen dat als een ticketwijziging.</span>
         </label>
         <div class="row">
           <button class="primary" onclick={() => (confirming = true)} disabled={!changed || busy || readOnly || !content.trim()}>
-            Committen op {branch} en pushen…
+            Opslaan op {branch}…
           </button>
           <button onclick={() => (content = original)} disabled={!changed || busy}>Wijzigingen ongedaan maken</button>
-          <button class="ghost" onclick={() => void load()} disabled={busy || loading} title="Haalt de DAG opnieuw op van de release branch; je wijzigingen hier gaan verloren">Opnieuw laden</button>
+          <button class="ghost" onclick={() => void load()} disabled={busy || loading}>Opnieuw laden (wijzigingen hier gaan verloren)</button>
           {#if context === 'release' && !job}
-            <button class="ghost" onclick={skip} disabled={busy}>Toch geen DROP-stappen</button>
+            <button class="ghost" onclick={skip} disabled={busy}>Toch geen extra stappen</button>
           {/if}
           <span class="hint">
             {#if changed}
@@ -184,12 +195,17 @@
               Nog niets gewijzigd
             {/if}
             {#if readOnly}· je account mag niet releasen{/if}
+            {#if changed && !content.trim()}· het bestand mag niet leeg zijn{/if}
           </span>
         </div>
+        <details class="tech">
+          <summary>Technische details</summary>
+          <p>Het bestand: <code>{dag.path}</code>{#if dag.head} · release branch op <code>{short(dag.head)}</code>{/if}</p>
+        </details>
       {/if}
     {/if}
     {#if error}
-      <p class="notice error">{error}</p>
+      <ProblemCard message={error} actions={{ reload: () => load() }} />
     {/if}
     {#if job}
       <JobLog jobId={job} ondone={finished} />
@@ -199,14 +215,19 @@
 
 <ConfirmDialog
   bind:open={confirming}
-  title={`${path} committen op ${branch}?`}
-  confirmLabel="Committen en pushen"
+  title={`De release-stappen opslaan op ${branch}?`}
+  confirmLabel="Opslaan en naar GitLab sturen"
   onconfirm={commit}
 >
   <p>
-    Eén commit op <code>{branch}</code> met enkel dit bestand ({plural(changes.added, 'lijn', 'lijnen')} toegevoegd,
-    {changes.removed} verwijderd), gepusht als de branch nog op <code>{short(dag?.head)}</code> staat.
+    Alleen dit ene bestand wordt aangepast op <code>{branch}</code>: {plural(changes.added, 'lijn', 'lijnen')} erbij,
+    {changes.removed} eraf. Het staat daarna op GitLab. Dit gebeurt alleen als de branch nog zo staat als toen je de
+    stappen opende.
   </p>
+  <details class="tech">
+    <summary>Technische details</summary>
+    <p>Eén commit in <code>{path}</code>, gepusht als de branch nog op <code>{short(dag?.head)}</code> staat.</p>
+  </details>
   <div class="review">
     <DiffText diff={changes.diff} />
   </div>
@@ -215,9 +236,6 @@
 <style>
   .dag h2 {
     margin: 0;
-  }
-  .dag code.muted {
-    overflow-wrap: anywhere;
   }
   .review {
     max-height: 50vh;

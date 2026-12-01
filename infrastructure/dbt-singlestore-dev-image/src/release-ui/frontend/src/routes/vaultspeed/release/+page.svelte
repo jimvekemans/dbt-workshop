@@ -7,6 +7,10 @@
   import ChangesView from '$lib/components/ChangesView.svelte';
   import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
   import JobLog from '$lib/components/JobLog.svelte';
+  import ProblemCard from '$lib/components/ProblemCard.svelte';
+  import Stepper from '$lib/components/Stepper.svelte';
+  import { mergeStepLabel, serviceState, zipStateLabel } from '$lib/labels';
+  import { vaultspeedPath } from '$lib/paths';
   import { capRows, ROW_CAP } from '$lib/caprows';
   import { matcher } from '$lib/filter';
   import { commitDate, plural } from '$lib/format';
@@ -42,6 +46,7 @@
   let result = $state<BuildOutcome | null>(null);
   let confirming = $state(false);
   let error = $state<string | null>(null);
+  let exampleDone = $state<HTMLElement>();
 
   const valid = $derived(DROP.test(drop.trim()));
   const branch = $derived(valid && summary ? `${summary.release_prefix}${drop.trim()}` : '');
@@ -218,7 +223,26 @@
     accept_losses: acceptLosses,
   });
 
-  const stateLabels = { deployed: 'gedeployed', staged: 'staged', errors: 'fouten' } as const;
+  const stateLabels = zipStateLabel;
+  // The environments that get the release branch afterwards, on the merge page (the first one is fed by CI itself).
+  const targets = $derived(
+    (status?.environments.filter((e) => !e.automatic).map((e) => e.name) ?? summary?.environments.slice(1) ?? []).join(', '),
+  );
+  const jira = $derived(hub.status ? serviceState(hub.status.jira, 'jira') : null);
+  // Why the example button is off, in words (empty: it is on).
+  const whyNoExample = $derived(
+    summary?.active_job
+      ? 'Er loopt al een taak: wacht tot die klaar is.'
+      : !right.ok
+        ? (right.reason ?? 'Je mag deze branch niet wijzigen.')
+        : pmlBytes > MAX_PML_BYTES
+          ? 'De PML scripts samen zijn te groot.'
+          : !recreate && selected.length === 0 && pmlChanges.length === 0
+            ? existing
+              ? 'Kies eerst minstens één nieuwe zip of pas een PML script aan: er is nog niets om toe te voegen.'
+              : 'Kies eerst minstens één zip of maak een PML script: een release zonder inhoud heeft geen zin.'
+            : '',
+  );
   const outcomeOf = (job: Job) => (job.result?.type === 'vs_release' ? job.result.outcome : null);
 
   async function preview() {
@@ -251,22 +275,28 @@
 </script>
 
 <div class="page">
+  <Stepper {...vaultspeedPath('release', hub.status)} />
   <div>
-    <h1>Bouw een VaultSpeed release</h1>
+    <h1>Een VaultSpeed release samenstellen</h1>
     <p class="muted">
-      Een release is <code>{summary?.release_prefix ?? 'feature/'}&lt;DROP&gt;</code> vanuit <code>{summary?.main ?? 'main'}</code>
-      met de gekozen zip branches erin gemerged, plus de bijhorende PML scripts. Hij wordt gepusht met een lease op wat de preview zag,
-      en daarna gemerged naar ABT, CBT en PRD.
+      Hier kies je welke zips (de generaties van VaultSpeed) in één release gaan. Aan het eind staat de release branch
+      <code>{summary?.release_prefix ?? 'feature/'}&lt;DROP&gt;</code> op GitLab, met de gekozen zips en PML scripts erin.
+      {#if targets}Daarna stuur je ze op een aparte pagina naar {targets}: dat gebeurt niet vanzelf.{/if}
+    </p>
+    <p class="hint">
+      Een zip branch (<code>{summary?.zip_prefix ?? 'release/'}…</code>) maakt VaultSpeed zelf aan per generatie. Een release
+      branch (<code>{summary?.release_prefix ?? 'feature/'}…</code>: bij VaultSpeed heet de release branch zo) stel je hier samen. Het is
+      dus omgekeerd aan de dbt-kant. Zie de <a href="/woordenlijst#vaultspeed">woordenlijst</a>.
     </p>
   </div>
 
   {#if !summary?.repo.cloned}
-    <p class="notice warn">Clone eerst de framework repository, op de <a href="/vaultspeed">VaultSpeed hub</a>.</p>
+    <p class="notice warn">Haal eerst de werkkopie van de repository op, op de <a href="/vaultspeed#werkkopie">VaultSpeed-pagina</a>.</p>
   {:else}
     <section class="card form">
       <label>
         <span class="label-line">
-          Release
+          Naam van de release
           {#if suggestion && !drop}
             <button type="button" class="take" onclick={() => (drop = suggestion.name)} tabindex="-1">
               neem {suggestion.name} over <kbd>Tab</kbd>
@@ -275,14 +305,23 @@
         </span>
         <input
           bind:value={drop}
-          placeholder={suggestion?.name ?? '2026_DROP25.1'}
+          placeholder={`bv. ${suggestion?.name ?? '2026_DROP25.1'}`}
           class="mono"
           autocomplete="off"
           aria-invalid={!!drop && !valid}
           onkeydown={takeSuggestion}
         />
-        <span class="hint">De DROP, met <code>.n</code> voor de n-de VaultSpeed release ervan. Zips worden voorgesteld op basis van de fix version van hun tickets{fixVersion ? ` (${fixVersion})` : ''}.</span>
+        <span class="hint">
+          Bv. <code>2026_DROP25.1</code>: de DROP, dan een punt en het volgnummer van de VaultSpeed release voor die DROP.
+        </span>
       </label>
+      {#if !valid}
+        <p class="notice">
+          {drop.trim()
+            ? 'Deze naam klopt nog niet: schrijf ze als 2026_DROP25.1.'
+            : 'Geef eerst de naam van de release: daarna zie je welke zips erbij horen.'}
+        </p>
+      {/if}
       {#if offered.length}
         <ul class="offers" aria-label="Voorgestelde releases">
           {#each offered as offer (offer.name)}
@@ -292,20 +331,23 @@
             </li>
           {/each}
         </ul>
-        <p class="hint">
-          Voorstellen: fix versions van zips die nog in geen release zitten en nog niet op {top} staan (meeste zips eerst), en
-          releases die nog niet in {top} zitten.
-        </p>
+        <details class="explain">
+          <summary>Waar komen de voorgestelde namen vandaan?</summary>
+          <p>
+            Uit de fix versions van zips die nog in geen release zitten en nog niet op {top} staan (meeste zips eerst), en uit
+            releases die nog niet in {top} zitten.
+          </p>
+        </details>
       {/if}
       {#if branch}
         <p>
           <code>{branch}</code>
           {#if existing}
-            <span class="pill info">bestaat</span> met {plural(existing.zips.length, 'zip')}
+            <span class="pill info">bestaat al</span> met {plural(existing.zips.length, 'zip')}
             en {plural(existing.pml.length, 'PML script')}: nieuwe zips en PML-wijzigingen breiden hem uit.
             {#if existing.merged_into.length}<span class="muted">Al in {existing.merged_into.join(', ')}.</span>{/if}
           {:else}
-            <span class="pill">nieuw</span> — aangemaakt vanuit <code>{summary.main}</code>.
+            <span class="pill">nieuw</span> Aangemaakt vanuit <code>{summary.main}</code> (het neutrale skelet).
           {/if}
         </p>
       {/if}
@@ -333,11 +375,14 @@
             </button>
           </span>
         </div>
-        <p class="hint">
-          <code>*</code> staat voor willekeurige tekst, <code>?</code> voor één teken; zonder wildcards zoekt het op "bevat". Spaties scheiden termen die
-          allemaal moeten passen (op zip, branch, ticket of fix version). Met een filter worden alle zip branches doorzocht. De knoppen werken op wat
-          getoond wordt.
-        </p>
+        <details class="explain">
+          <summary>Hoe werkt het zoekveld?</summary>
+          <p>
+            <code>*</code> staat voor willekeurige tekst, <code>?</code> voor één teken; zonder wildcards zoekt het op "bevat". Spaties scheiden termen die
+            allemaal moeten passen (op zip, branch, ticket of fix version). Met een zoekterm worden alle zip branches doorzocht. De knoppen
+            Alles selecteren, Niets selecteren en Selectie omkeren werken op wat getoond wordt.
+          </p>
+        </details>
         <p class="hint">
           <strong>{selected.length}</strong> geselecteerd{hiddenSelected ? `, waarvan ${hiddenSelected} verborgen door het filter` : ''}
           · {visible.length} van {candidates.length} getoond{hidden
@@ -349,14 +394,14 @@
           <dl>
             <dt>Welke zips</dt>
             <dd>
-              Alleen zips waarvan de branch van VaultSpeed (<code>{summary.zip_prefix}&lt;zip&gt;</code>) nog op origin staat: zonder
-              branch valt er niets te mergen. Standaard zie je de zips die <em>voorgesteld</em> zijn, die je zelf aanvinkte en
+              Alleen zips waarvan de zip branch van VaultSpeed (<code>{summary.zip_prefix}&lt;zip&gt;</code>) nog op GitLab staat: zonder
+              branch valt er niets samen te voegen. Standaard zie je de zips die <em>voorgesteld</em> zijn, die je zelf aanvinkte en
               die al in de release zitten. "Toon elke zip branch" of een zoekterm toont ook de andere; zet je dat weer uit,
               dan verdwijnt wat niet voorgesteld en niet aangevinkt is.
             </dd>
             <dt>Voorgesteld</dt>
             <dd>
-              Een ticket van de zip heeft in Jira fix version <code>{fixVersion}</code>, en de zip is nog niet gedeployed op
+              Een ticket van de zip heeft in Jira fix version <code>{fixVersion}</code>, en de zip is nog niet uitgerold op
               {top}. Voorgestelde zips zijn bij het openen aangevinkt.
             </dd>
             <dt>Tickets</dt>
@@ -368,23 +413,35 @@
             </dd>
             <dt>Omgevingen</dt>
             <dd>
-              <span class="pill keep">gedeployed</span> de deploy van de omgeving heeft de zip gearchiveerd.
-              <span class="pill warn">staged</span> gemerged in de omgeving, de deploy moet nog lopen.
-              <span class="pill revert">fouten</span> de deploy liet een <code>deploy_errors_*.csv</code> achter in de logs van
-              de omgeving en de zip is niet gearchiveerd: hij blijft staged en de volgende deploy probeert opnieuw. Die
-              foutenbestanden blijven op de branch staan; is de zip nadien wel gearchiveerd, dan telt hij als gedeployed
-              en staan ze enkel nog in de tooltip. Hou de muis boven een status voor de commit of de bestanden.
+              <span class="pill keep">uitgerold</span> de uitrol van de omgeving heeft de zip gearchiveerd.
+              <span class="pill warn">klaargezet</span> op de omgeving samengevoegd, de uitrol moet nog lopen.
+              <span class="pill revert">fouten</span> de uitrol liet foutenbestanden (<code>deploy_errors_*.csv</code>) achter en de zip
+              is niet uitgerold: hij blijft klaargezet en de volgende uitrol probeert opnieuw. Is de zip nadien wel uitgerold,
+              dan telt hij als uitgerold. Hou de muis boven een status voor de commit of de bestanden.
             </dd>
           </dl>
         </details>
-        {#if unknownTickets.length}
-          <p class="notice warn">
-            Jira gaf geen antwoord voor {plural(unknownTickets.length, 'ticket')} ({unknownTickets
-              .slice(0, 5)
-              .map(([key]) => key)
-              .join(', ')}{unknownTickets.length > 5 ? ', …' : ''}): {unknownTickets[0]?.[1]}. Zonder fix version worden hun zips
-            niet voorgesteld.
-          </p>
+        {#if unknownTickets.length || (jira && !jira.ok)}
+          <div class="notice warn" role="alert">
+            <strong>
+              {#if unknownTickets.length}Jira gaf geen antwoord voor {plural(unknownTickets.length, 'ticket')}{:else}{jira?.text}{/if}:
+              hun zips worden niet voorgesteld.
+            </strong>
+            <p>
+              Zonder fix version van Jira weet de hub niet welke zips bij {fixVersion} horen
+              ({unknownTickets.slice(0, 5).map(([key]) => key).join(', ')}{unknownTickets.length > 5 ? ', …' : ''}). Wat kan je doen:
+            </p>
+            <ul>
+              <li>Verbind Jira bij <a href="/dbt#integraties">de integraties</a> en <a href="/vaultspeed">vraag het opnieuw aan Jira</a>.</li>
+              <li>
+                Of kies zelf:
+                <label class="inline"><input type="checkbox" bind:checked={showAll} /> Toon elke zip branch</label>
+              </li>
+            </ul>
+            {#if unknownTickets[0]?.[1] || jira?.detail}
+              <details class="tech"><summary>Melding</summary><pre>{unknownTickets[0]?.[1] ?? jira?.detail}</pre></details>
+            {/if}
+          </div>
         {/if}
         {#if visible.length === 0}
           <p class="muted">
@@ -422,10 +479,10 @@
                     <td>
                       <span class="mono">{zip.name}</span>
                       {#if proposed(zip)}
-                        <span class="pill info" title={`Een ticket heeft fix version ${fixVersion} en de zip is nog niet gedeployed op ${top}`}>voorgesteld</span>
+                        <span class="pill info" title={`Een ticket heeft fix version ${fixVersion} en de zip is nog niet uitgerold op ${top}`}>voorgesteld</span>
                       {/if}
                       {#if envState(zip, lowest) !== 'deployed'}
-                        <span class="pill warn" title={`Nog niet gedeployed op ${lowest}`}>nog niet door {lowest}</span>
+                        <span class="pill warn" title={`Nog niet uitgerold op ${lowest}`}>nog niet uitgerold op {lowest}</span>
                       {/if}
                     </td>
                     <td>
@@ -461,15 +518,18 @@
             <button class="take" onclick={() => (uncapped = !uncapped)}>{uncapped ? `Toon er ${ROW_CAP} en scroll` : 'Toon alles onder elkaar'}</button>
           </p>
         {/if}
-        <p class="hint">Oudste eerst gemerged. Een zip die in de release zit, blijft erin (maak de release opnieuw aan om van nul te starten).</p>
+        <p class="hint">De oudste zip komt eerst. Een zip die in de release zit, blijft erin (maak de release opnieuw aan om van nul te starten).</p>
       </section>
 
       <section class="card">
         <h2>PML scripts</h2>
-        <p class="hint">
-          SQL die draait vóór de SQL van de zips (<code>{summary.pml_dir}</code>). Wijzigingen worden samen met de merges
-          gecommit op de release branch.
+        <p class="muted">
+          PML scripts zijn SQL die draait vóór de SQL van de zips. Heb je geen script gekregen: laat dit leeg.
         </p>
+        <details class="tech">
+          <summary>Technische details</summary>
+          <p>Map: <code>{summary.pml_dir}</code>. Wijzigingen worden samen met de samengevoegde zips op de release branch gezet.</p>
+        </details>
         {#each scripts as script (script.name)}
           <div class="script" class:removed={script.removed}>
             <div class="spread">
@@ -495,10 +555,10 @@
             {/if}
           </div>
         {:else}
-          <p class="muted">Geen PML scripts{existing ? ' op de release' : ''}.</p>
+          <p class="muted">Geen PML scripts{existing ? ' op de release' : ''}. Dat is normaal als je er geen kreeg.</p>
         {/each}
         <div class="row">
-          <input bind:value={newName} placeholder="ami_inc.sql" class="mono" aria-label="Naam van nieuw PML script" onkeydown={(e) => e.key === 'Enter' && addScript()} />
+          <input bind:value={newName} placeholder="bv. ami_inc.sql" class="mono" aria-label="Naam van nieuw PML script" onkeydown={(e) => e.key === 'Enter' && addScript()} />
           <button onclick={addScript} disabled={!newName.trim()}>Nieuw script maken</button>
           <span class="muted">of</span>
           <input bind:this={fileInput} type="file" accept=".sql,text/plain" multiple hidden onchange={upload} />
@@ -506,7 +566,7 @@
         </div>
         <p class="hint">
           Een nieuw script start leeg en opent in de editor. Een upload komt als nieuw script binnen, of vervangt het script met dezelfde naam
-          (zichtbaar als "gewijzigd"); nog niets wordt gecommit voor je pusht. Namen: letters, cijfers en <code>_ - .</code>, eindigend op <code>.sql</code>.
+          (zichtbaar als "gewijzigd"); er wordt niets naar GitLab gestuurd tot je dat bevestigt. Namen: letters, cijfers en <code>_ - .</code>, eindigend op <code>.sql</code>.
         </p>
         {#if scriptNote}
           {#if scriptNote.done.length}<p class="notice ok">{scriptNote.done.join('; ')}.</p>{/if}
@@ -518,40 +578,60 @@
       </section>
 
       <section class="card">
-        <h2>Preview en push</h2>
+        <h2>Voorbeeld en naar GitLab sturen</h2>
+        <p class="muted">
+          Eerst maak je een voorbeeld: dat toont wat er zou gebeuren en wijzigt niets. Daarna bevestig je pas.
+        </p>
         {#if existing}
-          <label class="inline">
-            <input type="checkbox" bind:checked={recreate} />
-            Opnieuw aanmaken vanuit {summary.main} (een force push: wat enkel de huidige branch heeft, wordt getoond en moet aanvaard worden)
-          </label>
+          <div class="danger-option">
+            <label class="inline">
+              <input type="checkbox" bind:checked={recreate} />
+              <strong>Opnieuw aanmaken vanuit {summary.main}</strong>
+            </label>
+            <p class="hint">
+              Dit overschrijft de release branch die nu op GitLab staat. Wat alleen daar stond, zie je eerst en moet je aanvaarden.
+              Laat dit uit als je de release gewoon wilt uitbreiden.
+            </p>
+          </div>
         {/if}
         <p>
           {plural(selected.length, 'nieuwe zip')}{existing ? ` bovenop ${existing.zips.length} in de release` : ''},
           {plural(pmlChanges.length, 'PML-wijziging', 'PML-wijzigingen')}.
         </p>
         <div class="row">
-          <button
-            class="primary"
-            onclick={preview}
-            disabled={!!summary.active_job || !right.ok || pmlBytes > MAX_PML_BYTES || (!recreate && existing !== null && selected.length === 0 && pmlChanges.length === 0) || (!existing && selected.length === 0 && pmlChanges.length === 0)}
-          >Preview…</button>
-          {#if !right.ok}<span class="hint">{right.reason}</span>{/if}
+          <button class="primary" onclick={preview} disabled={!!whyNoExample}>Voorbeeld…</button>
+          {#if whyNoExample}<span class="hint">{whyNoExample}</span>{/if}
         </div>
-        {#if error}<p class="notice error">{error}</p>{/if}
+        {#if error}
+          <ProblemCard message={error} actions={{ preview: whyNoExample ? undefined : preview, sync: () => void vs.sync().then(() => vaultspeed.load()) }} />
+        {/if}
         {#if previewJob}
           <JobLog
             jobId={previewJob}
             scope="vaultspeed"
+            example
             ondone={(job) => {
               planned = outcomeOf(job);
               if (!planned && job.error) error = job.error;
+              if (planned) {
+                confirming = true;
+                queueMicrotask(() => exampleDone?.scrollIntoView({ block: 'center' }));
+              }
             }}
           />
         {/if}
         {#if planned && !result}
-          <div class="row">
-            <button class="primary" onclick={() => (confirming = true)} disabled={!!summary.active_job}>Push {planned.branch}…</button>
-            <span class="muted">{plural(planned.zips.length, 'zip')}, {plural(planned.pml.length, 'PML script')} nadien</span>
+          <div class="notice ok" bind:this={exampleDone} role="status">
+            <strong>Het voorbeeld is klaar: er is nog niets gewijzigd.</strong>
+            <p>
+              Volgende stap: stuur de release branch <code>{planned.branch}</code> naar GitLab, met {plural(planned.zips.length, 'zip')}
+              en {plural(planned.pml.length, 'PML script')}.
+            </p>
+            <div class="row">
+              <button class="primary" onclick={() => (confirming = true)} disabled={!!summary.active_job}>
+                {recreate ? 'Release opnieuw aanmaken…' : 'Release naar GitLab sturen…'}
+              </button>
+            </div>
           </div>
         {/if}
         {#if runJob}
@@ -568,15 +648,18 @@
           />
         {/if}
         {#if result?.pushed}
-          <div class="notice ok">
-            <code>{result.branch}</code> is gepusht met {plural(result.zips.length, 'zip')} en
-            {plural(result.pml.length, 'PML script')}.
+          <div class="notice ok big" role="status">
+            <strong><code>{result.branch}</code> staat op GitLab</strong>
+            <p>
+              De release bevat {plural(result.zips.length, 'zip')} en {plural(result.pml.length, 'PML script')}. Volgende stap: stuur
+              ze naar een omgeving{targets ? ` (${targets})` : ''}. Dat gebeurt niet vanzelf.
+            </p>
             <div class="row">
-              <a class="button primary" href={`/vaultspeed/merge?source=${encodeURIComponent(result.branch)}`}>Merge naar een omgeving…</a>
+              <a class="button primary" href={`/vaultspeed/merge?source=${encodeURIComponent(result.branch)}`}>Stuur ze naar een omgeving…</a>
             </div>
           </div>
         {:else if result}
-          <p class="notice ok">Niets nieuws om te pushen: origin heeft dit al.</p>
+          <p class="notice ok" role="status">Er was niets nieuws om te sturen: GitLab heeft dit al.</p>
         {/if}
         {#if (result ?? planned) && (result ?? planned)!.head !== (result ?? planned)!.base}
           {@const shown = (result ?? planned)!}
@@ -585,7 +668,7 @@
             from={shown.base}
             to={shown.head}
             title={`Wat ${shown.branch} wijzigt`}
-            intro={`${shown.origin_head ? `${shown.branch} zoals hij was` : `${summary.main} (nieuwe branch)`} vergeleken met het ${result?.pushed ? 'gepushte' : 'voorbeeld'}resultaat. Open een zip om de entries te vergelijken.`}
+            intro={`${shown.origin_head ? `${shown.branch} zoals hij was` : `${summary.main} (nieuwe branch)`} vergeleken met ${result?.pushed ? 'wat nu op GitLab staat' : 'het resultaat van het voorbeeld'}. Open een zip om de entries te vergelijken.`}
           />
         {/if}
       </section>
@@ -597,34 +680,45 @@
 
 <ConfirmDialog
   bind:open={confirming}
-  title={`${planned?.branch ?? ''} pushen?`}
-  confirmLabel={recreate ? 'Opnieuw aanmaken en force-push' : 'Push de release'}
+  title={`${planned?.branch ?? ''} naar GitLab sturen?`}
+  confirmLabel={recreate ? 'Opnieuw aanmaken en overschrijven' : 'Release naar GitLab sturen'}
   danger={recreate}
   blocked={!!planned && planned.losses.length > 0 && !acceptLosses}
   onconfirm={execute}
 >
   {#if planned}
     <p>
-      Vanuit <code>{planned.origin_head ? planned.branch : summary?.main}</code>
-      {planned.origin_head ? `(op ${planned.origin_head.slice(0, 8)})` : '(nieuwe branch)'}; enkel gepusht als origin het nog
-      heeft zoals de preview het zag.
+      {#if recreate}
+        De release branch <code>{planned.branch}</code> wordt opnieuw aangemaakt vanuit <code>{summary?.main}</code> en
+        overschrijft wat er nu op GitLab staat.
+      {:else}
+        De release branch <code>{planned.branch}</code> wordt {planned.origin_head ? 'uitgebreid' : 'aangemaakt'} op GitLab met
+        onderstaande zips. Het gebeurt alleen als de branch op GitLab nog zo staat als in het voorbeeld.
+      {/if}
+      Daarna zijn ze nog niet op een omgeving: dat is de volgende stap.
     </p>
     <ul>
       {#each planned.steps as step (step.source)}
-        <li><span class="mono">{step.source}</span> — {step.outcome}</li>
+        <li><span class="mono">{step.source}</span>: {mergeStepLabel[step.outcome]}</li>
       {/each}
       {#if planned.pml_commit}<li>PML: {pmlChanges.map((p) => p.name).join(', ')}</li>{/if}
     </ul>
     <p class="muted">Nadien: {plural(planned.zips.length, 'zip')} ({planned.zips.join(', ')}), {plural(planned.pml.length, 'PML script')}.</p>
     {#if planned.losses.length}
       <div class="notice error">
-        <strong>Opnieuw aanmaken dropt {plural(planned.losses.length, 'commit')} die enkel de huidige branch heeft:</strong>
+        <strong>Opnieuw aanmaken laat {plural(planned.losses.length, 'wijziging')} verdwijnen die enkel op de huidige branch staan:</strong>
         <ul>
-          {#each planned.losses as lost (lost.hash)}<li><code>{lost.short}</code> {lost.subject} <span class="muted">({lost.author}, {commitDate(lost.timestamp)})</span></li>{/each}
+          {#each planned.losses as lost (lost.hash)}<li>{lost.subject} <span class="muted">({lost.author}, {commitDate(lost.timestamp)})</span></li>{/each}
         </ul>
-        <label class="inline"><input type="checkbox" bind:checked={acceptLosses} /> Ik aanvaard dat deze commits verloren gaan</label>
+        <label class="inline"><input type="checkbox" bind:checked={acceptLosses} /> Ik aanvaard dat deze wijzigingen verloren gaan</label>
       </div>
     {/if}
+    <details class="tech">
+      <summary>Technische details</summary>
+      <p>Vertrekpunt: <code>{planned.origin_head ? planned.origin_head.slice(0, 8) : `${summary?.main} (nieuwe branch)`}</code>. De branch wordt gepusht met een lease op dit punt.</p>
+      {#if planned.losses.length}<ul>{#each planned.losses as lost (lost.hash)}<li><code>{lost.short}</code> {lost.subject}</li>{/each}</ul>{/if}
+      <ul>{#each planned.steps as step (step.source)}<li><code>{step.source}</code>: {step.message}</li>{/each}</ul>
+    </details>
   {/if}
 </ConfirmDialog>
 
@@ -666,6 +760,19 @@
   .toolbar input[type='search'] {
     flex: 1 1 18rem;
     min-width: 0;
+  }
+  .danger-option {
+    border: 1px solid var(--revert-border);
+    background: var(--revert-bg);
+    border-radius: var(--radius);
+    padding: 0.6rem 0.85rem;
+  }
+  .danger-option strong {
+    color: var(--revert);
+  }
+  .big {
+    font-size: 1.05rem;
+    padding: 1rem 1.2rem;
   }
   .muted-row td {
     color: var(--muted);

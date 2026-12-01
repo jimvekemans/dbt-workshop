@@ -23,20 +23,25 @@
   } = $props();
 
   let dialog = $state<HTMLDialogElement>();
+  let cancel = $state<HTMLButtonElement>();
 
   $effect(() => {
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      dialog.showModal();
+      // The safe choice gets the focus, not whatever comes first inside the content (a <summary>, a checkbox).
+      cancel?.focus();
+    }
     if (!open && dialog.open) dialog.close();
   });
 </script>
 
-<dialog bind:this={dialog} onclose={() => (open = false)} aria-labelledby="confirm-title">
+<dialog bind:this={dialog} class:danger onclose={() => (open = false)} aria-labelledby="confirm-title">
   <form method="dialog" class="body">
     <h2 id="confirm-title">{title}</h2>
     <div class="content">{@render children()}</div>
     <div class="actions">
-      <button type="submit" class="ghost" disabled={busy}>Annuleren</button>
+      <button type="submit" class="ghost cancel" bind:this={cancel} disabled={busy}>Annuleren</button>
       <button
         type="button"
         class={danger ? 'danger' : 'primary'}
@@ -59,6 +64,15 @@
     background: var(--surface);
     color: var(--text);
     box-shadow: var(--shadow-lg);
+  }
+  dialog.danger {
+    border: 2px solid var(--revert);
+  }
+  dialog.danger h2 {
+    color: var(--revert);
+  }
+  .cancel {
+    border-color: var(--border-strong);
   }
   dialog::backdrop {
     background: rgb(15 20 27 / 0.55);

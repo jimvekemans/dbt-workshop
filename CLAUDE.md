@@ -19,6 +19,8 @@ developers' database password. The stack ships without data. The participant-fac
   `.claude/skills/dbt-base-image` lives there directly; the three Rust skills live in their workspaces.
 - `.claude/launch.json`: the dev server `studio-frontend-mock` (Workshop Studio frontend on port 5199; open `/?mock`
   for a fake API) and `studio-frontend-mock-docker`, the same server in a Node container for a host without Node.
+- `audits/`: reviews kept as they were written (2026-12-01): the release hub's web application seen by a non-technical user, and
+  for `vdp-rust-utils` and `vaultspeed-framework` the question whether each functionality could be a quick script. `audits/README.md` is the index.
 - `requirements.md`: the owner's own minimum requirements for the stack. The stack exceeds them: three environments
   (dev, val, prd), not two.
 

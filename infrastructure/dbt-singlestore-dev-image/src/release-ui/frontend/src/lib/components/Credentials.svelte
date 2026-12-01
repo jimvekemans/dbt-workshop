@@ -8,6 +8,7 @@
   // cleared after every attempt and never comes back from the hub.
   import { api, message } from '$lib/api/client';
   import type { Readiness } from '$lib/api/types';
+  import { credentialCheckLabel, credentialSourceLabel, serviceState } from '$lib/labels';
 
   type Service = 'jira' | 'smtp';
 
@@ -29,22 +30,8 @@
 
   const services: { id: Service; label: string; purpose: string; secret: string }[] = [
     { id: 'jira', label: 'Jira', purpose: 'fix versions, status en personen per ticket', secret: 'API-token' },
-    { id: 'smtp', label: 'SMTP', purpose: 'announcements worden gemaild', secret: 'Wachtwoord' },
+    { id: 'smtp', label: 'Mail', purpose: 'aankondigingen versturen', secret: 'Wachtwoord' },
   ];
-
-  const source: Record<Readiness['credentials'], string> = {
-    server: 'credentials uit de server-secrets',
-    saved: 'credentials opgeslagen via de UI',
-    missing: 'geen credentials',
-  };
-
-  /** What the server said when the credentials were last tried on it. */
-  const checked: Record<Readiness['check'], string> = {
-    accepted: 'gecontroleerd: aanvaard',
-    refused: 'gecontroleerd: geweigerd',
-    unreachable: 'niet kunnen controleren',
-    unchecked: '',
-  };
 
   let open = $state<Service | null>(null);
   let checking = $state<Service | null>(null);
@@ -76,8 +63,8 @@
         text: result.ready
           ? result.check === 'accepted'
             ? `Aanvaard en opgeslagen voor ${result.account ?? account}: de hub gebruikt ze vanaf nu.`
-            : `Opgeslagen voor ${result.account ?? account}, maar niet gecontroleerd${result.detail ? ` (${result.detail})` : ''}.`
-          : (result.detail ?? 'Opgeslagen.'),
+            : `Opgeslagen voor ${result.account ?? account}, maar niet gecontroleerd.${result.detail ? ` Melding: ${result.detail}` : ''}`
+          : `Niet verbonden.${result.detail ? ` Melding: ${result.detail}` : ''}`,
       };
       open = null;
       onChange();
@@ -98,10 +85,10 @@
         ok: result.check === 'accepted',
         text:
           result.check === 'accepted'
-            ? 'Aanvaard: de credentials werken.'
+            ? 'Aanvaard: de inloggegevens werken.'
             : result.check === 'unchecked'
               ? 'Er is niets om te controleren.'
-              : (result.detail ?? 'Niet aanvaard.'),
+              : `Niet aanvaard.${result.detail ? ` Melding: ${result.detail}` : ''}`,
       };
       onChange();
     } catch (e) {
@@ -115,7 +102,7 @@
     busy = true;
     try {
       await api.forgetCredentials(service);
-      note = { service, ok: true, text: 'De opgeslagen credentials zijn verwijderd.' };
+      note = { service, ok: true, text: 'De hier opgeslagen inloggegevens zijn verwijderd.' };
       onChange();
     } catch (e) {
       note = { service, ok: false, text: message(e) };
@@ -128,16 +115,23 @@
 <ul class="integrations">
   {#each services as service (service.id)}
     {@const state = readiness(service.id)}
+    {@const info = serviceState(state, service.id)}
     <li>
       <div class="line">
-        <span class="pill" class:keep={state.ready} class:warn={!state.ready}>{state.ready ? 'klaar' : 'uit'}</span>
+        <span class="pill" class:keep={info.ok} class:warn={!info.ok}>{info.ok ? 'verbonden' : 'niet verbonden'}</span>
         <strong>{service.label}</strong>
-        <span class="muted">{state.detail ?? service.purpose}</span>
+        <span class="muted">{info.text}</span>
       </div>
+      {#if info.detail}
+        <details class="tech">
+          <summary>Melding</summary>
+          <pre>{info.detail}</pre>
+        </details>
+      {/if}
       <div class="line small">
         <span class="muted">
-          {source[state.credentials]}{#if state.account} voor {state.account}{/if}{#if checked[state.check]}
-            · <span class:refused={state.check === 'refused'}>{checked[state.check]}</span>{/if}
+          {service.purpose}: {credentialSourceLabel[state.credentials]}{#if state.account} voor {state.account}{/if}{#if credentialCheckLabel[state.check]}
+            · <span class:refused={state.check === 'refused'}>{credentialCheckLabel[state.check]}</span>{/if}
         </span>
         {#if state.credentials !== 'missing'}
           <button class="link" type="button" onclick={() => check(service.id)} disabled={busy || checking !== null}>
@@ -160,7 +154,7 @@
             type="button"
             onclick={() => forget(service.id)}
             disabled={busy}
-            title="Verwijdert wat hier opgeslagen is; de hub valt terug op de server-secrets, als die er zijn">Verwijderen</button>
+            title="Verwijdert wat hier opgeslagen is; de hub valt terug op wat de server heeft, als die iets heeft">Verwijderen</button>
         {/if}
       </div>
 
@@ -170,7 +164,7 @@
             <div class="account">
               <span class="muted">Account</span>
               <strong>{account}</strong>
-              <span class="hint">je git-identiteit</span>
+              <span class="hint">het e-mailadres van je identiteit</span>
             </div>
             <label>
               {service.secret}
@@ -178,7 +172,7 @@
             </label>
             {#if state.credentials === 'server'}
               <p class="hint">
-                De server-secrets hebben al credentials voor {service.label}. Wat je hier opslaat gaat voor; met
+                De server heeft al inloggegevens voor {service.label}. Wat je hier opslaat gaat voor; met
                 “Verwijderen” keer je terug naar die van de server.
               </p>
             {/if}
@@ -193,13 +187,13 @@
               <button class="primary" type="submit" disabled={busy}>{busy ? 'Controleren…' : 'Controleren en opslaan'}</button>
               <span class="hint">
                 Wordt eerst geprobeerd bij {service.id === 'jira' ? 'Jira' : 'de mailserver'}: wat geweigerd wordt, wordt niet
-                opgeslagen. Blijft op de server; de browser krijgt het niet terug.
+                opgeslagen. Het blijft op de server; de browser krijgt het niet terug.
               </span>
             </div>
           </form>
         {:else}
           <p class="notice warn">
-            Stel eerst je git-identiteit in (Wie released er): het {service.label}-account is dat e-mailadres.
+            Zeg eerst wie je bent (stap 2 van de voorbereiding hierboven): het {service.label}-account is het e-mailadres van je identiteit.
           </p>
         {/if}
       {/if}

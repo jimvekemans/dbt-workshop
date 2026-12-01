@@ -2,6 +2,7 @@
   import { api, message } from '$lib/api/client';
   import type { AnalysisView, TicketEntry } from '$lib/api/types';
   import { commitDate, plural, short } from '$lib/format';
+  import { hub } from '$lib/status.svelte';
   import { haystack, needsAttention } from '$lib/steps';
   import Lane from './Lane.svelte';
   import ProblemCard from './ProblemCard.svelte';
@@ -70,6 +71,9 @@
   const reset = () =>
     save(selectable.filter((t) => t.selected_by_default).map((t) => t.id));
 
+  const anyJira = $derived(tickets.some((t) => t.jira));
+  const jiraReady = $derived(hub.status?.jira.ready ?? true);
+
   // Left lane: what ends up on the branch. Release: not reverted. Patch: added.
   const left = $derived(release ? others : chosen);
   const right = $derived(release ? chosen : others);
@@ -78,7 +82,8 @@
 <div class="board">
   {#if view.stale}
     <p class="notice warn">
-      De source- of compare-branch is verschoven sinds deze analyse: uitvoeren wordt geweigerd. Analyseer opnieuw.
+      Er is op GitLab iets veranderd sinds dit ticketoverzicht werd gemaakt: uitvoeren wordt geweigerd. Maak het
+      ticketoverzicht opnieuw.
     </p>
   {/if}
   {#if error}
@@ -96,26 +101,29 @@
   {#if view.analysis.dev_violations.length}
     <section class="violations" role="alert">
       <strong>
-        {view.analysis.request.source} heeft {plural(view.analysis.dev_violations.length, 'revert')}: dat mag nooit
-        voorkomen.
+        Op {view.analysis.request.source} zijn {plural(view.analysis.dev_violations.length, 'wijziging', 'wijzigingen')} weggelaten of
+        teruggedraaid: dat mag nooit voorkomen.
       </strong>
       <p>
-        dev is de geteste dev-omgeving. Hier is rekening mee gehouden (de release bevat wat dev echt bevat), maar de
-        developers moeten dit op dev zelf oplossen (de feature opnieuw mergen), nooit met de release tools.
+        {view.analysis.request.source} is de geteste omgeving waar de ontwikkelaars samenkomen. De hub houdt er
+        rekening mee (de release bevat wat daar echt in zit), maar de ontwikkelaars moeten dit daar zelf oplossen, nooit
+        met de release-hulpmiddelen. Vraag het aan een ontwikkelaar.
       </p>
       <ul>
         {#each view.analysis.dev_violations as v (v.commit.hash)}
           <li>
-            <code>{v.commit.short}</code>
-            {v.reapply ? 'past opnieuw toe' : 'reverts'} {v.tickets.join(', ')}
-            <span class="muted">
-              · {v.via.via === 'direct'
+            {v.reapply ? 'Zet opnieuw aan' : 'Laat weg'}: {v.tickets.join(', ')}
+            <span class="muted">· {v.commit.author}, {commitDate(v.commit.timestamp)}</span>
+            <details class="tech">
+              <summary>Technische details</summary>
+              <code>{v.commit.short}</code>
+              {v.reapply ? 'past opnieuw toe' : 'reverts'}
+              {v.via.via === 'direct'
                 ? 'rechtstreeks gecommit'
                 : v.via.via === 'revert_merge'
                   ? `gemerged vanuit een revert-branch (${v.via.merge.slice(0, 8)})`
                   : `meegebracht door merge van ${v.via.from}`}
-              · {v.commit.author}, {commitDate(v.commit.timestamp)}
-            </span>
+            </details>
           </li>
         {/each}
       </ul>
@@ -126,25 +134,46 @@
     <details class="card" open>
       <summary>
         <strong>Fixes die niet op {view.analysis.request.source} staan</strong>
-        <span class="muted">· {plural(view.analysis.release_only.length, 'commit')} die enkel {view.analysis.request.compare} heeft</span>
+        <span class="muted">· {plural(view.analysis.release_only.length, 'wijziging', 'wijzigingen')} die enkel {view.analysis.request.compare} heeft</span>
       </summary>
       <p class="hint">
         {release
-          ? 'Rechtstreeks op main of een release-branch gemaakt. Een nieuwe promotion reset main en zou ze verliezen: vraag de developers om ze eerst naar dev te mergen.'
-          : 'Rechtstreeks op deze release-branch gemaakt. Vraag de developers om ze naar dev te brengen, zodat de volgende release ze behoudt.'}
+          ? 'Rechtstreeks op main of op een release branch gemaakt. Een nieuwe release live zetten overschrijft main en zou ze kwijtraken: vraag de ontwikkelaars ze eerst naar dev te brengen.'
+          : 'Rechtstreeks op deze release branch gemaakt. Vraag de ontwikkelaars ze naar dev te brengen, zodat de volgende release ze behoudt.'}
       </p>
       <ul class="plain">
         {#each view.analysis.release_only as fix (fix.commit.hash)}
-          <li><code>{fix.commit.short}</code> {fix.commit.subject} <span class="muted">· {fix.commit.author}, {commitDate(fix.commit.timestamp)}</span></li>
+          <li>{fix.commit.subject} <span class="muted">· {fix.commit.author}, {commitDate(fix.commit.timestamp)} · <code>{fix.commit.short}</code></span></li>
         {/each}
       </ul>
     </details>
   {/if}
 
+  {#if release && !jiraReady}
+    <p class="notice warn">
+      Jira is niet verbonden, dus de hub weet niet bij welke DROP een ticket hoort. <a href="/dbt#integraties">Verbind Jira</a>
+      of kies zelf welke tickets meegaan.
+    </p>
+  {:else if release && tickets.length > 0 && !anyJira}
+    <p class="notice warn">
+      Geen enkel ticket heeft Jira-gegevens, dus de hub weet niet bij welke DROP ze horen. Controleer de koppeling met
+      Jira (<a href="/dbt#integraties">Jira en mail verbinden</a>) of kies zelf welke tickets meegaan.
+    </p>
+  {/if}
+
+  <p class="tally" class:alarm={release && selectable.length > 0 && left.length === 0} role="status">
+    {#if release}
+      <strong>{plural(left.length, 'ticket')} gaan mee</strong>, {right.length} gaan niet mee.
+    {:else}
+      <strong>{plural(left.length, 'ticket')} worden toegevoegd aan de patch</strong>, {right.length} niet.
+    {/if}
+    {#if fixed.length > 0}<span class="muted"> Nog {fixed.length} {release ? 'horen niet bij deze release' : 'staan er al in'}.</span>{/if}
+  </p>
+
   <div class="filters card">
     <label class="search">
       <span class="sr-only">Zoek tickets</span>
-      <input type="search" placeholder="Zoek op ticket, samenvatting, auteur, component…" bind:value={text} />
+      <input type="search" placeholder="Zoek op ticket, samenvatting, auteur of component" bind:value={text} />
     </label>
     <label>
       <span class="sr-only">Status</span>
@@ -161,25 +190,29 @@
       </select>
     </label>
     <label>
-      <span class="sr-only">Assignee</span>
+      <span class="sr-only">Toegewezen aan</span>
       <select bind:value={assignee}>
-        <option value="">Elke assignee</option>
+        <option value="">Iedereen</option>
         {#each options.assignee as a (a)}<option>{a}</option>{/each}
       </select>
     </label>
-    <label class="inline">
+    <label class="inline" title="Tickets zonder fix version, zonder Jira-gegevens of zonder ticketnummer">
       <input type="checkbox" bind:checked={attention} />
       Aandacht nodig ({flagged})
     </label>
-    <button class="small" onclick={reset} disabled={!changed || saving}>Standaardwaarden herstellen</button>
+    <button class="small" onclick={reset} disabled={!changed || saving}>Beginstand herstellen</button>
   </div>
+  <p class="hint">
+    Aandacht nodig: tickets zonder fix version, zonder Jira-gegevens of zonder ticketnummer.
+    {#if !changed}Beginstand herstellen kan pas als je iets hebt verschoven.{/if}
+  </p>
 
   <div class="lanes" aria-busy={saving}>
     <Lane
-      title={release ? 'In de release' : 'Toegevoegd aan de patch'}
+      title={release ? 'Gaat mee in de release' : 'Toegevoegd aan de patch'}
       hint={release
-        ? 'Gemerged op de source en behouden. Sleep een kaart naar rechts (of gebruik de knop) om ze te reverten.'
-        : 'Opnieuw geactiveerd of ge-cherry-picked op de release-branch, oudste wijziging eerst.'}
+        ? 'Deze tickets staan op dev en gaan mee. Sleep een kaart naar rechts (of gebruik de knop) om ze weg te laten.'
+        : 'Deze tickets komen op de release branch, oudste wijziging eerst.'}
       count={left.length}
       tone="keep"
       ondropticket={(id) => set(id, !release)}
@@ -187,7 +220,7 @@
       {#each left.filter(visible) as ticket (ticket.id)}
         <TicketCard
           {ticket}
-          action={release ? 'Revert →' : 'Weglaten →'}
+          action="Weglaten →"
           onmove={() => set(ticket.id, release)}
           disabled={saving}
         />
@@ -196,10 +229,10 @@
       {/each}
     </Lane>
     <Lane
-      title={release ? 'Reverted' : 'Niet toegevoegd'}
+      title={release ? 'Gaat niet mee' : 'Niet toegevoegd'}
       hint={release
-        ? 'Gerevert op de release-branch, nieuwste merge eerst.'
-        : 'Wijzigingen die de release-branch niet krijgt. Sleep een kaart naar links om ze toe te voegen.'}
+        ? 'Deze tickets worden uit de release gehaald, nieuwste wijziging eerst.'
+        : 'Deze wijzigingen krijgt de release branch niet. Sleep een kaart naar links om ze toe te voegen.'}
       count={right.length}
       tone="revert"
       ondropticket={(id) => set(id, release)}
@@ -207,7 +240,7 @@
       {#each right.filter(visible) as ticket (ticket.id)}
         <TicketCard
           {ticket}
-          action={release ? '← Behouden' : '← Toevoegen'}
+          action={release ? '← Meenemen' : '← Toevoegen'}
           onmove={() => set(ticket.id, !release)}
           disabled={saving}
         />
@@ -220,13 +253,13 @@
   {#if fixed.length > 0}
     <details class="card">
       <summary>
-        <strong>{release ? 'Geen deel van deze release' : 'Staat al op de release-branch'}</strong>
+        <strong>{release ? 'Geen deel van deze release' : 'Staat al op de release branch'}</strong>
         <span class="muted">· {plural(fixed.length, 'ticket')}</span>
       </summary>
       <p class="hint">
         {release
-          ? 'Tickets zonder merge sinds de merge-base (enkel gerevert op de compare-branch). Hun reverts worden overgenomen wanneer de policy ze revert.'
-          : 'Al gemerged op de release-branch; niets toe te voegen.'}
+          ? `Tickets waarvan sinds de vorige release niets op ${view.analysis.request.source} is bijgekomen: ze zijn alleen weggelaten op ${view.analysis.request.compare}. Die weglating wordt overgenomen als hun fix version dat vraagt.`
+          : 'Al op de release branch aanwezig; er valt niets toe te voegen.'}
       </p>
       <div class="fixed">
         {#each fixed.filter(visible) as ticket (ticket.id)}
@@ -239,20 +272,20 @@
   {#if view.analysis.uncoupled.length > 0}
     <details class="card">
       <summary>
-        <strong>Ontkoppelde commits</strong>
-        <span class="muted">· {plural(view.analysis.uncoupled.length, 'directe commit')} zonder ticket</span>
+        <strong>Wijzigingen zonder ticket</strong>
+        <span class="muted">· {plural(view.analysis.uncoupled.length, 'wijziging', 'wijzigingen')} die rechtstreeks gemaakt {view.analysis.uncoupled.length === 1 ? 'is' : 'zijn'}</span>
       </summary>
-      <p class="hint">Wijzigingen die rechtstreeks op de source-branch gemaakt zijn: ze gaan mee met de release en kunnen niet per ticket gerevert worden.</p>
+      <p class="hint">Wijzigingen die rechtstreeks op {view.analysis.request.source} zijn gemaakt, zonder ticket: ze gaan altijd mee met de release en kunnen niet per ticket worden weggelaten.</p>
       <div class="table-scroll">
         <table>
-          <thead><tr><th>Commit</th><th>Onderwerp</th><th>Auteur</th><th>Datum</th></tr></thead>
+          <thead><tr><th>Onderwerp</th><th>Auteur</th><th>Datum</th><th>Commit</th></tr></thead>
           <tbody>
             {#each view.analysis.uncoupled as commit (commit.hash)}
               <tr>
-                <td><code>{commit.short}</code></td>
                 <td>{commit.subject}</td>
                 <td>{commit.author}</td>
                 <td class="nowrap">{commitDate(commit.timestamp)}</td>
+                <td><code>{commit.short}</code></td>
               </tr>
             {/each}
           </tbody>
@@ -264,19 +297,19 @@
   {#if view.analysis.compare_reverts.length > 0}
     <details class="card">
       <summary>
-        <strong>Reverts op {view.analysis.request.compare}</strong>
-        <span class="muted">· {plural(view.analysis.compare_reverts.length, 'commit')} die de source niet heeft</span>
+        <strong>Weglatingen op {view.analysis.request.compare}</strong>
+        <span class="muted">· {plural(view.analysis.compare_reverts.length, 'wijziging', 'wijzigingen')} die {view.analysis.request.source} niet heeft</span>
       </summary>
       <div class="table-scroll">
         <table>
-          <thead><tr><th>Commit</th><th>Tickets</th><th>Onderwerp</th><th>Datum</th></tr></thead>
+          <thead><tr><th>Tickets</th><th>Onderwerp</th><th>Datum</th><th>Commit</th></tr></thead>
           <tbody>
             {#each view.analysis.compare_reverts as revert (revert.commit.hash)}
               <tr>
-                <td><code>{short(revert.commit.hash)}</code></td>
                 <td>{revert.tickets.join(', ')}</td>
                 <td>{revert.commit.subject}</td>
                 <td class="nowrap">{commitDate(revert.commit.timestamp)}</td>
+                <td><code>{short(revert.commit.hash)}</code></td>
               </tr>
             {/each}
           </tbody>
@@ -322,6 +355,18 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
     gap: 0.55rem;
+  }
+  .tally {
+    margin: 0;
+    padding: 0.6rem 0.85rem;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .tally.alarm {
+    background: var(--revert-bg);
+    color: var(--revert);
+    border-color: var(--revert-border);
   }
   .nowrap {
     white-space: nowrap;

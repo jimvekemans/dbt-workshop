@@ -34,8 +34,8 @@
 
   --text: #474b50;
   --heading: #041847;
-  --muted: #6a707b;
-  --subtle: #9097a0;
+  --muted: #5c626d; /* 5.1:1 or better on every background it is used on */
+  --subtle: #5f6570;
 
   --brand: #2d89cc;
   --brand-dark: #004475;
@@ -45,7 +45,7 @@
   --link: #0a5d98;
   --focus: #1a93ff;
 
-  --keep: #1d8229;
+  --keep: #1a7a25;
   --keep-bg: #ebf5dd;
   --keep-border: #7eba19;
   --revert: #c80001;
@@ -384,6 +384,30 @@ th {
   z-index: 1;
   background: var(--surface);
   box-shadow: inset 0 -1px 0 var(--border);
+}
+
+/* The collapsed "Technische details" blocks: quiet, and monospace inside. */
+details.tech {
+  font-size: 0.85rem;
+}
+details.tech > summary {
+  cursor: pointer;
+  color: var(--muted);
+  width: fit-content;
+}
+details.tech > summary:hover {
+  color: var(--text);
+}
+details.tech[open] > summary {
+  margin-bottom: 0.4rem;
+}
+details.tech pre,
+details.tech code,
+details.tech .mono {
+  font-family: var(--mono);
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .sr-only {

@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Outcome } from '$lib/api/types';
   import { short } from '$lib/format';
-  import { describe, outcomeLabel } from '$lib/steps';
+  import { stepOutcomeLabel, stepText } from '$lib/labels';
 
   let { outcome }: { outcome: Outcome } = $props();
 </script>
@@ -10,31 +10,37 @@
   <div class="row">
     <span class="pill info mono">{outcome.branch}</span>
     {#if outcome.dry_run}
-      <span class="pill">dry run: er is niets gewijzigd</span>
+      <span class="pill">voorbeeld: er is niets gewijzigd</span>
     {:else}
-      <span class="pill" class:keep={outcome.pushed}>{outcome.pushed ? 'gepusht' : 'niet gepusht'}</span>
-      {#if outcome.validated}<span class="pill keep">gevalideerd met dbt</span>{/if}
+      <span class="pill" class:keep={outcome.pushed}>{outcome.pushed ? 'staat op GitLab' : 'nog niet naar GitLab gestuurd'}</span>
+      {#if outcome.validated}<span class="pill keep">gecontroleerd met dbt</span>{/if}
     {/if}
   </div>
   {#if outcome.steps.length === 0}
-    <p class="muted">Geen git-stappen: de branch is de bron zoals hij is.</p>
+    <p class="muted">Geen stappen nodig: de branch is de bron zoals hij is.</p>
   {:else}
     <ol class="steps">
       {#each outcome.steps as [step, result], i (i)}
         <li>
-          <span>{describe(step)}</span>
-          <code class="muted">{short(step.commit)}</code>
-          <span class="muted subject">{step.subject}</span>
+          <span class="what">{stepText(step)}</span>
           <span
             class="pill"
             class:keep={result === 'applied'}
             class:warn={result === 'resolved'}
             class:info={result === 'planned'}
-            title={result === 'resolved' ? 'Bekijk de job log voor de bestanden' : undefined}
-          >{outcomeLabel[result]}</span>
+            title={result === 'resolved' ? 'Open de technische details van de taak voor de bestanden' : undefined}
+          >{stepOutcomeLabel[result]}</span>
         </li>
       {/each}
     </ol>
+    <details class="tech">
+      <summary>Technische details: de wijzigingen per stap</summary>
+      <ul class="commits">
+        {#each outcome.steps as [step], i (i)}
+          <li><code>{short(step.commit)}</code> <span>{step.subject}</span></li>
+        {/each}
+      </ul>
+    </details>
   {/if}
 </div>
 
@@ -50,24 +56,17 @@
     gap: 0.35rem;
   }
   .steps li {
-    display: grid;
-    grid-template-columns: auto auto 1fr auto;
+    display: flex;
     gap: 0.6rem;
     align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
   }
-  .subject {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.85rem;
-  }
-  @media (max-width: 640px) {
-    .steps li {
-      grid-template-columns: 1fr auto;
-    }
-    .subject,
-    code {
-      display: none;
-    }
+  .commits {
+    margin: 0.4rem 0 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.2rem;
+    overflow-wrap: anywhere;
   }
 </style>

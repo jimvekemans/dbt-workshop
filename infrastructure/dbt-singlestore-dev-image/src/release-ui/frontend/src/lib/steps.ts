@@ -1,29 +1,13 @@
-import type { Classification, Step, StepOutcome, TicketEntry } from './api/types';
+import type { Classification, TicketEntry } from './api/types';
 
-export function describe(step: Step): string {
-  switch (step.action) {
-    case 'revert':
-      return `Revert ${step.ticket}`;
-    case 'cherry_pick':
-      return `Neem de revert van ${step.tickets.join(', ')} over`;
-    case 're_enable':
-      return `Heractiveer ${step.ticket} (revert van de revert)`;
-    case 'pick':
-      return `Cherry-pick ${step.ticket}`;
-  }
-}
-
-export const outcomeLabel: Record<StepOutcome, string> = {
-  applied: 'toegepast',
-  resolved: 'toegepast, conflicts opgelost',
-  empty: 'al van kracht',
-  skipped: 'overgeslagen',
-  planned: 'gepland',
-};
-
+/** What the Jira check decided, as a short Dutch phrase; the server's own reason stays in a tooltip. */
 export function classificationText(c: Classification): string {
-  return c.kind === 'no_fix_version' ? 'geen DROP fix version' : c.reason;
+  if (c.kind === 'no_fix_version') return 'geen DROP fix version';
+  return c.kind === 'keep' ? 'hoort bij deze release' : 'hoort niet bij deze release';
 }
+
+/** The server's reason, for a tooltip (empty when there is none). */
+export const classificationReason = (c: Classification): string => (c.kind === 'no_fix_version' ? '' : c.reason);
 
 /** Everything a filter can match on. */
 export function haystack(t: TicketEntry): string {
@@ -42,7 +26,7 @@ export function haystack(t: TicketEntry): string {
     .toLowerCase();
 }
 
-/** Needs a human look: no fix version or no Jira data. */
+/** Needs a human look: no fix version (or no Jira data, which also means no fix version). */
 export const needsAttention = (t: TicketEntry) =>
   t.classification.kind === 'no_fix_version' ||
   t.kind === 'branch' ||

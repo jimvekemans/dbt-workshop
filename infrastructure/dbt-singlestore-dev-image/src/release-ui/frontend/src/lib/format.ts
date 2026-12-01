@@ -19,3 +19,17 @@ export function ago(ms: number, now = Date.now()) {
 export const short = (hash: string | null | undefined) => (hash ?? '').slice(0, 8);
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * A commit subject without git's wrappers, for where a ticket has no Jira summary: `Revert "…"` and `Reapply "…"` are
+ * unwrapped and a leading `Merge branch '…' into '…'` is dropped. A subject that is nothing but wrappers stays as it is.
+ */
+export function readableSubject(subject: string): string {
+  let text = subject.trim();
+  const wrapper = /^(?:Revert|Reapply) "(.*)"$/s;
+  for (let inner = wrapper.exec(text)?.[1]; inner !== undefined; inner = wrapper.exec(text)?.[1]) {
+    text = inner.trim();
+  }
+  text = text.replace(/^Merge branch '[^']*' into '[^']*':?\s*/, '').trim();
+  return text || subject.trim();
+}

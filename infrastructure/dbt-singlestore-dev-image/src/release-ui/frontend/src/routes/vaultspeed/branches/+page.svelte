@@ -6,6 +6,10 @@
   import CodeEditor from '$lib/components/CodeEditor.svelte';
   import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
   import JobLog from '$lib/components/JobLog.svelte';
+  import ProblemCard from '$lib/components/ProblemCard.svelte';
+  import Stepper from '$lib/components/Stepper.svelte';
+  import Tabs from '$lib/components/Tabs.svelte';
+  import { vaultspeedPath } from '$lib/paths';
   import { commitDate, plural } from '$lib/format';
   import { hub } from '$lib/status.svelte';
   import { may, vaultspeed } from '$lib/vaultspeed.svelte';
@@ -14,7 +18,9 @@
   const status = $derived(vaultspeed.status);
 
   let branch = $state('');
-  let tab = $state<'fix' | 'reset'>('fix');
+  let tab = $state('fix');
+  let fixNotice = $state<HTMLElement>();
+  let resetNotice = $state<HTMLElement>();
 
   // Direct fix: one file, edited or deleted.
   let path = $state('');
@@ -51,6 +57,28 @@
   const pushRight = $derived(may(hub.status?.auth, hub.status?.user, branch || 'x', 'push'));
   const forceRight = $derived(may(hub.status?.auth, hub.status?.user, branch || 'x', 'force'));
   const mergeLike = $derived(/^\s*(Merge branch|Auto-merge)/.test(commitMessage));
+  const whyNoFixExample = $derived(
+    summary?.active_job
+      ? 'Er loopt al een taak: wacht tot die klaar is.'
+      : !pushRight.ok
+        ? (pushRight.reason ?? 'Je mag deze branch niet wijzigen.')
+        : !commitMessage.trim()
+          ? 'Schrijf eerst een omschrijving van de wijziging.'
+          : mergeLike
+            ? 'De omschrijving lijkt op een samenvoeging: schrijf wat je gewijzigd hebt.'
+            : !deleting && loaded && loaded.content !== null && content === loaded.content
+              ? 'Je hebt het bestand nog niet gewijzigd.'
+              : '',
+  );
+  const whyNoResetExample = $derived(
+    summary?.active_job
+      ? 'Er loopt al een taak: wacht tot die klaar is.'
+      : !forceRight.ok
+        ? (forceRight.reason ?? 'Je mag deze branch niet overschrijven.')
+        : !target
+          ? 'Kies eerst de toestand waarnaar je terugzet.'
+          : '',
+  );
 
   $effect(() => {
     const b = branch;
@@ -130,50 +158,67 @@
 </script>
 
 <div class="page">
+  <Stepper {...vaultspeedPath('branches', hub.status)} />
   <div>
-    <h1>Branch herstellen of resetten</h1>
+    <h1>Een branch herstellen (voor ontwikkelaars)</h1>
+    <p class="notice warn" role="note">
+      <strong>Deze pagina is voor ontwikkelaars:</strong> ze wijzigt een omgeving rechtstreeks, buiten een release om. Twijfel je:
+      doe hier niets en vraag het aan een ontwikkelaar.
+    </p>
     <p class="muted">
-      Een direct fix commit één bestand op een omgeving, een release branch of <code>{summary?.main ?? 'main'}</code> (het
-      skelet: nooit deploy state). Een reset zet een branch terug naar een eerdere commit van zichzelf (een force push). Zip
-      branches zijn van VaultSpeed en worden nooit gewijzigd.
+      Je kan één bestand rechtstreeks aanpassen op een omgeving, een release branch of <code>{summary?.main ?? 'main'}</code> (het
+      neutrale skelet: nooit uitrolgegevens), of een branch terugzetten naar een eerdere toestand van zichzelf. Zip branches
+      (<code>{summary?.zip_prefix ?? 'release/'}…</code>) zijn van VaultSpeed en worden nooit gewijzigd. Een release branch heet hier
+      <code>{summary?.release_prefix ?? 'feature/'}…</code>: bij VaultSpeed heet de release branch zo.
     </p>
   </div>
 
   {#if !summary?.repo.cloned}
-    <p class="notice warn">Clone eerst de framework repository, op de <a href="/vaultspeed">VaultSpeed hub</a>.</p>
+    <p class="notice warn">Haal eerst de werkkopie van de repository op, op de <a href="/vaultspeed#werkkopie">VaultSpeed-pagina</a>.</p>
   {:else if status}
     <section class="card form">
       <label>
-        Branch
+        Welke branch wil je wijzigen?
         <select bind:value={branch}>
           <option value="" disabled>Kies een branch</option>
           {#each branches as b (b)}<option value={b}>{b}</option>{/each}
         </select>
       </label>
-      <div class="row" role="tablist">
-        <button role="tab" class:selected={tab === 'fix'} aria-selected={tab === 'fix'} onclick={() => (tab = 'fix')}>Direct fix</button>
-        <button role="tab" class:selected={tab === 'reset'} aria-selected={tab === 'reset'} onclick={() => (tab = 'reset')}>Reset</button>
-      </div>
+      <Tabs
+        tabs={[
+          { id: 'fix', label: 'Eén bestand aanpassen' },
+          { id: 'reset', label: 'Branch terugzetten' },
+        ]}
+        bind:active={tab}
+        label="Wat wil je doen"
+      />
+      {#if !branch}<p class="hint">Kies eerst een branch: daarna kan je een van de twee dingen doen.</p>{/if}
     </section>
 
-    {#if error}<p class="notice error">{error}</p>{/if}
+    {#if error}
+      <ProblemCard message={error} actions={{ sync: () => void vs.sync().then(() => vaultspeed.load()) }} />
+    {/if}
 
     {#if branch && tab === 'fix'}
-      <section class="card form">
-        <h2>Direct fix op <code>{branch}</code></h2>
+      <div class="card form" id="panel-fix" role="tabpanel" aria-labelledby="tab-fix">
+        <h2>Eén bestand aanpassen op <code>{branch}</code></h2>
+        <p>
+          Je past één bestand aan (of verwijdert het) rechtstreeks op <code>{branch}</code> op GitLab, zonder release. Wat er nu
+          in dat bestand staat, wordt overschreven door jouw versie.
+        </p>
         {#if isMain}
-          <p class="notice warn">{branch} is het skelet: state paths (staging, deployed, airflow, ledger, logs) worden geweigerd. CI merget het in elke omgeving.</p>
+          <p class="notice warn">{branch} is het neutrale skelet: bestanden met uitrolgegevens (staging, deployed, airflow, ledger, logs) worden geweigerd. CI voegt het samen in elke omgeving.</p>
         {:else}
-          <p class="hint">Een direct fix deployt niet: CI deployt enkel bij merges.</p>
+          <p class="hint">Een rechtstreekse aanpassing rolt niets uit: CI rolt enkel uit bij het samenvoegen van een release.</p>
         {/if}
         {#if !pushRight.ok}<p class="notice warn">{pushRight.reason}</p>{/if}
         <div class="row">
-          <input bind:value={path} placeholder="vaultspeed/staging/manual_changes/DDL/QUERY_MODIFICATIONS.json" class="mono grow" aria-label="Bestandspad" />
+          <input bind:value={path} placeholder="bv. vaultspeed/staging/manual_changes/DDL/QUERY_MODIFICATIONS.json" class="mono grow" aria-label="Pad van het bestand" />
           <button onclick={load} disabled={!path.trim()}>Openen</button>
         </div>
         {#if loaded}
           <p class="muted">
-            {loaded.content === null ? 'Nieuw bestand' : 'Zoals origin het heeft'} op <code>{loaded.head.slice(0, 8)}</code>.
+            {loaded.content === null ? 'Dit bestand bestaat nog niet: je maakt het nieuw.' : 'Dit is het bestand zoals het nu op GitLab staat.'}
             {#if loaded.content !== null}
               <label class="inline"><input type="checkbox" bind:checked={deleting} /> Verwijder het bestand</label>
             {/if}
@@ -182,34 +227,44 @@
             <CodeEditor bind:value={content} language={loaded.path.endsWith('.sql') ? 'sql' : 'text'} label={`Inhoud van ${loaded.path}`} />
           {/if}
           <label>
-            Commit message
-            <input bind:value={commitMessage} placeholder="Regex aangepast voor sources met '_' in de naam" aria-invalid={mergeLike} />
-            {#if mergeLike}<span class="hint">Een bericht dat op een merge lijkt, zou CI laten deployen: schrijf wat je gewijzigd hebt.</span>{/if}
+            Omschrijving van de wijziging
+            <input bind:value={commitMessage} placeholder="bv. Regex aangepast voor sources met '_' in de naam" aria-invalid={mergeLike} />
+            {#if mergeLike}<span class="hint">Een omschrijving die op een samenvoeging lijkt, zou CI laten uitrollen: schrijf wat je gewijzigd hebt.</span>{/if}
           </label>
           <div class="row">
             <button
               class="primary"
               onclick={previewFix}
-              disabled={!pushRight.ok || !commitMessage.trim() || mergeLike || (!deleting && content === (loaded.content ?? '') && loaded.content !== null) || !!summary.active_job}
-            >Preview…</button>
+              disabled={!!whyNoFixExample}
+            >Voorbeeld…</button>
+            {#if whyNoFixExample}<span class="hint">{whyNoFixExample}</span>{/if}
           </div>
         {/if}
         {#if fixPreview}
           <JobLog
             jobId={fixPreview}
             scope="vaultspeed"
+            example
             ondone={(job) => {
               fixPlanned = commitOf(job);
               if (fixPlanned && !fixPlanned.commit) error = 'Er verandert niets: het bestand is al zo.';
               else if (job.error) error = job.error;
+              if (fixPlanned?.commit) {
+                confirmFix = true;
+                queueMicrotask(() => fixNotice?.scrollIntoView({ block: 'center' }));
+              }
             }}
           />
         {/if}
         {#if fixPlanned?.commit && !fixDone}
-          <ChangesView scope="vaultspeed" from={fixPlanned.origin_head} to={fixPlanned.commit} title="De fix" />
-          <div class="row">
-            <button class="primary" onclick={() => (confirmFix = true)} disabled={!!summary.active_job}>Commit en push…</button>
+          <div class="notice ok" bind:this={fixNotice} role="status">
+            <strong>Het voorbeeld is klaar: er is nog niets gewijzigd.</strong>
+            <p>Volgende stap: de aanpassing naar GitLab sturen, rechtstreeks op <code>{branch}</code>.</p>
+            <div class="row">
+              <button class="primary" onclick={() => (confirmFix = true)} disabled={!!summary.active_job}>Aanpassing naar GitLab sturen…</button>
+            </div>
           </div>
+          <ChangesView scope="vaultspeed" from={fixPlanned.origin_head} to={fixPlanned.commit} title="Wat er verandert" />
         {/if}
         {#if fixRun}
           <JobLog
@@ -222,23 +277,27 @@
             }}
           />
         {/if}
-        {#if fixDone?.pushed}<p class="notice ok">{fixDone.branch} is gepusht ({fixDone.files.join(', ')}).</p>{/if}
-      </section>
+        {#if fixDone?.pushed}<p class="notice ok" role="status">{fixDone.branch} is aangepast op GitLab ({fixDone.files.join(', ')}).</p>{/if}
+      </div>
     {/if}
 
     {#if branch && tab === 'reset'}
-      <section class="card form">
-        <h2>Reset <code>{branch}</code></h2>
+      <div class="card form" id="panel-reset" role="tabpanel" aria-labelledby="tab-reset">
+        <h2><code>{branch}</code> terugzetten</h2>
+        <p>
+          Je zet <code>{branch}</code> op GitLab terug naar een eerdere toestand. Alles wat daarna op de branch kwam, verdwijnt van
+          de branch; je ziet eerst precies wat. Dit overschrijft wat er nu op GitLab staat.
+        </p>
         {#if !forceRight.ok}<p class="notice warn">{forceRight.reason}</p>{/if}
-        <p class="hint">Kies de commit waarnaar de branch teruggaat; alles erna wordt uit {branch} gedropt (en getoond voor je bevestigt).</p>
+        <p class="hint">Kies hieronder de toestand waarnaar de branch teruggaat.</p>
         <div class="table-scroll">
           <table>
-            <thead><tr><th></th><th>Commit</th><th>Subject</th><th>Auteur</th><th>Wanneer</th></tr></thead>
+            <thead><tr><th><span class="sr-only">Kies</span></th><th>Toestand</th><th>Omschrijving</th><th>Auteur</th><th>Wanneer</th></tr></thead>
             <tbody>
               {#each history as commit, i (commit.hash)}
                 <tr>
                   <td>
-                    {#if i > 0}<input type="radio" bind:group={target} value={commit.hash} aria-label={`Reset naar ${commit.short}`} />{:else}<span class="pill">head</span>{/if}
+                    {#if i > 0}<input type="radio" bind:group={target} value={commit.hash} aria-label={`Terugzetten naar ${commit.subject}`} />{:else}<span class="pill">nu</span>{/if}
                   </td>
                   <td class="mono">{commit.short}</td>
                   <td>{commit.subject}</td>
@@ -250,15 +309,21 @@
           </table>
         </div>
         <div class="row">
-          <button class="primary danger" onclick={previewReset} disabled={!target || !forceRight.ok || !!summary.active_job}>Preview van de reset…</button>
+          <button class="primary danger" onclick={previewReset} disabled={!!whyNoResetExample}>Voorbeeld van het terugzetten…</button>
+          {#if whyNoResetExample}<span class="hint">{whyNoResetExample}</span>{/if}
         </div>
         {#if resetPreview}
           <JobLog
             jobId={resetPreview}
             scope="vaultspeed"
+            example
             ondone={(job) => {
               resetPlanned = resetOf(job);
               if (!resetPlanned && job.error) error = job.error;
+              if (resetPlanned) {
+                confirmReset = true;
+                queueMicrotask(() => resetNotice?.scrollIntoView({ block: 'center' }));
+              }
             }}
           />
         {/if}
@@ -267,14 +332,20 @@
             scope="vaultspeed"
             from={resetPlanned.origin_head}
             to={resetPlanned.target.hash}
-            title={`Wat de reset ongedaan maakt op ${resetPlanned.branch}`}
-            intro={`${resetPlanned.branch} nu (${resetPlanned.origin_head.slice(0, 8)}) vergeleken met ${resetPlanned.target.short}: de wijzigingen van de ${plural(resetPlanned.losses.length, 'gedropte commit')}, omgekeerd.`}
+            title={`Wat verdwijnt van ${resetPlanned.branch}`}
+            intro={`${resetPlanned.branch} nu vergeleken met de gekozen toestand: de wijzigingen van ${plural(resetPlanned.losses.length, 'verdwijnende wijziging', 'verdwijnende wijzigingen')}, omgekeerd.`}
           />
           {#if resetPlanned.triggers_deploy}
-            <p class="notice warn">Let op: het doel van deze reset op <code>{resetPlanned.branch}</code> is een merge-commit — na de force-push zal CI deze opnieuw deployen.</p>
+            <p class="notice warn">Let op: de gekozen toestand van <code>{resetPlanned.branch}</code> is een samenvoeging. CI rolt die daarna opnieuw uit.</p>
           {/if}
-          <div class="row">
-            <button class="primary danger" onclick={() => (confirmReset = true)} disabled={!!summary.active_job}>Reset en force-push…</button>
+          <div class="notice ok" bind:this={resetNotice} role="status">
+            <strong>Het voorbeeld is klaar: er is nog niets gewijzigd.</strong>
+            <p>
+              Volgende stap: <code>{resetPlanned.branch}</code> terugzetten. {plural(resetPlanned.losses.length, 'wijziging', 'wijzigingen')} verdwijnen van de branch.
+            </p>
+            <div class="row">
+              <button class="primary danger" onclick={() => (confirmReset = true)} disabled={!!summary.active_job}>Branch terugzetten…</button>
+            </div>
           </div>
         {/if}
         {#if resetRun}
@@ -288,41 +359,52 @@
             }}
           />
         {/if}
-        {#if resetDone?.pushed}<p class="notice ok">{resetDone.branch} staat terug op {resetDone.target.short} ({resetDone.target.subject}).</p>{/if}
-      </section>
+        {#if resetDone?.pushed}<p class="notice ok" role="status">{resetDone.branch} staat terug op de toestand "{resetDone.target.subject}".</p>{/if}
+      </div>
     {/if}
   {:else}
     <p class="muted">{vaultspeed.error ?? 'De branches worden gelezen…'}</p>
   {/if}
 </div>
 
-<ConfirmDialog bind:open={confirmFix} title={`Committen op ${branch}?`} confirmLabel="Commit en push" onconfirm={executeFix}>
+<ConfirmDialog bind:open={confirmFix} title={`Een bestand aanpassen op ${branch}?`} confirmLabel="Aanpassing naar GitLab sturen" onconfirm={executeFix}>
   {#if fixPlanned}
-    <p>“{commitMessage}” wijzigt {fixPlanned.files.join(', ')}; enkel gepusht als {branch} nog op {fixPlanned.origin_head.slice(0, 8)} staat.</p>
+    <p>
+      "{commitMessage}" wijzigt {fixPlanned.files.join(', ')} rechtstreeks op <code>{branch}</code> op GitLab. Het gebeurt alleen als
+      de branch daar nog zo staat als in het voorbeeld.
+    </p>
+    <details class="tech"><summary>Technische details</summary><p>Vertrekpunt: <code>{fixPlanned.origin_head.slice(0, 8)}</code> (lease).</p></details>
   {/if}
 </ConfirmDialog>
 
 <ConfirmDialog
   bind:open={confirmReset}
-  title={`${branch} resetten?`}
-  confirmLabel="Reset en force-push"
+  title={`${branch} terugzetten?`}
+  confirmLabel="Branch terugzetten"
   danger
   blocked={!acceptLosses}
   onconfirm={executeReset}
 >
   {#if resetPlanned}
-    <p>{branch} gaat terug naar <code>{resetPlanned.target.short}</code> {resetPlanned.target.subject}.</p>
+    <p>
+      <code>{branch}</code> gaat op GitLab terug naar "{resetPlanned.target.subject}". Dit overschrijft wat er nu op GitLab staat.
+    </p>
     <div class="notice error">
-      <strong>De reset dropt {plural(resetPlanned.losses.length, 'commit')}:</strong>
+      <strong>{plural(resetPlanned.losses.length, 'wijziging', 'wijzigingen')} verdwijnen van de branch:</strong>
       <ul>
-        {#each resetPlanned.losses as lost (lost.hash)}<li><code>{lost.short}</code> {lost.subject} <span class="muted">({lost.author})</span></li>{/each}
+        {#each resetPlanned.losses as lost (lost.hash)}<li>{lost.subject} <span class="muted">({lost.author})</span></li>{/each}
       </ul>
-      <label class="inline"><input type="checkbox" bind:checked={acceptLosses} /> Ik aanvaard dat deze commits verloren gaan</label>
+      <label class="inline"><input type="checkbox" bind:checked={acceptLosses} /> Ik aanvaard dat deze wijzigingen verdwijnen</label>
     </div>
-    <p class="muted">De deploy state die de gedropte commits vastlegden (archive, ledger) verdwijnt mee; de database wordt niet gewijzigd.</p>
+    <p class="muted">De uitrolgegevens die deze wijzigingen vastlegden (archief, ledger) verdwijnen mee; de database wordt niet gewijzigd.</p>
     {#if resetPlanned.triggers_deploy}
-      <p class="notice warn">Let op: het doel van deze reset op <code>{resetPlanned.branch}</code> is een merge-commit — na de force-push zal CI deze opnieuw deployen.</p>
+      <p class="notice warn">Let op: de gekozen toestand van <code>{resetPlanned.branch}</code> is een samenvoeging. CI rolt die daarna opnieuw uit.</p>
     {/if}
+    <details class="tech">
+      <summary>Technische details</summary>
+      <p>Doel: <code>{resetPlanned.target.short}</code>; huidige stand op GitLab <code>{resetPlanned.origin_head.slice(0, 8)}</code> (lease, force push).</p>
+      <ul>{#each resetPlanned.losses as lost (lost.hash)}<li><code>{lost.short}</code> {lost.subject}</li>{/each}</ul>
+    </details>
   {/if}
 </ConfirmDialog>
 
@@ -338,10 +420,6 @@
   input[type='radio'] {
     width: auto;
     min-height: 0;
-  }
-  button.selected {
-    border-color: var(--primary);
-    background: var(--info-bg);
   }
   ul {
     margin: 0.3rem 0;

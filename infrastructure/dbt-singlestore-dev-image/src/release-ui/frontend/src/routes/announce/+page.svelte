@@ -1,9 +1,17 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import { api, message } from '$lib/api/client';
+  import { api, ApiFailure, message } from '$lib/api/client';
   import type { AnalysisSummary, Announcement, AnnouncementSent } from '$lib/api/types';
-  import { date } from '$lib/format';
+  import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
+  import ProblemCard from '$lib/components/ProblemCard.svelte';
+  import Stepper from '$lib/components/Stepper.svelte';
+  import Tabs from '$lib/components/Tabs.svelte';
+  import { date, plural } from '$lib/format';
+  import { serviceState } from '$lib/labels';
+  import { dbtPath } from '$lib/paths';
   import { hub } from '$lib/status.svelte';
+
+  type Problem = { message: string; code?: string; status?: number };
 
   let analyses = $state<AnalysisSummary[]>([]);
   let id = $state(page.url.searchParams.get('analysis') ?? '');
@@ -11,20 +19,31 @@
   let recipients = $state('');
   let announcement = $state<Announcement | null>(null);
   let sent = $state<AnnouncementSent | null>(null);
-  let error = $state<string | null>(null);
+  let problem = $state<Problem | null>(null);
   let sending = $state(false);
-  let tab = $state<'html' | 'text'>('html');
+  let tab = $state('html');
   let loaded = $state(false);
+  let confirming = $state(false);
+  // Releases already mailed from this page, so a second send says so.
+  let announced = $state<string[]>([]);
+
+  const fail = (e: unknown): Problem =>
+    e instanceof ApiFailure ? { message: e.message, code: e.code, status: e.status } : { message: message(e) };
+
+  // The newest ticketoverzicht first: it is the one preselected.
+  const ordered = $derived([...analyses].sort((a, b) => b.created - a.created));
+  const newestId = $derived(ordered[0]?.id ?? '');
 
   $effect(() => {
     api
       .analyses()
       .then((list) => {
         analyses = list;
-        if (!id && list[0]) id = list[0].id;
+        const newest = [...list].sort((a, b) => b.created - a.created)[0];
+        if (!id && newest) id = newest.id;
         loaded = true;
       })
-      .catch((e) => (error = message(e)));
+      .catch((e) => (problem = fail(e)));
   });
 
   $effect(() => {
@@ -45,7 +64,7 @@
     api
       .announcement(analysis, name)
       .then((a) => (announcement = a))
-      .catch((e) => (error = message(e)));
+      .catch((e) => (problem = fail(e)));
   });
 
   const list = $derived(
@@ -55,13 +74,48 @@
       .filter(Boolean),
   );
 
+  const kindText = (a: AnalysisSummary) => (a.kind === 'patch' ? 'Patch' : 'Nieuwe release');
+  // What goes along: for a release the selection is what is left out, for a patch what is added.
+  const goesAlong = (a: AnalysisSummary) => (a.kind === 'patch' ? a.selected : a.tickets - a.selected);
+  const optionText = (a: AnalysisSummary) =>
+    `${kindText(a)} ${a.fix_version} · ${a.branch} · gemaakt op ${date(a.created)} · ${plural(goesAlong(a), 'ticket')} ${goesAlong(a) === 1 ? 'gaat' : 'gaan'} mee${a.id === newestId ? ' · nieuwste' : ''}`;
+
+  // A release's overview is not rewritten by a later patch: its mail still lists the patched tickets as left out.
+  const laterPatch = $derived(
+    current && current.kind !== 'patch'
+      ? analyses.some((a) => a.kind === 'patch' && a.branch === current.branch && a.created > current.created)
+      : false,
+  );
+  let copied = $state(false);
+  async function copyText() {
+    if (!announcement) return;
+    await navigator.clipboard.writeText(`${announcement.subject}\n\n${announcement.text}`);
+    copied = true;
+  }
+  $effect(() => {
+    void announcement;
+    copied = false;
+  });
+
+  const totals = $derived({
+    included: announcement?.sections.reduce((n, s) => n + s.included.length, 0) ?? 0,
+    excluded: announcement?.sections.reduce((n, s) => n + s.excluded.length, 0) ?? 0,
+  });
+  const smtp = $derived(hub.status ? serviceState(hub.status.smtp, 'smtp') : null);
+  const canSend = $derived(!!hub.status?.smtp.ready);
+  const key = $derived(`${id}|${branch}`);
+  const alreadyAnnounced = $derived(announced.includes(key));
+
   async function send() {
+    confirming = false;
     sending = true;
-    error = null;
+    problem = null;
+    const sentKey = key;
     try {
       sent = await api.announce({ analysis_id: id, branch, recipients: list });
+      if (sent.delivery.mode === 'sent' && !announced.includes(sentKey)) announced = [...announced, sentKey];
     } catch (e) {
-      error = message(e);
+      problem = fail(e);
     } finally {
       sending = false;
     }
@@ -70,66 +124,123 @@
 
 <div class="page">
   <div>
-    <h1>Release announcement</h1>
+    <h1>Aankondiging</h1>
+    <Stepper {...dbtPath('announce', hub.status)} />
     <p class="muted">
-      Eén mail per VDP-release, met een sectie per technologie. Voorlopig heeft enkel dbt een sectie; de andere
-      technologieën volgen.
+      De aankondiging is de release-mail: één mail per VDP-release, met een sectie per technologie. Voorlopig heeft
+      enkel dbt een sectie; de andere technologieën volgen. Het heeft pas zin als de release gemaakt is en normaal gezien
+      al live staat.
     </p>
   </div>
 
   {#if !loaded}
-    <p class="card muted">{error ?? 'Laden…'}</p>
+    {#if problem}
+      <ProblemCard message={problem.message} code={problem.code} status={problem.status} />
+    {:else}
+      <p class="card muted">Laden…</p>
+    {/if}
   {:else if analyses.length === 0}
     <div class="card">
       <p class="muted">
-        Nog niets om aan te kondigen: de dbt-sectie komt uit een analyse. Analyseer eerst een
+        Nog niets om aan te kondigen: de dbt-sectie komt uit een ticketoverzicht. Maak eerst een
         <a href="/dbt/release/new">nieuwe release</a> of een <a href="/dbt/release/patch">patch</a>.
       </p>
-      {#if error}<p class="notice error">{error}</p>{/if}
+      {#if problem}<ProblemCard message={problem.message} code={problem.code} status={problem.status} />{/if}
     </div>
   {:else}
-    <div class="layout">
+    <div class="stack">
       <section class="card">
         <fieldset>
           <legend><span class="kind">dbt</span></legend>
           <label>
-            Analyse
+            Ticketoverzicht
             <select bind:value={id}>
-              {#each analyses as a (a.id)}
-                <option value={a.id}>{a.kind} {a.fix_version} · {a.branch} · {date(a.created)} ({a.id})</option>
+              {#each ordered as a (a.id)}
+                <option value={a.id}>{optionText(a)}</option>
               {/each}
             </select>
-            <span class="hint">De release (DROP) van de mail is die van deze analyse; haar selectie bepaalt wat inbegrepen is.</span>
+            <span class="hint">
+              Het nieuwste ticketoverzicht staat vooraf gekozen. De release (DROP) van de mail is die van dit
+              ticketoverzicht; wat daar meegaat staat in de mail. Of er van een ticketoverzicht echt een release gemaakt
+              is, zie je hier niet: controleer dat bij de stappen hierboven.
+            </span>
           </label>
-          <label>
-            Release branch
-            <input class="mono" bind:value={branch} />
-          </label>
+          {#if current?.kind === 'patch'}
+            <p class="notice">
+              Dit is het ticketoverzicht van een patch: de mail gaat alleen over de tickets die de patch toevoegt, niet
+              over de hele release. Voor de hele release kies je het ticketoverzicht "Nieuwe release" van dezelfde DROP.
+            </p>
+          {:else if laterPatch}
+            <p class="notice warn">
+              Na dit ticketoverzicht is er een patch gemaakt op {current?.branch}. Tickets die de patch toevoegde, staan
+              in deze mail nog bij de tickets die niet meegaan. Kondig de patch apart aan: kies daarvoor het
+              ticketoverzicht van de patch.
+            </p>
+          {/if}
+          {#if current}
+            <p class="fact">
+              <span class="muted">Release branch (staat vast, volgt het ticketoverzicht)</span>
+              <code>{current.branch}</code>
+            </p>
+            <details class="tech">
+              <summary>Technische details</summary>
+              <p class="mono">ticketoverzicht: {current.id}</p>
+            </details>
+          {/if}
         </fieldset>
         <p class="hint">Secties voor de andere technologieën volgen later.</p>
         <label>
           Ontvangers
-          <textarea rows="3" bind:value={recipients} placeholder="team@example.com, …"></textarea>
-          <span class="hint">{list.length} {list.length === 1 ? 'adres' : 'adressen'}</span>
+          <textarea rows="3" bind:value={recipients} placeholder="bv. team@example.com, collega@example.com"></textarea>
+          <span class="hint">
+            Vooraf staat de standaardlijst van de hub. Scheid adressen met een komma. {plural(list.length, 'adres', 'adressen')}.
+          </span>
         </label>
-        {#if hub.status && !hub.status.smtp.ready}
-          <p class="notice warn">
-            {#if hub.status.smtp.check === 'refused'}
-              De mailserver weigert de SMTP-credentials ({hub.status.smtp.detail}): verzenden zal mislukken.
-            {:else}
-              SMTP is niet geconfigureerd ({hub.status.smtp.detail}): verzenden toont enkel het voorbeeld.
+
+        {#if !canSend && smtp}
+          <div class="notice warn">
+            <p>
+              {smtp.text}.
+              {#if hub.status?.smtp.check === 'refused'}
+                De mailserver heeft de ingestelde gegevens geweigerd.
+              {/if}
+              <a href="/dbt#integraties">Mail verbinden</a>
+            </p>
+            {#if smtp.detail}
+              <details class="tech">
+                <summary>Melding</summary>
+                <pre>{smtp.detail}</pre>
+              </details>
             {/if}
+          </div>
+        {:else}
+          <p class="hint">
+            Verzenden stuurt de mail naar alle ontvangers. Een verzonden mail kan je niet terughalen.
           </p>
+          {#if alreadyAnnounced}
+            <p class="notice warn">Deze release is in deze sessie al aangekondigd.</p>
+          {/if}
+          <button
+            class:primary={!alreadyAnnounced}
+            onclick={() => (confirming = true)}
+            disabled={!announcement || list.length === 0 || sending}
+          >
+            {sending ? 'Verzenden…' : alreadyAnnounced ? 'Opnieuw verzenden…' : 'Aankondiging verzenden…'}
+          </button>
         {/if}
-        <button class="primary" onclick={send} disabled={!announcement || list.length === 0 || sending}>
-          {sending ? 'Verzenden…' : 'Announcement verzenden'}
-        </button>
-        {#if error}<p class="notice error">{error}</p>{/if}
+
+        {#if problem}<ProblemCard message={problem.message} code={problem.code} status={problem.status} />{/if}
         {#if sent}
           {#if sent.delivery.mode === 'sent'}
             <p class="notice ok">Verzonden naar {sent.delivery.recipients.join(', ')}.</p>
           {:else}
-            <p class="notice warn">Niet verzonden: {sent.delivery.reason}.</p>
+            <div class="notice warn">
+              <p>Niet verzonden: de mail is niet verbonden, dus er is enkel een voorbeeld gemaakt.</p>
+              <details class="tech">
+                <summary>Melding</summary>
+                <pre>{sent.delivery.reason}</pre>
+              </details>
+            </div>
           {/if}
         {/if}
       </section>
@@ -138,44 +249,86 @@
         {#if announcement}
           <div class="spread">
             <h2>{announcement.subject}</h2>
-            <div class="row" role="tablist">
-              <button class="small" role="tab" aria-selected={tab === 'html'} class:primary={tab === 'html'} onclick={() => (tab = 'html')}>HTML</button>
-              <button class="small" role="tab" aria-selected={tab === 'text'} class:primary={tab === 'text'} onclick={() => (tab = 'text')}>Tekst</button>
-            </div>
+            <Tabs
+              tabs={[
+                { id: 'html', label: 'Opgemaakt' },
+                { id: 'text', label: 'Tekst' },
+              ]}
+              bind:active={tab}
+              label="Weergave van de mail"
+            />
           </div>
+          <p class="hint">De mail zelf is in het Engels: zo kennen de ontvangers hem.</p>
           <ul class="sections">
             {#each announcement.sections as section (section.technology)}
               <li>
                 <span class="kind">{section.title}</span>
                 <code>{section.branch}</code>
-                <span class="muted">{section.included.length} inbegrepen · {section.excluded.length} uitgesloten</span>
+                <span class="muted">{section.included.length} gaan mee · {section.excluded.length} gaan niet mee</span>
               </li>
             {/each}
           </ul>
-          {#if tab === 'html'}
-            <iframe title="Voorbeeld van de announcement" srcdoc={announcement.html} sandbox=""></iframe>
-          {:else}
-            <pre>{announcement.text}</pre>
-          {/if}
+          <div id="panel-html" role="tabpanel" aria-labelledby="tab-html" hidden={tab !== 'html'}>
+            <div class="frame">
+              <iframe title="Voorbeeld van de aankondiging" srcdoc={announcement.html} sandbox=""></iframe>
+            </div>
+          </div>
+          <div id="panel-text" role="tabpanel" aria-labelledby="tab-text" hidden={tab !== 'text'}>
+            <p class="row">
+              <button class="small" onclick={copyText}>Kopieer onderwerp en tekst</button>
+              <span class="hint" role="status">
+                {copied ? 'Gekopieerd: plak het in een mail.' : 'Zonder verbonden mail kan je de tekst zo zelf versturen.'}
+              </span>
+            </p>
+            <pre class="plain">{announcement.text}</pre>
+          </div>
+        {:else if problem}
+          <p class="muted">Er is geen voorbeeld van de mail.</p>
         {:else}
-          <p class="muted">Renderen…</p>
+          <p class="muted">Voorbeeld maken…</p>
         {/if}
       </section>
     </div>
   {/if}
 </div>
 
+<ConfirmDialog
+  bind:open={confirming}
+  title={alreadyAnnounced ? 'Aankondiging opnieuw verzenden?' : 'Aankondiging verzenden?'}
+  confirmLabel={alreadyAnnounced ? 'Opnieuw verzenden' : 'Verzenden'}
+  danger={alreadyAnnounced}
+  onconfirm={send}
+>
+  <p>
+    De mail over release <strong>{announcement?.release ?? current?.fix_version ?? ''}</strong> gaat nu naar
+    {plural(list.length, 'ontvanger', 'ontvangers')}. Een verzonden mail kan je niet terughalen.
+  </p>
+  <p>
+    In de mail: {plural(totals.included, 'ticket')} gaan mee en {plural(totals.excluded, 'ticket')} gaan niet mee.
+  </p>
+  {#if alreadyAnnounced}
+    <p class="notice warn">Deze release is in deze sessie al aangekondigd. De ontvangers krijgen de mail dan nog een keer.</p>
+  {/if}
+  <p>Ontvangers:</p>
+  <ul>
+    {#each list as r (r)}<li>{r}</li>{/each}
+  </ul>
+</ConfirmDialog>
+
 <style>
-  .layout {
+  .stack {
     display: grid;
-    grid-template-columns: minmax(280px, 360px) 1fr;
     gap: 1rem;
-    align-items: start;
   }
-  @media (max-width: 900px) {
-    .layout {
-      grid-template-columns: 1fr;
-    }
+  .fact {
+    display: grid;
+    gap: 0.15rem;
+    margin: 0;
+  }
+  .frame {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
   }
   .preview h2 {
     overflow-wrap: anywhere;
@@ -216,13 +369,14 @@
     flex-wrap: wrap;
   }
   iframe {
+    display: block;
     width: 100%;
+    min-width: 820px;
     height: 70vh;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border: 0;
     background: var(--surface-2);
   }
-  pre {
+  pre.plain {
     margin: 0;
     padding: 0.75rem;
     max-height: 70vh;

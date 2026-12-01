@@ -3,22 +3,29 @@
 
   let {
     message,
+    code,
+    status,
     actions = {},
   }: {
     message: string;
+    /** An `ApiFailure`'s code and HTTP status, when the page has them: they decide for messages the text does not explain. */
+    code?: string;
+    status?: number;
     /** What the page can do about it; buttons only show for actions it offers. */
     actions?: Partial<Record<ProblemAction, () => void>>;
   } = $props();
 
-  const problem = $derived(classify(message));
+  const problem = $derived(classify(message, { code, status }));
   const labels: Record<ProblemAction, string> = {
-    preview: 'Preview opnieuw',
-    analyse: 'Analyseer opnieuw',
-    repair: 'Herstel de clone',
-    reclone: 'Opnieuw clonen',
-    signin: 'Meld opnieuw aan',
-    reload: 'Herlaad het board',
-    recreate: 'Maak opnieuw aan…',
+    preview: 'Voorbeeld opnieuw maken',
+    analyse: 'Ticketoverzicht opnieuw maken',
+    repair: 'Werkkopie herstellen',
+    reclone: 'Werkkopie opnieuw ophalen…',
+    signin: 'Opnieuw aanmelden',
+    reload: 'Bord opnieuw laden',
+    recreate: 'Opnieuw aanmaken…',
+    sync: 'Vernieuwen vanaf GitLab',
+    clone: 'Werkkopie ophalen',
   };
   const offered = $derived(problem.actions.filter((a) => actions[a]));
 </script>
@@ -62,5 +69,8 @@
     cursor: pointer;
     font-size: 0.85rem;
     color: var(--muted);
+  }
+  p {
+    color: var(--text);
   }
 </style>

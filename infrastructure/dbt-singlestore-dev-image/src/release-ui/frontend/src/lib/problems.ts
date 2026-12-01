@@ -1,47 +1,60 @@
-// Turns a failure (an API error or a failed job's error) into what happened and what fixes it.
+// Turns a failure (an API error or a failed job's error) into what happened and what to do next.
+// The server's own text stays available behind "Melding" (see ProblemCard); these texts are for the coordinator.
 
-export type ProblemAction = 'preview' | 'analyse' | 'repair' | 'reclone' | 'signin' | 'reload' | 'recreate';
+export type ProblemAction =
+  | 'preview'
+  | 'analyse'
+  | 'repair'
+  | 'reclone'
+  | 'signin'
+  | 'reload'
+  | 'recreate'
+  | 'sync'
+  | 'clone';
 
 export type Problem = { title: string; hint: string; actions: ProblemAction[] };
+
+/** What the page knows besides the message: an `ApiFailure`'s `code` (`busy`, `forbidden`, ...) and HTTP `status`. */
+export type ProblemContext = { code?: string; status?: number };
 
 const rules: { test: RegExp; problem: Problem }[] = [
   {
     test: /refused: .*protected: the release tools never/i,
     problem: {
-      title: 'dev wordt nooit beschreven',
-      hint: 'De release tools committen nooit op dev en pushen er nooit naar. Kies een release branch.',
+      title: 'Op dev wordt nooit geschreven',
+      hint: 'De release-tools wijzigen dev nooit. Kies een release branch (release/…).',
       actions: [],
     },
   },
   {
     test: /moved since the preview/i,
     problem: {
-      title: 'Origin is gewijzigd na je preview',
-      hint: 'Iemand pushte naar de branch (of main) na de preview. Er is niets overschreven. Doe opnieuw een preview om de huidige stand te zien.',
+      title: 'GitLab is veranderd sinds je voorbeeld',
+      hint: 'Iemand heeft intussen iets naar de branch (of naar main, de productielijn) gestuurd. Er is niets overschreven. Maak opnieuw een voorbeeld om de huidige stand te zien.',
       actions: ['preview'],
     },
   },
   {
     test: /stale analysis|moved since the analysis|no longer exists/i,
     problem: {
-      title: 'De analyse is verouderd',
-      hint: 'dev, main of de release branch is verschoven (of verwijderd) sinds de analyse. Analyseer opnieuw; je keuzes op het board moet je opnieuw maken op de nieuwe analyse.',
+      title: 'Het ticketoverzicht is verouderd',
+      hint: 'dev, main of de release branch is intussen veranderd (of verwijderd). Maak het ticketoverzicht opnieuw; je keuzes moet je daarna opnieuw maken.',
       actions: ['analyse'],
     },
   },
   {
     test: /exists on origin/i,
     problem: {
-      title: 'De release branch bestaat al',
-      hint: 'Maak ze opnieuw aan (ze wordt vervangen met een lease; de preview toont wat enkel de oude branch had), of patch ze in de plaats.',
+      title: 'De release branch bestaat al op GitLab',
+      hint: 'Je kan ze opnieuw aanmaken (dat overschrijft wat er nu op GitLab staat; het voorbeeld toont wat enkel de oude branch had) of een patch maken op de bestaande release.',
       actions: ['recreate'],
     },
   },
   {
-    test: /accept (that|the loss) explicitly|drops \d+ commit|bring them to/i,
+    test: /accept (that|the loss) explicitly|drops \d+ commit|bring them to|tick to accept/i,
     problem: {
-      title: 'Commits zouden verloren gaan',
-      hint: 'Fixes die enkel op de branch of op main staan, zouden verdwijnen. Vraag de developers om ze eerst naar dev te mergen, of vink "accept" aan in de preview.',
+      title: 'Er zouden wijzigingen verloren gaan',
+      hint: 'Wijzigingen die enkel op de branch (of op main) staan, zouden verdwijnen. Vraag de ontwikkelaars ze eerst naar dev te brengen, of bevestig in het voorbeeld dat je dat verlies aanvaardt.',
       actions: ['preview'],
     },
   },
@@ -49,106 +62,285 @@ const rules: { test: RegExp; problem: Problem }[] = [
     test: /promote it as a patch/i,
     problem: {
       title: 'Dit is een patch',
-      hint: 'main heeft al een deel van deze release, dus een nieuwe promotie (reset van main) kan niet. Kies "patch" of "zoals gedetecteerd" en doe opnieuw een preview.',
+      hint: 'main (de productielijn) heeft al een deel van deze release, dus ze kan niet opnieuw als nieuwe release live gezet worden. Kies "patch" of "zoals gedetecteerd" en maak opnieuw een voorbeeld.',
       actions: [],
     },
   },
   {
     test: /emergency fix version/i,
     problem: {
-      title: 'Geen eigen release voor een EDROP',
-      hint: 'EDROP-tickets gaan in een patch van een bestaande release. Analyseer een patch van die release branch met deze fix version.',
+      title: 'Een EDROP krijgt geen eigen release',
+      hint: 'EDROP-tickets gaan in een patch op een bestaande release. Maak een ticketoverzicht voor een patch van die release branch met deze fix version.',
       actions: [],
     },
   },
   {
     test: /rolls it back|rolls main back|older/i,
     problem: {
-      title: 'Dit is een rollback',
-      hint: 'main heeft een nieuwere release. Deze promoten zet main terug (rollback); vink de rollback-bevestiging aan in de preview als je dat wil.',
+      title: 'Dit zet main terug naar een oudere release',
+      hint: 'main (de productielijn) heeft een nieuwere release. Deze live zetten draait main terug; bevestig dat in het voorbeeld als je dat echt wil.',
       actions: ['preview'],
     },
   },
   {
     test: /aborted/i,
     problem: {
-      title: 'Gestopt bij een conflict',
-      hint: 'Je brak af bij een conflict: er is niets gepusht. Pas de selectie aan (zie de suggesties) of beslis over de bestanden, en voer opnieuw uit.',
+      title: 'Gestopt bij een botsing',
+      hint: 'Je stopte bij een botsing (twee wijzigingen raken hetzelfde bestand). Er is niets naar GitLab gestuurd. Pas je keuze aan (zie de suggesties) of beslis per bestand, en probeer opnieuw.',
       actions: ['preview'],
     },
   },
   {
     test: /StaleLease|stale info/i,
     problem: {
-      title: 'De push is geweigerd: de branch is verschoven',
-      hint: 'Iemand pushte intussen; er is niets overschreven. Doe opnieuw een preview.',
+      title: 'GitLab weigerde het overschrijven: de branch is verschoven',
+      hint: 'Iemand stuurde intussen iets naar de branch. Er is niets overschreven. Maak opnieuw een voorbeeld.',
       actions: ['preview'],
     },
   },
   {
     test: /NonFastForward|non-fast-forward|fetch first/i,
     problem: {
-      title: 'De push is geweigerd: origin heeft commits die deze run niet heeft',
-      hint: 'Doe opnieuw een preview om te zien wat origin nu heeft.',
+      title: 'GitLab heeft wijzigingen die deze taak niet kende',
+      hint: 'Er is niets overschreven. Maak opnieuw een voorbeeld om te zien wat er nu op GitLab staat.',
       actions: ['preview'],
     },
   },
   {
     test: /Protected|not allowed to (force )?push|protected branch/i,
     problem: {
-      title: 'GitLab weigerde de push (protected branch)',
-      hint: 'Je account mag niet (force-)pushen naar deze branch. Een Maintainer met "Allowed to force push" op main en release/* moet de release doen.',
+      title: 'GitLab weigerde de wijziging (beschermde branch)',
+      hint: 'Je account mag niet overschrijven op deze branch. Iemand met de rol Maintainer en het recht "Allowed to force push" op main en release/* moet de release doen.',
       actions: [],
     },
   },
   {
     test: /HookDeclined|hook declined|remote rejected/i,
     problem: {
-      title: 'Een GitLab server hook weigerde de push',
-      hint: 'Een check aan de serverkant (bv. de secret scanner) weigerde ze. De job log bevat de melding van GitLab.',
+      title: 'Een controle van GitLab weigerde de wijziging',
+      hint: 'Een controle aan de kant van GitLab (bijvoorbeeld de secret scanner) liet ze niet door. De melding van GitLab staat in het logboek van de taak onder "Technische details"; vraag het aan een ontwikkelaar.',
       actions: [],
+    },
+  },
+  // Not cloned, busy, identity, rights: what the pages meet before a job even starts.
+  {
+    test: /is not empty and not a git clone|is not a git clone, so nothing is removed/i,
+    problem: {
+      title: 'De map voor de werkkopie bevat iets anders',
+      hint: 'De hub haalt de werkkopie niet op in een map met andere inhoud, en verwijdert er niets uit. Vraag een ontwikkelaar de map te controleren.',
+      actions: [],
+    },
+  },
+  {
+    test: /already cloned/i,
+    problem: {
+      title: 'De werkkopie is al opgehaald',
+      hint: 'Vernieuw ze vanaf GitLab in plaats van ze opnieuw op te halen.',
+      actions: ['sync'],
+    },
+  },
+  {
+    test: /not cloned/i,
+    problem: {
+      title: 'De werkkopie is nog niet opgehaald',
+      hint: 'Haal eerst de werkkopie op: dat is één klik op de overzichtspagina. Daarna kan je verder.',
+      actions: ['clone'],
+    },
+  },
+  {
+    test: /revision .* in the clone: sync with origin/i,
+    problem: {
+      title: 'De werkkopie is niet meer bij',
+      hint: 'Een stand die je vraagt zit nog niet in de werkkopie. Vernieuw ze vanaf GitLab en probeer dan opnieuw.',
+      actions: ['sync'],
+    },
+  },
+  {
+    test: /is still running \(|still running/i,
+    problem: {
+      title: 'Er loopt al een andere taak',
+      hint: 'Taken op dezelfde repository lopen één voor één. Wacht tot de huidige taak klaar is en probeer dan opnieuw.',
+      actions: [],
+    },
+  },
+  {
+    test: /set the git identity/i,
+    problem: {
+      title: 'Je naam en e-mailadres ontbreken',
+      hint: 'Wijzigingen worden in jouw naam gemaakt. Vul eerst je naam en e-mailadres in op de overzichtspagina.',
+      actions: [],
+    },
+  },
+  {
+    test: /Jira refused the API token/i,
+    problem: {
+      title: 'Jira weigert de token',
+      hint: 'De token klopt niet, is vervallen of is ingetrokken. Sla een nieuwe token op bij de koppelingen (Jira en mail) op het dbt-overzicht.',
+      actions: [],
+    },
+  },
+  {
+    test: /Jira is not (available|reachable)|Jira answered|\[jira\]\.base_url|Jira API token/i,
+    problem: {
+      title: 'Jira is niet bereikbaar of niet ingesteld',
+      hint: 'Zonder Jira krijg je geen ticketgegevens. Controleer de koppeling met Jira op het dbt-overzicht; blijft het zo, vraag het aan een ontwikkelaar.',
+      actions: [],
+    },
+  },
+  {
+    test: /SMTP password|SMTP credentials not configured|\[notify\]|smtp_host/i,
+    problem: {
+      title: 'De mail is niet verbonden',
+      hint: 'Je kan de aankondiging bekijken, maar niet versturen. Sla het wachtwoord van de mail op bij de koppelingen op het dbt-overzicht, of vraag het aan een ontwikkelaar.',
+      actions: [],
+    },
+  },
+  {
+    test: /no rights known for .*sign in again/i,
+    problem: {
+      title: 'Je rechten zijn niet meer bekend',
+      hint: 'Je sessie is verlopen of gaat niet over deze branch. Meld je opnieuw aan.',
+      actions: ['signin'],
+    },
+  },
+  {
+    test: /no commit email|has no commit email/i,
+    problem: {
+      title: 'Je GitLab-account heeft geen e-mailadres voor wijzigingen',
+      hint: 'Stel op GitLab een e-mailadres in voor je wijzigingen en meld je daarna opnieuw aan.',
+      actions: ['signin'],
+    },
+  },
+  {
+    test: /you may not (release|force-push|push to)/i,
+    problem: {
+      title: 'Je hebt hiervoor geen rechten',
+      hint: 'Alleen wie op GitLab mag overschrijven op main en op de release branches kan dit doen. Vraag het aan een collega die dat mag, of aan een ontwikkelaar. De reden staat onder "Melding".',
+      actions: [],
+    },
+  },
+  // VaultSpeed flows.
+  {
+    test: /environment content never leaves its environment/i,
+    problem: {
+      title: 'Deze branch bevat wijzigingen van een omgeving',
+      hint: 'Wat op een omgeving (LDV, ABT, CBT of PRD) staat, gaat nooit terug naar een andere branch. Kies een andere bron, of vraag een ontwikkelaar de branch op te schonen.',
+      actions: [],
+    },
+  },
+  {
+    test: /only receives release branches/i,
+    problem: {
+      title: 'Deze omgeving neemt enkel release branches aan',
+      hint: 'Een losse zip branch kan hier niet naartoe. Stel eerst een release samen en stuur die naar de omgeving.',
+      actions: [],
+    },
+  },
+  {
+    test: /has not been deployed on/i,
+    problem: {
+      title: 'Nog niet uitgerold op de omgeving eronder',
+      hint: 'Dit is een waarschuwing, geen fout: je kan doorgaan. Controleer wel of je de zip niet te vroeg doorstuurt.',
+      actions: [],
+    },
+  },
+  {
+    test: /nothing to merge/i,
+    problem: {
+      title: 'Er is niets om samen te voegen',
+      hint: 'Kies minstens één release branch (of zip branch, waar dat mag).',
+      actions: [],
+    },
+  },
+  {
+    test: /is not a zip branch|is listed twice|not a PML script name/i,
+    problem: {
+      title: 'Je keuze klopt niet',
+      hint: 'Een zip branch heet release/<nummer>_<soort>, een zip kan maar één keer in de lijst staan en een PML-script heet met letters, cijfers, _ - . en eindigt op .sql. Pas je keuze aan.',
+      actions: [],
+    },
+  },
+  {
+    test: /is not an earlier commit of|is not a commit/i,
+    problem: {
+      title: 'Dat is geen eerdere stand van de branch',
+      hint: 'Je kan een branch alleen terugzetten naar een stand waar hij zelf al langs kwam. Kies een stand uit de geschiedenis van de branch.',
+      actions: [],
+    },
+  },
+  {
+    test: /is not changed by hand here/i,
+    problem: {
+      title: 'Hier pas je niets met de hand aan',
+      hint: 'Een rechtstreekse aanpassing kan enkel op een omgeving, een release branch of main. Kies een van die branches.',
+      actions: [],
+    },
+  },
+  {
+    test: /does not exist on origin|on origin\b.*not found|not found.*on origin/i,
+    problem: {
+      title: 'Die branch staat niet (meer) op GitLab',
+      hint: 'Iemand heeft hem misschien verwijderd. Vernieuw de lijst vanaf GitLab en kies opnieuw.',
+      actions: ['sync', 'reload'],
     },
   },
   {
     test: /Auth\b|Permission denied|Authentication failed|access denied|refused the token|sign in/i,
     problem: {
-      title: 'Niet geautoriseerd',
-      hint: 'De credentials werden geweigerd (een vervallen GitLab token, of de SSH key van de hub om te fetchen). Meld opnieuw aan; als het om de SSH key gaat, vervangt een administrator secrets/id_rsa.',
+      title: 'Niet aangemeld bij GitLab',
+      hint: 'GitLab weigerde de aanmelding (een vervallen token, of de sleutel van de hub zelf). Meld je opnieuw aan; als het om de sleutel van de hub gaat, moet een beheerder ze vervangen.',
       actions: ['signin'],
     },
   },
   {
     test: /Network|Could not resolve host|Connection (timed out|refused)|unable to access|did not finish within/i,
     problem: {
-      title: 'Origin was niet bereikbaar',
-      hint: 'Een netwerkprobleem of een git-commando dat bleef hangen (het is gestopt). Probeer opnieuw; check de health van de clone als het blijft gebeuren.',
+      title: 'GitLab was niet bereikbaar',
+      hint: 'Een netwerkprobleem, of een opdracht die bleef hangen (ze is gestopt). Probeer opnieuw; blijft het gebeuren, herstel dan de werkkopie.',
       actions: ['repair'],
     },
   },
   {
     test: /index\.lock|uncommitted changes|in progress|interrupted/i,
     problem: {
-      title: 'De clone moet hersteld worden',
-      hint: 'Een onderbroken job liet de clone achter in een toestand die andere jobs weigeren. Repair zet ze terug naar origin (op origin verandert niets).',
+      title: 'De werkkopie moet hersteld worden',
+      hint: 'Een onderbroken taak liet de werkkopie achter in een toestand die andere taken weigeren. Herstellen zet ze terug zoals GitLab ze heeft; op GitLab zelf verandert er niets.',
       actions: ['repair'],
     },
   },
   {
     test: /board changed since you loaded it/i,
     problem: {
-      title: 'Iemand anders wijzigde dit board',
-      hint: 'Herlaad het om hun keuzes te zien voor je opnieuw wijzigt.',
+      title: 'Iemand anders wijzigde dit bord',
+      hint: 'Laad het opnieuw om hun keuzes te zien voor je zelf weer iets wijzigt.',
       actions: ['reload'],
     },
   },
 ];
 
-export function classify(message: string): Problem {
-  return (
-    rules.find((r) => r.test.test(message))?.problem ?? {
-      title: 'De job is mislukt',
-      hint: 'Zie de melding en de job log.',
-      actions: [],
-    }
-  );
+const busy: Problem = {
+  title: 'Er loopt al een andere taak',
+  hint: 'Taken op dezelfde repository lopen één voor één. Wacht tot de huidige taak klaar is en probeer dan opnieuw.',
+  actions: [],
+};
+
+const forbidden: Problem = {
+  title: 'Je hebt hiervoor geen rechten',
+  hint: 'Alleen wie op GitLab mag overschrijven op main en op de release branches kan dit doen. Vraag het aan een collega die dat mag, of aan een ontwikkelaar. De reden staat onder "Melding".',
+  actions: [],
+};
+
+const fallback: Problem = {
+  title: 'Dat is niet gelukt',
+  hint: 'Open "Melding" voor wat de hub zegt en geef die tekst aan een ontwikkelaar als het blijft gebeuren.',
+  actions: [],
+};
+
+/** The problem a message stands for; `context` (an `ApiFailure`'s code and status) decides when the text is not enough. */
+export function classify(message: string, context: ProblemContext = {}): Problem {
+  const found = rules.find((r) => r.test.test(message))?.problem;
+  if (found) return found;
+  if (context.code === 'busy') return busy;
+  if (context.code === 'forbidden' || context.status === 403) return forbidden;
+  return fallback;
 }

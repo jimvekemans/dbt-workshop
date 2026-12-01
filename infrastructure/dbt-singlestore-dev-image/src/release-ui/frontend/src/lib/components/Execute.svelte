@@ -1,8 +1,9 @@
 <script lang="ts">
-  // Preview (dry run) → confirm → execute, for a release or a patch of a stored analysis. The execution is
+  // Voorbeeld (dry run) → confirm → execute, for a release or a patch of a stored analysis. The execution is
   // bound to what the preview saw on origin; anything that would be lost needs an explicit tick. A release branch
   // that exists on origin is refused by the preview exactly as by the run unless it is recreated (`force`): the
   // choice is made before the preview, and the run sends the choice the preview was made with.
+  import type { Snippet } from 'svelte';
   import { api, message, type Job } from '$lib/api/client';
   import type {
     AnalysisView,
@@ -23,11 +24,14 @@
     view = $bindable(),
     ondone,
     onanalyse,
+    next,
   }: {
     view: AnalysisView;
     ondone?: (outcome: Outcome) => void;
     /** Starts a new analysis (the page knows how). */
     onanalyse?: () => void;
+    /** The next steps, shown right under the result notice once the branch is on GitLab. */
+    next?: Snippet<[Outcome]>;
   } = $props();
 
   const release = $derived(view.analysis.request.kind === 'release');
@@ -47,6 +51,10 @@
   let notice = $state<string | null>(null);
   let confirming = $state(false);
   let repairJob = $state<string | null>(null);
+  /** The board the shown preview was made for; a changed board needs a new voorbeeld. */
+  let previewedVersion = $state<number | null>(null);
+  /** How many tickets went along (release) or were added (patch) in the run that gave `result`. */
+  let resultCount = $state(0);
 
   $effect(() => {
     branch = view.branch;
@@ -64,6 +72,11 @@
   const outcomeOf = (job: Job) =>
     job.result?.type === 'release' || job.result?.type === 'patch' ? job.result.outcome : null;
 
+  const selectable = $derived(view.analysis.tickets.filter((t) => t.selectable));
+  /** Release: the tickets that stay in. Patch: the tickets that are added. */
+  const along = $derived(release ? selectable.length - view.selection.filter((id) => selectable.some((t) => t.id === id)).length : view.selection.length);
+  const nothingAlong = $derived(release && selectable.length > 0 && along === 0);
+  const canReopen = $derived(!!planned && !confirming && !runJob && previewedVersion === view.version);
   const losses = $derived(planned?.losses ?? []);
   const canConfirm = $derived(losses.length === 0 || acceptLosses);
   const readOnly = $derived(hub.status?.user ? !hub.status.user.can_release : false);
@@ -87,10 +100,14 @@
         planned = null;
         acceptLosses = false;
         previewedForce = force;
+        previewedVersion = view.version;
+        runJob = null;
+        result = null;
         previewJob = job.id;
       } else {
         confirming = false;
         result = null;
+        resultCount = along;
         runJob = job.id;
       }
     } catch (e) {
@@ -107,7 +124,7 @@
       if (suggestion.action === 'keep_instead') selection.delete(suggestion.ticket);
       else selection.add(suggestion.ticket);
       view = await api.select(view.id, [...selection], view.version);
-      notice = `Run gestopt; op het bord wordt ${suggestion.ticket} nu ${suggestion.action === 'keep_instead' ? 'behouden' : release ? 'gerevert' : 'toegevoegd'}. Doe opnieuw een preview.`;
+      notice = `De taak is gestopt en er is niets naar GitLab gestuurd. Op het bord ${suggestion.action === 'keep_instead' ? `gaat ${suggestion.ticket} nu mee` : release ? `wordt ${suggestion.ticket} nu weggelaten` : `wordt ${suggestion.ticket} nu toegevoegd`}. Maak opnieuw een voorbeeld.`;
       runJob = null;
     } catch (e) {
       failure = message(e);
@@ -140,50 +157,77 @@
 
 <section class="card">
   <div class="spread">
-    <h2>{release ? 'De release maken' : 'De patch toepassen'}</h2>
+    <h2>{release ? 'De release aanmaken' : 'De patch toepassen'}</h2>
     <span class="muted">
-      {release ? `${plural(view.selection.length, 'ticket')} gerevert` : `${plural(view.selection.length, 'ticket')} toegevoegd`}
+      {release ? `${plural(along, 'ticket')} gaan mee` : `${plural(view.selection.length, 'ticket')} toegevoegd`}
     </span>
   </div>
   {#if release}
     <!-- Not a field: the branch is the prefix plus the fix version of the analysis. -->
     <p>
-      Release branch <code>{branch}</code>
-      <span class="muted">voor fix version {view.analysis.request.fix_version}</span>
+      Dit maakt de release branch <code>{branch}</code> aan vanaf {view.analysis.request.source} en laat de tickets weg
+      die niet meegaan. De branch komt op GitLab te staan; {view.analysis.request.source} zelf verandert niet. Je ziet
+      eerst een voorbeeld: pas na jouw bevestiging gebeurt er iets.
     </p>
+    <details class="tech">
+      <summary>Technische details: wat er in git gebeurt</summary>
+      <p>
+        Voor fix version {view.analysis.request.fix_version}: de branch wordt gemaakt vanaf {view.analysis.request.source}
+        en per ticket dat niet meegaat wordt een revert gecommit. Daarna wordt de changelog herschreven en de branch
+        gepusht met een lease op de hash die het voorbeeld zag.
+      </p>
+    </details>
     {#if exists}
-      <label class="inline">
-        <input type="checkbox" bind:checked={force} />
-        {branch} bestaat al op origin: maak ze opnieuw aan (vervangt ze, met een lease)
-      </label>
-      {#if !force}
-        <p class="hint">Zonder dit vinkje weigert al de preview: maak ze opnieuw aan, of patch ze.</p>
-      {/if}
+      <details class="options" open={force}>
+        <summary>Opnieuw aanmaken (overschrijft wat er op GitLab staat)</summary>
+        <p class="notice warn">
+          <code>{branch}</code> staat al op GitLab. Zonder het vinkje hieronder weigert het voorbeeld. Kies je ervoor, dan
+          overschrijft de hub wat er nu op GitLab staat.
+        </p>
+        <label class="inline">
+          <input type="checkbox" bind:checked={force} />
+          {branch} opnieuw aanmaken en overschrijven (wat alleen daar staat gaat verloren)
+        </label>
+      </details>
     {/if}
   {:else}
-    <p class="muted">
-      Checkt <code>{view.branch}</code> uit zoals die op origin staat, activeert gereverte tickets opnieuw, cherry-pickt de merges van
-      de andere (<code>-m 1</code>), herschrijft de changelog en pusht (met een lease).
+    <p>
+      Dit past de gekozen tickets toe op <code>{view.branch}</code> en stuurt het resultaat naar GitLab. main (de
+      productielijn) verandert niet; dat gebeurt pas als je de patch live zet. Je ziet eerst een voorbeeld.
     </p>
+    <details class="tech">
+      <summary>Technische details: wat er in git gebeurt</summary>
+      <p>
+        Checkt <code>{view.branch}</code> uit zoals die op GitLab staat, activeert weggelaten tickets opnieuw, cherry-pickt
+        de merges van de andere (<code>-m 1</code>), herschrijft de changelog en pusht (met een lease).
+      </p>
+    </details>
   {/if}
   <details class="options">
-    <summary>Conflicts: {onConflict === 'pause' ? 'stoppen en het me vragen' : 'automatisch oplossen'}{strategy === 'strict' ? ', strict' : ''}</summary>
+    <summary>Bij een botsing: {onConflict === 'pause' ? 'stoppen en het me vragen' : 'automatisch oplossen'}{strategy === 'strict' ? ', streng' : ''}</summary>
+    <p class="hint">
+      Een botsing (conflict) is wanneer twee wijzigingen hetzelfde stuk van een bestand raken en de hub niet zelf kan
+      kiezen. De veilige keuze staat al aan.
+    </p>
     <fieldset>
-      <label class="inline"><input type="radio" bind:group={onConflict} value="pause" /> Stoppen en het me vragen (aanbevolen)</label>
-      <label class="inline"><input type="radio" bind:group={onConflict} value="theirs" /> Automatisch oplossen in het voordeel van {release ? 'de revert' : 'de gepickte wijziging'} (en loggen)</label>
-      <label class="inline"><input type="checkbox" checked={strategy === 'strict'} onchange={(e) => (strategy = e.currentTarget.checked ? 'strict' : 'theirs_hunks')} /> Strict: ook stoppen bij conflicterende lijnen (standaard: lijnen nemen {release ? 'de revert' : 'de wijziging'}, zoals voorheen)</label>
+      <label class="inline"><input type="radio" bind:group={onConflict} value="pause" /> Stoppen en het me vragen (aanbevolen): de taak wacht en er gaat niets naar GitLab tot jij kiest</label>
+      <label class="inline"><input type="radio" bind:group={onConflict} value="theirs" /> Automatisch oplossen in het voordeel van {release ? 'de weglating' : 'de toegevoegde wijziging'}; wat de hub koos staat in het logboek</label>
+      <label class="inline"><input type="checkbox" checked={strategy === 'strict'} onchange={(e) => (strategy = e.currentTarget.checked ? 'strict' : 'theirs_hunks')} /> Streng: ook stoppen als dezelfde regels in beide wijzigingen zijn aangepast (standaard neemt de hub dan {release ? 'de weglating' : 'de wijziging'})</label>
     </fieldset>
   </details>
   <div class="row">
-    <button class="primary" onclick={() => start(true)} disabled={view.stale || !branch || readOnly}>Preview van de git-stappen…</button>
-    {#if view.stale}<span class="hint">Verouderde analyse: analyseer opnieuw.</span>{/if}
+    <button class="primary" onclick={() => start(true)} disabled={view.stale || !branch || readOnly}>Voorbeeld maken…</button>
+    {#if canReopen}<button onclick={() => (confirming = true)}>Bevestiging opnieuw openen</button>{/if}
+    {#if view.stale}<span class="hint">Het ticketoverzicht is verouderd: maak het opnieuw.</span>{/if}
     {#if readOnly}<span class="hint">Je account mag geen releases maken.</span>{/if}
+    {#if !branch && !view.stale}<span class="hint">Er is nog geen branch gekozen.</span>{/if}
   </div>
   {#if notice}<p class="notice">{notice}</p>{/if}
   {#if failure}<ProblemCard message={failure} actions={problemActions} />{/if}
-  {#if previewJob}
+  {#if previewJob && !runJob}
     <JobLog
       jobId={previewJob}
+      example
       ondone={(job) => {
         planned = outcomeOf(job);
         if (planned) confirming = true;
@@ -204,9 +248,18 @@
   {/if}
   {#if repairJob}<JobLog jobId={repairJob} />{/if}
   {#if result}
-    <div class="notice ok">
-      {result.pushed ? `${result.branch} is gepusht.` : `${result.branch} is niet gepusht.`}
-    </div>
+    {#if result.pushed}
+      <div class="result" role="status">
+        <strong>
+          {release
+            ? `${result.branch} staat op GitLab met ${plural(resultCount, 'ticket')}`
+            : `${result.branch} is bijgewerkt op GitLab met ${plural(resultCount, 'ticket')} extra`}
+        </strong>
+        {#if next}{@render next(result)}{/if}
+      </div>
+    {:else}
+      <div class="notice warn" role="status">{result.branch} is niet naar GitLab gestuurd.</div>
+    {/if}
     <OutcomeView outcome={result} />
     {#if result.pushed}
       <ChangesView
@@ -218,8 +271,8 @@
       />
     {/if}
     {#if result.changelog}
-      <details>
-        <summary>{result.changelog.path}</summary>
+      <details class="tech">
+        <summary>Technische details: {result.changelog.path}</summary>
         <pre class="changelog">{result.changelog.content}</pre>
       </details>
     {/if}
@@ -228,44 +281,76 @@
 
 <ConfirmDialog
   bind:open={confirming}
-  title={release ? `${branch} pushen?` : `${view.branch} patchen?`}
-  confirmLabel={release ? (previewedForce ? 'Opnieuw aanmaken en pushen' : 'Aanmaken en pushen') : 'Toepassen en pushen'}
-  danger={(release && previewedForce) || losses.length > 0}
+  title={release ? `Release ${branch} aanmaken op GitLab?` : `${view.branch} patchen?`}
+  confirmLabel={release ? (previewedForce ? 'Opnieuw aanmaken en overschrijven' : 'Release aanmaken') : 'Patch toepassen'}
+  danger={(release && previewedForce) || losses.length > 0 || nothingAlong}
   blocked={!canConfirm}
   onconfirm={() => start(false)}
 >
   {#if planned}
+    {#if nothingAlong}
+      <p class="notice error">
+        <strong>Deze release bevat geen enkel ticket: alle {plural(selectable.length, 'ticket')} worden weggelaten.</strong>
+        Sluit dit venster en kijk op het bord of dat de bedoeling is.
+      </p>
+    {/if}
     <p>
       {release
-        ? `De branch wordt gemaakt vanaf ${view.analysis.request.source} op ${view.analysis.source_head.slice(0, 8)}, daarna:`
-        : `Op ${view.branch} bij ${view.analysis.compare_head.slice(0, 8)}:`}
+        ? `${branch} wordt aangemaakt en op GitLab gezet, zonder de tickets die niet meegaan.`
+        : `${view.branch} krijgt de gekozen tickets erbij en wordt op GitLab bijgewerkt.`}
+      Dit is wat er gebeurt:
     </p>
     <OutcomeView outcome={planned} />
+    <details class="tech">
+      <summary>Technische details: wat er in git gebeurt</summary>
+      <p>
+        {release
+          ? `De branch wordt gemaakt vanaf ${view.analysis.request.source} op ${view.analysis.source_head.slice(0, 8)}.`
+          : `Op ${view.branch} bij ${view.analysis.compare_head.slice(0, 8)}.`}
+      </p>
+    </details>
     {#if losses.length}
       <div class="notice error">
-        <strong>Opnieuw aanmaken verliest {plural(losses.length, 'commit')} die enkel {branch} heeft:</strong>
-        <ul>
-          {#each losses as lost (lost.commit.hash)}
-            <li><code>{lost.commit.short}</code> {lost.commit.subject} <span class="muted">({lost.commit.author})</span></li>
-          {/each}
-        </ul>
-        <p>Vraag de developers om deze eerst naar dev te mergen, of aanvaard dat ze verloren gaan.</p>
-        <label class="inline"><input type="checkbox" bind:checked={acceptLosses} /> Ik aanvaard dat deze commits verloren gaan</label>
+        <strong>Opnieuw aanmaken gooit {plural(losses.length, 'wijziging')} weg die alleen op de bestaande {branch} staan.</strong>
+        <p>Vraag de ontwikkelaars ze eerst naar dev te brengen, of ga ermee akkoord dat ze verloren gaan.</p>
+        <details class="tech">
+          <summary>Technische details: welke wijzigingen</summary>
+          <ul>
+            {#each losses as lost (lost.commit.hash)}
+              <li><code>{lost.commit.short}</code> {lost.commit.subject} <span class="muted">({lost.commit.author})</span></li>
+            {/each}
+          </ul>
+        </details>
+        <label class="inline"><input type="checkbox" bind:checked={acceptLosses} /> Ik ga ermee akkoord dat deze wijzigingen verloren gaan</label>
       </div>
     {/if}
     {#if planned.changelog}
-      <details>
-        <summary>Changelog: {planned.changelog.path} (de laatste commit van de branch)</summary>
+      <details class="tech">
+        <summary>Technische details: {planned.changelog.path} (de laatste commit van de branch)</summary>
         <pre class="changelog">{planned.changelog.content}</pre>
       </details>
     {/if}
     {#if release && previewedForce && planned.origin?.head}
-      <p class="notice warn">De bestaande {branch} op origin wordt vervangen, enkel als ze nog steeds is wat deze preview zag.</p>
+      <p class="notice warn">De bestaande {branch} op GitLab wordt overschreven, maar alleen als ze nog precies zo staat als in het voorbeeld.</p>
     {/if}
   {/if}
 </ConfirmDialog>
 
 <style>
+  .result {
+    display: grid;
+    gap: 0.6rem;
+    padding: 1rem 1.1rem;
+    border-radius: var(--radius-lg);
+    background: var(--keep-bg);
+    border: 2px solid var(--keep-border);
+    color: var(--text);
+  }
+  .result > strong {
+    font-size: 1.2rem;
+    color: var(--keep);
+    overflow-wrap: anywhere;
+  }
   .options summary {
     cursor: pointer;
     color: var(--muted);
