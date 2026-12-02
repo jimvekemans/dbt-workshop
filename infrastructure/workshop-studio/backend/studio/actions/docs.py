@@ -90,12 +90,12 @@ def lines_of(site: dict[str, Any]) -> list[str]:
     """Two plain lines per environment: which version it runs and when its documentation page was written, then the
     sentence the page shows. Whether that is the text of the package is a detail, unless it is not."""
     when = local_time_words(site["written_at"])
-    head = f"{site['label']}: versie {site['version']}" + (f", documentatiepagina geschreven op {when}" if when else "")
-    return [head, site["description"]] + ([] if site["matches_package"] else ["Dit is niet de tekst van die versie."])
+    head = f"{site['label']}: versie {site['version']}" + (f", geschreven {when}" if when else "")
+    return [head, site["description"]] + ([] if site["matches_package"] else ["Niet de tekst van die versie."])
 
 
 @action("docs.read_description", ReadDescriptionParams,
-        lambda p: "De beschrijving van het rapport lezen op de documentatiepagina's van " + " en ".join(clients.ENV_WORDS[e] for e in p.envs))
+        lambda p: "De rapportbeschrijving in de documentatie lezen")
 def read_description(ctx: Ctx, p: ReadDescriptionParams) -> Result:
     sites = [read_site(ctx, env, p) for env in p.envs]
     same = len({s["description"] for s in sites[:2]}) == 1
@@ -171,18 +171,17 @@ def number_words(n: int | None, noun: str) -> str:
 
 def front_page_lines(label: str, page: dict[str, Any]) -> list[str]:
     if not page["written"]:
-        return [f"{label}: de startpagina is de standaardpagina. Ze vermeldt geen versie, geen tijdstip en geen grootte."]
+        return [f"{label}: standaardpagina, zonder versie of tijdstip."]
     when = local_time_words(page["written_at"])
     if when and page.get("with_seconds"):
         when += ":" + page["written_at"][-3:-1]   # the page has the second too: "19:14:35"
-    head = f"{label}: de startpagina vermeldt versie {page['version'] or 'onbekend'}" + (f", geschreven op {when}." if when else ".")
+    head = f"{label}: versie {page['version'] or 'onbekend'}" + (f", geschreven {when}." if when else ".")
     sizes = [number_words(page[k], noun) for k, noun in (("tables", "tabel"), ("checks", "check"), ("feeds", "feed"))]
-    size = ", ".join(sizes[:-1]) + " en " + sizes[-1]
-    return [head, f"Ze telt {size} en noemt {number_words(page['teams'], 'team')}."]
+    return [head, ", ".join(sizes + [number_words(page['teams'], 'team')]) + "."]
 
 
 @action("docs.read_front_page", FrontPageParams,
-        lambda p: "De startpagina van de documentatie van " + " en ".join(clients.ENV_WORDS[e] for e in p.envs) + " lezen")
+        lambda p: "De startpagina van de documentatie lezen")
 def read_front_page(ctx: Ctx, p: FrontPageParams) -> Result:
     pages = []
     for env in p.envs:

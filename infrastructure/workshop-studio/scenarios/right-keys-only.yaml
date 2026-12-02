@@ -1,92 +1,94 @@
 id: right-keys-only
 group: platform
-title: De robot die development buildt, kan productie niet aanraken
+title: Development-robot raakt productie niet aan
 promise: Elke omgeving heeft een eigen robot die enkel daar werkt, dus een vergissing beschadigt productie niet.
 minutes: 2
 feature: "Een aparte robot voor elke omgeving"
 status: today
 tech: ["service users svc_<env>_dbt", "RBAC", "init_env.sql.tmpl"]
+vdp: as_is
+vdp_note: "Eigen inloggegevens per omgeving."
 environment: prd
-reality: "De nachtelijke load zocht zelf uit in welke omgeving ze draaide. Herkende ze de plek niet, dan ging ze uit van development. Die werkwijze werd de dag voor een release aangepast."
+reality: "Omgeving onbekend? Dan werd development gekozen."
 
 quiz:
-  situation: Op een namiddag wordt een instelling van een testopstelling per vergissing naar de echte opstelling gekopieerd. 's Nachts doet de robot die buildt wat hem gezegd wordt.
-  question: Welke toegang krijgt de robot die in development buildt?
+  situation: Een testinstelling belandt per vergissing in productie. 's Nachts buildt de robot gewoon door.
+  question: Welke toegang krijgt de robot?
   options:
-    - label: Eén login die overal werkt, zodat niets vastloopt
-      impact: "De vergissing treft productie meteen: de echte klantentabel wordt opnieuw opgebouwd uit testdata en de klantendienst ziet een lege lijst."
+    - label: Eén login die overal werkt
+      impact: "Productie wordt meteen overschreven met testdata."
       tone: bad
-    - label: Eén login voor alles en elke gekopieerde instelling dubbel nakijken
-      impact: Dat werkt tot iemand een keer niet oplet. De veiligheid hangt dan af van mensen die eraan denken.
+    - label: Eén login, instellingen dubbel nakijken
+      impact: Werkt tot iemand niet oplet.
       tone: warn
-    - label: Een eigen robot per omgeving, met enkel daar toegang
-      impact: Een vergissing wordt een duidelijke weigering in productie. Er wordt niets aangeraakt en niemand moet iets herstellen.
+    - label: Een eigen robot per omgeving
+      impact: Vergissing wordt een weigering; niets te herstellen.
       tone: good
       platform: true
-  takeaway: Veiligheid die niet afhangt van voorzichtigheid, is veiligheid die blijft werken.
+  takeaway: Veiligheid mag niet van voorzichtigheid afhangen.
   minutes: 2
 
 problem:
-  headline: Een testrobot gericht op productie maakt de echte klantenlijst leeg
+  headline: Eén vergissing leegt productie
   story: |
     Het programma dat in development buildt, heeft één login die overal werkt. Op een namiddag wordt
     een [[instelling]] van een testopstelling per vergissing naar de echte opstelling gekopieerd. 's Nachts doet de robot wat hem
     gezegd wordt, maar op de verkeerde plek: de echte klantentabel wordt opnieuw opgebouwd uit testdata, en de klantendienst
     ziet een lege lijst.
-  cost: De klantendienst kan niemand opzoeken zolang de echte tabel hersteld wordt, en elke beller krijgt intussen geen antwoord.
+  cost: Niemand opzoekbaar tot het herstel klaar is.
   visual:
     type: flow
     nodes:
-      - {id: cfg, label: "Testinstellingen", state: warn, note: "Per vergissing naar het echte systeem gekopieerd"}
+      - {id: cfg, label: "Testinstellingen", state: warn, note: "Per vergissing in productie"}
       - {id: robot, label: "Buildrobot", state: warn, note: "Eén login voor alles"}
-      - {id: prod, label: "Echte klantentabel", state: bad, note: "Opnieuw opgebouwd uit testdata"}
+      - {id: prod, label: "Echte klantentabel", state: bad, note: "Opgebouwd uit testdata"}
       - {id: service, label: "Klantendienst", state: bad, note: "Lege klantenlijst"}
     links: [[cfg, robot], [robot, prod], [prod, service]]
-    caption: Eén verkeerde instelling volstaat, als één login overal werkt.
+    caption: "Eén login overal: één fout volstaat."
 
 idea:
-  headline: Elke robot kan enkel in zijn eigen omgeving werken
+  headline: Elke robot werkt enkel in zijn omgeving
   points:
-    - Development, validatie en productie hebben elk hun eigen [[robotaccount]], en de robot van development heeft geen toegang tot productie.
-    - "Mensen krijgen ook hun eigen toegang: ze kunnen development wijzigen en validatie en productie enkel bekijken."
-    - Een vergissing wordt een weigering met een duidelijke boodschap, in plaats van schade.
+    - Elke omgeving heeft een eigen [[robotaccount]].
+    - "Mensen wijzigen enkel development."
+    - Een vergissing wordt een weigering.
   visual:
     type: flow
     nodes:
       - {id: robot, label: Robot van development, state: ok, note: "Buildt in development"}
-      - {id: keys, label: Toegang per omgeving, state: fix, note: "Elke robot bereikt enkel de eigen"}
+      - {id: keys, label: Toegang per omgeving, state: fix, note: "Enkel de eigen omgeving"}
       - {id: dev, label: Development, state: ok, note: "Toegelaten"}
       - {id: prod, label: Productie, state: ok, note: "Geweigerd, niets aangeraakt"}
-      - {id: answer, label: Antwoord van de database, state: idle, note: "Gedaan in development, een duidelijke weigering in productie"}
+      - {id: answer, label: Antwoord van de database, state: idle, note: "Development ok, productie geweigerd"}
     links: [[robot, keys], [keys, dev], [keys, prod], [dev, answer], [prod, answer]]
-    caption: De veiligheid hangt er niet van af dat iemand eraan denkt voorzichtig te zijn.
+    caption: Veiligheid zonder voorzichtigheid.
 
 code:
-  - title: Wat de robot van elke omgeving mag doen
+  - title: Wat elke robot mag
     file: ../infrastructure/singlestore/init_env.sql.tmpl
-    file_label: De databaseopzet, één keer geschreven voor elke omgeving
+    file_label: De databaseopzet per omgeving
     from: "-- 3. Grants, per database"
     to: "GRANT ALL PRIVILEGES ON __ENV___edw_dv_bdv.* TO ROLE '__ENV___dbt';"
     max_lines: 12
     notes:
       - line: "-- 3. Grants, per database"
-        says: Elke omgeving krijgt haar eigen kopie van deze rechten, dus geen enkele robot gaat over de grens.
+        says: Elke omgeving krijgt eigen rechten.
       - line: "GRANT SELECT, SHOW VIEW ON __ENV___landing.* TO ROLE '__ENV___dbt';"
-        says: De robot mag de binnenkomende data enkel lezen. Hij buildt de rapporten.
+        says: "Binnenkomende data: enkel lezen."
       - line: "GRANT ALL PRIVILEGES ON __ENV___edw_dv_bdv.* TO ROLE '__ENV___dbt';"
-        says: ALL PRIVILEGES betekent dat de robot in deze omgeving de rapporten mag builden en wijzigen.
-  - title: De robot hoort bij één omgeving
+        says: Hier mag de robot builden.
+  - title: Een robot, één omgeving
     file: ../infrastructure/singlestore/init_env.sql.tmpl
-    file_label: De databaseopzet, één keer geschreven voor elke omgeving
+    file_label: De databaseopzet per omgeving
     from: "-- 4. Service user"
     to: "GRANT GROUP 'grp___ENV___dbt' TO 'svc___ENV___dbt'@'%';"
     max_lines: 12
     notes:
       - line: "CREATE USER IF NOT EXISTS"
-        says: Eén robotaccount per omgeving, met een eigen naam.
+        says: Eén robotaccount per omgeving.
       - line: "GRANT GROUP"
-        says: Hij krijgt de toegang van zijn eigen omgeving en niets anders.
-  - title: Mensen mogen enkel in development schrijven
+        says: Enkel de toegang van zijn omgeving.
+  - title: Mensen schrijven enkel in development
     file: ../infrastructure/singlestore/init_global.sql
     file_label: De databaseopzet voor mensen
     from: "-- 4. Developer role"
@@ -94,9 +96,9 @@ code:
     max_lines: 12
     notes:
       - line: "GRANT ALL PRIVILEGES ON dev_im_dimensional.*"
-        says: Developers mogen in development alles aanmaken en wijzigen.
+        says: In development mag alles.
       - line: "GRANT SELECT, SHOW VIEW ON dev_landing.*"
-        says: Zelfs daar mogen ze de binnenkomende data enkel lezen.
+        says: "Binnenkomende data: enkel lezen."
 
 demo:
   intro: >-
@@ -106,17 +108,17 @@ demo:
   setup: []
   steps:
     - id: devrobot
-      title: De robot van development probeert in productie te schrijven
+      title: Development-robot schrijft in productie
       say: "Dit is de vergissing uit het verhaal: een robot van development gericht op productie."
       button: Proberen
       inputs: []
       do:
         - {action: sql.exec, as: svc_dev_dbt, statement: "create table prd_edw_dv_bdv.dev_robot_was_here (id int)", expect: refused}
       show:
-        - {type: result, title: "Het antwoord van de database", caption: "Geweigerd. Er werd niets aangemaakt."}
-      outcome: De database weigerde de robot van development en zei dat die productie niet mag wijzigen. Er werd niets aangemaakt.
+        - {type: result, title: "Antwoord van de database", caption: "Geweigerd. Niets aangemaakt."}
+      outcome: Geweigerd; er werd niets aangemaakt.
     - id: prdrobot
-      title: De robot van productie werkt in productie
+      title: Productie-robot werkt in productie
       say: De juiste robot, in zijn eigen omgeving, mag dat. Hij maakt een kleine testtabel aan in productie, en de demo verwijdert ze achteraf weer.
       button: Proberen
       inputs: []
@@ -127,10 +129,10 @@ demo:
           expect: ok
           undo: "drop table if exists prd_edw_dv_bdv.prd_robot_was_here"
       show:
-        - {type: result, before_of: devrobot, title: "Het antwoord van de database", caption: "Toegelaten. De tabel wordt weer verwijderd wanneer de demo opgekuist wordt."}
-      outcome: De robot van productie mag in productie schrijven, en enkel daar.
+        - {type: result, before_of: devrobot, title: "Antwoord van de database", caption: "Toegelaten. Wordt achteraf opgekuist."}
+      outcome: Enkel in productie mag hij schrijven.
     - id: people
-      title: Een developer bekijkt productie en probeert te schrijven
+      title: Developer bekijkt en schrijft in productie
       say: Developers mogen productie lezen om iets uit te zoeken, maar niet wijzigen.
       button: Allebei proberen
       inputs: []
@@ -138,6 +140,6 @@ demo:
         - {action: sql.exec, as: pu_dev1, statement: "select count(*) from prd_im_dimensional.dim_olist_customers", expect: ok}
         - {action: sql.exec, as: pu_dev1, statement: "create table prd_im_dimensional.dev_was_here (id int)", expect: refused}
       show:
-        - {type: number, title: "Klanten die een developer in productie kan zien", caption: "Lezen mag.", query: "select count(*) from prd_im_dimensional.dim_olist_customers", as: pu_dev1, unit: klanten}
-        - {type: result, title: "Het antwoord op de schrijfpoging", caption: "Schrijven wordt geweigerd."}
-      outcome: Lezen mocht en schrijven werd geweigerd. Kijken is veilig, wijzigen kan niet.
+        - {type: number, title: "Klanten zichtbaar voor developer", caption: "Lezen mag.", query: "select count(*) from prd_im_dimensional.dim_olist_customers", as: pu_dev1, unit: klanten}
+        - {type: result, title: "Antwoord op schrijfpoging", caption: "Schrijven wordt geweigerd."}
+      outcome: Lezen mocht, schrijven werd geweigerd.

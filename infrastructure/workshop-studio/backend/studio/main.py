@@ -12,11 +12,12 @@ from urllib.parse import urlparse
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 
+from .assistant import Assistant, ClientFactory
 from .catalog import Catalog, CatalogError, load_catalog, load_registry
 from .actions.clients import sweep_throwaway
 from .config import Settings
 from .engine import BadRequest, Conflict, Engine
-from .models import FeederBody, ModeBody, RunBody
+from .models import AskBody, FeederBody, ModeBody, RunBody
 from .recorder import Recorder
 from .templating import TemplateContext
 
@@ -70,11 +71,13 @@ def _static_file(root: Path, path: str) -> Path:
 
 
 def create_app(settings: Settings | None = None, *, registry: bool = True,
-               feeder_factory: Callable[[], Any] | None = None) -> FastAPI:
+               feeder_factory: Callable[[], Any] | None = None,
+               ask_client: ClientFactory | None = None) -> FastAPI:
     """`registry=False` skips importing the real actions (tests register their own). `feeder_factory` builds the
-    feeder lazily, so replay mode never needs the stack."""
+    feeder lazily, so replay mode never needs the stack. `ask_client` builds the Claude client of the ask box (tests
+    pass a fake)."""
     settings = settings or Settings.from_env()
-    holder: dict[str, Any] = {"engine": None, "catalog": None, "problems": None}
+    holder: dict[str, Any] = {"engine": None, "catalog": None, "problems": None, "assistant": None}
     recorder = Recorder(settings.recordings_dir)
 
     def make_feeder() -> Any:
@@ -98,6 +101,8 @@ def create_app(settings: Settings | None = None, *, registry: bool = True,
         else:
             holder["engine"] = Engine(settings, holder["catalog"], recorder, feeder_factory or make_feeder)
             app.state.engine = holder["engine"]
+            holder["assistant"] = (Assistant(settings, holder["catalog"], ask_client) if ask_client
+                                   else Assistant(settings, holder["catalog"]))
             holder["engine"].start()
         yield
         if holder["engine"]:
@@ -140,7 +145,7 @@ def create_app(settings: Settings | None = None, *, registry: bool = True,
             sc.id, {s.id: [i["type"] for i in s.show] for s in sc.demo.steps})
         return {"groups": catalog.groups_payload(recorded), "glossary": catalog.glossary,
                 "roadmap": catalog.roadmap_payload(), "intro": catalog.intro_payload(),
-                "overview_url": settings.overview_url}
+                "overview_url": settings.overview_url, "ask": holder["assistant"].info()}
 
     @app.get("/api/scenarios/{scenario_id}")
     def get_scenario(scenario_id: str) -> dict[str, Any]:
@@ -189,6 +194,13 @@ def create_app(settings: Settings | None = None, *, registry: bool = True,
     @app.post("/api/feeder")
     async def feeder(body: FeederBody) -> JSONResponse:
         return accepted(engine().set_feeder, body.running)
+
+    @app.post("/api/ask")
+    def ask(body: AskBody) -> dict[str, Any]:
+        """The presenter's question: a short answer and where in the studio to go (see assistant.py). A plain `def`,
+        so the call to Claude runs in a worker thread and the event stream keeps flowing."""
+        engine()
+        return holder["assistant"].ask(body.question, body.here)
 
     static = settings.static_dir
     if static.is_dir():

@@ -7,54 +7,56 @@ feature: Een documentatiestartpagina die zichzelf schrijft
 status: today
 why: "Een met de hand getypte startpagina veroudert, dus nieuwe collega's vertrouwen oude groottes en zoeken tabellen die niet meer bestaan."
 tech: ["__overview__.md", "docs_overview.sh"]
+vdp: partial
+vdp_note: "Nog zonder aantallen tabellen, checks, feeds."
 environment: dev
 related:
   - id: docs-match-version
     why: De documentatie volgt de versie die draait. Hier volgt ook haar startpagina die versie, zonder dat iemand ze schrijft.
-reality: "Sinds kort schrijft de startpagina zichzelf: ze noemt de release, het moment van de build en de exacte wijziging waaruit ze gemaakt is. Hoeveel tabellen, checks en feeds er zijn, staat er nog niet op."
+reality: "Aantal tabellen, checks, feeds ontbreekt nog."
 
 quiz:
-  situation: "De startpagina van de documentatie zegt hoeveel tabellen de webshop heeft en welke versie draait. Ze werd vorig voorjaar getypt, en sindsdien kwamen er tabellen bij."
+  situation: "De startpagina noemt aantal tabellen en versie. Ze werd met de hand getypt. Sindsdien kwamen er tabellen bij."
   question: "Wie zorgt dat de startpagina klopt?"
   options:
-    - label: "De stagiair elke maandag de tabellen laten tellen en de pagina laten typen"
-      impact: "Elke maandag om 9:00 klopt ze. Dinsdag komt er een tabel bij, en in september zit de stagiair weer op school."
+    - label: "Een stagiair wekelijks laten bijtypen"
+      impact: "Maandag klopt ze. Dinsdag al niet meer."
       tone: bad
-    - label: "De pagina bij het live gaan zelf laten tellen en schrijven"
-      impact: "De pagina noemt de versie, het moment en de grootte, geteld uit die versie zelf. Niemand moet nog aan haar denken."
+    - label: "De pagina zichzelf laten schrijven"
+      impact: "Altijd de juiste versie en grootte."
       tone: good
       platform: true
-    - label: "Bovenaan de pagina laten zetten dat ze mogelijk verouderd is"
-      impact: "Eerlijk is het wel. De nieuwe collega zoekt nog altijd tabellen die verdwenen zijn, maar was tenminste verwittigd."
+    - label: "Een waarschuwing erboven laten zetten"
+      impact: "Eerlijk, maar nog altijd fout."
       tone: bad
-  takeaway: "Wat geteld kan worden, laat je niet typen."
+  takeaway: "Wat je kan tellen, typ je niet."
   minutes: 1
 
 problem:
-  headline: De startpagina van de documentatie is verouderd
+  headline: De startpagina is verouderd
   story: |
     De startpagina van de documentatie werd vorig voorjaar met de hand getypt. Ze zegt hoeveel tabellen de webshop
     heeft, wie de teams zijn en welke [[versie]] draait, en sindsdien is er niets aan veranderd. Een nieuwe collega
     vertrouwt haar, zoekt tabellen die lang geleden verwijderd werden en verliest een namiddag. Een manager herhaalt
     de grootte in een meeting en wordt gecorrigeerd door iemand die opnieuw geteld heeft.
-  cost: Een nieuwe collega verliest een namiddag en een manager citeert een grootte die maanden oud is.
+  cost: Een verloren namiddag, een foute grootte.
   visual:
     type: timeline
     days:
-      - {label: "Voorjaar", state: ok, note: "De startpagina wordt met de hand getypt"}
-      - {label: "Zomer", state: warn, note: "Er komen tabellen bij, de pagina blijft"}
-      - {label: "Herfst", state: warn, note: "Een nieuwe versie gaat live, de pagina blijft"}
+      - {label: "Voorjaar", state: ok, note: "Startpagina met de hand getypt"}
+      - {label: "Zomer", state: warn, note: "Tabellen erbij, pagina blijft"}
+      - {label: "Herfst", state: warn, note: "Nieuwe versie, pagina blijft"}
       - {label: "Maandag", state: bad, note: "Een collega vertrouwt de pagina"}
-      - {label: "Dinsdag", state: bad, note: "Een foute grootte wordt geciteerd"}
+      - {label: "Dinsdag", state: bad, note: "Foute grootte geciteerd"}
     marker: {after: 1, label: "De pagina is nu fout"}
-    caption: "Niemand deed iets fout: het schrijven van de startpagina zat gewoon nooit in het live gaan."
+    caption: "Niemand deed iets fout."
 
 idea:
-  headline: De startpagina wordt bij het live gaan uit de versie zelf geschreven
+  headline: De startpagina schrijft zichzelf
   points:
-    - Bij het live zetten van een versie wordt de startpagina van haar documentatie geschreven, in dezelfde stap als de rest.
-    - De pagina telt zelf de tabellen, checks en feeds van die versie, dus haar grootte kan niet verouderd zijn.
-    - Ze noemt de versie, de [[omgeving]] en het moment, zodat de pagina altijd zegt wat ze beschrijft.
+    - Geschreven bij het live gaan
+    - Grootte geteld, niet getypt
+    - Noemt versie, [[omgeving]] en moment
   visual:
     type: flow
     nodes:
@@ -63,10 +65,10 @@ idea:
       - {id: page, label: De startpagina, state: ok, note: "Versie, moment en grootte"}
       - {id: reader, label: De lezer, state: ok, note: "Leest wat live is"}
     links: [[version, golive], [golive, page], [page, reader]]
-    caption: De pagina is een resultaat van het live gaan, geen tekst die iemand moet bijhouden.
+    caption: Geen tekst om bij te houden.
 
 code:
-  - title: De grootte van de versie wordt geteld, niet getypt
+  - title: Grootte geteld, niet getypt
     status: next
     file: scripts/docs_overview.sh
     file_label: Het script dat de startpagina schrijft
@@ -75,10 +77,10 @@ code:
     max_lines: 6
     notes:
       - line: 'tables="$(count model)"'
-        says: De tabellen van deze versie worden geteld uit haar eigen code.
+        says: Tabellen geteld uit de eigen code.
       - line: 'feeds="$(count source)"'
-        says: Hetzelfde geldt voor de feeds en de checks.
-  - title: De pagina noemt de versie, het moment en de grootte
+        says: Zo ook voor feeds en checks.
+  - title: Versie, moment en grootte
     status: today
     file: scripts/docs_overview.sh
     file_label: Het script dat de startpagina schrijft
@@ -87,23 +89,23 @@ code:
     max_lines: 12
     notes:
       - line: "**Version:**"
-        says: De pagina noemt de versie die live gaat.
+        says: De versie die live gaat.
       - line: "**Generated:**"
-        says: Ze noteert het moment waarop ze geschreven werd.
+        says: Het moment van schrijven.
       - line: "**Tables:**"
-        says: Ze vermeldt de grootte die net geteld werd.
-  - title: De pagina wordt geschreven vóór de rest van de documentatie
+        says: De grootte die net geteld werd.
+  - title: Eerst de pagina, dan de rest
     status: today
     file: .gitlab-ci.yml
-    file_label: De instructies om een versie live te zetten
+    file_label: Instructies om live te zetten
     from: "mkdir -p /state/docs"
     to: "dbt docs generate --target run --output-dir /state/docs && chmod"
     max_lines: 12
     notes:
       - line: "bash scripts/docs_overview.sh"
-        says: De startpagina wordt eerst geschreven, uit de versie die live gaat.
+        says: Eerst de startpagina schrijven.
       - line: "dbt docs generate"
-        says: De rest van de documentatie neemt ze dan over als startpagina.
+        says: De rest neemt ze over.
 
 demo:
   intro: >-
@@ -125,9 +127,9 @@ demo:
       do:
         - {action: docs.read_front_page, envs: [dev], expect: running}
       show:
-        - {type: result, title: "Startpagina van development", caption: "Kijk naar de tweede regel: de versie en het moment waarop ze geschreven werd. De derde regel is de grootte."}
-        - {type: versions, title: "Versie in elke omgeving", caption: "Kijk naar development: de startpagina noemt deze versie."}
-      outcome: De startpagina noemt de versie die development draait, het moment waarop ze geschreven werd en de grootte van wat live is.
+        - {type: result, title: "Startpagina van development", caption: "Regel twee: versie en moment."}
+        - {type: versions, title: "Versie in elke omgeving", caption: "De pagina noemt deze versie."}
+      outcome: Versie, moment en grootte staan erop.
     - id: live
       title: De nieuwere versie live zetten
       say: Het live zetten van de versie is het enige wat met de hand gebeurt. Niemand opent of bewerkt de startpagina.
@@ -136,9 +138,9 @@ demo:
       do:
         - {action: deploy.set_version, tag: latest}
       show:
-        - {type: result, title: "Wat met de hand gedaan werd", caption: "Dit is de enige actie van deze stap: een versie werd live gezet. Er werd niets anders bewerkt."}
-        - {type: versions, before_of: before, title: "Versie in elke omgeving", caption: "Kijk naar development: dat is de enige omgeving die wijzigt."}
-      outcome: Development draait nu de nieuwere versie, en niemand raakte haar startpagina aan.
+        - {type: result, title: "Wat met de hand gedaan werd", caption: "Enkel een versie live gezet."}
+        - {type: versions, before_of: before, title: "Versie in elke omgeving", caption: "Enkel development wijzigt."}
+      outcome: Nieuwe versie live, pagina onaangeroerd.
     - id: after
       title: De startpagina opnieuw lezen
       say: Dezelfde pagina wordt nog eens gelezen.
@@ -147,5 +149,5 @@ demo:
       do:
         - {action: docs.read_front_page, envs: [dev], expect: running}
       show:
-        - {type: result, before_of: before, title: "Startpagina van development", caption: "Kijk naar de tweede regel: de nieuwe versie en het moment waarop deze pagina geschreven werd. De grootte op de derde regel is dezelfde als daarnet, omdat deze wijziging geen [[tabel]] toevoegde. Ze wordt opnieuw geteld, niet getypt."}
-      outcome: De startpagina noemt de nieuwere versie en het moment waarop ze geschreven werd, en niemand schreef iets van beide. Dit liep hier al; dat de [[release]] van het platform dit zelf doet, is de volgende stap.
+        - {type: result, before_of: before, title: "Startpagina van development", caption: "Nieuwe versie, nieuw moment, opnieuw geteld."}
+      outcome: De pagina noemt de nieuwe versie, vanzelf.

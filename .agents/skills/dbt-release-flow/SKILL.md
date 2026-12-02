@@ -119,7 +119,7 @@ the baseline of the three environments and seeds the landing tables again.
 
 ## 5. Workshop Studio
 The Workshop Studio (`infrastructure/workshop-studio/`, service `workshop-studio`) has no compose profile: it is part of
-the default stack (`make up`) and presents 26 scenarios (five of them long "flows"); read its `README.md`. Its demos drive this flow on the real
+the default stack (`make up`) and presents 27 scenarios (five of them long "flows"); read its `README.md`. Its demos drive this flow on the real
 stack: feature branch, MR and squash merge to `dev`, the tags and the `build_image` / `deploy_*` pipelines,
 `deploy.set_version` (the `dbt_image_tag` Variable) and `gitlab.play_job` for the manual `deploy_prd`. Two actions
 automate the manual git steps of §1 rules 3-4 in a temporary clone: `git.revert_on_release` (`git revert` of a `vX.Y.Z`

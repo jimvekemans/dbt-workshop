@@ -72,7 +72,7 @@ export function IntroFrame({ intro, catalog, view }: { intro: Intro; catalog: Ca
         </ol>
       )}
       {section.kind === 'path' && (
-        <Fit align="start" start={1.15} fitKey={frame}>
+        <Fit align="start" start={1.5} fitKey={frame}>
           <ol className={s.path}>
             {chapters(catalog).map((c) => {
               const beat = `${base}:c:${c.id}`

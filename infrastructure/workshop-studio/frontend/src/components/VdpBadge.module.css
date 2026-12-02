@@ -1,0 +1,32 @@
+/* The mark at the client: as shown (good), partly (warn), not yet (idle). Same pill as the status badge. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.12em 0.7em 0.12em 0.5em;
+  border-radius: 999px;
+  border: 1px solid var(--tone-line);
+  background: var(--tone-bg);
+  color: var(--tone);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.badge svg { flex: none; --mark-ink: var(--surface); }
+.as_is { --tone: var(--good); --tone-bg: var(--good-bg); --tone-line: var(--good-line); }
+.partial { --tone: var(--warn); --tone-bg: var(--warn-bg); --tone-line: var(--warn-line); }
+.missing { --tone: var(--ink-2); --tone-bg: var(--idle-bg); --tone-line: var(--idle-line); }
+
+.line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35em 0.6em; margin: 0; max-width: 70ch; }
+.line .badge { align-self: center; }
+.note { color: var(--ink-2); line-height: 1.4; text-wrap: pretty; }
+.sm .note { font-size: var(--text-sm); }
+.md .note { font-size: var(--text-md); }
+.lg { gap: 0.5em 0.8em; max-width: 60ch; }
+.lg .badge { font-size: 1.15rem; padding: 0.2em 0.9em 0.2em 0.6em; }
+.lg .note { font-size: 1.5rem; line-height: 1.3; color: var(--ink); }
+/* at the foot of a slide of the audience screen: one line where it can, never more room than the picture above it */
+.stage { gap: 0.4em 0.8em; max-width: none; align-items: center; }
+.stage .badge { font-size: 1rem; }
+.stage .note { font-size: 1.25rem; line-height: 1.3; color: var(--ink); }

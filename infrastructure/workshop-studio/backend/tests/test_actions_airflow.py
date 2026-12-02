@@ -218,7 +218,7 @@ def fake_database(monkeypatch, **answers):
 
 def test_new_jobs_and_tasks_have_plain_words():
     assert airflow.dag_name("dbt_on_demand") == "de build op aanvraag"
-    assert airflow.dag_name("report_refreshed_notice") == "de verwittiging over ververste tabellen"
+    assert airflow.dag_name("report_refreshed_notice") == "de verwittiging aan lezers"
     for task in ("extract_refreshed_tables", "emit_asset_events", "send_refreshed_notice"):
         assert airflow.friendly_task(task) != "Bezig"
     assert airflow.friendly_task("dbt_build", "dbt_on_demand") == "De gevraagde tabellen builden"
@@ -266,7 +266,7 @@ def test_wait_for_dag_polls_until_the_new_setting_is_read(tmp_path, monkeypatch)
     result = airflow.wait_for_dag(ctx, airflow.WaitForDagParams(schedule="assets", has_tasks=list(airflow.EMIT_TASKS)))
     assert "wacht nu op de feeds in plaats van op een vast uur en meldt welke tabellen ververst zijn" in result.summary
     assert result.data == {"schedule": "assets", "announces": True} and not result.touched
-    assert ctx.messages.count("Wachten tot de scheduler de nieuwe instelling inleest") == 2
+    assert ctx.messages.count("Wachten tot de instelling ingelezen is") == 2
 
 
 def test_wait_for_dag_gives_up_plainly(tmp_path, monkeypatch):
@@ -332,9 +332,9 @@ def test_feeds_report_in_one_by_one_and_the_lines_say_what_is_still_awaited(tmp_
     params = airflow.ReportFeedsParams(feeds=["orders", "orders", "carrier"])
     result = airflow.report_feeds(make_ctx(tmp_path), params)
     assert result.data["reasons"] == [
-        "Bestellingenfeed: gemeld. De nachtelijke load wacht nog op: Pakketscanfeed.",
-        "Bestellingenfeed: opnieuw gemeld. De nachtelijke load wacht nog op: Pakketscanfeed.",
-        "Pakketscanfeed: gemeld. Elke feed waarop de nachtelijke load wacht, heeft zich nu gemeld.",
+        "Bestellingenfeed: gemeld. Nog nodig: Pakketscanfeed.",
+        "Bestellingenfeed: opnieuw gemeld. Nog nodig: Pakketscanfeed.",
+        "Pakketscanfeed: gemeld. Alle feeds zijn binnen.",
     ]
     assert result.data["all_in"] is True and result.data["waiting"] == [] and result.data["run_mark"] == 7
     args = sent[0]
@@ -386,14 +386,13 @@ def test_waiting_for_a_run_that_started_by_itself_says_who_started_it(tmp_path, 
     ctx = make_ctx(tmp_path)
     ctx.results["feeds"] = airflow.Result("x", data={"run_mark": 7})
     result = airflow.wait_for_run(ctx, airflow.WaitForRunParams(dag="dbt_daily_load", after="feeds"))
-    assert result.data["reasons"] == ["De nachtelijke load is vanzelf gestart, 2 seconden nadat de laatste feed zich had gemeld.",
-                                      "Geen persoon en geen klok heeft dit in gang gezet."]
+    assert result.data["reasons"] == ["Vanzelf gestart, 2 seconden na de laatste feed.", "Geen persoon, geen klok."]
     assert result.summary.endswith("Dat gebeurde vanzelf.") and result.data["started_by"] == "de feeds"
     for gap, words in ((0.4, "minder dan een seconde"), (1.2, "1 seconde"), (2.0, "2 seconden")):
         answers = iter([[{"id": 8, "run_id": "r", "run_type": "asset_triggered", "queued_at": when}]])
         fake_database(monkeypatch, **{"from dag_run": lambda: next(answers),
                                       "max(e.timestamp)": [{"at": when - timedelta(seconds=gap)}]})
-        assert f"vanzelf gestart, {words} nadat de laatste feed" in airflow.wait_for_run(
+        assert f"Vanzelf gestart, {words} na de laatste feed" in airflow.wait_for_run(
             ctx, airflow.WaitForRunParams(dag="dbt_daily_load", after="feeds")).data["reasons"][0]
     assert next(a for _, sql, a in seen if "from dag_run" in sql.lower()) == ("dbt_daily_load", 7)
     assert "wachten tot de nachtelijke load vanzelf start".lower() in " ".join(ctx.messages).lower()
@@ -407,7 +406,7 @@ def test_a_notice_run_touches_only_the_inbox_and_its_switch(tmp_path, monkeypatc
     ctx.results["on"] = airflow.Result("x", data={"run_mark": 1})
     result = airflow.wait_for_run(ctx, airflow.WaitForRunParams(dag="report_refreshed_notice", after="on"))
     assert result.touched == {"mail", "dag:dev:report_refreshed_notice"}
-    assert result.data["reasons"][0] == "De verwittiging over ververste tabellen is vanzelf gestart, op gang gebracht door de feeds."
+    assert result.data["reasons"][0] == "Vanzelf gestart door de feeds."
 
 
 def test_waiting_for_a_run_needs_a_mark(tmp_path):
@@ -436,5 +435,5 @@ def test_announcements_name_the_asked_tables_and_count_the_rest(tmp_path, monkey
 def test_new_actions_are_registered_with_labels():
     for name in ("airflow.wait_for_dag", "airflow.unpause_dag", "airflow.report_feeds", "airflow.wait_for_run", "airflow.announcements"):
         assert name in ACTIONS
-    assert ACTIONS["airflow.unpause_dag"].label(airflow.DagParams(dag="report_refreshed_notice")) == "De verwittiging over ververste tabellen aanzetten"
+    assert ACTIONS["airflow.unpause_dag"].label(airflow.DagParams(dag="report_refreshed_notice")) == "De verwittiging aan lezers aanzetten"
     assert ACTIONS["airflow.report_feeds"].label(airflow.ReportFeedsParams(feeds=["orders"])) == "De feeds laten melden dat ze binnen zijn"

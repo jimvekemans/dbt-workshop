@@ -7,6 +7,10 @@ Scheduled DAG (DBT_DAILY_LOAD_SCHEDULE, default @daily) for the daily incrementa
 - Retry support: On task retry / clear (try_number > 1), automatically executes
   'dbt retry' referencing previous run state artifacts.
 - Failure report: one e-mail per failed run (task send_failure_report, utils/dbt_failure_report.py).
+- Live run logbook: dbt_build sets LOG_RUN_PROGRESS=TRUE, so every model writes a `running` row in
+  <env>_vdp_mgmt.dbt_run_results when it starts and marks it `success` when it is built (hooks of dbt_project.yml,
+  macros/utils/log_run_progress.sql). The on-run-end hook replaces them with the complete rows and adds the checks and
+  the failed and skipped tables. Only this build does it; off without a deploy: dbt_env_vars = {"LOG_RUN_PROGRESS": "FALSE"}.
 - Drift audit (report only): right before dbt_build, `audit_environment_drift` lists relations changed or created
   outside dbt (a manual hotfix in production) and missing grants of the service account. The build recreates the
   relations from Git, which erases both the hotfix and the evidence - so the audit runs first and never stops the load
@@ -98,7 +102,10 @@ with DAG(
             "the daily load is not stopped'",
         ]
 
-    @dbt_task(task_id="dbt_build", trigger_rule="all_success")
+    # Live run logbook: every model writes its row in <env>_vdp_mgmt.dbt_run_results when it starts and when it is built
+    # (macros/utils/log_run_progress.sql), so the nightly load can be watched while it runs. Off without a deploy:
+    # Variable dbt_env_vars = {"LOG_RUN_PROGRESS": "FALSE"}.
+    @dbt_task(task_id="dbt_build", trigger_rule="all_success", extra_env_vars={"LOG_RUN_PROGRESS": "TRUE"})
     def dbt_build(**context):
         """Execute daily dbt build or dbt retry if task was cleared/retried."""
         ti = context["task_instance"]

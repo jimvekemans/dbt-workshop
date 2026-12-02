@@ -92,10 +92,31 @@ describe('partial reveal (audience screen)', () => {
     const nodes = container.querySelectorAll('ol > li > div')
     expect([...nodes].map((n) => n.hasAttribute('data-hidden'))).toEqual([false, false, true])
     // connector 0 (into stage 1) is shown, connector 1 (into stage 2) is not
-    const links = container.querySelectorAll('[aria-hidden="true"][data-hidden], span[aria-hidden="true"]')
+    const links = container.querySelectorAll('ol > li > span[aria-hidden="true"]')
     expect([...links].map((l) => l.hasAttribute('data-hidden'))).toEqual([false, true])
     expect(container.querySelectorAll('[data-new]')).toHaveLength(2) // stage 1 and the arrow into it
     expect(container.querySelector('figcaption')!.hasAttribute('data-hidden')).toBe(true)
+  })
+  it('flow: a box holds only its header; its note stands under it and comes after every box, stage by stage', () => {
+    const noted: Flow = { ...flow, nodes: flow.nodes.map((n, i) => (i === 1 ? n : { ...n, note: `Note ${n.label}` })) }
+    const notes = (c: HTMLElement) => [...c.querySelectorAll('ol > li > div > div')].flatMap((item) => {
+      const note = item.lastElementChild
+      return note && note.textContent?.startsWith('Note') ? [{ hidden: note.hasAttribute('data-hidden'), fresh: note.hasAttribute('data-new') }] : []
+    })
+    // the note is not inside the box
+    const { container, rerender } = render(<FlowVisual visual={noted} />)
+    const box = [...container.querySelectorAll('[data-state]')].find((b) => b.textContent?.includes('One'))!
+    expect(box.textContent).not.toContain('Note One')
+    expect(notes(container)).toEqual([{ hidden: false, fresh: false }, { hidden: false, fresh: false }])
+    // three boxes first: no note yet
+    rerender(<FlowVisual visual={noted} shown={3} />)
+    expect(notes(container)).toEqual([{ hidden: true, fresh: false }, { hidden: true, fresh: false }])
+    // then the notes, in the order of the stages that have one
+    rerender(<FlowVisual visual={noted} shown={4} />)
+    expect(notes(container)).toEqual([{ hidden: false, fresh: true }, { hidden: true, fresh: false }])
+    expect(container.querySelectorAll('ol > li > div[data-new]')).toHaveLength(0)
+    rerender(<FlowVisual visual={noted} shown={5} />)
+    expect(notes(container)).toEqual([{ hidden: false, fresh: false }, { hidden: false, fresh: true }])
   })
   it('timeline: both lists follow the groups, the marker appears with the group after it', () => {
     // groups: Mon | Tue | Wed tot Fri | Sat (the marker sits after Tue)

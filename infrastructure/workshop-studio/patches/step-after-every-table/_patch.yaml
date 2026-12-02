@@ -2,5 +2,7 @@ title: "Na elke gebuilde tabel één kleine stap laten lopen"
 message: 'chore: run one small step after every table is built'
 ops:
   - path: dbt_project.yml
-    find: "    +materialized: view\n"
-    replace: "    +materialized: view\n    +post-hook: \"select 1\"\n"
+    # the project already runs a hook after every table (the live logbook): the small step joins it in a list, since a
+    # second `+post-hook` key in the same block is not valid YAML
+    find: "    +post-hook: \"{{ log_model_finished() }}\"\n"
+    replace: "    +post-hook: [\"{{ log_model_finished() }}\", \"select 1\"]\n"

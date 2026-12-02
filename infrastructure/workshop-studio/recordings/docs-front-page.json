@@ -5,12 +5,12 @@
    "inputs": {},
    "frames": [
     {
-     "t": 1.29,
+     "t": 1.43,
      "actions": [],
      "evidence": [
       {
        "type": "result",
-       "title": "Front page of development",
+       "title": "Startpagina van development",
        "data": {
         "summary": "",
         "details": "",
@@ -19,7 +19,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -29,12 +29,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -43,10 +43,10 @@
      ]
     },
     {
-     "t": 1.29,
+     "t": 1.43,
      "actions": [
       {
-       "label": "Reading the front page of the documentation of development",
+       "label": "De startpagina van de documentatie lezen",
        "status": "running",
        "summary": "",
        "details": ""
@@ -55,7 +55,7 @@
      "evidence": [
       {
        "type": "result",
-       "title": "Front page of development",
+       "title": "Startpagina van development",
        "data": {
         "summary": "",
         "details": "",
@@ -64,7 +64,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -74,12 +74,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -88,19 +88,19 @@
      ]
     },
     {
-     "t": 2.44,
+     "t": 2.87,
      "actions": [
       {
-       "label": "Reading the front page of the documentation of development",
+       "label": "De startpagina van de documentatie lezen",
        "status": "done",
-       "summary": "Read the front page of the documentation of development.",
-       "details": "dev: version v1.0.0 (runs v1.0.0) written 2026-11-21T19:56:56Z tables 30 checks 36 feeds 14 teams 7"
+       "summary": "De startpagina van de documentatie van development gelezen.",
+       "details": "dev: version v1.0.0 (runs v1.0.0) written 2026-12-02T11:39:59Z tables 30 checks 36 feeds 14 teams 7"
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "Front page of development",
+       "title": "Startpagina van development",
        "data": {
         "summary": "",
         "details": "",
@@ -109,7 +109,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -119,12 +119,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -133,26 +133,26 @@
      ]
     },
     {
-     "t": 3.72,
+     "t": 4.28,
      "actions": [
       {
-       "label": "Reading the front page of the documentation of development",
+       "label": "De startpagina van de documentatie lezen",
        "status": "done",
-       "summary": "Read the front page of the documentation of development.",
-       "details": "dev: version v1.0.0 (runs v1.0.0) written 2026-11-21T19:56:56Z tables 30 checks 36 feeds 14 teams 7"
+       "summary": "De startpagina van de documentatie van development gelezen.",
+       "details": "dev: version v1.0.0 (runs v1.0.0) written 2026-12-02T11:39:59Z tables 30 checks 36 feeds 14 teams 7"
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "Front page of development",
+       "title": "Startpagina van development",
        "data": {
-        "summary": "Read the front page of the documentation of development.",
-        "details": "dev: version v1.0.0 (runs v1.0.0) written 2026-11-21T19:56:56Z tables 30 checks 36 feeds 14 teams 7",
+        "summary": "De startpagina van de documentatie van development gelezen.",
+        "details": "dev: version v1.0.0 (runs v1.0.0) written 2026-12-02T11:39:59Z tables 30 checks 36 feeds 14 teams 7",
         "data": {
          "reasons": [
-          "Development: the front page names version v1.0.0, written 21 November, 20:56:56.",
-          "It counts 30 tables, 36 checks, 14 feeds, and lists 7 teams."
+          "Development: versie v1.0.0, geschreven 2 december, 12:39:59.",
+          "30 tabellen, 36 checks, 14 feeds, 7 teams."
          ],
          "pages": [
           {
@@ -161,7 +161,7 @@
            "running": "v1.0.0",
            "written": true,
            "version": "v1.0.0",
-           "written_at": "2026-11-21T19:56:56Z",
+           "written_at": "2026-12-02T11:39:59Z",
            "with_seconds": true,
            "tables": 30,
            "checks": 36,
@@ -174,7 +174,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -184,12 +184,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -198,26 +198,26 @@
      ]
     },
     {
-     "t": 3.72,
+     "t": 4.28,
      "actions": [
       {
-       "label": "Reading the front page of the documentation of development",
+       "label": "De startpagina van de documentatie lezen",
        "status": "done",
-       "summary": "Read the front page of the documentation of development.",
-       "details": "dev: version v1.0.0 (runs v1.0.0) written 2026-11-21T19:56:56Z tables 30 checks 36 feeds 14 teams 7"
+       "summary": "De startpagina van de documentatie van development gelezen.",
+       "details": "dev: version v1.0.0 (runs v1.0.0) written 2026-12-02T11:39:59Z tables 30 checks 36 feeds 14 teams 7"
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "Front page of development",
+       "title": "Startpagina van development",
        "data": {
-        "summary": "Read the front page of the documentation of development.",
-        "details": "dev: version v1.0.0 (runs v1.0.0) written 2026-11-21T19:56:56Z tables 30 checks 36 feeds 14 teams 7",
+        "summary": "De startpagina van de documentatie van development gelezen.",
+        "details": "dev: version v1.0.0 (runs v1.0.0) written 2026-12-02T11:39:59Z tables 30 checks 36 feeds 14 teams 7",
         "data": {
          "reasons": [
-          "Development: the front page names version v1.0.0, written 21 November, 20:56:56.",
-          "It counts 30 tables, 36 checks, 14 feeds, and lists 7 teams."
+          "Development: versie v1.0.0, geschreven 2 december, 12:39:59.",
+          "30 tabellen, 36 checks, 14 feeds, 7 teams."
          ],
          "pages": [
           {
@@ -226,7 +226,7 @@
            "running": "v1.0.0",
            "written": true,
            "version": "v1.0.0",
-           "written_at": "2026-11-21T19:56:56Z",
+           "written_at": "2026-12-02T11:39:59Z",
            "with_seconds": true,
            "tables": 30,
            "checks": 36,
@@ -239,7 +239,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -249,12 +249,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -263,16 +263,16 @@
      ]
     }
    ],
-   "summary": "Read the front page of the documentation of development.",
-   "outcome": "The front page names the version development runs, the moment it was written and the size of what is live.",
+   "summary": "De startpagina van de documentatie van development gelezen.",
+   "outcome": "Versie, moment en grootte staan erop.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T19:57:04+00:00",
+   "recorded_at": "2026-12-02T11:40:07+00:00",
    "durations": [
-    3.9,
     3.8,
     4.0,
     3.8,
-    3.7
+    3.7,
+    4.3
    ],
    "show": [
     "result",
@@ -283,12 +283,12 @@
    "inputs": {},
    "frames": [
     {
-     "t": 1.29,
+     "t": 1.42,
      "actions": [],
      "evidence": [
       {
        "type": "result",
-       "title": "What was done by hand",
+       "title": "Wat met de hand gedaan werd",
        "data": {
         "summary": "",
         "details": "",
@@ -297,7 +297,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -307,12 +307,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -321,10 +321,10 @@
      ]
     },
     {
-     "t": 1.29,
+     "t": 1.42,
      "actions": [
       {
-       "label": "Putting the newest version live",
+       "label": "De nieuwste versie deployen",
        "status": "running",
        "summary": "",
        "details": ""
@@ -333,7 +333,7 @@
      "evidence": [
       {
        "type": "result",
-       "title": "What was done by hand",
+       "title": "Wat met de hand gedaan werd",
        "data": {
         "summary": "",
         "details": "",
@@ -342,7 +342,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -352,12 +352,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -366,19 +366,19 @@
      ]
     },
     {
-     "t": 2.46,
+     "t": 2.75,
      "actions": [
       {
-       "label": "Putting the newest version live",
+       "label": "De nieuwste versie deployen",
        "status": "running",
-       "summary": "Copying the schedules of version v1.0.1 into development",
+       "summary": "De planningen van versie v1.0.1 kopiëren naar development",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What was done by hand",
+       "title": "Wat met de hand gedaan werd",
        "data": {
         "summary": "",
         "details": "",
@@ -387,7 +387,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -397,12 +397,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -411,19 +411,19 @@
      ]
     },
     {
-     "t": 2.68,
+     "t": 3.03,
      "actions": [
       {
-       "label": "Putting the newest version live",
+       "label": "De nieuwste versie deployen",
        "status": "running",
-       "summary": "Writing the documentation of version v1.0.1",
+       "summary": "De documentatie van versie v1.0.1 schrijven",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What was done by hand",
+       "title": "Wat met de hand gedaan werd",
        "data": {
         "summary": "",
         "details": "",
@@ -432,7 +432,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -442,12 +442,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -456,19 +456,19 @@
      ]
     },
     {
-     "t": 4.59,
+     "t": 4.84,
      "actions": [
       {
-       "label": "Putting the newest version live",
+       "label": "De nieuwste versie deployen",
        "status": "running",
-       "summary": "Writing the documentation of version v1.0.1",
+       "summary": "De documentatie van versie v1.0.1 schrijven",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What was done by hand",
+       "title": "Wat met de hand gedaan werd",
        "data": {
         "summary": "",
         "details": "",
@@ -477,7 +477,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -487,12 +487,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -501,19 +501,19 @@
      ]
     },
     {
-     "t": 4.97,
+     "t": 5.32,
      "actions": [
       {
-       "label": "Putting the newest version live",
+       "label": "De nieuwste versie deployen",
        "status": "running",
-       "summary": "Telling development to run version v1.0.1",
+       "summary": "Versie v1.0.1 laten runnen in development",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What was done by hand",
+       "title": "Wat met de hand gedaan werd",
        "data": {
         "summary": "",
         "details": "",
@@ -522,7 +522,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -532,12 +532,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -546,19 +546,19 @@
      ]
     },
     {
-     "t": 6.18,
+     "t": 6.72,
      "actions": [
       {
-       "label": "Putting the newest version live",
+       "label": "De nieuwste versie deployen",
        "status": "done",
-       "summary": "Development now runs version v1.0.1.",
+       "summary": "Development runt nu versie v1.0.1.",
        "details": "dbt_image_tag = v1.0.1; schedules and docs copied from image dbt-vdp:v1.0.1"
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What was done by hand",
+       "title": "Wat met de hand gedaan werd",
        "data": {
         "summary": "",
         "details": "",
@@ -567,7 +567,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -577,12 +577,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -591,21 +591,21 @@
      ]
     },
     {
-     "t": 7.47,
+     "t": 8.13,
      "actions": [
       {
-       "label": "Putting the newest version live",
+       "label": "De nieuwste versie deployen",
        "status": "done",
-       "summary": "Development now runs version v1.0.1.",
+       "summary": "Development runt nu versie v1.0.1.",
        "details": "dbt_image_tag = v1.0.1; schedules and docs copied from image dbt-vdp:v1.0.1"
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What was done by hand",
+       "title": "Wat met de hand gedaan werd",
        "data": {
-        "summary": "Development now runs version v1.0.1.",
+        "summary": "Development runt nu versie v1.0.1.",
         "details": "dbt_image_tag = v1.0.1; schedules and docs copied from image dbt-vdp:v1.0.1",
         "data": {
          "tag": "v1.0.1"
@@ -614,7 +614,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -624,12 +624,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -638,21 +638,21 @@
      ]
     },
     {
-     "t": 7.47,
+     "t": 8.13,
      "actions": [
       {
-       "label": "Putting the newest version live",
+       "label": "De nieuwste versie deployen",
        "status": "done",
-       "summary": "Development now runs version v1.0.1.",
+       "summary": "Development runt nu versie v1.0.1.",
        "details": "dbt_image_tag = v1.0.1; schedules and docs copied from image dbt-vdp:v1.0.1"
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What was done by hand",
+       "title": "Wat met de hand gedaan werd",
        "data": {
-        "summary": "Development now runs version v1.0.1.",
+        "summary": "Development runt nu versie v1.0.1.",
         "details": "dbt_image_tag = v1.0.1; schedules and docs copied from image dbt-vdp:v1.0.1",
         "data": {
          "tag": "v1.0.1"
@@ -661,7 +661,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -671,12 +671,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -685,16 +685,16 @@
      ]
     }
    ],
-   "summary": "Development now runs version v1.0.1.",
-   "outcome": "Development runs the newer version now, and nobody touched its front page.",
+   "summary": "Development runt nu versie v1.0.1.",
+   "outcome": "Nieuwe versie live, pagina onaangeroerd.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T19:57:11+00:00",
+   "recorded_at": "2026-12-02T11:40:16+00:00",
    "durations": [
-    9.5,
     7.6,
     7.8,
     7.5,
-    7.5
+    7.5,
+    8.1
    ],
    "show": [
     "result",
@@ -710,7 +710,7 @@
      "evidence": [
       {
        "type": "result",
-       "title": "Front page of development",
+       "title": "Startpagina van development",
        "data": {
         "summary": "",
         "details": "",
@@ -723,7 +723,7 @@
      "t": 0.0,
      "actions": [
       {
-       "label": "Reading the front page of the documentation of development",
+       "label": "De startpagina van de documentatie lezen",
        "status": "running",
        "summary": "",
        "details": ""
@@ -732,7 +732,7 @@
      "evidence": [
       {
        "type": "result",
-       "title": "Front page of development",
+       "title": "Startpagina van development",
        "data": {
         "summary": "",
         "details": "",
@@ -742,19 +742,19 @@
      ]
     },
     {
-     "t": 1.2,
+     "t": 1.32,
      "actions": [
       {
-       "label": "Reading the front page of the documentation of development",
+       "label": "De startpagina van de documentatie lezen",
        "status": "done",
-       "summary": "Read the front page of the documentation of development.",
-       "details": "dev: version v1.0.1 (runs v1.0.1) written 2026-11-21T19:57:07Z tables 30 checks 36 feeds 14 teams 7"
+       "summary": "De startpagina van de documentatie van development gelezen.",
+       "details": "dev: version v1.0.1 (runs v1.0.1) written 2026-12-02T11:40:11Z tables 30 checks 36 feeds 14 teams 7"
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "Front page of development",
+       "title": "Startpagina van development",
        "data": {
         "summary": "",
         "details": "",
@@ -764,26 +764,26 @@
      ]
     },
     {
-     "t": 1.2,
+     "t": 1.32,
      "actions": [
       {
-       "label": "Reading the front page of the documentation of development",
+       "label": "De startpagina van de documentatie lezen",
        "status": "done",
-       "summary": "Read the front page of the documentation of development.",
-       "details": "dev: version v1.0.1 (runs v1.0.1) written 2026-11-21T19:57:07Z tables 30 checks 36 feeds 14 teams 7"
+       "summary": "De startpagina van de documentatie van development gelezen.",
+       "details": "dev: version v1.0.1 (runs v1.0.1) written 2026-12-02T11:40:11Z tables 30 checks 36 feeds 14 teams 7"
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "Front page of development",
+       "title": "Startpagina van development",
        "data": {
-        "summary": "Read the front page of the documentation of development.",
-        "details": "dev: version v1.0.1 (runs v1.0.1) written 2026-11-21T19:57:07Z tables 30 checks 36 feeds 14 teams 7",
+        "summary": "De startpagina van de documentatie van development gelezen.",
+        "details": "dev: version v1.0.1 (runs v1.0.1) written 2026-12-02T11:40:11Z tables 30 checks 36 feeds 14 teams 7",
         "data": {
          "reasons": [
-          "Development: the front page names version v1.0.1, written 21 November, 20:57:07.",
-          "It counts 30 tables, 36 checks, 14 feeds, and lists 7 teams."
+          "Development: versie v1.0.1, geschreven 2 december, 12:40:11.",
+          "30 tabellen, 36 checks, 14 feeds, 7 teams."
          ],
          "pages": [
           {
@@ -792,7 +792,7 @@
            "running": "v1.0.1",
            "written": true,
            "version": "v1.0.1",
-           "written_at": "2026-11-21T19:57:07Z",
+           "written_at": "2026-12-02T11:40:11Z",
            "with_seconds": true,
            "tables": 30,
            "checks": 36,
@@ -806,26 +806,26 @@
      ]
     },
     {
-     "t": 1.2,
+     "t": 1.32,
      "actions": [
       {
-       "label": "Reading the front page of the documentation of development",
+       "label": "De startpagina van de documentatie lezen",
        "status": "done",
-       "summary": "Read the front page of the documentation of development.",
-       "details": "dev: version v1.0.1 (runs v1.0.1) written 2026-11-21T19:57:07Z tables 30 checks 36 feeds 14 teams 7"
+       "summary": "De startpagina van de documentatie van development gelezen.",
+       "details": "dev: version v1.0.1 (runs v1.0.1) written 2026-12-02T11:40:11Z tables 30 checks 36 feeds 14 teams 7"
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "Front page of development",
+       "title": "Startpagina van development",
        "data": {
-        "summary": "Read the front page of the documentation of development.",
-        "details": "dev: version v1.0.1 (runs v1.0.1) written 2026-11-21T19:57:07Z tables 30 checks 36 feeds 14 teams 7",
+        "summary": "De startpagina van de documentatie van development gelezen.",
+        "details": "dev: version v1.0.1 (runs v1.0.1) written 2026-12-02T11:40:11Z tables 30 checks 36 feeds 14 teams 7",
         "data": {
          "reasons": [
-          "Development: the front page names version v1.0.1, written 21 November, 20:57:07.",
-          "It counts 30 tables, 36 checks, 14 feeds, and lists 7 teams."
+          "Development: versie v1.0.1, geschreven 2 december, 12:40:11.",
+          "30 tabellen, 36 checks, 14 feeds, 7 teams."
          ],
          "pages": [
           {
@@ -834,7 +834,7 @@
            "running": "v1.0.1",
            "written": true,
            "version": "v1.0.1",
-           "written_at": "2026-11-21T19:57:07Z",
+           "written_at": "2026-12-02T11:40:11Z",
            "with_seconds": true,
            "tables": 30,
            "checks": 36,
@@ -848,16 +848,16 @@
      ]
     }
    ],
-   "summary": "Read the front page of the documentation of development.",
-   "outcome": "The front page names the newer version and the moment it was written, and nobody wrote either. This ran here; making the platform's own [[release]] do it is the next step.",
+   "summary": "De startpagina van de documentatie van development gelezen.",
+   "outcome": "De pagina noemt de nieuwe versie, vanzelf.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T19:57:13+00:00",
+   "recorded_at": "2026-12-02T11:40:17+00:00",
    "durations": [
     1.2,
     1.2,
-    1.2,
     1.1,
-    1.2
+    1.2,
+    1.3
    ],
    "show": [
     "result"
@@ -866,12 +866,12 @@
  },
  "prepare": {
   "durations": [
-   56.2,
    55.1,
    48.7,
    54.9,
-   54.8
+   54.8,
+   56.5
   ]
  },
- "recorded_at": "2026-11-21T19:57:13+00:00"
+ "recorded_at": "2026-12-02T11:40:17+00:00"
 }

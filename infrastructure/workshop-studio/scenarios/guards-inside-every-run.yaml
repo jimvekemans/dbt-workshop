@@ -1,7 +1,7 @@
 id: guards-inside-every-run
 kind: flow
 group: platform
-title: "Kleine regels in elke load die stille schade tegenhouden"
+title: "Kleine regels tegen stille schade"
 promise: Zes kleine regels in de code houden elke load in orde; de schade die elk voorkomt, zie je op het scherm.
 minutes: 16
 tech: ["generate_*_name", "should_execute", "perform_database_maintenance", "log_dbt_results", "should_log_results", "should_full_refresh"]
@@ -15,40 +15,40 @@ related:
     why: Dat scenario herbouwt een tabel zonder downtime. De laatste stap toont de regel die bepaalt welke tabellen een herbouw aanraakt.
 
 problem:
-  headline: Stille schade stapelt zich op als er geen vangnet in de run zit
+  headline: "Zonder vangnet stapelt schade zich op"
   story: |
     Elke nacht buildt een [[robot]] de tabellen van de webshop, en developers proberen hun wijzigingen
     op hetzelfde systeem uit. Zonder kleine regels in de code loopt er stilletjes van alles mis. De proef van een
     developer overschrijft de [[tabel]] die collega's lezen. Een [[dry run]] schrijft in de [[laadhistoriek]] dat de
     load goed liep, al werd er geen rij geladen. Een tabel die niemand nog buildt, blijft staan en wordt nog gelezen.
     Eén routineherbouw wist de hele historiek. Wekenlang merkt niemand het.
-  cost: Collega's lezen foute of vergeten tabellen, en zonder betrouwbaar logboek kan niemand zeggen wat de run van vannacht gebuild heeft, of wanneer.
+  cost: "Foute cijfers, onbetrouwbaar logboek."
   visual:
     type: compare
     left:
       title: Runs zonder vangnet
       state: bad
       items:
-        - Een proefrun belandt in de tabel die iedereen leest
-        - Een dry run beweert dat een load goed liep
-        - Oude tabellen blijven staan en worden nog gelezen
-        - Een routineherbouw wist de historiek
+        - "Proefrun overschrijft de gedeelde tabel"
+        - "Dry run meldt een geslaagde load"
+        - "Oude tabellen blijven gelezen worden"
+        - "Herbouw wist de historiek"
     right:
       title: Runs met vangnet
       state: ok
       items:
-        - Elke run zet zijn tabel op een eigen plaats
-        - Enkel een echte run schrijft naar de historiek
+        - "Elke run krijgt een eigen plaats"
+        - "Enkel echte runs in de historiek"
         - De opkuisstap verwijdert oude tabellen
-        - Een herbouw raakt enkel de tabellen die je opsomt
-    caption: Elk vangnet rechts is het antwoord op één schade links.
+        - "Herbouw raakt enkel genoemde tabellen"
+    caption: "Elk vangnet lost één schade op."
 
 idea:
-  headline: Kleine regels in het project vormen een vangnet voor elke run
+  headline: "Kleine regels vormen een vangnet"
   points:
-    - De regels zitten in het project zelf, dus een developer, een robot en een [[testrun]] volgen ze allemaal zonder dat iemand eraan moet denken.
-    - "Elke regel let op één ding: waar een tabel terechtkomt, of een run echt is, wat het project nog bevat of welke tabellen een herbouw mag aanraken."
-    - In de meeste stappen halen we één regel weg en zie je op het scherm de schade die ze voorkomt; in de andere zie je de regel aan het werk.
+    - "Iedereen volgt ze, ook een [[testrun]]."
+    - "Elke regel let op één ding."
+    - "Zonder de regel zie je de schade."
   visual:
     type: flow
     nodes:
@@ -56,46 +56,46 @@ idea:
       - {id: rules, label: Regels in het project, state: fix, note: "Elke regel let op één ding"}
       - {id: safe, label: Tabellen en historiek kloppen, state: ok, note: "Niemand moet iets onthouden"}
     links: [[run, rules], [rules, safe]]
-    caption: Het vangnet zit in de run zelf, niet in een controle achteraf.
+    caption: "Het vangnet zit in de run zelf."
 
 code:
-  - title: Eén regel kiest de database op basis van de omgeving
+  - title: "Eén regel kiest de database"
     status: today
     file: macros/core/generate_database_name.sql
-    file_label: De regel die elke tabel een plaats geeft
+    file_label: "Regel die elke tabel plaatst"
     from: '{%- if target.name == "ci" -%}'
     to: "{%- endif -%}"
     max_lines: 6
     notes:
       - line: 'target.name == "ci"'
-        says: Een testrun belandt altijd in zijn eigen [[sandbox]], wat er ook ingesteld is.
+        says: "Een testrun krijgt altijd een eigen [[sandbox]]."
       - line: "DBT_DEPLOY_TARGET"
-        says: "De [[omgeving]] bepaalt het begin van de naam: development, validatie of productie."
-  - title: Eén regel zet een voorvoegsel voor de tabelnaam
+        says: "De [[omgeving]] bepaalt het begin."
+  - title: "Een voorvoegsel voor de tabelnaam"
     status: today
     file: macros/core/generate_alias_name.sql
-    file_label: De regel die elke tabel een naam geeft
+    file_label: "Regel die elke tabel benoemt"
     from: '{%- if target.name == "collibra" -%}'
     to: "{%- endif -%}"
     max_lines: 6
     notes:
       - line: "1 >= node.schema | length"
-        says: Een robot heeft geen naam om toe te voegen, dus de tabel houdt haar gewone naam.
+        says: "Een robot houdt de gewone naam."
       - line: "node.schema }}_"
-        says: Een developer of een testrun krijgt een voorvoegsel, zodat kopieën nooit botsen.
-  - title: Een dry run wordt herkend en mag niets schrijven
+        says: "Developer of testrun: voorvoegsel tegen botsing."
+  - title: "Een dry run mag niets schrijven"
     status: today
     file: macros/core/should_execute.sql
-    file_label: De regel die een echte run van een dry run onderscheidt
+    file_label: "Regel die dry runs herkent"
     from: "{% macro should_execute() %}"
     to: "{% endmacro %}"
     max_lines: 12
     notes:
       - line: "flags.WHICH in"
-        says: Enkel commando's die iets builden tellen, niet commando's die alleen de code bekijken.
+        says: "Enkel commando's die iets builden tellen."
       - line: "not flags.EMPTY"
-        says: Een dry run zonder rijen telt nooit als een echte run.
-  - title: De opkuisstap vindt tabellen die het project niet meer heeft
+        says: "Een dry run telt niet mee."
+  - title: "De opkuisstap vindt overbodige tabellen"
     status: today
     file: macros/utils/perform_database_maintenance.sql
     file_label: De opkuisstap
@@ -104,12 +104,12 @@ code:
     max_lines: 8
     notes:
       - line: "for obj in created_objects"
-        says: Hij overloopt elke tabel die de robot in zijn omgeving gebuild heeft.
+        says: "Hij overloopt alle gebuilde tabellen."
       - line: "not in dbt_objects"
-        says: Een tabel die het project niet meer vermeldt, wordt als restant aangeduid.
+        says: "Onbekend voor het project: restant."
       - line: "orphaned_objects.append"
         says: Restanten worden verzameld en daarna verwijderd.
-  - title: Elke echte run voegt rijen toe aan het logboek van zijn omgeving
+  - title: "Elke echte run krijgt een logboekrij"
     status: today
     file: macros/utils/log_dbt_results.sql
     file_label: De code die het logboek schrijft
@@ -118,10 +118,10 @@ code:
     max_lines: 6
     notes:
       - line: 'database=env_var("DBT_DEPLOY_TARGET"'
-        says: Elke omgeving heeft een eigen [[logboek]], met de naam van de omgeving.
+        says: "Elke omgeving heeft een eigen [[logboek]]."
       - line: 'identifier="dbt_run_results"'
-        says: Elke tabel en elke [[check]] van een run krijgt een rij in deze ene tabel.
-  - title: Het logboek negeert dry runs, net als de laadhistoriek
+        says: "Elke tabel en [[check]] krijgt een rij."
+  - title: "Dry runs blijven buiten het logboek"
     status: next
     file: dbt_project.yml
     file_label: De instellingen van het hele project
@@ -130,35 +130,35 @@ code:
     max_lines: 6
     notes:
       - line: "on-run-end:"
-        says: Zodra een run voorbij is, wordt het resultaat aan het logboek doorgegeven.
+        says: "Na de run: resultaat naar het logboek."
       - line: "and should_log_results() %}"
-        says: Enkel een echte run wordt genoteerd. Een dry run niet.
-  - title: Een echte run wordt van een dry run onderscheiden, ook voor checks
+        says: "Enkel echte runs worden genoteerd."
+  - title: "Echt of dry run, ook voor checks"
     status: next
     file: macros/core/should_log_results.sql
-    file_label: De regel die bepaalt welke runs het logboek mag bewaren
+    file_label: "Regel die het logboek filtert"
     from: "{% macro should_log_results() %}"
     to: "{% endmacro %}"
     max_lines: 10
     notes:
       - line: "should_execute()"
-        says: Een echte build, run of snapshot telt, een dry run niet.
+        says: "Echte build, run of snapshot telt mee."
       - line: 'flags.WHICH in ["test", "seed"]'
-        says: Een echte run met enkel checks en een echte load van referentiedata tellen ook mee.
-  - title: Een herbouw raakt enkel de tabellen die je opsomt
+        says: "Ook checks en referentiedata tellen mee."
+  - title: "Herbouw raakt enkel genoemde tabellen"
     status: next
     file: macros/core/should_full_refresh.sql
-    file_label: De regel die bepaalt wat van nul herbouwd wordt
+    file_label: "Regel die bepaalt wat herbouwd wordt"
     from: "{%- if listed | length > 0 -%}"
     to: "{%- set full_refresh = false -%}"
     max_lines: 12
     notes:
       - line: "in listed -%}"
-        says: Een tabel wordt precies van nul herbouwd als haar naam in de lijst staat.
+        says: "Genoemd in de lijst? Dan herbouwd."
       - line: "flags.FULL_REFRESH"
-        says: Zonder lijst beslist de gewone schakelaar of alles herbouwd wordt.
+        says: "Zonder lijst beslist de gewone schakelaar."
       - line: '"full_refresh_only_when_listed"'
-        says: Een tabel die als beschermd gemarkeerd is, wordt door die schakelaar overgeslagen.
+        says: "Beschermde tabellen worden overgeslagen."
 
 demo:
   intro: >-
@@ -172,21 +172,22 @@ demo:
       feature: Elke tabel belandt op een eigen plaats
       status: today
       tech: "generate_database_name / schema / alias"
+      vdp: as_is
       quiz:
-        situation: "Dezelfde tabel wordt gebuild door een developer, door drie robots en door een testrun, allemaal op hetzelfde systeem. De tabel heeft overal dezelfde gewone naam."
+        situation: "Eén tabel, vijf runs, één systeem. Overal dezelfde gewone naam."
         question: "Waar zet elke run zijn tabel neer?"
         options:
-          - label: "Een regel in het project laat elke run een eigen plaats kiezen"
-            impact: "Vijf runs, vijf plaatsen: niemand typt een plaats en geen enkele run overschrijft een andere."
+          - label: "Een regel laat elke run kiezen"
+            impact: "Vijf runs, vijf plaatsen, geen botsing."
             tone: good
             platform: true
-          - label: "Een apart systeem voor de developers, los van de robots"
-            impact: "De robots zijn veilig, maar twee developers overschrijven elkaar nog altijd, en er is een tweede systeem om te onderhouden."
+          - label: "Een apart systeem voor developers"
+            impact: "Developers botsen nog, plus extra systeem."
             tone: warn
-          - label: "Een afspraak dat elke developer zijn eigen plaats typt"
-            impact: "Het werkt zolang iedereen eraan denkt. Wie het vergeet, overschrijft de tabel die collega's lezen."
+          - label: "Afspreken dat iedereen zijn plaats typt"
+            impact: "Werkt tot iemand het vergeet."
             tone: warn
-        takeaway: "Laat de run zelf zijn plaats kiezen: een afspraak vergeet iemand ooit."
+        takeaway: "Een run kiest zelf; afspraken vergeet iemand."
         minutes: 2
       say: "Dezelfde tabel wordt vijf keer opgevraagd: door een developer, door drie robots en door een testrun. Eerst wordt de naamregel weggehaald, daarna staat ze weer op haar plaats."
       button: De tabel op vijf plaatsen opvragen
@@ -204,10 +205,10 @@ demo:
                 rm macros/core/generate_alias_name.sql
                 bash /tmp/where.sh dev --target default
               must_contain: ["`dev_edw_dv_bdv`.`dummy_load_cycles`"]
-              say: "Zonder de naamregel zou de tabel van developer twee {last} heten: de gewone naam van de gedeelde tabel van development, die collega's lezen."
+              say: "Zonder regel heet ze {last}, gedeeld."
             - run: "bash /tmp/where.sh dev --target ci --vars 'SCHEMA: demo'"
               must_contain: ["`vdp_ci`.`dummy_load_cycles`"]
-              say: "Zonder die regel zou elke testrun naar een tabel schrijven die {last} heet, dus twee voorstellen zouden elkaar overschrijven."
+              say: "Testruns botsen: allemaal {last}."
         - id: with
           action: toolbox.run
           as: "developer:pu_dev2"
@@ -219,28 +220,28 @@ demo:
                 W
                 bash /tmp/where.sh dev --target default
               must_contain: ["`dev_edw_dv_bdv`.`pu_dev2_dummy_load_cycles`"]
-              say: "De tabel van een developer komt tussen de tabellen van development te staan, onder de naam {last}: de naam van de developer vooraan."
+              say: "Eigen kopie: {last}, naam van developer vooraan."
             - run: bash /tmp/where.sh dev --target run
               must_contain: ["`dev_edw_dv_bdv`.`dummy_load_cycles`"]
-              say: De robot van development zet de tabel tussen de tabellen van development onder de gewone naam, de tabel die collega's lezen.
+              say: "Robot van development: {last}, de gedeelde tabel."
             - run: bash /tmp/where.sh val --target run
               must_contain: ["`val_edw_dv_bdv`.`dummy_load_cycles`"]
-              say: De robot van validatie zet de tabel tussen de tabellen van validatie.
+              say: "Robot van validatie: de eigen tabellen."
             - run: bash /tmp/where.sh prd --target run
               must_contain: ["`prd_edw_dv_bdv`.`dummy_load_cycles`"]
-              say: De robot van productie zet de tabel tussen de tabellen van productie.
+              say: "Robot van productie: de eigen tabellen."
             - run: "bash /tmp/where.sh dev --target ci --vars 'SCHEMA: demo'"
               must_contain: ["`vdp_ci`.`demo_dummy_load_cycles`"]
-              say: "Een testrun zet de tabel in de sandbox voor testruns, onder de naam {last}: de naam van het voorstel vooraan."
+              say: "Testrun: sandbox onder {last}."
             - run: dbt build -s dummy_load_cycles
-              say: Developer twee heeft de tabel daarna echt gebuild, {tables} in totaal.
+              say: "Echt gebuild: {tables} in totaal."
         - {action: dbt.run, as: ci, command: "build -s dummy_load_cycles"}
       show:
-        - {type: result, from_action: without, title: "Zonder de naamregel", caption: "Kijk naar beide regels: zonder de regel krijgt elke tabel de gewone naam die iemand anders al gebruikt."}
-        - {type: result, from_action: with, title: "Met de naamregel", caption: "Kijk naar de eerste vijf regels: één regel, vijf verschillende plaatsen, en niemand typte een plaats."}
+        - {type: result, from_action: without, title: "Zonder de naamregel", caption: "Zonder regel: dezelfde naam, botsing."}
+        - {type: result, from_action: with, title: "Met de naamregel", caption: "Eén regel, vijf plaatsen."}
         - type: table
           title: "Waar de tabel nu echt staat"
-          caption: "Kijk naar de kolom Gebuild door: elke plaats werd door iemand anders gevuld en geen enkele overschreef een andere."
+          caption: "Elke plaats door een ander gevuld."
           query: "select case when table_schema = 'dev_edw_dv_bdv' and table_name = 'dummy_load_cycles' then 'Development, de gedeelde tabel' when table_schema = 'dev_edw_dv_bdv' then 'Development, eigen kopie van developer twee' when table_schema = 'val_edw_dv_bdv' then 'Validatie' when table_schema = 'prd_edw_dv_bdv' then 'Productie' when table_schema = 'vdp_ci' then 'Sandbox voor testruns' end as place, case create_user when 'pu_dev2' then 'Developer twee' when 'svc_dev_dbt' then 'De robot van development' when 'svc_val_dbt' then 'De robot van validatie' when 'svc_prd_dbt' then 'De robot van productie' when 'svc_ci_dbt' then 'De checkrobot' else create_user end as built_by, case when table_name like 'pu\\_dev2\\_%' then 'Developer twee' when table_name like 'demo\\_%' then 'De testrun' else 'Geen' end as name_in_front from information_schema.tables where table_name in ('dummy_load_cycles', 'pu_dev2_dummy_load_cycles', 'demo_dummy_load_cycles') and table_schema in ('dev_edw_dv_bdv', 'val_edw_dv_bdv', 'prd_edw_dv_bdv', 'vdp_ci') order by case table_schema when 'dev_edw_dv_bdv' then 1 when 'val_edw_dv_bdv' then 2 when 'prd_edw_dv_bdv' then 3 else 4 end, table_name"
           columns:
             - {key: place, label: Plaats}
@@ -250,29 +251,30 @@ demo:
       outcome:
         check: "select count(*) from information_schema.tables where table_name in ('dummy_load_cycles', 'pu_dev2_dummy_load_cycles', 'demo_dummy_load_cycles') and table_schema in ('dev_edw_dv_bdv', 'val_edw_dv_bdv', 'prd_edw_dv_bdv', 'vdp_ci')"
         good_when: positive
-        good: "{{ value }} kopieën van dezelfde tabel bestaan nu, elk op een eigen plaats, en geen enkele overschreef een andere."
-        not_quite: Er werd geen kopie van de tabel gevonden, dus de demo toonde de plaatsen niet.
+        good: "{{ value }} kopieën, elk op een eigen plaats."
+        not_quite: "Geen kopie gevonden; plaatsen niet getoond."
     - id: practice
       title: Een dry run schrijft niets
       feature: Laadhistoriek enkel door echte runs geschreven
       status: today
       tech: "should_execute()"
-      reality: "Tabellen met een eigen boekhouding gingen stuk bij een dry run, tot het vangnet leerde dat een dry run niets mag schrijven."
+      reality: "Een dry run brak tabellen met boekhouding."
+      vdp: as_is
       quiz:
-        situation: "Developer twee doet een dry run van twee tabellen: er wordt niets geladen. Het project houdt in de laadhistoriek bij wanneer tabellen voor het laatst ververst zijn."
-        question: "Wat schrijft een dry run in de laadhistoriek?"
+        situation: "Een developer doet een dry run. Er wordt niets geladen. De historiek noteert verversingen."
+        question: "Wat noteert een dry run?"
         options:
-          - label: "Een notitie dat de load goed liep, zoals bij elke run"
-            impact: "De historiek zegt dat de tabel ververst is terwijl ze geen rij bevat. Een rapport lijkt vers terwijl de tabel leeg is."
+          - label: "Een notitie: de load liep goed"
+            impact: "Rapport lijkt vers, tabel is leeg."
             tone: bad
-          - label: "Niets: enkel een echte run laat een notitie na"
-            impact: "De historiek vertelt enkel waar echt iets geladen werd, dus een leeg rapport lijkt niet langer vers."
+          - label: "Niets: enkel echte runs noteren"
+            impact: "Enkel echte loads staan erin."
             tone: good
             platform: true
-          - label: "Een notitie met de vermelding dat het een dry run was"
-            impact: "Eerlijk, maar de historiek bevat nu ook runs die niets laadden, en elke lezer moet die uit elkaar houden."
+          - label: "Een notitie: het was een dry run"
+            impact: "Eerlijk, maar lezers moeten filteren."
             tone: warn
-        takeaway: "Een run die niets laadt, mag niet beweren dat een tabel vers is."
+        takeaway: "Wie niets laadt, claimt geen verse tabel."
         minutes: 2
       say: "Developer twee doet een [[dry run]] van twee tabellen, die zonder één rij gebuild worden. Dat gebeurt twee keer: eerst zonder het vangnet, dan zoals het project het heeft."
       button: De dry run twee keer doen
@@ -291,7 +293,7 @@ demo:
                 sed -i 's/{%- if should_execute() and/{%- if execute and/' macros/utils/loading_history.sql
                 [ "$(grep -c 'if execute and' macros/utils/loading_history.sql)" = 2 ]
             - run: dbt build -s dummy_load_cycles dummy_reload_pit_with_deps --empty --defer --state artifacts
-              say: De dry run is klaar, {tables} in totaal.
+              say: "Dry run klaar: {tables} in totaal."
             - run: |
                 . /tmp/h.sh
                 n=$(cnt pu_dev2_dummy_load_cycles); echo "$n"; [ "$n" = 1 ]
@@ -300,11 +302,11 @@ demo:
                 printf "select case when success_flag = 1 then 'ja' else 'nee' end from dev_edw_dv_bdv.pu_dev2_dummy_load_cycles limit 1;\n" > /tmp/q.sql
                 vdp sql run /tmp/q.sql | sed -n 4p
               must_contain: ["ja"]
-              say: "Lukte de load volgens de laadhistoriek? Antwoord van de database: {last}."
+              say: "Lukte de load volgens de historiek? {last}."
             - run: |
                 . /tmp/h.sh
                 n=$(cnt pu_dev2_dummy_reload_pit_with_deps); echo "$n"; [ "$n" = 0 ]
-              say: "Rijen in de tabel waarover de laadhistoriek spreekt: {last}."
+              say: "Rijen in de tabel zelf: {last}."
         - id: guarded
           action: toolbox.run
           as: "developer:pu_dev2"
@@ -316,42 +318,44 @@ demo:
                 dbt run-operation cleanup_user_models > /dev/null
                 /usr/local/libexec/dbt/dbt compile --no-partial-parse --target run --target-path artifacts > /dev/null
             - run: dbt build -s dummy_load_cycles dummy_reload_pit_with_deps --empty --defer --state artifacts
-              say: De dry run is klaar, {tables} in totaal.
+              say: "Dry run klaar: {tables} in totaal."
             - run: |
                 . /tmp/h.sh
                 n=$(cnt pu_dev2_dummy_load_cycles); echo "$n"; [ "$n" = 0 ]
               say: "Loads genoteerd in de laadhistoriek achteraf: {last}."
             - run: dbt build -s dummy_load_cycles dummy_reload_pit_with_deps --defer --state artifacts
-              say: Daarna was een echte run klaar, {tables} in totaal.
+              say: "Daarna een echte run: {tables} in totaal."
             - run: |
                 . /tmp/h.sh
                 n=$(cnt pu_dev2_dummy_load_cycles); echo "$n"; [ "$n" = 1 ]
               say: "Loads genoteerd in de laadhistoriek achteraf: {last}."
       show:
-        - {type: result, from_action: unguarded, title: "Zonder het vangnet", caption: "Kijk naar de laatste drie regels: de historiek zegt dat de load goed liep, maar de tabel waarover ze spreekt, bevat geen rijen."}
-        - {type: result, from_action: guarded, title: "Met het vangnet", caption: "Kijk naar de getallen: de dry run liet geen load noteren en enkel de echte run noteerde er één."}
-      outcome: Zonder het vangnet liet een dry run die niets laadde een notitie na dat de load goed liep, dus een rapport kon vers lijken terwijl de tabel leeg was. Met het vangnet schreef enkel de echte run er een.
+        - {type: result, from_action: unguarded, title: "Zonder het vangnet", caption: "Historiek: goed gelopen; tabel: leeg."}
+        - {type: result, from_action: guarded, title: "Met het vangnet", caption: "Dry run: niets. Echte run: één."}
+      outcome: "Met vangnet noteert enkel de echte run."
     - id: lingering
-      title: Een tabel die uit het project verdwenen is, wordt verwijderd
+      title: "Verdwenen tabellen worden verwijderd"
       feature: Oude tabellen worden automatisch verwijderd
       status: today
       tech: "perform_database_maintenance"
-      reality: "Het zoeken naar tabellen die bij geen enkel stuk code meer horen, kwam er in stappen: eerst enkel tonen, dan ook verwijderen. Het loopt nu als eerste stap van een release."
+      reality: "Eerst enkel tonen, dan pas verwijderen."
+      vdp: as_is
+      vdp_note: "Gebeurt bij elke deploy."
       quiz:
-        situation: "Een tabel verdwijnt uit het project: niemand buildt of ververst ze nog. In de database staat ze er nog, en collega's lezen ze nog."
-        question: "Wat doe je met een tabel die het project niet meer heeft?"
+        situation: "Een tabel verdwijnt uit het project. Niemand ververst ze nog. Collega's lezen ze nog."
+        question: "Wat doe je met die tabel?"
         options:
-          - label: "Ze laten staan, want er zijn nog collega's die ze lezen"
-            impact: "Niemand ververst ze nog. Die collega's werken met cijfers die elke dag ouder worden, en niets zegt hen dat."
+          - label: "Ze laten staan voor de lezers"
+            impact: "Cijfers worden stilletjes ouder."
             tone: bad
           - label: "Ze automatisch laten verwijderen door een opkuisstap"
-            impact: "Niemand leest nog een tabel die niemand ververst. Wie ze nog las, merkt meteen dat ze weg is: dat is beter dan cijfers die stilletjes oud worden."
+            impact: "Weg valt op; stil verouderen niet."
             tone: good
             platform: true
-          - label: "Een lijst laten maken en iemand per tabel laten beslissen"
-            impact: "Niets verdwijnt zonder dat iemand het wilde. Maar het is werk dat iemand moet blijven doen, en wat blijft liggen, wordt gewoon verder gelezen."
+          - label: "Per tabel iemand laten beslissen"
+            impact: "Blijft handwerk; tabellen blijven liggen."
             tone: warn
-        takeaway: "Een tabel die weg is, valt op. Een tabel die stilletjes veroudert, niet."
+        takeaway: "Weg valt op; stilletjes oud niet."
         minutes: 2
       say: De robot buildt een oude tabel. Daarna verdwijnt die uit het project, en we kijken wat er voor en na de [[opkuisstap]] overblijft.
       button: De tabel verwijderen, dan opkuisen
@@ -370,12 +374,12 @@ demo:
                 H
                 printf '\x7b\x7b config(materialized="table") \x7d\x7d\nselect count(*) :> bigint as orders, now() as counted_at from dev_im_dimensional.fct_olist_orders\n' > models/edw_dv_bdv/guard_old_table.sql
                 /usr/local/libexec/dbt/dbt build -s guard_old_table --target run
-              say: De robot heeft een oude tabel gebuild, {tables} in totaal.
+              say: "Oude tabel gebuild: {tables} in totaal."
             - run: |
                 . /tmp/h.sh
                 rm models/edw_dv_bdv/guard_old_table.sql
                 n=$(left); echo "$n"; [ "$n" = 1 ]
-              say: "Het project heeft die tabel niet meer. Oude tabellen die nog tussen de tabellen van development staan: {last}."
+              say: "Weg uit het project; nog aanwezig: {last}."
             - run: |
                 cat > macros/guard_dry.sql <<'M'
                 {% macro guard_dry() %}
@@ -392,39 +396,40 @@ demo:
               must_contain: ["WOULD drop table if exists dev_edw_dv_bdv.guard_old_table;"]
             - run: /usr/local/libexec/dbt/dbt run-operation perform_database_maintenance --target run
               must_contain: ["Executed: drop table if exists dev_edw_dv_bdv.guard_old_table;"]
-              say: De opkuisstap liep en verwijderde de oude tabel en niets anders.
+              say: "De opkuisstap verwijderde enkel de oude tabel."
             - run: |
                 . /tmp/h.sh
                 n=$(left); echo "$n"; [ "$n" = 0 ]
-              say: "Oude tabellen tussen de tabellen van development achteraf: {last}."
+              say: "Achteraf nog aanwezig: {last}."
       show:
-        - {type: result, from_action: lingering, title: "Voor en na de opkuisstap", caption: "Kijk naar de twee regels met een getal: vóór de stap stond de tabel die het project niet meer heeft er nog, daarna is ze weg."}
+        - {type: result, from_action: lingering, title: "Voor en na de opkuisstap", caption: "Vóór: tabel aanwezig. Na: weg."}
       outcome:
         check: "select count(*) from information_schema.tables where table_schema = '{{ db('edw_dv_bdv') }}' and table_name = 'guard_old_table'"
         good_when: zero
-        good: De oude tabel is weg, dus niemand kan nog een tabel lezen die niemand ververst.
-        not_quite: "De oude tabel staat nog tussen de tabellen van development, dus de opkuisstap verwijderde ze niet."
+        good: "Oude tabel weg; niemand leest ze."
+        not_quite: "Oude tabel staat er nog."
     - id: written
       title: Elke echte run wordt genoteerd
-      feature: Een rij in het logboek voor elke echte run
+      feature: "Elke echte run krijgt een logboekrij"
       status: today
       tech: "log_dbt_results (LOG_RUN_RESULTS)"
-      reality: "Elke echte run komt al meer dan een jaar in een tabel. Het kostte vijf wijzigingen in één week om te beslissen waar die tabel staat en wie ze aanmaakt."
+      reality: "Al een jaar wordt elke run genoteerd."
+      vdp: as_is
       quiz:
-        situation: "De robot runt één kleine tabel echt, zoals de nachtelijke load dat doet. Een tijdje later vraagt iemand wat er gebuild werd en wanneer dat klaar was."
+        situation: "De robot runt een kleine tabel. Later vraagt iemand: wat gebeurde er?"
         question: "Wat blijft er na de run bewaard?"
         options:
-          - label: "Een rij in het logboek met wat gebuild werd, het resultaat en het tijdstip"
-            impact: "Wie het later wil weten, leest het na: wat gebuild werd, hoe het afliep en wanneer het klaar was."
+          - label: "Een logboekrij met resultaat en tijdstip"
+            impact: "Je leest wat, hoe en wanneer."
             tone: good
             platform: true
-          - label: "Niets: de tabel staat er, dus de run zal wel gelopen hebben"
-            impact: "Dat ze er staat, klopt. Of ze van vannacht is of van vorige maand, zegt ze er niet bij."
+          - label: "Niets: de tabel staat er toch"
+            impact: "Of ze nieuw is, weet niemand."
             tone: bad
-          - label: "Een bericht van de robot in de chat van het team"
-            impact: "Het bericht staat er, ergens tussen de taart van donderdag en de vraag wie de vaatwasser leegmaakt. Zoek dat maar eens terug na drie weken."
+          - label: "Een bericht in de teamchat"
+            impact: "Na drie weken niet meer te vinden."
             tone: bad
-        takeaway: "Een run zonder spoor is later niet te verklaren: elke echte run schrijft een rij."
+        takeaway: "Een run zonder spoor blijft onverklaarbaar."
         minutes: 1
       say: De robot runt één kleine tabel echt, zoals de [[nachtelijke load]] dat doet. Zonder logboek zou niemand later kunnen zeggen wat er gebuild werd of wanneer, dus we lezen wat het [[logboek]] erover zegt.
       button: Runnen en het logboek lezen
@@ -443,12 +448,12 @@ demo:
             - run: |
                 printf '\x7b\x7b config(materialized="table") \x7d\x7d\nselect seq from \x7b\x7b ref("ref_dummy_numbers") \x7d\x7d where seq <= 5\n' > models/edw_dv_bdv/guard_probe.sql
                 LOG_RUN_RESULTS=TRUE /usr/local/libexec/dbt/dbt build -s guard_probe --target run
-              say: De robot deed een echte build, {tables} in totaal.
+              say: "Echte build: {tables} in totaal."
       show:
-        - {type: result, from_action: real, title: "De echte run", caption: "De robot heeft de tabel gebuild en de run is normaal geëindigd."}
+        - {type: result, from_action: real, title: "De echte run", caption: "Tabel gebuild; run normaal geëindigd."}
         - type: table
           title: "Wat het logboek erover zegt"
-          caption: "Kijk naar de rij: de tabel is gebuild, met het tijdstip waarop ze klaar was. De laatste kolom telt de rijen die de tabel nu bevat."
+          caption: "Gebuild, met tijdstip en aantal rijen."
           query: "select case status when 'success' then 'Gebuild' when 'error' then 'Mislukt' else status end as result, date_format(completed_at, '%H:%i:%s') as finished, (select count(*) from {{ db('edw_dv_bdv') }}.guard_probe) as rows_held from {{ db('vdp_mgmt') }}.dbt_run_results where name = 'guard_probe' and resource_type = 'model' order by completed_at"
           columns:
             - {key: result, label: Resultaat}
@@ -458,29 +463,31 @@ demo:
       outcome:
         check: "select count(*) from {{ db('vdp_mgmt') }}.dbt_run_results where name = 'guard_probe' and resource_type = 'model'"
         good_when: positive
-        good: "Het logboek heeft een rij voor de run: wat gebuild werd, het resultaat en wanneer het klaar was."
-        not_quite: Het logboek heeft geen rij voor de run, dus de demo toonde het schrijven niet.
+        good: "Het logboek heeft een rij."
+        not_quite: "Geen rij in het logboek."
     - id: logbook
       title: Het logboek negeert dry runs
       feature: Dry runs blijven buiten het logboek
       status: next
       why: "Dry runs laten rijen in het logboek na die beweren dat een tabel gebuild is terwijl er niets geladen werd, dus het is niet te vertrouwen."
       tech: "should_log_results()"
+      vdp: partial
+      vdp_note: "Geen aparte controle op dry runs."
       quiz:
-        situation: "Het logboek noteert elke run van de robot. De robot doet een dry run van één tabel, waarbij er niets geladen wordt. Later leest iemand het logboek."
-        question: "Wat doet het logboek met een dry run?"
+        situation: "Het logboek noteert elke run. De robot doet een dry run. Daarbij wordt niets geladen."
+        question: "Wat doet het logboek hiermee?"
         options:
-          - label: "De dry run noteren zoals elke andere run"
-            impact: "Zo gaat het vandaag: het logboek zegt dat de tabel gebuild is terwijl ze geen rij bevat, dus het is niet te vertrouwen."
+          - label: "De dry run gewoon noteren"
+            impact: "Vandaag: gebuild gemeld terwijl tabel leeg is."
             tone: bad
           - label: "Dry runs buiten het logboek houden"
-            impact: "Het logboek bevat enkel echte runs. Dit heeft het platform nog niet: het is de volgende stap."
+            impact: "Enkel echte runs: volgende stap."
             tone: good
             platform: true
           - label: "De dry run noteren met een markering"
-            impact: "Eerlijker, maar elke lezer moet de markering kennen, en wie ze mist, ziet een lege tabel als gebuild."
+            impact: "Eerlijker, maar lezers moeten de markering kennen."
             tone: warn
-        takeaway: "Een logboek is enkel iets waard als je kunt geloven wat erin staat."
+        takeaway: "Een logboek moet je kunnen geloven."
         minutes: 2
       say: Dezelfde schade kan het logboek bereiken. De robot doet twee keer een [[dry run]] van één tabel, eerst zonder de schakelaar die dry runs uit het logboek houdt, daarna met.
       button: De dry run twee keer doen
@@ -510,7 +517,7 @@ demo:
                 LOG_RUN_RESULTS=TRUE /usr/local/libexec/dbt/dbt build -s guard_probe --empty --target run
                 after=$(logged)
                 echo "$((after - before))"
-              say: "De dry run is klaar, zonder geladen rijen. Nieuwe rijen in het logboek: {last}."
+              say: "Dry run: {last} nieuwe logboekrijen."
         - id: guarded
           action: toolbox.run
           as: service
@@ -528,13 +535,13 @@ demo:
                 after=$(logged)
                 echo "$((after - before))"
                 [ "$after" = "$before" ]
-              say: "De dry run is klaar, zonder geladen rijen. Nieuwe rijen in het logboek: {last}."
+              say: "Dry run: {last} nieuwe logboekrijen."
       show:
-        - {type: result, from_action: unguarded, title: "Zonder de schakelaar", caption: "Kijk naar het laatste getal: de dry run voegde een rij toe aan het logboek."}
-        - {type: result, from_action: guarded, title: "Met de schakelaar", caption: "Kijk naar het laatste getal: dezelfde dry run voegde niets toe."}
+        - {type: result, from_action: unguarded, title: "Zonder de schakelaar", caption: "Zonder schakelaar: een extra rij."}
+        - {type: result, from_action: guarded, title: "Met de schakelaar", caption: "Met schakelaar: niets toegevoegd."}
         - type: table
-          title: "De rij die het logboek over de dry run bevat"
-          caption: "Kijk naar de laatste kolom: het logboek zegt dat de tabel gebuild is, maar ze bevat geen rijen."
+          title: "Rij over de dry run"
+          caption: "Gebuild gemeld, maar geen rijen."
           query: "select case status when 'success' then 'Gebuild' when 'error' then 'Mislukt' else status end as result, date_format(completed_at, '%H:%i:%s') as finished, (select count(*) from {{ db('edw_dv_bdv') }}.guard_probe) as rows_held from {{ db('vdp_mgmt') }}.dbt_run_results where name = 'guard_probe' and resource_type = 'model' order by completed_at"
           columns:
             - {key: result, label: Resultaat}
@@ -544,30 +551,32 @@ demo:
       outcome:
         check: "select case when (select count(*) from {{ db('edw_dv_bdv') }}.guard_probe) = 0 then count(*) else 0 end from {{ db('vdp_mgmt') }}.dbt_run_results where name = 'guard_probe' and resource_type = 'model'"
         good_when: positive
-        good: Zonder de schakelaar beweerde het logboek dat een tabel gebuild was terwijl er geen rij geladen werd. Met de schakelaar liet dezelfde dry run geen rij na.
-        not_quite: De dry run zonder de schakelaar liet geen rij na, dus de demo toonde de schade niet.
+        good: "Dry run liet enkel zonder schakelaar sporen."
+        not_quite: "Zonder schakelaar bleef een rij uit."
     - id: refresh
       title: Precies de tabellen herbouwen die je opsomt
       feature: Herbouw raakt enkel de genoemde tabellen
       status: next
       why: "Eén commando om alles te herbouwen wist de laadhistoriek van eerdere loads, dus niemand weet wanneer een tabel voor het laatst ververst is."
       tech: "should_full_refresh · full_refresh_models"
-      reality: "Voor elk van zes grote tabellen kwam er een eigen schakelaar bij om enkel die tabel te herbouwen. In de jongste release zit één lijst die zulke schakelaars overbodig moet maken."
+      reality: "Zes tabellen kregen elk een eigen schakelaar."
+      vdp: partial
+      vdp_note: "Nieuwste release; nog niet voor alles."
       quiz:
-        situation: "Developer twee herbouwt alle tabellen van nul met één commando. Het project bewaart in de laadhistoriek voor elke tabel wanneer ze voor het laatst ververst is."
-        question: "Wat gebeurt er met die historiek bij een herbouw?"
+        situation: "Een developer herbouwt alles van nul. De historiek bewaart elke verversing."
+        question: "Wat gebeurt er met die historiek?"
         options:
-          - label: "Ze wordt mee gewist, want alles begint opnieuw"
-            impact: "Zo gaat het vandaag: één routineherbouw wist de historiek, en niemand weet nog wanneer een tabel voor het laatst ververst is."
+          - label: "Ze mee laten wissen"
+            impact: "Vandaag: historiek weg, verversing onbekend."
             tone: bad
           - label: "Een herbouw weigeren zolang er historiek is"
-            impact: "De historiek is veilig, maar een herbouw is dan niet meer mogelijk, ook niet wanneer ze echt nodig is."
+            impact: "Veilig, maar herbouwen kan niet meer."
             tone: warn
-          - label: "De herbouw enkel laten raken wat je opsomt"
-            impact: "De historiek blijft staan, tenzij haar eigen tabel in de lijst staat. Dit heeft het platform nog niet: het is de volgende stap."
+          - label: "Enkel genoemde tabellen laten herbouwen"
+            impact: "Historiek blijft, tenzij genoemd; volgende stap."
             tone: good
             platform: true
-        takeaway: "Een herbouw mag enkel raken wat je noemt: de rest van de historiek blijft staan."
+        takeaway: "Herbouw raakt enkel wat je noemt."
         minutes: 3
       say: Developer twee doet twee echte runs en herbouwt dan alles van nul met één commando. De regel die de [[laadhistoriek]] beschermt, wordt eerst weggehaald en daarna teruggezet.
       button: Alles herbouwen, op beide manieren
@@ -588,7 +597,7 @@ demo:
                 . /tmp/h.sh
                 for i in 1 2; do dbt build -s dummy_load_cycles dummy_reload_pit_with_deps --defer --state artifacts > /dev/null || exit 1; done
                 n=$(cnt); echo "$n"; [ "$n" = 2 ]
-              say: "Er werden twee echte runs gedaan. Loads genoteerd in de laadhistoriek: {last}."
+              say: "Twee echte runs; loads genoteerd: {last}."
             - run: dbt build -s dummy_load_cycles dummy_reload_pit_with_deps --defer --state artifacts --full-refresh
               say: Eén commando herbouwde daarna {tables} van nul.
             - run: |
@@ -610,7 +619,7 @@ demo:
                 . /tmp/h.sh
                 for i in 1 2; do dbt build -s dummy_load_cycles dummy_reload_pit_with_deps --defer --state artifacts > /dev/null || exit 1; done
                 n=$(cnt); echo "$n"; [ "$n" = 2 ]
-              say: "Er werden twee echte runs gedaan. Loads genoteerd in de laadhistoriek: {last}."
+              say: "Twee echte runs; loads genoteerd: {last}."
             - run: |
                 . /tmp/h.sh
                 before=$(ct pu_dev2_dummy_load_cycles); sleep 1.2
@@ -618,7 +627,7 @@ demo:
                 [ "$before" = "$(ct pu_dev2_dummy_load_cycles)" ] || exit 1
                 n=$(cnt); echo "$n"; [ "$n" = 3 ]
               say:
-                - Hetzelfde commando werd op beide tabellen uitgevoerd en de laadhistoriek bleef ongemoeid.
+                - Zelfde commando, laadhistoriek bleef ongemoeid.
                 - "Loads nu genoteerd: {last}."
             - run: |
                 . /tmp/h.sh
@@ -628,14 +637,14 @@ demo:
                 [ "$listed" != "$(ct pu_dev2_dummy_reload_pit_with_deps)" ] || exit 1
                 n=$(cnt); echo "$n"; [ "$n" = 4 ]
               say:
-                - Eén tabel noemen in een lijst herbouwde enkel die tabel.
+                - Enkel de genoemde tabel werd herbouwd.
                 - "Loads nu genoteerd: {last}."
             - run: |
                 . /tmp/h.sh
                 dbt build -s dummy_load_cycles --defer --state artifacts --vars '{full_refresh_models: [dummy_load_cycles]}' > /dev/null || exit 1
                 n=$(cnt); echo "$n"; [ "$n" = 0 ]
-              say: "Noem je de laadhistoriek zelf, dan wordt ze wel herbouwd. Loads die overblijven: {last}."
+              say: "Zelf genoemd? Dan weg; loads: {last}."
       show:
-        - {type: result, from_action: wiped, title: "Zonder de regel", caption: "Kijk naar de eerste en de laatste regel: twee loads genoteerd vóór de herbouw, één erna. De historiek van de eerdere runs is weg."}
-        - {type: result, from_action: kept, title: "Met de regel", caption: "Kijk naar de getallen: de historiek groeit bij elke run en wordt enkel leeggemaakt als ze in de lijst genoemd wordt."}
-      outcome: Zonder de regel wiste één commando om alles te herbouwen de laadhistoriek van eerdere loads, dus niemand kon zeggen wanneer een tabel voor het laatst ververst was. Met de regel blijft de historiek bewaard, tenzij haar eigen tabel in de lijst staat.
+        - {type: result, from_action: wiped, title: "Zonder de regel", caption: "Zonder regel: historiek weg na herbouw."}
+        - {type: result, from_action: kept, title: "Met de regel", caption: "Met regel: historiek blijft, tenzij genoemd."}
+      outcome: "Met regel blijft de historiek bewaard."

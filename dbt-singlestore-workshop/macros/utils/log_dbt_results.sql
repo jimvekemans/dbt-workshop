@@ -1,3 +1,6 @@
+{#- On-run-end hook: one row per result of the run in the run logbook. `replace into` with the key (invocation_id, name):
+    the live rows the model hooks wrote during the run (log_run_progress.sql, status `running` or `success`) become the
+    complete rows in the same statement, so a reader sees either the live or the final rows of a run, never a gap. -#}
 {% macro log_dbt_results(results) %}
 
     {%- if execute -%}
@@ -8,9 +11,33 @@
         ) %}
 
         {%- set parsed_results = parse_dbt_results(results) -%}
+
+        {#- Two results with the same name (a singular test named like a model) would overwrite each other without a
+            word under `replace`, where the old `insert` failed on the primary key. Fail just as loudly, before anything
+            is written, so the live rows of the run stay as they are. -#}
+        {%- set seen_names = [] -%}
+        {%- set double_names = [] -%}
+        {%- for parsed_result_dict in parsed_results -%}
+            {%- if parsed_result_dict.get("name") in seen_names -%}
+                {%- do double_names.append(parsed_result_dict.get("name")) -%}
+            {%- else -%} {%- do seen_names.append(parsed_result_dict.get("name")) -%}
+            {%- endif -%}
+        {%- endfor -%}
+        {%- if double_names | length > 0 -%}
+            {{
+                exceptions.raise_compiler_error(
+                    "log_dbt_results: more than one result of this run is named "
+                    ~ double_names
+                    | join(", ")
+                    ~ ". The run logbook keys its rows on (invocation_id, name), so nothing was written."
+                    ~ " Give the test or model another name."
+                )
+            }}
+        {%- endif -%}
+
         {%- if parsed_results | length > 0 -%}
             {% set insert_dbt_results_query -%}
-                insert into {{ table_identifier }}
+                replace into {{ table_identifier }}
                     (
                         invocation_id,
                         run_started_at,                        

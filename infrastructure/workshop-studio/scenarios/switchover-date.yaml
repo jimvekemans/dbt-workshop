@@ -7,38 +7,40 @@ feature: "Een nieuw feedformaat op een afgesproken dag"
 status: next
 why: "Na een formaatwijziging van de pakjesdienst zijn nieuwe scans onleesbaar en lijken geleverde pakjes zoek voor de klantendienst."
 tech: ["dbt_env_vars", "DBT_CARRIER_V2_FROM", "stg_carrier_events"]
+vdp: partial
+vdp_note: "Een andere dag vraagt een nieuwe release."
 environment: dev
 related:
   - id: skip-one-table
     why: De omschakeldag is een instelling die een operator zonder nieuwe release kan wijzigen, net als de lijst met overgeslagen tabellen in dat scenario.
-reality: "Negen feeds hebben zo'n omschakeldag, meestal één per omgeving, en die dag staat in de code. Voor één feed stond de dag van productie er twee weken te vroeg in. Dat ging zo mee in een release en werd drie weken later rechtgezet."
+reality: "Eén omschakeldag stond twee weken te vroeg."
 
 quiz:
-  situation: De pakjesdienst verandert op één dag van scanformaat. Ons rapport begrijpt enkel het oude formaat. Er crasht niets, maar de klantendienst ziet scans niet meer.
-  question: Hoe gaan we met het nieuwe formaat om?
+  situation: De pakjesdienst wijzigt ineens het scanformaat. Ons rapport begrijpt enkel het oude formaat. Niets crasht, maar scans verdwijnen stilletjes.
+  question: Hoe gaan we daarmee om?
   options:
-    - label: Oude en nieuwe scans elk op hun eigen manier lezen, vanaf een dag
-      impact: Elke scan wordt gelezen in het formaat waarin hij kwam. De dag is een instelling die een operator in een minuut wijzigt, maar hij moet wel juist zijn.
+    - label: Elk formaat lezen vanaf zijn eigen dag
+      impact: Elke scan gelezen, dag zonder release instelbaar
       tone: good
       platform: true
-    - label: Het rapport aanpassen naar enkel het nieuwe formaat
-      impact: De scans in het nieuwe formaat zijn leesbaar, maar de scans van vóór de wijziging zijn dat niet meer.
+    - label: Enkel het nieuwe formaat nog lezen
+      impact: Oude scans van vóór de wijziging onleesbaar
       tone: bad
-    - label: Aan de pakjesdienst vragen om het oude formaat te blijven sturen
-      impact: Het rapport blijft werken zolang de pakjesdienst meewerkt. Het hangt van een andere partij en haar planning af.
+    - label: De pakjesdienst het oude formaat laten sturen
+      impact: Werkt enkel zolang de pakjesdienst meewerkt
       tone: warn
-  takeaway: Laat elk formaat gelezen worden op zijn eigen dag, zodat geen enkele scan verloren gaat.
+  takeaway: Elk formaat gelezen op zijn eigen dag.
   minutes: 2
 
 problem:
-  headline: Pakketscans in het nieuwe formaat van de pakjesdienst verdwijnen uit het rapport
+  headline: Nieuwe pakketscans verdwijnen uit het rapport
   story: |
     De pakjesdienst stuurt één scan voor elke stap van de reis van een pakje. Vier dagen geleden is ze een nieuw
     scanformaat beginnen te gebruiken, dus met vandaag erbij zijn vijf dagen getroffen. Ons rapport begrijpt enkel
     het oude formaat. Er crasht niets en er gaat geen alarm af: de nieuwe scans komen binnen, maar het rapport kan
     ze niet lezen. Pakjes die geleverd zijn, lijken nooit het magazijn verlaten te hebben, en dat blijft elke dag zo
     tot iemand het rapport aanpast.
-  cost: De klantendienst ziet vijf dagen pakketscans niet, ongeveer 110 per dag, en zegt klanten dat hun geleverde pakje zoek is.
+  cost: Vijf dagen scans onzichtbaar, pakjes lijken zoek.
   visual:
     type: timeline
     days:
@@ -51,14 +53,14 @@ problem:
       - {label: Gisteren, state: bad, note: "0 van ongeveer 110 scans gelezen"}
       - {label: Vandaag, state: bad, note: "Tot nu toe 0 scans gelezen"}
     marker: {after: 2, label: De pakjesdienst wijzigt het formaat}
-    caption: Vanaf de dag van de wijziging komt elke scan binnen en is geen enkele scan nog leesbaar.
+    caption: Na de wijziging is geen scan leesbaar.
 
 idea:
-  headline: Lees oude scans op de oude manier en nieuwe scans op de nieuwe
+  headline: Oude scans oud lezen, nieuwe scans nieuw
   points:
-    - "We houden twee lezers naast elkaar: één voor het oude scanformaat en één voor het nieuwe."
-    - Elke scan gaat naar precies één lezer, naargelang de dag van aankomst, zodat er geen verloren gaat of dubbel geteld wordt.
-    - "De omschakeldag is een [[instelling]]: een [[operator]] past ze in een minuut aan, zonder nieuwe [[release]]."
+    - "Twee lezers, één oud formaat, één nieuw."
+    - Elke scan naar één lezer, volgens aankomstdag
+    - "De omschakeldag is een [[instelling]], geen release."
   visual:
     type: flow
     nodes:
@@ -68,7 +70,7 @@ idea:
       - {id: new, label: Nieuwe lezer, state: ok, note: "Scans vanaf de omschakeldag"}
       - {id: report, label: Het rapport, state: ok, note: "Wat de klantendienst leest"}
     links: [[scans, day], [day, old], [day, new], [old, report], [new, report]]
-    caption: De omschakeldag bepaalt welke lezer welke scan krijgt.
+    caption: De omschakeldag kiest de lezer.
 
 code:
   - title: Waar de omschakeldag ingesteld wordt
@@ -79,11 +81,11 @@ code:
     max_lines: 12
     notes:
       - line: "Operators set the moment without a deploy"
-        says: Een operator kan de omschakeldag altijd aanpassen, zonder op een release te wachten.
+        says: Een operator wijzigt de dag zonder release.
       - line: "the new format never starts"
-        says: Stelt niemand een dag in, dan blijft het oude formaat gelezen worden, zoals voorheen.
+        says: Zonder dag blijft het oude formaat.
       - line: "new_format_from = env_var"
-        says: Deze regel leest de omschakeldag wanneer de [[nachtelijke load]] start.
+        says: Leest de dag bij de [[nachtelijke load]].
   - title: Welke scans de oude lezer neemt
     file: models/edw_dv_bdv/carrier/stg_carrier_events.sql
     file_label: Het recept van de tabel met pakketscans
@@ -92,20 +94,20 @@ code:
     max_lines: 12
     notes:
       - line: "json_extract_string(payload, 'order_ref')"
-        says: De oude lezer vindt het bestelnummer onder zijn oude naam.
+        says: De oude lezer kent de oude naam.
       - line: "where _ingested_at < '"
-        says: Enkel scans die vóór de omschakeldag aankwamen, gaan naar deze lezer.
-  - title: Hoe de omschakeldag bij de nachtelijke load geraakt
+        says: Enkel scans van vóór de omschakeldag.
+  - title: Hoe de dag de load bereikt
     file: airflow/utils/dbt_runtime_overrides.py
-    file_label: De code die instellingen aan de nachtelijke load doorgeeft
+    file_label: Geeft instellingen door aan de load
     from: "prefix: list[str] = []"
     to: "prefix.append(f\"export"
     max_lines: 6
     notes:
       - line: "for name, value in (env_vars or {}).items():"
-        says: Elke instelling die de operator invulde, wordt één voor één verwerkt.
+        says: Elke ingevulde instelling wordt afgehandeld.
       - line: "prefix.append(f\"export"
-        says: Elke instelling wordt doorgegeven net voor de nachtelijke load start.
+        says: Doorgegeven vlak voor de load start.
 
 demo:
   intro: De pakjesdienst veranderde vier dagen geleden van scanformaat. Eerst leest het rapport enkel het oude formaat, daarna kies jij de omschakeldag.
@@ -124,12 +126,12 @@ demo:
       show:
         - type: bars
           title: Pakketscans per dag
-          caption: Elke balk telt de scans die die dag aankwamen. De laatste balk is vandaag en is korter, want vandaag is nog niet voorbij. Rode balken zijn scans die het rapport niet kon lezen.
+          caption: "Rood: scans die het rapport niet las."
           query: "select date(_ingested_at) as label, if(is_readable, 'leesbaar', 'onleesbaar') as series, count(*) as value from {{ db('edw_dv_bdv') }}.stg_carrier_events group by label, series order by label desc, series limit 14"
           good: leesbaar
           bad: onleesbaar
           x_label: Dag waarop de scan aankwam (de laatste balk is vandaag)
-      outcome: De scans van de laatste 5 dagen komen binnen maar zijn onleesbaar (de rode balken), dus die pakjes lijken zoek.
+      outcome: Recente scans onleesbaar, dus pakjes lijken zoek.
     - id: with
       title: Kies nu de omschakeldag
       say: Kies de dag waarop de pakjesdienst echt veranderde. Probeer daarna een andere dag en kijk welke scans rood worden.
@@ -150,7 +152,7 @@ demo:
         - type: bars
           before_of: without
           title: Pakketscans per dag
-          caption: De laatste balk is vandaag en is korter, want vandaag is nog niet voorbij. Met de dag waarop de pakjesdienst veranderde (4 dagen geleden) is geen enkele balk rood.
+          caption: Op de juiste dag is niets rood.
           query: "select date(_ingested_at) as label, if(is_readable, 'leesbaar', 'onleesbaar') as series, count(*) as value from {{ db('edw_dv_bdv') }}.stg_carrier_events group by label, series order by label desc, series limit 14"
           good: leesbaar
           bad: onleesbaar
@@ -158,5 +160,5 @@ demo:
       outcome:
         check: "select count(*) from {{ db('edw_dv_bdv') }}.stg_carrier_events where not is_readable"
         good_when: zero
-        good: Elke scan wordt gelezen in het formaat waarin hij verstuurd werd, dus geen enkele balk is rood.
-        not_quite: "{{ value }} scans (de rode balken) zijn nog altijd onleesbaar: die dag is niet de dag waarop de pakjesdienst veranderde. Probeer de gemarkeerde dag."
+        good: Elke scan juist gelezen, niets is rood.
+        not_quite: "{{ value }} scans onleesbaar: kies de gemarkeerde dag."

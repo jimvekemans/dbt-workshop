@@ -13,3 +13,4 @@
 .hint { margin-top: var(--space-3); font-size: max(13px, var(--text-sm)); color: var(--ink-2); }
 .home { margin-top: var(--space-2); }
 .home a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.noneActions { display: flex; flex-wrap: wrap; gap: var(--space-2); }

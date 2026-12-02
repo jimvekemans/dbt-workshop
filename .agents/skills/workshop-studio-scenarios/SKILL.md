@@ -58,7 +58,7 @@ Scenarios need not be about dbt models. The stack offers at least these subjects
 | Feeds that change, arrive late or broken | feeder conditions, source freshness, Airflow variables | `switchover-date`, `late-delivery`, `skip-one-table`, `strict-where-it-matters` |
 | Working on code safely | developer image, per-developer prefixes, pre-commit, CI verify | `same-toolbox`, `own-workbench`, `house-rules`, `checked-before-merge`, `only-what-changed` |
 | Releasing | tags, packaged versions, release branch, manual production job, docs sites, drift audit, database roles | `numbered-versions`, `back-in-seconds`, `docs-match-version`, `docs-front-page`, `one-team-not-ready`, `production-waits`, `no-secret-fixes`, `right-keys-only` |
-| The nightly run | failure mail, retry from failure, blue/green reload, run logbook | `one-clear-mail`, `redo-only-what-failed`, `rebuild-without-downtime`, `every-run-on-record` |
+| The nightly run | failure mail, retry from failure, blue/green reload, run logbook (afterwards, and live while the load runs) | `one-clear-mail`, `redo-only-what-failed`, `rebuild-without-downtime`, `every-run-on-record`, `watch-the-night-live` |
 
 Before writing, check that the mechanism really exists and behaves as you think: read the CI file, the DAG or the
 macro, and run the thing once by hand through the studio API. Several first drafts claimed things the stack did not
@@ -73,6 +73,7 @@ do (a notification that was never sent, three developers where the demo had two)
 | Words that need explaining | `scenarios/_glossary.yaml`, used as `[[term]]` in body text |
 | The question for the room | the `quiz` block in the scenario file (scenario or step), pages `#/quiz` and `#/quiz/<id>[/<step>]` |
 | What really happened at the client | the `reality` line in the scenario file (scenario or step), shown as "Bij ons gebeurd"; facts in `client-history-report.md` |
+| Whether the client has it today | `vdp` and `vdp_note` in the scenario file (ordinary scenario or step), shown as "Bij VDAB: ..."; evidence in `client-vdp-coverage.md` (section 4c') |
 | The introduction (what the workshop is about, before the first scenario) | `scenarios/_intro.yaml` (optional), route `#/intro`; fields in the studio README, section "The introduction" |
 | The closing page (what is in place today, what comes next) | `scenarios/_roadmap.yaml` (optional), route `#/roadmap` in the frontend |
 | Code a demo commits to GitLab | `patches/<name>/_patch.yaml` (`title`, `message`, `ops` with `path` / `find` / `replace`, or full files) |
@@ -99,29 +100,31 @@ feature: ...                     # optional, with status: the plain name (<= 50 
 status: today                    # optional, with feature: today (in place today) | next (a next step)
 why: ...                         # optional, only with feature + status: what goes wrong without it, <= 140 characters (closing page)
 tech: [..., ...]                 # optional, for the presenter: 1 to 8 keywords (<= 40 characters each), the real names behind it
-reality: ...                     # optional: what really happened at the client, <= 260 characters ("Bij ons gebeurd", section 4b)
+reality: ...                     # optional: what really happened at the client, one fact in <= 7 words ("Bij ons gebeurd", 4b)
+vdp: partial                     # as_is | partial | missing: in the client's real platform today? (not on a flow, section 4c')
+vdp_note: ...                    # what differs there, <= 7 words; required with partial
 environment: dev                 # dev | val | prd: where the demo runs unless an action says otherwise
 related:
   - {id: checked-before-merge, why: "One plain sentence, <= 160 characters."}
 
 quiz:                            # optional: the question for the room before the scenario starts (section 4a)
-  situation: ...                 # the possible issue, <= 320 characters, without giving the answer away
-  question: ...                  # what the room decides, <= 90 characters
+  situation: ...                 # the possible issue in 2 to 4 sentences of <= 7 words, without giving the answer away
+  question: ...                  # what the room decides, <= 7 words
   options:                       # 2 or 3
-    - {label: ..., impact: ..., tone: bad}                   # label <= 90, impact <= 220, tone: good | warn | bad
+    - {label: ..., impact: ..., tone: bad}                   # label and impact <= 7 words each, tone: good | warn | bad
     - {label: ..., impact: ..., tone: good, platform: true}  # exactly one: the choice the scenario stands for
-  takeaway: ...                  # optional, <= 180 characters: the sentence to remember
+  takeaway: ...                  # optional, <= 7 words: what to remember
   minutes: 2                     # talking time, 1 to 5 (default 2)
 
 problem:
-  headline: ...                  # the harm, <= 12 words
+  headline: ...                  # the harm, <= 7 words
   story: |                       # 40 to 90 words, a concrete little story
   cost: ...                      # who loses what, and how much
   visual: {type: timeline | flow | compare, ...}
 
 idea:
-  headline: ...                  # a plain sentence, <= 12 words
-  points: [..., ..., ...]        # exactly three full sentences
+  headline: ...                  # the idea, <= 7 words
+  points: [..., ..., ...]        # exactly three short phrases, <= 7 words each
   visual: {type: flow, nodes: [...], links: [[a, b], ...]}   # exactly one node with state: fix
 
 code:                            # one to three blocks (a flow: one to eight)
@@ -133,7 +136,7 @@ code:                            # one to three blocks (a flow: one to eight)
     to: "text of the last line"
     max_lines: 12
     notes:
-      - {line: "text inside the block", says: "One sentence, <= 15 plain words."}
+      - {line: "text inside the block", says: "What the line does, <= 7 words."}
 
 demo:
   intro: ...                     # what will be shown; no instructions to the presenter, no URLs
@@ -146,6 +149,8 @@ demo:
       why: ...                   # optional, only with feature + status: what goes wrong without it, <= 140 characters
       tech: ...                  # optional, for the presenter: one line (<= 60 characters) with the real names behind this step
       reality: ...               # optional: what really happened at the client around this stage (section 4b)
+      vdp: as_is                 # as above, per stage; the flow's own mark is taken from its stages
+      vdp_note: ...
       quiz: {...}                # optional: the question for the room before this stage (same fields as above)
       say: ...                   # at most two short sentences, no duration (the app shows "Usually about N s")
       button: ...                # says what will happen
@@ -156,8 +161,8 @@ demo:
 ```
 
 Where the schema is wider than the house rule: a demo takes 2 to 4 steps (house: at most three; a flow 3 to 8); `max_lines` is 1 to 80
-(house: 12); a block takes 1 to 4 notes of up to 200 characters (house: 2 to 4 notes of at most 15 words); a headline
-may be up to 90 characters (house: 12 words); `say` up to 300 characters (house: two short sentences); a flow may have
+(house: 12); a block takes 1 to 4 notes of up to 200 characters (house: 2 to 4 notes of at most 7 words); a headline
+may be up to 90 characters (house: 7 words, section 4 rule 0); `say` up to 300 characters (house: two short sentences); a flow may have
 at most one `fix` node (house: exactly one). `tech` (a scenario: 1 to 8 keywords of 1 to 40 characters; a step: one line of 1 to 60 characters) is checked in plain
 sentences too. Fill it from what the scenario really uses (its code blocks, actions, patches and the project files): the
 exact names of macros, flags, selectors, jobs, Variables, DAGs and files, and nothing the code does not confirm.
@@ -196,6 +201,19 @@ out except the first and last; alternatives are a fork that joins again), `compa
 These came out of two rounds of review by people without a data background. They are not style preferences: each
 one fixed something a reviewer could not follow.
 
+0. **At most 7 words per item on the audience screen** (the owner's rule of 2026-12-02: "each item listed should be at
+   most 7 words and that's already for exceptional cases where every word is crucial"). Aim for 3 to 5. It holds for
+   every text that reaches the room: title, feature, headlines, cost, each point, each box label and note of a
+   picture, captions, code titles, file labels and notes, step titles, evidence titles and captions, outcomes, the
+   `say:` lines inside actions and the `because` of a wait, each sentence of a question's situation, the question,
+   each choice and impact, the takeaway, `reality`, `vdp_note`, the introduction's titles, points, columns and cells,
+   the chapters' titles, growth and why, the closing page's sentences and features, and every glossary explanation.
+   The same short text serves the presenter: the presenter-only fields (`problem.story`, a step's `say`, `demo.intro`,
+   `tech`, `why`, `related`) keep their room. Drop the practice webshop's departments and people ("de pakjesdienst",
+   "de klantendienst", "het management") when the principle stands without them: the talk is about principles, how
+   they solve problems and how they are built. `python -m studio.catalog --check` lists every item over the limit
+   (`backend/studio/wordcap.py` says how words are counted) and fails on them.
+
 1. **Only claim what the screen shows.** Every number, weekday, name and count in a sentence is on a card next to it
    and matches it. Never write a number the system can change (row counts, order counts): use the object `outcome`
    with `{{ value }}` or point at the card.
@@ -210,10 +228,10 @@ one fixed something a reviewer could not follow.
    "Technical names" in the top bar. It must never carry an explanation the audience needs; the plain text has to work
    without it. Words that cannot be avoided go into
    the glossary and appear as `[[term]]`, never in a title, promise or headline.
-5. **Part 1** names the harm concretely: who, what they lose, how much. **Part 2** has exactly three sentences that
+5. **Part 1** names the harm concretely: who, what they lose, how much. **Part 2** has exactly three short phrases that
    do not repeat the headline, and a flow with exactly one `fix` box.
 6. **Code blocks** show real instructions (not comment prose), at most 12 lines, starting and ending at a statement
-   boundary, with 2 to 4 notes of at most 15 plain words. Never say the code is simple.
+   boundary, with 2 to 4 notes of at most 7 words. Never say the code is simple.
 7. **Step text** is for the audience: no "Say:", no stage directions, no durations, no URLs. Captions tell the
    viewer where to look ("Look at the Development row").
 8. **Counts in sentences use the words of the list next to them** ("1 failed, 2 not run", not "three failed").
@@ -242,15 +260,15 @@ to, and the demo proves it. The studio README, section "The quiz", says how the 
 
    Never a dull wrong answer ("do nothing", "trust it", "wait until someone notices"): it makes the answer obvious and
    the question worthless. A question with one clear answer is allowed only when its other options are funny (the
-   owner's rule of 2026-11-30); give it `minutes: 1` and keep such questions a minority (today 5 of 53, and 4 more have
-   one funny option next to a tempting one). An option that begins "Zo gaat het vandaag:" (rule 5) may be plain: it
+   owner's rule of 2026-11-30); give it `minutes: 1` and keep such questions a minority (today 5 of 54, and 5 more have
+   one funny option next to a tempting one). An option whose impact begins "Vandaag:" (rule 5) may be plain: it
    tells the room what the platform still lacks. Two questions never ask the same decision with the same choices.
    Labels of one question have the same form (infinitive phrases) and about the same length, so wording never betrays
    the answer. Two options when there are two routes; a third only when it is tempting or funny. Vary where the
    `platform: true` option stands.
 5. **`platform: true`** is the choice the scenario or stage stands for (its `feature`, what the demo shows). For
    `status: next` that is the step the platform does not have yet; another option is then how it goes today and its
-   impact may begin with "Zo gaat het vandaag:". Without a `status`, do not claim how it goes today.
+   impact may begin with "Vandaag:". Without a `status`, do not claim how it goes today.
 6. **Honest impacts.** Say what happens to whom, also the price of the platform's own choice. `tone: good` works out,
    `warn` works at a real price or with a risk left, `bad` is the harm of the story. A defensible trade-off is `warn`.
 7. **Language** as everywhere (section 4 and `references/vlaams.md`): no technical identifiers; `[[term]]` at most once,
@@ -278,11 +296,36 @@ under "Wat het kost", and in the step card of a stage (once that stage's questio
    does not get a line that says the thing exists.
 4. **It adds to the question it follows**: the real price of the platform's own choice ("wat eruit gaat, moet er bij
    de volgende release opnieuw uit") is worth more than a confirmation that the idea is right.
-5. **Language** as everywhere (`references/vlaams.md`): plain spoken Flemish, past tense for what happened, at most
-   260 characters, readable aloud in one go.
+5. **Language** as everywhere (`references/vlaams.md`): plain spoken Flemish, past tense for what happened, one fact in
+   at most 7 words (section 4, rule 0).
 
 After a new export of the client repository, redo the analysis before trusting these lines: several are about a
 state that changes (what is in the newest release, how many checks can stop a load).
+
+## 4c'. "Bij VDAB": is it in the client's platform today
+
+Every ordinary scenario and every flow stage with a `feature` says whether its idea is in the client's real platform
+today: `vdp: as_is` ("Bij VDAB: zo in gebruik"), `partial` ("Bij VDAB: deels") or `missing` ("Bij VDAB: nog niet"), with
+a `vdp_note` of what differs there. The room sees it: as the last press of the scenario's slide in its chapter, and in
+place of the status badge on cards and stages. The rules:
+
+1. **Judge the behaviour the scenario claims**, not the tool. Jenkins instead of GitLab CI, Artifactory instead of
+   GitLab packages, four environments instead of three: still `as_is` when the scenario's text, code notes and outcome
+   hold there.
+2. **Only code that runs counts.** A macro nobody calls, a DAG that is not deployed, a document or a plan is at most
+   `partial` (with the part that exists named) or `missing`. What is merged but not yet in production (the release
+   being prepared) counts, and the note says so.
+3. **Read the right copy of the client.** The full export (`vdp2.tar.xz`, 2026-11-24) holds the CI library,
+   the images, the toolkits and the docs deployment, but its dbt project is the unmerged `feat/v2` branch. For the dbt
+   project and its DAGs use the git export with history (`dbt-vdp-airgap-2026-11-26.tar.xz`): `main` is
+   production, `release/2026_DROP26` the next release, `dev` the shared work.
+4. **The mark agrees with `status`** (the validator refuses `today` + `missing` and `next` + `as_is`). When the evidence
+   contradicts a status, fix the status and everything that leans on it: a quiz impact that starts "Zo gaat het
+   vandaag:", an outcome or `say` that calls it a next step, a code block's badge, the closing page.
+5. **The note is for the room**: plain Flemish, no tool, job, file or account names (section 4), no dates, at most
+   160 characters, and it never repeats the `reality` line. Leave it out when `as_is` needs no comment.
+6. **Keep the evidence**: every mark has a line in `client-vdp-coverage.md` with the file and line that prove it. After
+   a newer export, redo the marks before trusting them.
 
 ## 4c. What reaches the room: the audience screen
 
@@ -296,7 +339,8 @@ The presenter can show a scenario on a second window, the audience screen, which
    badge, every evidence `title` and `caption`, the `outcome`, `reality`, and of a question every sentence of the
    `situation`, the `question`, each `label`, each `impact` and the `takeaway`. Each must make sense when it is the
    only new thing on the wall.
-3. **A picture is told in its order**: a flow per stage from left to right, a timeline per group of equal days, a
+3. **A picture is told in its order**: a flow first box by box (a box holds only its label; stage by stage from left
+   to right), then the note under each box in the same order, a timeline per group of equal days, a
    comparison left then right. Write box notes so that each adds one step of the story.
 4. **A situation is shown sentence by sentence.** Keep its sentences whole and in the order they are told; a sentence
    that only makes sense after the next one does not work.
@@ -351,13 +395,13 @@ Actions (`do:` and `setup:` items; each validates its parameters at load time):
 | Action | Use |
 |---|---|
 | `feed.condition`, `feed.deliver` | make a feed late, paused, dirty, duplicated, or in another format; replay the last n days |
-| `airflow.set_variable`, `airflow.delete_variable`, `airflow.run_dag`, `airflow.retry_failed` | operator settings and runs (`expect: success \| failed`) |
+| `airflow.set_variable`, `airflow.delete_variable`, `airflow.run_dag`, `airflow.retry_failed` | operator settings and runs (`expect: success \| failed`). `run_dag` with `watch_logbook: true` reads the run logbook about once a second while the run runs and returns `data.reasons` for a `result` card: up to three moments while the scheduler still calls the run busy (tables klaar / bezig, no checks yet) and one line after the end; `report: <model>` adds where that table is. No moment with the run's own live rows fails the step; it touches what a plain run touches |
 | `airflow.wait_for_dag` | wait until the scheduler has read a setting that is read when a job's file is parsed (`dbt_dataset_dependencies`, `dbt_emit_asset_events`): `schedule: assets\|clock`, `has_tasks`, `lacks_tasks` (up to about 30 s; put it in `demo.setup`) |
 | `airflow.unpause_dag` | switch a job on (the notice and the on-demand job are created paused); the cleaner `dag` pauses it again |
 | `airflow.report_feeds` | `feeds: [orders, orders, carrier]` report in one by one (an asset event each, posted through the scheduler's container); `data.reasons` say what the nightly load still waits for |
 | `airflow.wait_for_run` | wait for a run that started by itself (`after: <id of unpause_dag or report_feeds>`), say who started it and after how long |
 | `airflow.announcements` | what the newest nightly run announced: how many tables and whether the named `tables` were among them (read-only) |
-| `dbt.run` | a dbt command as the environment's robot, the CI robot or a developer; `explain: true` adds a line "Built 30 tables and ran 36 checks." for a `result` card |
+| `dbt.run` | a dbt command as the environment's robot, the CI robot or a developer; `explain: true` adds a line "Built 30 tables and ran 36 checks." for a `result` card, and for a chunked rebuild by swap the parts, the checks before the swap and the swap |
 | `sql.exec` | one statement as a named account; needs `undo` when it changes something; `expect: refused` for access demos |
 | `gitlab.branch`, `gitlab.commit` (a patch), `gitlab.merge_request`, `gitlab.merge`, `gitlab.wait_pipeline`, `gitlab.play_job` | proposals, rehearsals, numbered versions, the manual production step. `merge_request` takes `touches: [models:<env>:<model>, ci:copies]` for what the rehearsal may change outside its private copy (say it on the proposal: the harm happens when the pipeline runs, also if the step is never played). `wait_pipeline` returns `rehearsed` (the round with data and checks) and, once the first round has finished, `structure` (the empty round); `report_rehearsed: true` puts both in the summary |
 | `git.revert_on_release`, `git.promote_release` | the release flow |
@@ -441,7 +485,9 @@ Run everything from the repository root; the stack must be up (`make up`).
   `gitlab.merge_request`.
 - A job log holds several `Processed:` lines; the one after `Finished 'build'` is the build.
 - The run logbook (`<env>_vdp_mgmt.dbt_run_results`) is only written by Airflow runs. Do not use it to decide
-  whether an environment is built.
+  whether an environment is built. While the nightly load runs it holds live rows (`running`, then `success`, without
+  `rows_affected` and without checks) that its end replaces; evidence read during a step sees them (`run_history`
+  says "Loopt nog"), so a query on the newest run means "so far" until the step is done.
 - "Seeded" means the 90-day baseline is there, not "the table has rows": the background feeder adds today's rows to
   an emptied table within a minute.
 - Code blocks can only read the dbt project, `infrastructure/singlestore/` and `infrastructure/dbt-singlestore-dev-image/`
@@ -463,9 +509,11 @@ Checklist (each line was a real finding at least once):
 - Every "in place today" mark (stage, block or scenario): which step or card shows it working? Every "next step": is it
   really not there? Does the closing page still read true?
 - The quiz: after a change to the story, a step or a status, does the question still fit? Does each impact still say
-  what the demo shows, and does "Zo gaat het vandaag" only stand next to a `status: next`?
+  what the demo shows, and does "Vandaag:" only stand next to a `status: next`?
 - "Bij ons gebeurd": is every number in the line in `client-history-report.md`, without a date or a name, and does it
   still agree with the status label next to it?
+- "Bij VDAB": does the scenario or every stage with a `feature` have a `vdp` mark, is it backed by a line in
+  `client-vdp-coverage.md`, and does its note say only what that line proves?
 - The audience screen: walk the scenario with the audience screen open (or `ONLY_STAGE=1 SCENARIOS=<id>` of the
   capture harness). Does every press add exactly one thing, and does each make sense without the story?
 

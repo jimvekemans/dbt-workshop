@@ -22,6 +22,7 @@ export function mount(ui: ReactNode, initial: ServerState | null = baseServer, c
     getScenario: (id) => (SCENARIOS[id] ? Promise.resolve(structuredClone(SCENARIOS[id]!)) : Promise.reject(new ApiError('There is no such scenario.', 404))),
     getState: () => (initial ? Promise.resolve(initial) : new Promise(() => undefined)),
     prepare: vi.fn(reply), runStep: vi.fn(reply), cleanup: vi.fn(reply), cancel: vi.fn(reply), setMode: vi.fn(reply), setFeeder: vi.fn(reply),
+    ask: vi.fn(() => Promise.resolve({ source: 'keywords' as const, answer: '', note: null, suggestions: [] })),
     subscribe: (s) => {
       sub = s
       return () => undefined

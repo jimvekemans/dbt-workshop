@@ -14,6 +14,7 @@ import { Button } from '../components/Button'
 import { Callout } from '../components/Callout'
 import { SkeletonLines } from '../components/Skeleton'
 import { ChevronLeftIcon } from '../components/icons'
+import { VdpLine } from '../components/VdpBadge'
 import styles from './Roadmap.module.css'
 
 function Row({ row }: { row: RoadmapRow }) {
@@ -35,6 +36,7 @@ function Row({ row }: { row: RoadmapRow }) {
           </span>
         )}
         {row.note && <span className={styles.note}><RichText text={row.note} /></span>}
+        {row.vdp === 'partial' && <VdpLine mark="partial" note={row.vdpNote} size="sm" />}
       </span>
     </li>
   )

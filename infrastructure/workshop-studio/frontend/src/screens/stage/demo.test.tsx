@@ -70,12 +70,13 @@ describe('DemoFrame step slide', () => {
     expect(screen.getByText('De feed')).toBeInTheDocument()
     expect(screen.queryByText('Bezig')).toBeNull()
   })
-  it('tells what is happening and the chosen values on the run beat', () => {
+  it('tells what is happening and the chosen values on the run beat, without the long summary of each action', () => {
     inputsStore.write({ key: 'switchover-date/with', values: { switch_day: '2026-11-11' } })
     showBeat('step:with:run', [done, running])
     expect(screen.getByText('Bezig')).toBeInTheDocument()
     expect(screen.getByText('Changing the run options')).toBeInTheDocument()
-    expect(screen.getByText('Changed the run options in development.')).toBeInTheDocument()
+    // the room reads the name of each action; its summary stays on the presenter's page
+    expect(screen.queryByText('Changed the run options in development.')).toBeNull()
     expect(screen.getByText(/woensdag 11 november 2026/)).toBeInTheDocument()
   })
   it('says "Klaar" for a finished step and leaves out values chosen for another step', () => {

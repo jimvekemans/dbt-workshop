@@ -203,7 +203,7 @@ def env_copy(api: clients.GitLabApi, env: str) -> tuple[dict[str, Any], list[dic
 
 
 @action("storage.environment_copy", EnvironmentCopyParams,
-        lambda p: "De kopie van de omgeving in storage lezen" if p.show == "copy" else "De notitie bij de kopie lezen")
+        lambda p: "De kopie in storage lezen" if p.show == "copy" else "De notitie bij de kopie lezen")
 def environment_copy(ctx: Ctx, p: EnvironmentCopyParams) -> Result:
     api = clients.GitLabApi(ctx.settings)
     env, label = ctx.env, clients.ENV_WORDS[ctx.env]
@@ -212,7 +212,7 @@ def environment_copy(ctx: Ctx, p: EnvironmentCopyParams) -> Result:
         return Result(
             f"De kopie van {label} in storage gelezen.",
             details=f"{ENV_PACKAGE}/{env}/{TARBALL}  {tarball['size']} bytes  sha256 {tarball['file_sha256']}",
-            data={"reasons": [f"De kopie van {label} is opgeslagen {when_words(tarball['created_at'])} en is {size_words(tarball['size'])} groot.",
+            data={"reasons": [f"Kopie van {label}: {when_words(tarball['created_at']).removeprefix('op ')}, {size_words(tarball['size'])}.",
                               "Op de kopie zelf staat enkel de naam van de omgeving, geen versie."],
                   "stored_at": tarball["created_at"], "size": tarball["size"]})
     try:
@@ -222,9 +222,9 @@ def environment_copy(ctx: Ctx, p: EnvironmentCopyParams) -> Result:
     have = stored_versions(api)
     fingerprint = tarball["file_sha256"]
     matching = [v["version"] for v in have if v["sha256"] == fingerprint]
-    reasons = [f"De notitie zegt: versie {note.get('version', 'onbekend')}, gedeployd {when_words(note.get('deployed_at'))}.",
-               f"Fingerprint van de kopie: {fingerprint[:8]}"]
-    reasons += [f"Fingerprint van het opgeslagen bestand van {v['version']}: {v['sha256'][:8]}" + (" (dezelfde)" if v["sha256"] == fingerprint else "")
+    reasons = [f"Notitie: versie {note.get('version', 'onbekend')}, gedeployd {when_words(note.get('deployed_at'))}.",
+               f"Fingerprint kopie: {fingerprint[:8]}"]
+    reasons += [f"Fingerprint {v['version']}: {v['sha256'][:8]}" + (" (dezelfde)" if v["sha256"] == fingerprint else "")
                 for v in reversed(have)]
     only = matching[0] if len(matching) == 1 else None
     if p.expect_match and (only is None or note.get("version") != only):

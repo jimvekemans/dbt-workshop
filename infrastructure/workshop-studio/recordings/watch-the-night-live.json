@@ -1,0 +1,961 @@
+{
+ "scenario": "watch-the-night-live",
+ "steps": {
+  "watch": {
+   "inputs": {},
+   "frames": [
+    {
+     "t": 0.0,
+     "actions": [],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 0.0,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 2.0,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 3.05,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: opstarten",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 4.0,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: opstarten",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 4.08,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Nakijken op manuele wijzigingen",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 5.1,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 6.0,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 6.12,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden. In het logboek: 2 tabellen klaar, 3 bezig",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 7.15,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden. In het logboek: 7 tabellen klaar, 2 bezig",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 8.0,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden. In het logboek: 7 tabellen klaar, 2 bezig",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 8.18,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden. In het logboek: 10 tabellen klaar, 3 bezig",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 9.2,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden. In het logboek: 19 tabellen klaar, 3 bezig",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 10.0,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden. In het logboek: 19 tabellen klaar, 3 bezig",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 10.22,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden. In het logboek: 22 tabellen klaar, 3 bezig",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 11.24,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden. In het logboek: 24 tabellen klaar, 1 bezig",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 12.0,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden. In het logboek: 24 tabellen klaar, 1 bezig",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 12.26,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden. In het logboek: 26 tabellen klaar, 1 bezig",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 13.28,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden. In het logboek: 28 tabellen klaar, 1 bezig",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 14.0,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden. In het logboek: 28 tabellen klaar, 1 bezig",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 14.3,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: opstarten",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 15.32,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: opstarten",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 16.0,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: opstarten",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 16.35,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "done",
+       "summary": "De nachtelijke load is zonder problemen afgelopen in development. Terwijl ze liep, is het logboek 13 keer gelezen.",
+       "details": "run studio__1796206658_951b83: success; tasks: audit_environment_drift=success, dbt_build=success, persist_artifacts_to_state=success, dbt_source_freshness=success, send_failure_report=skipped\nbusy tables at the moments shown:\nNa 3 seconden: dbt_models, singlestore_column_info, singlestore_table_info\nNa 7 seconden: datum, dim_olist_customers, fct_olist_deliveries\nNa 10 seconden: mart_web_conversion\nlogbook reads (seconds since the run started):\n   queued rows=0 live=0 built=0 busy=0 failed=0 skipped=0 checks=0 report=None busy_names=- invocation=-\n     0.7s rows=0 live=0 built=0 busy=0 failed=0 skipped=0 checks=0 report=None busy_names=- invocation=-\n     1.7s rows=0 live=0 built=0 busy=0 failed=0 skipped=0 checks=0 report=None busy_names=- invocation=-\n     2.7s rows=5 live=5 built=2 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=dbt_models,singlestore_column_info,singlestore_table_info invocation=01a23642-947f-70e0-af38-1a6345cab999\n     3.7s rows=9 live=9 built=7 busy=2 failed=0 skipped=0 checks=0 report=None busy_names=datum,ref_dummy_numbers invocation=01a23642-947f-70e0-af38-1a6345cab999\n     4.8s rows=13 live=13 built=10 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=datum,dbt_table_grants,stg_olist_customers invocation=01a23642-947f-70e0-af38-1a6345cab999\n     5.8s rows=22 live=22 built=19 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=datum,int_web_top_pages,mart_web_journeys invocation=01a23642-947f-70e0-af38-1a6345cab999\n     6.8s rows=25 live=25 built=22 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=datum,dim_olist_customers,fct_olist_deliveries invocation=01a23642-947f-70e0-af38-1a6345cab999\n     7.8s rows=25 live=25 built=24 busy=1 failed=0 skipped=0 checks=0 report=None busy_names=datum invocation=01a23642-947f-70e0-af38-1a6345cab999\n     8.8s rows=27 live=27 built=26 busy=1 failed=0 skipped=0 checks=0 report=None busy_names=fct_olist_orders invocation=01a23642-947f-70e0-af38-1a6345cab999\n     9.9s rows=29 live=29 built=28 busy=1 failed=0 skipped=0 checks=0 report=success busy_names=mart_web_conversion invocation=01a23642-947f-70e0-af38-1a6345cab999\n    10.9s rows=50 live=0 built=29 busy=0 failed=0 skipped=0 checks=21 report=success busy_names=- invocation=01a23642-947f-70e0-af38-1a6345cab999\n    11.9s rows=50 live=0 built=29 busy=0 failed=0 skipped=0 checks=21 report=success busy_names=- invocation=01a23642-947f-70e0-af38-1a6345cab999\nafter end rows=50 live=0 built=29 busy=0 failed=0 skipped=0 checks=21 report=success busy_names=- invocation=01a23642-947f-70e0-af38-1a6345cab999"
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 16.35,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "done",
+       "summary": "De nachtelijke load is zonder problemen afgelopen in development. Terwijl ze liep, is het logboek 13 keer gelezen.",
+       "details": "run studio__1796206658_951b83: success; tasks: audit_environment_drift=success, dbt_build=success, persist_artifacts_to_state=success, dbt_source_freshness=success, send_failure_report=skipped\nbusy tables at the moments shown:\nNa 3 seconden: dbt_models, singlestore_column_info, singlestore_table_info\nNa 7 seconden: datum, dim_olist_customers, fct_olist_deliveries\nNa 10 seconden: mart_web_conversion\nlogbook reads (seconds since the run started):\n   queued rows=0 live=0 built=0 busy=0 failed=0 skipped=0 checks=0 report=None busy_names=- invocation=-\n     0.7s rows=0 live=0 built=0 busy=0 failed=0 skipped=0 checks=0 report=None busy_names=- invocation=-\n     1.7s rows=0 live=0 built=0 busy=0 failed=0 skipped=0 checks=0 report=None busy_names=- invocation=-\n     2.7s rows=5 live=5 built=2 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=dbt_models,singlestore_column_info,singlestore_table_info invocation=01a23642-947f-70e0-af38-1a6345cab999\n     3.7s rows=9 live=9 built=7 busy=2 failed=0 skipped=0 checks=0 report=None busy_names=datum,ref_dummy_numbers invocation=01a23642-947f-70e0-af38-1a6345cab999\n     4.8s rows=13 live=13 built=10 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=datum,dbt_table_grants,stg_olist_customers invocation=01a23642-947f-70e0-af38-1a6345cab999\n     5.8s rows=22 live=22 built=19 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=datum,int_web_top_pages,mart_web_journeys invocation=01a23642-947f-70e0-af38-1a6345cab999\n     6.8s rows=25 live=25 built=22 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=datum,dim_olist_customers,fct_olist_deliveries invocation=01a23642-947f-70e0-af38-1a6345cab999\n     7.8s rows=25 live=25 built=24 busy=1 failed=0 skipped=0 checks=0 report=None busy_names=datum invocation=01a23642-947f-70e0-af38-1a6345cab999\n     8.8s rows=27 live=27 built=26 busy=1 failed=0 skipped=0 checks=0 report=None busy_names=fct_olist_orders invocation=01a23642-947f-70e0-af38-1a6345cab999\n     9.9s rows=29 live=29 built=28 busy=1 failed=0 skipped=0 checks=0 report=success busy_names=mart_web_conversion invocation=01a23642-947f-70e0-af38-1a6345cab999\n    10.9s rows=50 live=0 built=29 busy=0 failed=0 skipped=0 checks=21 report=success busy_names=- invocation=01a23642-947f-70e0-af38-1a6345cab999\n    11.9s rows=50 live=0 built=29 busy=0 failed=0 skipped=0 checks=21 report=success busy_names=- invocation=01a23642-947f-70e0-af38-1a6345cab999\nafter end rows=50 live=0 built=29 busy=0 failed=0 skipped=0 checks=21 report=success busy_names=- invocation=01a23642-947f-70e0-af38-1a6345cab999"
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "De nachtelijke load is zonder problemen afgelopen in development. Terwijl ze liep, is het logboek 13 keer gelezen.",
+        "details": "run studio__1796206658_951b83: success; tasks: audit_environment_drift=success, dbt_build=success, persist_artifacts_to_state=success, dbt_source_freshness=success, send_failure_report=skipped\nbusy tables at the moments shown:\nNa 3 seconden: dbt_models, singlestore_column_info, singlestore_table_info\nNa 7 seconden: datum, dim_olist_customers, fct_olist_deliveries\nNa 10 seconden: mart_web_conversion\nlogbook reads (seconds since the run started):\n   queued rows=0 live=0 built=0 busy=0 failed=0 skipped=0 checks=0 report=None busy_names=- invocation=-\n     0.7s rows=0 live=0 built=0 busy=0 failed=0 skipped=0 checks=0 report=None busy_names=- invocation=-\n     1.7s rows=0 live=0 built=0 busy=0 failed=0 skipped=0 checks=0 report=None busy_names=- invocation=-\n     2.7s rows=5 live=5 built=2 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=dbt_models,singlestore_column_info,singlestore_table_info invocation=01a23642-947f-70e0-af38-1a6345cab999\n     3.7s rows=9 live=9 built=7 busy=2 failed=0 skipped=0 checks=0 report=None busy_names=datum,ref_dummy_numbers invocation=01a23642-947f-70e0-af38-1a6345cab999\n     4.8s rows=13 live=13 built=10 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=datum,dbt_table_grants,stg_olist_customers invocation=01a23642-947f-70e0-af38-1a6345cab999\n     5.8s rows=22 live=22 built=19 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=datum,int_web_top_pages,mart_web_journeys invocation=01a23642-947f-70e0-af38-1a6345cab999\n     6.8s rows=25 live=25 built=22 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=datum,dim_olist_customers,fct_olist_deliveries invocation=01a23642-947f-70e0-af38-1a6345cab999\n     7.8s rows=25 live=25 built=24 busy=1 failed=0 skipped=0 checks=0 report=None busy_names=datum invocation=01a23642-947f-70e0-af38-1a6345cab999\n     8.8s rows=27 live=27 built=26 busy=1 failed=0 skipped=0 checks=0 report=None busy_names=fct_olist_orders invocation=01a23642-947f-70e0-af38-1a6345cab999\n     9.9s rows=29 live=29 built=28 busy=1 failed=0 skipped=0 checks=0 report=success busy_names=mart_web_conversion invocation=01a23642-947f-70e0-af38-1a6345cab999\n    10.9s rows=50 live=0 built=29 busy=0 failed=0 skipped=0 checks=21 report=success busy_names=- invocation=01a23642-947f-70e0-af38-1a6345cab999\n    11.9s rows=50 live=0 built=29 busy=0 failed=0 skipped=0 checks=21 report=success busy_names=- invocation=01a23642-947f-70e0-af38-1a6345cab999\nafter end rows=50 live=0 built=29 busy=0 failed=0 skipped=0 checks=21 report=success busy_names=- invocation=01a23642-947f-70e0-af38-1a6345cab999",
+        "data": {
+         "state": "success",
+         "reasons": [
+          "Na 3 seconden: 2 tabellen klaar, 3 bezig. Het managementrapport is nog niet begonnen.",
+          "Na 7 seconden: 22 tabellen klaar, 3 bezig. Het managementrapport is nog niet begonnen.",
+          "Na 10 seconden: 28 tabellen klaar, 1 bezig. Het managementrapport is klaar.",
+          "Na het einde: 29 tabellen klaar, 21 checks geslaagd, geen enkele tabel nog bezig. Het managementrapport is klaar."
+         ],
+         "reads": 13,
+         "live_reads": 8,
+         "busy_seen": true,
+         "busy_after": 0,
+         "checks_after": 21
+        }
+       }
+      }
+     ]
+    },
+    {
+     "t": 16.36,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "done",
+       "summary": "De nachtelijke load is zonder problemen afgelopen in development. Terwijl ze liep, is het logboek 13 keer gelezen.",
+       "details": "run studio__1796206658_951b83: success; tasks: audit_environment_drift=success, dbt_build=success, persist_artifacts_to_state=success, dbt_source_freshness=success, send_failure_report=skipped\nbusy tables at the moments shown:\nNa 3 seconden: dbt_models, singlestore_column_info, singlestore_table_info\nNa 7 seconden: datum, dim_olist_customers, fct_olist_deliveries\nNa 10 seconden: mart_web_conversion\nlogbook reads (seconds since the run started):\n   queued rows=0 live=0 built=0 busy=0 failed=0 skipped=0 checks=0 report=None busy_names=- invocation=-\n     0.7s rows=0 live=0 built=0 busy=0 failed=0 skipped=0 checks=0 report=None busy_names=- invocation=-\n     1.7s rows=0 live=0 built=0 busy=0 failed=0 skipped=0 checks=0 report=None busy_names=- invocation=-\n     2.7s rows=5 live=5 built=2 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=dbt_models,singlestore_column_info,singlestore_table_info invocation=01a23642-947f-70e0-af38-1a6345cab999\n     3.7s rows=9 live=9 built=7 busy=2 failed=0 skipped=0 checks=0 report=None busy_names=datum,ref_dummy_numbers invocation=01a23642-947f-70e0-af38-1a6345cab999\n     4.8s rows=13 live=13 built=10 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=datum,dbt_table_grants,stg_olist_customers invocation=01a23642-947f-70e0-af38-1a6345cab999\n     5.8s rows=22 live=22 built=19 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=datum,int_web_top_pages,mart_web_journeys invocation=01a23642-947f-70e0-af38-1a6345cab999\n     6.8s rows=25 live=25 built=22 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=datum,dim_olist_customers,fct_olist_deliveries invocation=01a23642-947f-70e0-af38-1a6345cab999\n     7.8s rows=25 live=25 built=24 busy=1 failed=0 skipped=0 checks=0 report=None busy_names=datum invocation=01a23642-947f-70e0-af38-1a6345cab999\n     8.8s rows=27 live=27 built=26 busy=1 failed=0 skipped=0 checks=0 report=None busy_names=fct_olist_orders invocation=01a23642-947f-70e0-af38-1a6345cab999\n     9.9s rows=29 live=29 built=28 busy=1 failed=0 skipped=0 checks=0 report=success busy_names=mart_web_conversion invocation=01a23642-947f-70e0-af38-1a6345cab999\n    10.9s rows=50 live=0 built=29 busy=0 failed=0 skipped=0 checks=21 report=success busy_names=- invocation=01a23642-947f-70e0-af38-1a6345cab999\n    11.9s rows=50 live=0 built=29 busy=0 failed=0 skipped=0 checks=21 report=success busy_names=- invocation=01a23642-947f-70e0-af38-1a6345cab999\nafter end rows=50 live=0 built=29 busy=0 failed=0 skipped=0 checks=21 report=success busy_names=- invocation=01a23642-947f-70e0-af38-1a6345cab999"
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat het logboek zei terwijl de nacht liep",
+       "data": {
+        "summary": "De nachtelijke load is zonder problemen afgelopen in development. Terwijl ze liep, is het logboek 13 keer gelezen.",
+        "details": "run studio__1796206658_951b83: success; tasks: audit_environment_drift=success, dbt_build=success, persist_artifacts_to_state=success, dbt_source_freshness=success, send_failure_report=skipped\nbusy tables at the moments shown:\nNa 3 seconden: dbt_models, singlestore_column_info, singlestore_table_info\nNa 7 seconden: datum, dim_olist_customers, fct_olist_deliveries\nNa 10 seconden: mart_web_conversion\nlogbook reads (seconds since the run started):\n   queued rows=0 live=0 built=0 busy=0 failed=0 skipped=0 checks=0 report=None busy_names=- invocation=-\n     0.7s rows=0 live=0 built=0 busy=0 failed=0 skipped=0 checks=0 report=None busy_names=- invocation=-\n     1.7s rows=0 live=0 built=0 busy=0 failed=0 skipped=0 checks=0 report=None busy_names=- invocation=-\n     2.7s rows=5 live=5 built=2 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=dbt_models,singlestore_column_info,singlestore_table_info invocation=01a23642-947f-70e0-af38-1a6345cab999\n     3.7s rows=9 live=9 built=7 busy=2 failed=0 skipped=0 checks=0 report=None busy_names=datum,ref_dummy_numbers invocation=01a23642-947f-70e0-af38-1a6345cab999\n     4.8s rows=13 live=13 built=10 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=datum,dbt_table_grants,stg_olist_customers invocation=01a23642-947f-70e0-af38-1a6345cab999\n     5.8s rows=22 live=22 built=19 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=datum,int_web_top_pages,mart_web_journeys invocation=01a23642-947f-70e0-af38-1a6345cab999\n     6.8s rows=25 live=25 built=22 busy=3 failed=0 skipped=0 checks=0 report=None busy_names=datum,dim_olist_customers,fct_olist_deliveries invocation=01a23642-947f-70e0-af38-1a6345cab999\n     7.8s rows=25 live=25 built=24 busy=1 failed=0 skipped=0 checks=0 report=None busy_names=datum invocation=01a23642-947f-70e0-af38-1a6345cab999\n     8.8s rows=27 live=27 built=26 busy=1 failed=0 skipped=0 checks=0 report=None busy_names=fct_olist_orders invocation=01a23642-947f-70e0-af38-1a6345cab999\n     9.9s rows=29 live=29 built=28 busy=1 failed=0 skipped=0 checks=0 report=success busy_names=mart_web_conversion invocation=01a23642-947f-70e0-af38-1a6345cab999\n    10.9s rows=50 live=0 built=29 busy=0 failed=0 skipped=0 checks=21 report=success busy_names=- invocation=01a23642-947f-70e0-af38-1a6345cab999\n    11.9s rows=50 live=0 built=29 busy=0 failed=0 skipped=0 checks=21 report=success busy_names=- invocation=01a23642-947f-70e0-af38-1a6345cab999\nafter end rows=50 live=0 built=29 busy=0 failed=0 skipped=0 checks=21 report=success busy_names=- invocation=01a23642-947f-70e0-af38-1a6345cab999",
+        "data": {
+         "state": "success",
+         "reasons": [
+          "Na 3 seconden: 2 tabellen klaar, 3 bezig. Het managementrapport is nog niet begonnen.",
+          "Na 7 seconden: 22 tabellen klaar, 3 bezig. Het managementrapport is nog niet begonnen.",
+          "Na 10 seconden: 28 tabellen klaar, 1 bezig. Het managementrapport is klaar.",
+          "Na het einde: 29 tabellen klaar, 21 checks geslaagd, geen enkele tabel nog bezig. Het managementrapport is klaar."
+         ],
+         "reads": 13,
+         "live_reads": 8,
+         "busy_seen": true,
+         "busy_after": 0,
+         "checks_after": 21
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "summary": "De nachtelijke load is zonder problemen afgelopen in development. Terwijl ze liep, is het logboek 13 keer gelezen.",
+   "outcome": "Terwijl de load nog liep, stonden de eerste tabellen al in het logboek, met wat klaar was en wat nog bezig was. De checks kwamen er pas bij toen de nacht eindigde.",
+   "outcome_kind": "good",
+   "recorded_at": "2026-12-02T10:17:53+00:00",
+   "durations": [
+    17.1,
+    17.1,
+    15.1,
+    21.2,
+    16.4
+   ],
+   "show": [
+    "result"
+   ]
+  },
+  "after": {
+   "inputs": {},
+   "frames": [
+    {
+     "t": 0.01,
+     "actions": [],
+     "evidence": [
+      {
+       "type": "table",
+       "title": "De laatste nacht in het logboek",
+       "data": {
+        "columns": [
+         {
+          "key": "kind",
+          "label": "Tabel of check"
+         },
+         {
+          "key": "result",
+          "label": "Resultaat"
+         },
+         {
+          "key": "n",
+          "label": "Aantal"
+         }
+        ],
+        "rows": [
+         {
+          "cells": {
+           "kind": "Tabel",
+           "result": "Klaar",
+           "n": 29
+          },
+          "state": null
+         },
+         {
+          "cells": {
+           "kind": "Check",
+           "result": "Geslaagd",
+           "n": 21
+          },
+          "state": null
+         }
+        ],
+        "empty": "Er staat nog geen nacht in het logboek.",
+        "truncated": false,
+        "footer": null
+       }
+      }
+     ]
+    },
+    {
+     "t": 0.01,
+     "actions": [
+      {
+       "label": "Het logboek werd vervolledigd toen de nacht eindigde",
+       "status": "running",
+       "summary": "",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "table",
+       "title": "De laatste nacht in het logboek",
+       "data": {
+        "columns": [
+         {
+          "key": "kind",
+          "label": "Tabel of check"
+         },
+         {
+          "key": "result",
+          "label": "Resultaat"
+         },
+         {
+          "key": "n",
+          "label": "Aantal"
+         }
+        ],
+        "rows": [
+         {
+          "cells": {
+           "kind": "Tabel",
+           "result": "Klaar",
+           "n": 29
+          },
+          "state": null
+         },
+         {
+          "cells": {
+           "kind": "Check",
+           "result": "Geslaagd",
+           "n": 21
+          },
+          "state": null
+         }
+        ],
+        "empty": "Er staat nog geen nacht in het logboek.",
+        "truncated": false,
+        "footer": null
+       }
+      }
+     ]
+    },
+    {
+     "t": 0.01,
+     "actions": [
+      {
+       "label": "Het logboek werd vervolledigd toen de nacht eindigde",
+       "status": "running",
+       "summary": "Het logboek werd vervolledigd toen de nacht eindigde",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "table",
+       "title": "De laatste nacht in het logboek",
+       "data": {
+        "columns": [
+         {
+          "key": "kind",
+          "label": "Tabel of check"
+         },
+         {
+          "key": "result",
+          "label": "Resultaat"
+         },
+         {
+          "key": "n",
+          "label": "Aantal"
+         }
+        ],
+        "rows": [
+         {
+          "cells": {
+           "kind": "Tabel",
+           "result": "Klaar",
+           "n": 29
+          },
+          "state": null
+         },
+         {
+          "cells": {
+           "kind": "Check",
+           "result": "Geslaagd",
+           "n": 21
+          },
+          "state": null
+         }
+        ],
+        "empty": "Er staat nog geen nacht in het logboek.",
+        "truncated": false,
+        "footer": null
+       }
+      }
+     ]
+    },
+    {
+     "t": 1.01,
+     "actions": [
+      {
+       "label": "Het logboek werd vervolledigd toen de nacht eindigde",
+       "status": "done",
+       "summary": "Het logboek werd vervolledigd toen de nacht eindigde.",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "table",
+       "title": "De laatste nacht in het logboek",
+       "data": {
+        "columns": [
+         {
+          "key": "kind",
+          "label": "Tabel of check"
+         },
+         {
+          "key": "result",
+          "label": "Resultaat"
+         },
+         {
+          "key": "n",
+          "label": "Aantal"
+         }
+        ],
+        "rows": [
+         {
+          "cells": {
+           "kind": "Tabel",
+           "result": "Klaar",
+           "n": 29
+          },
+          "state": null
+         },
+         {
+          "cells": {
+           "kind": "Check",
+           "result": "Geslaagd",
+           "n": 21
+          },
+          "state": null
+         }
+        ],
+        "empty": "Er staat nog geen nacht in het logboek.",
+        "truncated": false,
+        "footer": null
+       }
+      }
+     ]
+    },
+    {
+     "t": 1.02,
+     "actions": [
+      {
+       "label": "Het logboek werd vervolledigd toen de nacht eindigde",
+       "status": "done",
+       "summary": "Het logboek werd vervolledigd toen de nacht eindigde.",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "table",
+       "title": "De laatste nacht in het logboek",
+       "data": {
+        "columns": [
+         {
+          "key": "kind",
+          "label": "Tabel of check"
+         },
+         {
+          "key": "result",
+          "label": "Resultaat"
+         },
+         {
+          "key": "n",
+          "label": "Aantal"
+         }
+        ],
+        "rows": [
+         {
+          "cells": {
+           "kind": "Tabel",
+           "result": "Klaar",
+           "n": 29
+          },
+          "state": null
+         },
+         {
+          "cells": {
+           "kind": "Check",
+           "result": "Geslaagd",
+           "n": 21
+          },
+          "state": null
+         }
+        ],
+        "empty": "Er staat nog geen nacht in het logboek.",
+        "truncated": false,
+        "footer": null
+       }
+      }
+     ]
+    },
+    {
+     "t": 1.02,
+     "actions": [
+      {
+       "label": "Het logboek werd vervolledigd toen de nacht eindigde",
+       "status": "done",
+       "summary": "Het logboek werd vervolledigd toen de nacht eindigde.",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "table",
+       "title": "De laatste nacht in het logboek",
+       "data": {
+        "columns": [
+         {
+          "key": "kind",
+          "label": "Tabel of check"
+         },
+         {
+          "key": "result",
+          "label": "Resultaat"
+         },
+         {
+          "key": "n",
+          "label": "Aantal"
+         }
+        ],
+        "rows": [
+         {
+          "cells": {
+           "kind": "Tabel",
+           "result": "Klaar",
+           "n": 29
+          },
+          "state": null
+         },
+         {
+          "cells": {
+           "kind": "Check",
+           "result": "Geslaagd",
+           "n": 21
+          },
+          "state": null
+         }
+        ],
+        "empty": "Er staat nog geen nacht in het logboek.",
+        "truncated": false,
+        "footer": null
+       }
+      }
+     ]
+    }
+   ],
+   "summary": "Het logboek werd vervolledigd toen de nacht eindigde.",
+   "outcome": "Na het einde staat geen enkele tabel nog op bezig. Elke tabel heeft haar eindresultaat, en de checks staan ernaast.",
+   "outcome_kind": "good",
+   "recorded_at": "2026-12-02T10:17:55+00:00",
+   "durations": [
+    1.1,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "show": [
+    "table"
+   ]
+  }
+ },
+ "prepare": {
+  "durations": [
+   1.4,
+   16.2,
+   5.7,
+   1.5,
+   1.5
+  ]
+ },
+ "recorded_at": "2026-12-02T10:17:55+00:00"
+}

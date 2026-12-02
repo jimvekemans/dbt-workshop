@@ -3,7 +3,8 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { App } from '../../App'
 import { Stage } from './Stage'
 import { mount, baseServer } from '../../test/harness'
-import { CATALOG } from '../../dev/mockContent'
+import { CATALOG, SCENARIOS } from '../../dev/mockContent'
+import type { Demo } from '../../api/types'
 import { withFlowAndRoadmap, withQuiz } from '../../dev/mockFlow'
 import { quizActions, readQuiz } from '../../lib/quiz'
 import { ALIVE_KEY, aliveStore, intentStore, positionStore, stageActions, tabId, writeAlive } from '../../lib/stage/cursor'
@@ -229,6 +230,42 @@ describe('the presenter\'s window while it drives the audience screen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Stoppen' }))
     expect(positionStore.read().writer).toBeNull()
     await waitFor(() => expect(document.querySelector('[data-stage-dock]')).toBeNull())
+  })
+
+  it('in a demo, next sets the demo up, starts the step the room waits on, and only waits while something runs', async () => {
+    const id = 'late-delivery'
+    const steps = SCENARIOS[id]!.demo.steps
+    const first = steps[0]!
+    const demo = (status: Demo['steps'][number]['status']): Demo => ({ scenario: id, status: 'ready', steps: steps.map((s) => ({ id: s.id, status: s.id === first.id ? status : 'todo', actions: [], evidence: [] })) })
+    const next = () => document.querySelector('[data-stage-next]')?.textContent
+    const view = await open(`#/s/${id}/demo`)
+    await waitFor(() => expect(positionStore.read().screen).toBe(`s:${id}/demo`))
+    await act(async () => stageActions.go(`step:${first.id}`))
+
+    // not set up yet: the press sets the demo up, the room keeps the step's title
+    await waitFor(() => expect(next()).toBe('Demo klaarzetten'))
+    expect(screen.getByRole('button', { name: 'Volgende' })).not.toHaveAttribute('aria-disabled', 'true')
+    key('PageDown')
+    expect(view.backend.prepare).toHaveBeenCalledWith(id)
+    expect(positionStore.read().beat).toBe(`step:${first.id}`)
+    await act(async () => undefined)   // the stub's reply to the press lands first
+    await view.push({ ...baseServer, job: { kind: 'prepare', scenario: id, step: null, label: 'Klaarzetten', started: 1, cancellable: true } })
+    await waitFor(() => expect(next()).toBe('De demo wordt klaargezet.'))
+    key('PageDown')
+    expect(view.backend.prepare).toHaveBeenCalledTimes(1)
+
+    // set up: the press starts the step with the values on the page, exactly like its button
+    await view.push({ ...baseServer, demo: demo('todo') })
+    await waitFor(() => expect(next()).toMatch(/^Starten: /))
+    key('PageDown')
+    expect(view.backend.runStep).toHaveBeenCalledWith(id, first.id, expect.any(Object))
+    await act(async () => undefined)
+
+    // while it runs, next waits; the room is taken to the running step
+    await view.push({ ...baseServer, job: { kind: 'step', scenario: id, step: first.id, label: first.title, started: 2, cancellable: true }, demo: demo('running') })
+    await waitFor(() => expect(positionStore.read().beat).toBe(`step:${first.id}:run`))
+    if (first.show.length === 0) await waitFor(() => expect(next()).toBe('Wacht tot de stap klaar is.'))
+    expect(view.backend.runStep).toHaveBeenCalledTimes(1)
   })
 
   it('opens with the question of a scenario, never with its part 1', async () => {

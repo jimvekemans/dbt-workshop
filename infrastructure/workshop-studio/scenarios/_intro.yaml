@@ -10,12 +10,12 @@ sections:
   - id: why
     title: Waarom het ertoe doet
     points:
-      - text: "Een rapport dat één keer fout was, wordt niet meer vertrouwd."
+      - text: "Eén fout rapport, en vertrouwen is weg."
         say: "Begin met één verhaal: een cijfer dat fout in een vergadering lag, en wat het daarna kostte om het vertrouwen terug te winnen. Vraag wie dat herkent."
       - text: "Op die rapporten worden beslissingen genomen."
-      - text: "Alles errond verandert: de data, de code, het team, de omgevingen."
+      - text: "Alles errond verandert: data, code, team, omgevingen."
         say: "Dat zijn meteen de hoofdstukken van vandaag."
-      - text: "Vandaag: wat een team rond dbt bouwt om dat te voorkomen, en welke vragen je je dataploeg kan stellen."
+      - text: "Wat teams bouwen om dat te voorkomen."
         say: "Je hoeft geen developer te zijn om te volgen. Wie het technisch wil, vraagt het: dan duiken we er even in en komen we terug."
 
   - id: picture
@@ -31,10 +31,10 @@ sections:
         - {id: reports, label: Rapporten, state: ok, note: "Elke ochtend klaar"}
         - {id: people, label: Mensen beslissen, state: ok, note: "Op wat het rapport zegt"}
       links: [[feeds, dbt], [dbt, reports], [reports, people]]
-      caption: Zolang het klopt, merkt niemand dat het bestaat.
+      caption: "Zolang het klopt, merkt niemand iets."
 
   - id: path
-    title: Een project groeit, en elke groei doet ergens pijn
+    title: "Een project groeit, en groei doet pijn"
     kind: path
     say: "Dit is de volgorde van vandaag: zoals een project in het echt groeit. Elk hoofdstuk begint met wat er dan misloopt."
 
@@ -43,19 +43,19 @@ sections:
     points:
       - text: "dbt-core en de SingleStore-adapter. Allebei open source."
         say: "De hele workshop gaat over dbt-core en de SingleStore-versie van de adapter. Geen licentie en geen account nodig om dit na te bouwen."
-      - text: "De hele stack draait lokaal, net zoals bij VDAB."
+      - text: "De hele stack draait lokaal."
         say: "Database, scheduler, code-opslag, CI, documentatie en mail: alles staat op deze laptop. Bij VDAB draait dezelfde opzet op eigen servers."
-      - text: "Geen echte data: alle cijfers komen van een fictieve webshop."
+      - text: "Geen echte data, fictieve webshop."
         say: "Er zit geen enkele rij in die VDAB beheert. De webshop en zijn feeds zijn verzonnen, de mechanismen zijn echt."
 
   - id: not-cloud
     title: Waar het niet over gaat
     points:
-      - text: "Niet over dbt Cloud of dbt Platform, de betaalde versie."
+      - text: "Niet over dbt Cloud, de betaalde versie."
         say: "Niemand hoeft Cloud te kennen of te hebben. We tonen het niet en we draaien het niet."
-      - text: "Cloud is vandaag enkel de meetlat: de lijst van wat een standaard dbt-core project mist."
+      - text: "Cloud is enkel de meetlat voor dbt-core."
         say: "Wie dbt-core installeert, krijgt een goed commando en verder niets errond. Cloud toont wat een team er in de praktijk bij nodig heeft."
-      - text: "Bij elke groeistap: wat levert Cloud mee, wat heeft dbt-core al, en wat bouwden we zelf?"
+      - text: "Per groeistap: Cloud, dbt-core, of zelf gebouwd?"
         say: "Dat is de rode draad: de groeipijnen van dbt-core bij VDAB, en hoe we ze één voor één gelijktrokken."
 
   - id: compare
@@ -66,80 +66,80 @@ sections:
       - topic: Een eigen werkplek per developer
         chapter: team
         cells:
-          - "Elke developer krijgt in de IDE een eigen schema om in te builden."
-          - "Dat regel je zelf, per laptop. En SingleStore kent geen schema's binnen een database."
-          - "Fictieve dev-schema's: in development buildt elke developer eigen kopieën, met zijn naam ervoor."
+          - "Eigen schema per developer in de IDE."
+          - "Zelf regelen, per laptop."
+          - "Eigen kopieën met jouw naam ervoor."
         status: today
         see: [own-workbench, developers-toolbox]
         say: "De adapter-uitbreiding zit hier: de macro's die database, schema en alias bepalen, maken van de gebruikersnaam een prefix."
       - topic: Elke wijziging getest voor de merge
         chapter: changes
         cells:
-          - "Een CI job buildt bij elke pull request enkel wat veranderd is, in een tijdelijk schema."
-          - "Kiezen wat veranderd is, kan dbt-core zelf. De pipeline, de testdatabase en de opkuis errond bouw je zelf."
-          - "Een testrun in GitLab CI op enkel wat veranderd is: eerst een lege ronde, daarna met data en checks."
+          - "CI bouwt enkel wat veranderd is."
+          - "Selecteren kan; pipeline en opkuis zelf bouwen."
+          - "Testrun op wijzigingen: eerst leeg, dan data."
         see: [rehearsing-a-change, only-what-changed, checked-before-merge]
         say: "De lege eerste ronde en de eigen testdatabase zijn vandaag al in gebruik, de tweede ronde met echte data is een volgende stap."
       - topic: Jobs plannen en opvolgen
         chapter: daily
         cells:
-          - "Een ingebouwde scheduler start de jobs en houdt de historiek van elke run bij."
-          - "Geen scheduler. dbt is een commando dat iemand of iets moet starten."
-          - "Airflow start de nachtelijke load zodra de data binnen is, en elke echte run krijgt een rij in het logboek."
+          - "Ingebouwde scheduler met historiek per run."
+          - "Geen scheduler; iets moet dbt starten."
+          - "Airflow start de load, logboek per run."
         status: today
         see: [the-night-steered-from-airflow, every-run-on-record]
       - topic: Omgevingen en releases
         chapter: releases
         cells:
-          - "Omgevingen met elk hun eigen jobs. Het platform weet welke code waar draait."
-          - "Een target in een bestand. Wat waar draait en hoe je terugkeert, zoek je zelf uit."
-          - "Development, validatie en productie draaien elk een genummerd package. Productie wacht op een persoon."
+          - "Platform weet welke code waar draait."
+          - "Enkel een target, de rest zelf."
+          - "Genummerd package, productie wacht op iemand."
         see: [from-change-to-package, numbered-versions, production-waits, back-in-seconds]
         say: "Het release management uit de titel. Teruggaan door één nummer te wijzigen is een volgende stap, en het zet de code terug, niet de tabellen die de foute versie al aanpaste: die herbouw je. Productie wacht op een gewone manuele stap; wie mag drukken, stelt het team in."
       - topic: Wie mag wat lezen en schrijven
         chapter: platform
         cells:
-          - "Gebruikers, rollen en hun rechten beheer je in het platform."
-          - "Rechten per tabel kan je in dbt-core instellen. Rollen, groepen en een robot per omgeving beheer je zelf."
-          - "Een robot en rollen per omgeving, en na elke release worden de grants gesynchroniseerd met de database."
+          - "Gebruikers en rechten beheer je daar."
+          - "Rechten per tabel; rest zelf beheren."
+          - "Robot per omgeving, rechten na elke release."
         see: [right-keys-only]
         say: "Developers schrijven enkel in development. In validatie en productie schrijft alleen de robot van die omgeving."
       - topic: Documentatie en catalogus
         chapter: releases
         cells:
-          - "Een gehoste catalogus met lineage, altijd bijgewerkt na de laatste run."
-          - "dbt docs maakt de bestanden. Ze hosten, en weten bij welke versie ze horen, doe je zelf."
-          - "Een docs-site per omgeving, opnieuw geschreven bij elke deploy, met een startpagina die zichzelf schrijft."
+          - "Gehoste catalogus, altijd actueel na een run."
+          - "Bestanden maken kan; hosten en versie zelf."
+          - "Docs-site per omgeving, elke deploy vernieuwd."
         see: [docs-front-page, docs-match-version]
       - topic: Weten dat er iets misliep
         chapter: daily
         cells:
-          - "Meldingen per job, bijvoorbeeld via mail of Slack."
+          - "Meldingen per job, via mail of Slack."
           - "Een exit code en een log."
-          - "Eén duidelijke mail na een mislukte nacht, en een retry van enkel het deel dat mislukte."
+          - "Eén mail, retry van enkel het mislukte."
         status: today
         see: [one-clear-mail, redo-only-what-failed]
         say: "Opnieuw beginnen waar het misliep, kan dbt-core zelf. Wat wij bouwden: de nacht bewaart haar resultaat, zodat die retry de volgende ochtend nog kan."
       - topic: Het project proper houden
         chapter: platform
         cells:
-          - "Een audit log van wie wat wijzigde in het platform."
-          - "Niets. Oude tabellen blijven staan en een wijziging buiten dbt ziet niemand."
-          - "Project maintenance bij elke release: oude tabellen gaan weg, en manuele wijzigingen worden opgespoord."
+          - "Audit log van wie wat wijzigde."
+          - "Niets, oude tabellen en manuele wijzigingen blijven."
+          - "Oude tabellen weg, manuele wijzigingen opgespoord."
         see: [guards-inside-every-run, no-secret-fixes]
         say: "Oude tabellen verwijderen is vandaag al in gebruik. Manuele wijzigingen opsporen is een volgende stap."
       - topic: Wat we nog niet hebben
         cells:
-          - "State-aware orchestration, de semantic layer, een API op de metadata, webhooks."
-          - "De bouwstenen wel, zoals kiezen wat veranderd is en nakijken hoe vers een feed is. De dienst errond niet."
-          - "Volgende stappen. Het slotoverzicht toont eerlijk wat al draait en wat nog komt."
+          - "State-aware orchestration, semantic layer, API, webhooks."
+          - "Bouwstenen wel, de dienst errond niet."
+          - "Volgende stappen, eerlijk overzicht op het einde."
         status: next
         say: "We sluiten af met dat overzicht. Niet alles van Cloud is de moeite om na te bouwen."
 
   - id: approach
     title: Hoe we het aanpakken
     points:
-      - text: "Korte scenario's in vier delen: wat loopt er mis, het idee, de code en een live demo."
-      - text: "Eerst een vraag aan de zaal, met handen omhoog. Daarna toont de demo wat er echt gebeurt."
+      - text: "Korte scenario's: probleem, idee, code, live demo."
+      - text: "Eerst een vraag, dan de demo."
         say: "Er is geen fout antwoord: de meeste keuzes zijn dingen die een redelijk team zou doen."
-      - text: "Bij elk onderdeel staat of het vandaag al in gebruik is, of een volgende stap."
+      - text: "Bij VDAB: in gebruik, deels, nog niet."

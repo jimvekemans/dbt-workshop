@@ -6,5 +6,6 @@ PyYAML==6.0.4
 PyMySQL==1.2.3
 requests==2.34.2
 pyarrow==26.0.1
+anthropic==2.16.0
 pytest==9.2.0
 httpx==0.28.1

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import logging
 import os
 import threading
@@ -38,6 +39,9 @@ STACK_EVERY = 10.0
 SSE_MIN_GAP = 0.25            # at most 4 state pushes per second
 BASELINE_DAYS = 90
 EVIDENCE_ERROR = "We konden dit nu niet lezen."
+# replay of an older recording: `{{ value }}` in today's text, and the one number its recorded sentence holds (3.412)
+VALUE_IN_TEMPLATE = re.compile(r"\{\{\s*value\s*\}\}")
+RECORDED_NUMBER = re.compile(r"\d{1,3}(?:[.,]\d{3})+|\d+")
 CHECK_TIMEOUT = 5.0           # seconds an outcome check may take
 CHECK_FAILED = "De stap is klaar, maar het resultaat kon niet nagekeken worden."
 STOPPED = "Gestopt voordat het klaar was."
@@ -966,9 +970,9 @@ class Engine:
             stop_loop.set()
             reader.join()
         refresh()
-        outcome, kind = "", None
+        outcome, kind, value = "", None, None
         if status == "done":
-            outcome, kind = self._outcome(sc, step, values, cancel, state, on_change)
+            outcome, kind, value = self._outcome(sc, step, values, cancel, state, on_change)
         with self._lock:
             state.update(status=status, summary=summary, outcome=outcome)
             if kind:
@@ -981,27 +985,28 @@ class Engine:
             self._demo["status"] = "ready"
         on_change()
         if status == "done":
-            self._record(sc, step, values, collector, summary, outcome, kind or "good", time.monotonic() - began)
+            self._record(sc, step, values, collector, summary, outcome, kind or "good", time.monotonic() - began, value)
 
     def _outcome(self, sc: Scenario, step: Step, values: dict[str, Any], cancel: threading.Event,
-                 state: dict[str, Any], on_change: Callable[[], None]) -> tuple[str, str]:
-        """The closing sentence and its kind (`good` | `not_quite`). A plain outcome is always good; an outcome with
-        a check reads one number first. A check that cannot run keeps the step done but says it was not checked."""
+                 state: dict[str, Any], on_change: Callable[[], None]) -> tuple[str, str, int | float | None]:
+        """The closing sentence, its kind (`good` | `not_quite`) and the number its check read (None without a check). A
+        plain outcome is always good; an outcome with a check reads one number first. A check that cannot run keeps the
+        step done but says it was not checked."""
         ctx = self._template(sc, values)
         if isinstance(step.outcome, str):
-            return self._sentence(step.outcome, ctx), "good"
+            return self._sentence(step.outcome, ctx), "good", None
         try:
             value = self._check_number(str(render(step.outcome.check, ctx)))
             good = step.outcome.is_good(value)
             return self._sentence(step.outcome.good if good else step.outcome.not_quite, ctx.with_value(value)), \
-                "good" if good else "not_quite"
+                "good" if good else "not_quite", value
         except Exception as e:  # noqa: BLE001 - the step itself worked; only its closing sentence is affected
             log.exception("outcome check of %s/%s failed", sc.id, step.id)
             details = e.details if isinstance(e, StepFailed) and e.details else f"{type(e).__name__}: {e}"
             entry = {"label": "Het resultaat nakijken", "status": "failed", "summary": "Het resultaat kon niet nagekeken worden.",
                      "details": details}
             self._append(state["actions"], entry, on_change)
-            return CHECK_FAILED, "not_quite"
+            return CHECK_FAILED, "not_quite", None
 
     @staticmethod
     def _sentence(text: str, ctx: TemplateContext) -> str:
@@ -1047,11 +1052,12 @@ class Engine:
                 run["current"] = True
 
     def _record(self, sc: Scenario, step: Step, values: dict[str, Any], collector: FrameCollector,
-                summary: str, outcome: str, outcome_kind: str, duration: float) -> None:
+                summary: str, outcome: str, outcome_kind: str, duration: float,
+                outcome_value: int | float | None = None) -> None:
         own = {i.id: values[i.id] for i in step.inputs}
         try:
             self.recorder.save_step(sc.id, step.id, own, collector.frames, summary, outcome, outcome_kind,
-                                    duration, [item["type"] for item in step.show])
+                                    duration, [item["type"] for item in step.show], outcome_value)
         except OSError:
             log.exception("could not save the recording of %s/%s", sc.id, step.id)
 
@@ -1084,9 +1090,29 @@ class Engine:
             with self._lock:
                 state.update(status="stopped", summary=STOPPED)
             return
+        outcome, kind = self._replayed_outcome(sc, step, recording)
         with self._lock:
-            state.update(status="done", summary=recording["summary"], outcome=recording["outcome"],
-                         outcome_kind=recording["outcome_kind"])
+            state.update(status="done", summary=recording["summary"], outcome=outcome, outcome_kind=kind)
+
+    def _replayed_outcome(self, sc: Scenario, step: Step, recording: dict[str, Any]) -> tuple[str, str]:
+        """The closing sentence of a replayed step, in today's words: the scenario's current text (it may have been
+        rewritten since the recording), filled in with the recorded inputs and the number the check read then. An older
+        recording kept only its sentence: the number is the one number in it, and without exactly one the recorded
+        sentence stays."""
+        kind = recording.get("outcome_kind", "good")
+        ctx = self._template(sc, {**self._defaults(sc), **(recording.get("inputs") or {})})
+        if isinstance(step.outcome, str):
+            return self._sentence(step.outcome, ctx), "good"
+        if kind not in ("good", "not_quite") or recording.get("outcome") == CHECK_FAILED:
+            return recording.get("outcome", ""), kind
+        text = step.outcome.good if kind == "good" else step.outcome.not_quite
+        value = recording.get("outcome_value")
+        if value is None and VALUE_IN_TEMPLATE.search(text):
+            found = RECORDED_NUMBER.findall(recording.get("outcome", ""))
+            if len(found) != 1:
+                return recording.get("outcome", ""), kind
+            value = int(re.sub(r"[.,]", "", found[0]))
+        return self._sentence(text, ctx.with_value(value) if value is not None else ctx), kind
 
     # -- stack strip -------------------------------------------------------------------------------------------
 

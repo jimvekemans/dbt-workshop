@@ -11,6 +11,12 @@ import { resolveScreen, screenKey } from './screen'
 import { afterChapter, afterIntro, afterScenario } from '../story'
 import type { Onward } from '../story'
 import type { Screen } from './screen'
+import { demoControl } from './demoControl'
+import { demoFor, demoIsOpen, findCatalogScenario, stepBlockedReason, stepState } from '../store'
+import { plainText } from '../glossary'
+
+/** What "next" does when the room waits on a demo step. */
+type DemoMove = { kind: 'prepare'; scenario: string } | { kind: 'run'; scenario: string; step: string }
 
 /** Where a block of the presenter's page stands for the room: on screen now, shown earlier, or still to come. */
 export type BlockState = 'live' | 'shown' | 'later'
@@ -31,8 +37,10 @@ export interface StageDriver {
   current: Beat | null
   /** What a press on "next" shows, or null at the end of the page. */
   upcoming: Beat | null
-  /** Why "next" waits (a demo step has to run first), in the presenter's words. */
+  /** Why "next" waits (a demo step is still running, or cannot start yet), in the presenter's words. */
   waits: string | null
+  /** What "next" starts when the room waits on a demo step: setting the demo up, or the step itself (in words). */
+  starts: string | null
   /** Where "next" goes at the end of the page, in words; null when it goes nowhere. */
   onward: string | null
   blank: boolean
@@ -51,7 +59,7 @@ export interface StageDriver {
 
 const noop = () => undefined
 export const STAGE_OFF: StageDriver = {
-  on: false, alive: null, screen: null, beats: [], at: -1, current: null, upcoming: null, waits: null, onward: null, blank: false, bridge: null,
+  on: false, alive: null, screen: null, beats: [], at: -1, current: null, upcoming: null, waits: null, starts: null, onward: null, blank: false, bridge: null,
   next: noop, prev: noop, toggleBlank: noop, start: noop, stop: noop, blockState: () => null, showBlock: noop,
 }
 
@@ -175,16 +183,32 @@ export function useStageDriverState(route: Route): StageDriver {
           : null
   const onward = !mine ? null : item ? (item.stepId ? 'Bekijk het live' : 'Bekijk het scenario') : nextPart ? partTitle(nextPart.id) : (story?.label ?? null)
 
+  // The next beat waits on a demo step: "next" sets the demo up or starts the step itself (the page's own buttons do
+  // the same), so the presenter keeps the clicker in the audience window. It only waits while something runs.
   const blocked = upcoming ? closedGate(upcoming, gates) : null
-  const waits =
-    blocked?.kind !== 'step'
-      ? null
-      : (() => {
-          const status = server?.demo?.scenario === blocked.scenario ? (server.demo.steps.find((s) => s.id === blocked.step)?.status ?? 'todo') : 'todo'
-          if (status === 'running') return 'Wacht tot de stap klaar is.'
-          if (status === 'failed' || status === 'stopped') return 'De stap is niet afgeraakt: start hem opnieuw.'
-          return 'Start eerst de stap met de knop op de pagina.'
-        })()
+  const demoMove: { move: DemoMove | null; waits: string | null; starts: string | null } = (() => {
+    if (blocked?.kind !== 'step') return { move: null, waits: null, starts: null }
+    const job = server?.job ?? null
+    const demo = demoFor(server, blocked.scenario)
+    const status = stepState(demo, blocked.step)?.status ?? 'todo'
+    const title = scenario?.demo.steps.find((s) => s.id === blocked.step)?.title
+    if (job) {
+      if (job.kind === 'prepare') return { move: null, waits: 'De demo wordt klaargezet.', starts: null }
+      if (job.kind === 'step' && job.step === blocked.step) return { move: null, waits: 'Wacht tot de stap klaar is.', starts: null }
+      return { move: null, waits: `Wacht tot dit klaar is: ${job.label}.`, starts: null }
+    }
+    const control = demoControl(blocked.scenario)
+    if (!control) return { move: null, waits: 'Open de demo van dit scenario om de stap te starten.', starts: null }
+    if (!demoIsOpen(demo)) return { move: { kind: 'prepare', scenario: blocked.scenario }, waits: null, starts: 'Demo klaarzetten' }
+    if (status === 'running') return { move: null, waits: 'Wacht tot de stap klaar is.', starts: null }
+    const index = scenario?.demo.steps.findIndex((s) => s.id === blocked.step) ?? -1
+    const reason = !scenario || index < 0 ? 'Deze stap staat niet op deze pagina.' : stepBlockedReason(server, scenario, findCatalogScenario(catalog, scenario.id), index)
+    if (reason) return { move: null, waits: reason, starts: null }
+    const again = status === 'failed' || status === 'stopped' || status === 'done'
+    return { move: { kind: 'run', scenario: blocked.scenario, step: blocked.step }, waits: null, starts: `${again ? 'Opnieuw starten' : 'Starten'}: ${plainText(title ?? 'de stap')}` }
+  })()
+  const { waits, starts } = demoMove
+  const move = demoMove.move
 
   const next = useCallback(() => {
     if (!mine) return
@@ -201,9 +225,14 @@ export function useStageDriverState(route: Route): StageDriver {
     }
     const closed = closedGate(upcoming, gates)
     if (closed?.kind === 'revealed') quizActions.reveal(closed.key)
-    else if (closed) return
+    else if (closed?.kind === 'step') {
+      // the room waits on a demo step: set the demo up or start the step; the step's slide follows once it runs
+      if (move?.kind === 'prepare') demoControl(move.scenario)?.prepare()
+      else if (move?.kind === 'run') demoControl(move.scenario)?.run(move.step)
+      return
+    } else if (closed) return
     stageActions.go(upcoming.id)
-  }, [mine, upcoming, gates, item, screen, nextPart, story])
+  }, [mine, upcoming, gates, item, screen, nextPart, story, move])
 
   const prev = useCallback(() => {
     if (!mine) return
@@ -253,8 +282,8 @@ export function useStageDriverState(route: Route): StageDriver {
   }, [on])
 
   return useMemo(
-    () => ({ on, alive, screen, beats, at, current, upcoming, waits, onward, blank: pos.blank, bridge: mine ? pos.bridge : null, next, prev, toggleBlank, start, stop, blockState, showBlock }),
-    [on, alive, screen, beats, at, current, upcoming, waits, onward, pos.blank, pos.bridge, mine, next, prev, toggleBlank, start, stop, blockState, showBlock],
+    () => ({ on, alive, screen, beats, at, current, upcoming, waits, starts, onward, blank: pos.blank, bridge: mine ? pos.bridge : null, next, prev, toggleBlank, start, stop, blockState, showBlock }),
+    [on, alive, screen, beats, at, current, upcoming, waits, starts, onward, pos.blank, pos.bridge, mine, next, prev, toggleBlank, start, stop, blockState, showBlock],
   )
 }
 

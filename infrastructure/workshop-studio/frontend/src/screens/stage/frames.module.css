@@ -4,6 +4,7 @@
 .top { align-content: start; }
 .kicker { font-size: 0.82rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
 .title { font-size: 4.2rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1.04; max-width: 20ch; text-wrap: balance; }
+.title[data-long] { font-size: 3rem; max-width: 30ch; letter-spacing: -0.03em; line-height: 1.08; }
 .note { font-size: 1.5rem; color: var(--ink-2); max-width: 40ch; }
 .headline { font-size: 2.9rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; max-width: 26ch; text-wrap: balance; }
 .headline[data-small] { font-size: 1.7rem; max-width: 44ch; letter-spacing: -0.02em; }

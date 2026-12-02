@@ -1,5 +1,6 @@
 .pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); align-items: start; }
 @container (min-width: 46rem) { .pair[data-layout='side'] { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.pair[data-layout='wide'] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .beforeSide, .afterSide { display: grid; gap: var(--space-1); min-width: 0; }
 .sideLabel { justify-self: start; padding: 0.05em 0.8em; border-radius: 999px; background: var(--idle-bg); border: 1px solid var(--idle-line); color: var(--ink); font-size: var(--text-sm); font-weight: 700; }
 .afterLabel { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }

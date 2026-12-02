@@ -1,5 +1,6 @@
 .page { display: grid; gap: var(--space-5); }
 .top { display: grid; gap: var(--space-1); }
+.vdp { margin-top: var(--space-1); }
 .h1 { font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.01em; color: var(--ink); max-width: 60ch; }
 .origin { font-weight: 600; font-size: var(--text-sm); justify-self: start; min-height: var(--tap); display: inline-flex; align-items: center; }
 .loading { max-width: 40rem; padding-top: var(--space-6); }

@@ -1,38 +1,40 @@
 id: house-rules
 group: team
-title: Slordige of risicovolle code wordt geweigerd bij het opslaan
+title: Slordige code wordt bij opslaan geweigerd
 promise: Een robot kuist alle code op en weigert gekende slechte gewoontes, zodat reviewers zich op de inhoud richten.
 minutes: 2
 feature: "Huisregels gecontroleerd voor het opslaan"
 status: today
 tech: ["pre-commit", "sqlfmt", "dbt-bouncer"]
+vdp: as_is
+vdp_note: "Developer kan de controle overslaan."
 environment: dev
-reality: "Eén huisregel bevatte 97 dagen een tikfout en hield niets tegen. De huisregels worden nagekeken op de laptop van de developer, niet centraal. Twee keer werd alle code in één keer opgekuist, telkens meer dan 800 bestanden."
+reality: "Eén huisregel bevatte 97 dagen een tikfout."
 
 quiz:
-  situation: Reviewers bekijken een nieuwe wijziging en letten op spaties en hoofdletters. Niemand ziet dat één datumfunctie maanden anders schrijft op onze database. Het maandrapport zal lege maanden tonen.
-  question: Hoe vang je verboden gewoontes op voor het rapport fout is?
+  situation: Reviewers letten op spaties en hoofdletters. Niemand ziet de verboden datumfunctie. Het maandrapport toont lege maanden.
+  question: Hoe vang je verboden gewoontes vroeg op?
   options:
     - label: De reviewers strenger laten nakijken
-      impact: Mensen kunnen de fout zien, maar ze besteden hun tijd aan opmaak en missen het echte probleem. Zo glipte ze ook nu door.
+      impact: Reviewers missen het probleem nog steeds.
       tone: warn
     - label: De verboden gewoontes in een lijst rondsturen
-      impact: De regels staan er, maar niets houdt iemand tegen. De fout is oud en gekend en glipt toch door, tot finance vraagt waar oktober blijft.
+      impact: Niets houdt iemand tegen.
       tone: bad
-    - label: Elke wijziging bij het opslaan automatisch laten nakijken
-      impact: Een robot kuist de opmaak op en weigert de verboden gewoonte, met de regel erbij. Reviewers zien enkel nette code en richten zich op wat ze betekent.
+    - label: Elke opslag automatisch laten nakijken
+      impact: Robot weigert, reviewers kijken naar inhoud.
       tone: good
       platform: true
-  takeaway: Schrijf de regels één keer neer en laat een robot ze toepassen, dan kijken mensen naar de inhoud.
+  takeaway: Regels één keer neerschrijven, robot past toe.
   minutes: 2
 
 problem:
-  headline: Eén verboden gewoonte glipt door de review en laat een rapport leeg
+  headline: Een verboden gewoonte glipt door
   story: |
     Elke developer schrijft code in zijn eigen opmaak. Reviewers verliezen tijd met discussies over spaties en
     hoofdletters en missen het echte probleem: één developer gebruikte een datumfunctie die maanden anders schrijft op
     onze [[database]]. Het maandrapport toont lege maanden, en niemand merkt het tot finance vraagt waar oktober blijft.
-  cost: Finance werkt met een maandrapport met lege maanden, en reviewers verliezen uren aan opmaak in plaats van inhoud.
+  cost: Een rapport met lege maanden.
   visual:
     type: flow
     nodes:
@@ -41,14 +43,14 @@ problem:
       - {id: report, label: "Maandrapport", state: bad, note: "Lege maanden"}
       - {id: finance, label: "Finance", state: bad, note: "Waar is oktober?"}
     links: [[dev, review], [review, report], [report, finance]]
-    caption: De fout is oud en gekend, maar niets houdt ze tegen.
+    caption: Niets houdt de fout tegen.
 
 idea:
-  headline: Een robot controleert alle code op het moment dat ze opgeslagen wordt
+  headline: Een robot controleert bij opslaan
   points:
-    - Ze schrijft de code om naar één standaardopmaak, zodat het werk van iedereen er hetzelfde uitziet.
-    - Ze weigert code die een regel van het team overtreedt, en zegt welke regel overtreden werd.
-    - Reviewers zien enkel nette code die de regels volgt, en besteden hun tijd aan wat de code betekent.
+    - Eén standaardopmaak voor iedereen
+    - Weigert code die regels overtreedt
+    - Reviewers kijken naar inhoud
   visual:
     type: flow
     nodes:
@@ -56,44 +58,44 @@ idea:
       - {id: robot, label: De robot, state: fix, note: "Kuist op, controleert, weigert"}
       - {id: saved, label: Opgeslagen code, state: ok, note: "Enkel nette, toegelaten code"}
     links: [[save, robot], [robot, saved]]
-    caption: De regels staan één keer neergeschreven en gelden voor iedereen.
+    caption: Eén keer neergeschreven, geldt voor iedereen.
 
 code:
   - title: De robot die de opmaak opkuist
     file: .pre-commit-config.yaml
-    file_label: De checks die bij elke keer opslaan lopen
+    file_label: Checks bij elke opslag
     from: "id: sqlfmt"
     to: "require_serial: true"
     max_lines: 12
     notes:
       - line: "id: sqlfmt"
-        says: Deze check schrijft de code om naar de standaardopmaak.
+        says: Zet de code om naar standaardopmaak.
       - line: "entry: bash -c 'sqlfmt"
-        says: Ze kuist de code eerst op en houdt dan de opgekuiste versie.
+        says: Kuist op en houdt de opgekuiste versie.
   - title: De robot die verboden gewoontes weigert
     file: .pre-commit-config.yaml
-    file_label: De checks die bij elke keer opslaan lopen
+    file_label: Checks bij elke opslag
     from: "id: dbt-bouncer"
     to: "pass_filenames: false"
     max_lines: 12
     notes:
       - line: "id: dbt-bouncer"
-        says: De robot weigert code die de regels van het team overtreedt.
+        says: Weigert code die de regels overtreedt.
       - line: "entry: dbt-bouncer"
-        says: Ze leest de regels van het team uit één bestand en controleert alle code.
+        says: Leest de regels uit één bestand.
   - title: De lijst verboden gewoontes van het team
     file: dbt-bouncer.yml
-    file_label: De regels van het team, één keer neergeschreven
+    file_label: De regels van het team
     from: "manifest_checks:"
     to: 'description: "Model uses str_to_date: see the dbt style guide"'
     max_lines: 12
     notes:
       - line: "check_model_has_semi_colon"
-        says: Een puntkomma op het einde van de code wordt geweigerd.
+        says: Een puntkomma op het einde wordt geweigerd.
       - line: '\bto_char'
-        says: Twee datumfuncties zijn verboden; de eerste schrijft maanden anders op onze database.
+        says: Twee datumfuncties zijn verboden.
       - line: 'description: "Model uses to_char'
-        says: De melding vertelt de developer welke regel overtreden werd.
+        says: De melding noemt de overtreden regel.
 
 demo:
   intro: Een developer slaat nieuwe code op. De robot kuist ze op en weigert de eerste versie, en laat daarna de verbeterde door.
@@ -109,8 +111,8 @@ demo:
       do:
         - {action: precommit.run, patch: house-sloppy-model, expect: refused}
       show:
-        - {type: result, title: "Wat de robot zegt", caption: "Elke regel is een regel van het team die de code overtrad. De robot kuiste ook de opmaak zelf op, daar is geen actie voor nodig."}
-      outcome: "De robot kuiste de opmaak op en weigerde de wijziging om 2 redenen: een puntkomma op het einde van de code en een verboden datumfunctie."
+        - {type: result, title: "Wat de robot zegt", caption: "Elke regel is een overtreden teamregel."}
+      outcome: "Opmaak opgekuist, wijziging om 2 redenen geweigerd."
     - id: accepted
       title: De verbeterde code opslaan
       say: De verbeterde versie heeft de standaardopmaak en gebruikt de toegelaten datumfunctie, dus de robot heeft niets te weigeren.
@@ -119,5 +121,5 @@ demo:
       do:
         - {action: precommit.run, patch: house-tidy-model, expect: ok}
       show:
-        - {type: result, before_of: refused, title: "Wat de robot zegt", caption: "Niets wordt geweigerd: beide eerdere problemen zijn weg (geen puntkomma op het einde, de toegelaten datumfunctie)."}
-      outcome: De robot heeft niets te weigeren, dus de verbeterde code kan opgeslagen worden.
+        - {type: result, before_of: refused, title: "Wat de robot zegt", caption: "Niets geweigerd: beide problemen zijn weg."}
+      outcome: Niets te weigeren, code opgeslagen.

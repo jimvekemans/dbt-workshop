@@ -4,59 +4,61 @@ title: Een kleine wijziging krijgt een kleine testrun
 promise: Enkel de gewijzigde tabellen en de tabellen die ervan afhangen krijgen een testrun.
 minutes: 3
 tech: ["state:modified+", "--defer"]
+vdp: as_is
+vdp_note: "Gewijzigde tabellen en afhankelijke, zonder data."
 environment: dev
 related:
   - id: checked-before-merge
     why: Dat scenario toont wat een testrun opvangt. Dit scenario toont hoeveel tabellen een testrun moet dekken.
-reality: "De testrun bekijkt al van de eerste versie enkel wat gewijzigd is. Eén keer veranderde iemand de naam van het project in het centrale instellingenbestand, en plots telde alles als gewijzigd. De naam ging dezelfde dag terug."
+reality: "Eén keer telde alles plots als gewijzigd."
 
 quiz:
-  situation: Een developer wijzigt één regel in één rapport. Het team wil zeker zijn dat er niets misloopt voor de wijziging goedgekeurd wordt, maar niemand wil er een dag op wachten.
-  question: Hoeveel van de webshop controleer je voor deze wijziging?
+  situation: Een developer wijzigt één regel. Niets mag misgaan voor de goedkeuring. Niemand wil een dag wachten.
+  question: Hoeveel van de webshop checken?
   options:
     - label: Alle tabellen opnieuw laten builden en checken
-      impact: Alles is gecontroleerd, maar elke kleine wijziging wacht op een volledige herbouw. Mensen gaan wijzigingen bundelen of de testrun overslaan.
+      impact: Veilig, maar mensen gaan de testrun overslaan.
       tone: warn
-    - label: Enkel de gewijzigde tabellen en wat ervan afhangt laten checken
-      impact: Een kleine wijziging krijgt snel antwoord. De rest wordt enkel gelezen, nooit aangepast. Een grotere wijziging krijgt een grotere testrun.
+    - label: Enkel gewijzigde en afhankelijke tabellen laten checken
+      impact: Snel antwoord, de rest wordt enkel gelezen.
       tone: good
       platform: true
-    - label: De wijziging goedkeuren zonder testrun, het is maar één regel
-      impact: De wijziging gaat rechtstreeks naar de gedeelde tabellen. Is er een fout, dan bereikt die elk rapport tegelijk.
+    - label: Goedkeuren zonder testrun, het is één regel
+      impact: Een fout bereikt elk rapport tegelijk.
       tone: bad
-  takeaway: "Een kleine wijziging verdient een kleine testrun: genoeg om veilig te zijn, snel genoeg om niet overgeslagen te worden."
+  takeaway: "Kleine wijziging, kleine testrun: veilig en snel."
   minutes: 2
 
 problem:
-  headline: Ofwel bereiken fouten iedereen, ofwel duurt elke kleine wijziging eeuwig
+  headline: Fouten voor iedereen, of eindeloos wachten
   story: |
     Zonder [[testrun]] gaat een wijziging van één regel rechtstreeks naar de gedeelde tabellen, en een fout bereikt
     elk rapport. Omgekeerd: een testrun die voor elke kleine wijziging alle tabellen opnieuw buildt, duurt zo
     lang dat mensen wijzigingen bundelen of de testrun overslaan. Beide lopen uit op een fout die niemand zag
     aankomen.
-  cost: Collega's lezen een fout rapport, of elke developer wacht na elke kleine wijziging en begint de testrun over te slaan.
+  cost: Foute rapporten, of eindeloos wachten.
   visual:
     type: compare
     left:
       title: Geen testrun
       state: bad
       items:
-        - Een wijziging van één regel gaat rechtstreeks naar de gedeelde tabellen
+        - Rechtstreeks naar de gedeelde tabellen
         - Een fout bereikt alle rapporten tegelijk
     right:
       title: Elke tabel opnieuw builden
       state: warn
       items:
-        - Elke wijziging van één regel wacht op een volledige herbouw
-        - Mensen bundelen wijzigingen of slaan de testrun over
-    caption: Beide keuzes eindigen met fouten die mensen bereiken.
+        - Elke kleine wijziging wacht op herbouw
+        - Mensen bundelen of slaan over
+    caption: Beide keuzes eindigen met fouten.
 
 idea:
-  headline: De testrun dekt enkel wat wijzigde en wat ervan afhangt
+  headline: Enkel wat wijzigde en wat afhangt
   points:
-    - De automatische testrun vergelijkt het voorstel met de laatst goedgekeurde versie en vindt precies welke tabellen verschillen.
-    - Enkel die tabellen en de tabellen die ervan afhangen worden opnieuw gebuild en gecontroleerd.
-    - Wat niet wijzigde, wordt enkel gelezen uit de gedeelde tabellen en nooit aangepast, dus een kleine wijziging krijgt snel antwoord.
+    - Vergelijkt met de laatst goedgekeurde versie.
+    - Enkel die en afhankelijke tabellen opnieuw builden.
+    - De rest wordt enkel gelezen.
   visual:
     type: flow
     nodes:
@@ -65,7 +67,7 @@ idea:
       - {id: rehearsal, label: Kleine testrun, state: ok, note: "Enkel dat deel wordt gecontroleerd"}
       - {id: real, label: Gedeelde tabellen, state: ok, note: "Enkel gelezen, nooit gewijzigd"}
     links: [[change, compare], [compare, rehearsal], [rehearsal, real]]
-    caption: Een kleine wijziging krijgt een kleine testrun, een grotere wijziging een grotere.
+    caption: Kleine wijziging, kleine testrun.
 
 code:
   - title: De laatst goedgekeurde versie is het vertrekpunt
@@ -76,14 +78,14 @@ code:
     max_lines: 12
     notes:
       - line: "git checkout origin/dev"
-        says: De testrun vertrekt van de laatst goedgekeurde versie, het gedeelde werk zoals het nu is.
+        says: Vertrekt van de laatst goedgekeurde versie.
       - line: "dbt compile --target-path artifacts"
-        says: Elke tabel wordt genoteerd zoals ze nu is, als lijst om mee te vergelijken.
+        says: Elke tabel wordt genoteerd, om te vergelijken.
       - line: "git checkout $CI_COMMIT_SHA"
         says: Daarna schakelt ze over naar het voorstel.
       - line: "git merge origin/dev"
-        says: Het nieuwste gedeelde werk wordt erbij gevoegd, zodat de testrun meeneemt wat anderen deden.
-  - title: Enkel de gewijzigde tabellen en wat ervan afhangt worden gebuild
+        says: Het nieuwste gedeelde werk wordt erbij gevoegd.
+  - title: Enkel gewijzigde en afhankelijke tabellen builden
     file: .gitlab-ci.yml
     file_label: De instructies voor de automatische testrun
     from: "dbt build --select state:modified+ --state"
@@ -91,7 +93,7 @@ code:
     max_lines: 12
     notes:
       - line: "state:modified+"
-        says: Enkel gewijzigde tabellen en tabellen die erop steunen worden opnieuw gebuild; de rest wordt enkel gelezen.
+        says: Afhankelijke tabellen mee, de rest enkel gelezen.
 
 demo:
   intro: >-
@@ -111,9 +113,9 @@ demo:
         - {action: gitlab.merge_request, source: demo/precise-report, target: dev, title: "Twee cijfers na de komma in het managementrapport"}
         - {action: gitlab.wait_pipeline, for: "mr:demo/precise-report", expect: success, timeout: 600, report_rehearsed: true}
       show:
-        - {type: pipeline, rehearsed: true, for: "mr:demo/precise-report", title: "De automatische testrun", caption: "Klaar betekent dat de wijziging goedgekeurd mag worden."}
-        - {type: result, from_action: gitlab.wait_pipeline, title: "Hoeveel er getest werd", caption: "Enkel het managementrapport kreeg een testrun: geen enkele andere tabel hangt ervan af. Staat er 0 datachecks, dan heeft deze tabel er zelf geen; ze werd toch in een privékopie gebuild. De laatste zin telt de eerste ronde, die enkel lege kopieën van de gewijzigde tabellen buildt."}
-      outcome: De testrun dekte enkel de gewijzigde tabel, geteld hierboven. Niets wordt goedgekeurd.
+        - {type: pipeline, rehearsed: true, for: "mr:demo/precise-report", title: "De automatische testrun", caption: "Klaar: de wijziging mag goedgekeurd worden."}
+        - {type: result, from_action: gitlab.wait_pipeline, title: "Hoeveel er getest werd", caption: "Enkel het managementrapport kreeg een testrun."}
+      outcome: Enkel de gewijzigde tabel kreeg een testrun.
     - id: central
       title: Een centrale tabel wijzigen
       say: De developer schrijft de plaatsnamen van de klanten in kleine letters. Andere tabellen steunen op die tabel.
@@ -125,11 +127,11 @@ demo:
         - {action: gitlab.merge_request, source: demo/lowercase-cities, target: dev, title: "Plaatsnamen in kleine letters"}
         - {action: gitlab.wait_pipeline, for: "mr:demo/lowercase-cities", expect: success, timeout: 600, report_rehearsed: true}
       show:
-        - {type: pipeline, rehearsed: true, before_of: report, for: "mr:demo/lowercase-cities", title: "De automatische testrun", caption: "Klaar betekent dat de wijziging goedgekeurd mag worden."}
-        - {type: result, from_action: gitlab.wait_pipeline, title: "Hoeveel er getest werd", caption: "Meer tabellen, want andere tabellen steunen op deze: de kaart telt ze. De rest van de webshop werd niet opnieuw gebuild. De eerste ronde, die lege kopieën buildt, dekt enkel de gewijzigde tabel en wat er rechtstreeks op steunt."}
-      outcome: De testrun dekte meer tabellen dan bij het rapport, maar niet alle. Niets wordt goedgekeurd.
+        - {type: pipeline, rehearsed: true, before_of: report, for: "mr:demo/lowercase-cities", title: "De automatische testrun", caption: "Klaar: de wijziging mag goedgekeurd worden."}
+        - {type: result, from_action: gitlab.wait_pipeline, title: "Hoeveel er getest werd", caption: "Meer tabellen, want andere steunen erop."}
+      outcome: Meer tabellen dan het rapport, niet alle.
     - id: everything
-      title: Een instelling wijzigen die elke tabel deelt
+      title: Een instelling voor elke tabel wijzigen
       say: De developer voegt één kleine stap toe die na elke gebuilde tabel loopt. Het is één instelling van het hele project.
       button: De wijziging voorstellen
       inputs: []
@@ -139,6 +141,6 @@ demo:
         - {action: gitlab.merge_request, source: demo/step-after-every-table, target: dev, title: "Eén kleine stap na elke tabel"}
         - {action: gitlab.wait_pipeline, for: "mr:demo/step-after-every-table", expect: success, timeout: 900, report_rehearsed: true}
       show:
-        - {type: pipeline, rehearsed: true, before_of: central, for: "mr:demo/step-after-every-table", title: "De automatische testrun", caption: "Klaar betekent dat de wijziging goedgekeurd mag worden."}
-        - {type: result, from_action: gitlab.wait_pipeline, title: "Hoeveel er getest werd", caption: "Een instelling van het hele project verandert hoe elke tabel gebuild wordt, dus elke tabel telt als gewijzigd. Vergelijk de tijd met de eerste twee stappen."}
-      outcome: De testrun dekte elke tabel, geteld hierboven, omdat de wijziging een instelling raakt die ze allemaal delen. Niets wordt goedgekeurd.
+        - {type: pipeline, rehearsed: true, before_of: central, for: "mr:demo/step-after-every-table", title: "De automatische testrun", caption: "Klaar: de wijziging mag goedgekeurd worden."}
+        - {type: result, from_action: gitlab.wait_pipeline, title: "Hoeveel er getest werd", caption: "Elke tabel telt als gewijzigd."}
+      outcome: Elke tabel kreeg een testrun.

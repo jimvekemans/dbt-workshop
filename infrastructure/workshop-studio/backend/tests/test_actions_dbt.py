@@ -172,3 +172,22 @@ def test_a_build_can_say_in_plain_words_how_much_it_covered(tmp_path, monkeypatc
     assert dbt.processed_words("Processed: 1 model | 1 test") == "1 tabel gebuild en 1 check gerund."
     assert dbt.processed_words("Processed: 2 seeds") == "0 tabellen gebuild en 0 checks gerund."
     assert dbt.processed_words("nothing here") is None
+
+
+SWAP_OUTPUT = """\
+Loading chunk 1/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_eee95169ae`)
+Verified chunk 1/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (in `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_eee95169ae`): 25009 rows
+Loading chunk 2/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_eee95169ae`)
+Loading chunk 4/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_eee95169ae`)
+Tested `dev_edw_dv_bdv`.`dummy_swap_chunks` (in `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_eee95169ae`) before the swap: 3 tests passed
+Processed: 1 hook | 1 model | 3 tests
+"""
+
+
+def test_a_chunked_rebuild_by_swap_is_told_in_short_lines():
+    assert dbt.swap_words(SWAP_OUTPUT) == [
+        "In 4 delen in een schaduwtabel geladen.", "De delen nagekeken: dezelfde rijen.",
+        "3 checks geslaagd vóór de wissel.", "Pas daarna ingewisseld."]
+    plain = SWAP_OUTPUT.replace("Verified chunk", "Done chunk").replace("before the swap: 3 tests passed", "")
+    assert dbt.swap_words(plain) == ["In 4 delen in een schaduwtabel geladen.", "Pas daarna ingewisseld."]
+    assert dbt.swap_words("Processed: 1 hook | 30 models | 36 tests") == []

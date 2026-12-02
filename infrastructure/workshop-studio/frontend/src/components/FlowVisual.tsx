@@ -88,14 +88,22 @@ function Connector({ from, to, edges, broken, hidden, fresh }: { from: FlowNode[
   )
 }
 
-/** Boxes left to right, every one with an arrow in and an arrow out except the first and the last. A box that is fine says nothing; one may be the fix ("De oplossing").
+/** Boxes left to right, every one with an arrow in and an arrow out except the first and the last. A box holds only its
+ *  header (the label, and "De oplossing" or the state of the box); its note stands under it. A box that is fine says
+ *  nothing; one may be the fix ("De oplossing").
  *  `compact`: the small version of the home-page preview (labels only, chips that wrap, no arrows drawn).
- *  `shown`: only the first n stages are visible (audience screen); the others keep their place. */
+ *  `shown`: the audience screen builds the picture up (see `visualPieces`): first the boxes, one stage per piece, then
+ *  the notes, one stage per piece in the same order. What is not shown yet keeps its place. */
 export function FlowVisual({ visual, compact, shown, showCaption = true }: { visual: Flow; compact?: boolean; shown?: number; showCaption?: boolean }) {
   const { stages, edges } = flowLayout(visual)
   const broken = (a: FlowNode, b: FlowNode) => [visualTone(a.state), visualTone(b.state)].some((t) => t === 'bad' || t === 'idle')
-  const hiddenAt = (i: number) => shown !== undefined && i >= shown
-  const freshAt = (i: number) => shown !== undefined && i === shown - 1
+  const boxes = shown === undefined ? stages.length : Math.min(shown, stages.length)
+  const noted = stages.flatMap((nodes, si) => (nodes.some((n) => n.note?.trim()) ? [si] : []))
+  const notes = shown === undefined ? noted.length : Math.max(0, shown - stages.length)
+  const hiddenAt = (i: number) => i >= boxes
+  const freshAt = (i: number) => shown !== undefined && shown <= stages.length && i === boxes - 1
+  const noteHidden = (si: number) => noted.indexOf(si) >= notes
+  const noteFresh = (si: number) => shown !== undefined && notes > 0 && noted.indexOf(si) === notes - 1
   return (
     <figure className={styles.figure} data-compact={compact ? '' : undefined}>
       <ol className={styles.flow}>
@@ -108,12 +116,16 @@ export function FlowVisual({ visual, compact, shown, showCaption = true }: { vis
                 {nodes.map((n) => {
                   const st = visualTone(n.state)
                   return (
-                    <div key={n.id} className={styles.node} data-state={st}>
-                      {st === 'fix' && <span className={styles.fix}>De oplossing</span>}
-                      {(st === 'bad' || st === 'warn' || st === 'idle') && <Status state={st} variant="plain" className={styles.state} />}
-                      <span className={styles.label}><RichText text={n.label} /></span>
+                    <div key={n.id} className={styles.item}>
+                      {/* as tall as the note under the box, so the box stays where its arrows point */}
+                      <span className={styles.above} aria-hidden="true" />
+                      <div className={styles.node} data-state={st}>
+                        {st === 'fix' && <span className={styles.fix}>De oplossing</span>}
+                        {(st === 'bad' || st === 'warn' || st === 'idle') && <Status state={st} variant="plain" className={styles.state} />}
+                        <span className={styles.label}><RichText text={n.label} /></span>
+                      </div>
                       {n.note && (
-                        <span className={styles.note}>
+                        <span className={styles.note} data-hidden={noteHidden(si) ? '' : undefined} data-new={noteFresh(si) ? '' : undefined}>
                           <RichText text={n.note} />
                         </span>
                       )}

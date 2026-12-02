@@ -10,10 +10,10 @@
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": null
        }
       }
@@ -23,7 +23,7 @@
      "t": 0.01,
      "actions": [
       {
-       "label": "Let the audience read the starting number",
+       "label": "Laat het publiek het startgetal lezen",
        "status": "running",
        "summary": "",
        "details": ""
@@ -32,10 +32,10 @@
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": null
        }
       }
@@ -45,19 +45,19 @@
      "t": 0.01,
      "actions": [
       {
-       "label": "Let the audience read the starting number",
+       "label": "Laat het publiek het startgetal lezen",
        "status": "running",
-       "summary": "Let the audience read the starting number",
+       "summary": "Laat het publiek het startgetal lezen",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": null
        }
       }
@@ -67,19 +67,19 @@
      "t": 1.01,
      "actions": [
       {
-       "label": "Let the audience read the starting number",
+       "label": "Laat het publiek het startgetal lezen",
        "status": "done",
-       "summary": "Let the audience read the starting number.",
+       "summary": "Laat het publiek het startgetal lezen.",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": null
        }
       }
@@ -89,19 +89,19 @@
      "t": 1.03,
      "actions": [
       {
-       "label": "Let the audience read the starting number",
+       "label": "Laat het publiek het startgetal lezen",
        "status": "done",
-       "summary": "Let the audience read the starting number.",
+       "summary": "Laat het publiek het startgetal lezen.",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": null
        }
       }
@@ -111,29 +111,29 @@
      "t": 1.03,
      "actions": [
       {
-       "label": "Let the audience read the starting number",
+       "label": "Laat het publiek het startgetal lezen",
        "status": "done",
-       "summary": "Let the audience read the starting number.",
+       "summary": "Laat het publiek het startgetal lezen.",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": null
        }
       }
      ]
     }
    ],
-   "summary": "Let the audience read the starting number.",
-   "outcome": "People can read 100,000 rows. This is the number that must never look empty or half full.",
+   "summary": "Laat het publiek het startgetal lezen.",
+   "outcome": "Lezers zien 100.000 rijen; dat moet blijven.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T20:03:06+00:00",
+   "recorded_at": "2026-12-02T12:51:39+00:00",
    "durations": [
     1.0,
     1.0,
@@ -143,7 +143,8 @@
    ],
    "show": [
     "number"
-   ]
+   ],
+   "outcome_value": 100000
   },
   "rebuild": {
    "inputs": {
@@ -151,96 +152,96 @@
    },
    "frames": [
     {
-     "t": 0.02,
+     "t": 0.03,
      "actions": [],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": {
-         "label": "Rows in the new copy",
+         "label": "Rijen in de nieuwe kopie",
          "value": 0
         }
        }
       },
       {
        "type": "tasks",
-       "title": "The rebuild",
+       "title": "De herbouw",
        "data": {
-        "title": "the table rebuild",
+        "title": "de herbouwrun",
         "run": {
          "state": "done",
-         "state_text": "Finished without problems",
-         "started": "2026-11-21T19:12:25.491882+00:00",
-         "finished": "2026-11-21T19:12:41.307662+00:00"
+         "state_text": "Klaar",
+         "started": "2026-12-02T12:35:19.117323+00:00",
+         "finished": "2026-12-02T12:35:38.061424+00:00"
         },
         "tasks": [
          {
-          "label": "Preparing the new copy of the table",
+          "label": "De nieuwe kopie van de tabel klaarzetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 1,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 2,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 3,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 4,
           "parts": 4
          },
          {
-          "label": "Checking the new copy of the table",
+          "label": "De nieuwe kopie van de tabel nakijken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Swapping the new copy in",
+          "label": "De nieuwe kopie in de plaats zetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Removing the unfinished copy",
+          "label": "De onafgewerkte kopie verwijderen",
           "state": "skipped",
-          "state_text": "Skipped",
+          "state_text": "Overgeslagen",
           "not_needed": true
          },
          {
-          "label": "Removing the old copy",
+          "label": "De oude kopie verwijderen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Saving the rebuild's results",
+          "label": "De resultaten van de herbouw bewaren",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "De foutmail versturen",
           "state": "skipped",
-          "state_text": "Skipped",
+          "state_text": "Overgeslagen",
           "not_needed": true
          }
         ]
@@ -249,10 +250,10 @@
      ]
     },
     {
-     "t": 0.02,
+     "t": 0.03,
      "actions": [
       {
-       "label": "Starting the table rebuild",
+       "label": "De herbouwrun starten",
        "status": "running",
        "summary": "",
        "details": ""
@@ -261,91 +262,91 @@
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": {
-         "label": "Rows in the new copy",
+         "label": "Rijen in de nieuwe kopie",
          "value": 0
         }
        }
       },
       {
        "type": "tasks",
-       "title": "The rebuild",
+       "title": "De herbouw",
        "data": {
-        "title": "the table rebuild",
+        "title": "de herbouwrun",
         "run": {
          "state": "done",
-         "state_text": "Finished without problems",
-         "started": "2026-11-21T19:12:25.491882+00:00",
-         "finished": "2026-11-21T19:12:41.307662+00:00"
+         "state_text": "Klaar",
+         "started": "2026-12-02T12:35:19.117323+00:00",
+         "finished": "2026-12-02T12:35:38.061424+00:00"
         },
         "tasks": [
          {
-          "label": "Preparing the new copy of the table",
+          "label": "De nieuwe kopie van de tabel klaarzetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 1,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 2,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 3,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 4,
           "parts": 4
          },
          {
-          "label": "Checking the new copy of the table",
+          "label": "De nieuwe kopie van de tabel nakijken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Swapping the new copy in",
+          "label": "De nieuwe kopie in de plaats zetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Removing the unfinished copy",
+          "label": "De onafgewerkte kopie verwijderen",
           "state": "skipped",
-          "state_text": "Skipped",
+          "state_text": "Overgeslagen",
           "not_needed": true
          },
          {
-          "label": "Removing the old copy",
+          "label": "De oude kopie verwijderen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Saving the rebuild's results",
+          "label": "De resultaten van de herbouw bewaren",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "De foutmail versturen",
           "state": "skipped",
-          "state_text": "Skipped",
+          "state_text": "Overgeslagen",
           "not_needed": true
          }
         ]
@@ -354,10 +355,10 @@
      ]
     },
     {
-     "t": 2.05,
+     "t": 2.06,
      "actions": [
       {
-       "label": "Starting the table rebuild",
+       "label": "De herbouwrun starten",
        "status": "running",
        "summary": "",
        "details": ""
@@ -366,91 +367,91 @@
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": {
-         "label": "Rows in the new copy",
+         "label": "Rijen in de nieuwe kopie",
          "value": 0
         }
        }
       },
       {
        "type": "tasks",
-       "title": "The rebuild",
+       "title": "De herbouw",
        "data": {
-        "title": "the table rebuild",
+        "title": "de herbouwrun",
         "run": {
          "state": "done",
-         "state_text": "Finished without problems",
-         "started": "2026-11-21T19:12:25.491882+00:00",
-         "finished": "2026-11-21T19:12:41.307662+00:00"
+         "state_text": "Klaar",
+         "started": "2026-12-02T12:35:19.117323+00:00",
+         "finished": "2026-12-02T12:35:38.061424+00:00"
         },
         "tasks": [
          {
-          "label": "Preparing the new copy of the table",
+          "label": "De nieuwe kopie van de tabel klaarzetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 1,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 2,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 3,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 4,
           "parts": 4
          },
          {
-          "label": "Checking the new copy of the table",
+          "label": "De nieuwe kopie van de tabel nakijken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Swapping the new copy in",
+          "label": "De nieuwe kopie in de plaats zetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Removing the unfinished copy",
+          "label": "De onafgewerkte kopie verwijderen",
           "state": "skipped",
-          "state_text": "Skipped",
+          "state_text": "Overgeslagen",
           "not_needed": true
          },
          {
-          "label": "Removing the old copy",
+          "label": "De oude kopie verwijderen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Saving the rebuild's results",
+          "label": "De resultaten van de herbouw bewaren",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "De foutmail versturen",
           "state": "skipped",
-          "state_text": "Skipped",
+          "state_text": "Overgeslagen",
           "not_needed": true
          }
         ]
@@ -459,103 +460,103 @@
      ]
     },
     {
-     "t": 2.54,
+     "t": 2.58,
      "actions": [
       {
-       "label": "Starting the table rebuild",
+       "label": "De herbouwrun starten",
        "status": "running",
-       "summary": "Working on the table rebuild: getting started",
+       "summary": "Bezig met de herbouwrun: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": {
-         "label": "Rows in the new copy",
+         "label": "Rijen in de nieuwe kopie",
          "value": 0
         }
        }
       },
       {
        "type": "tasks",
-       "title": "The rebuild",
+       "title": "De herbouw",
        "data": {
-        "title": "the table rebuild",
+        "title": "de herbouwrun",
         "run": {
          "state": "done",
-         "state_text": "Finished without problems",
-         "started": "2026-11-21T19:12:25.491882+00:00",
-         "finished": "2026-11-21T19:12:41.307662+00:00"
+         "state_text": "Klaar",
+         "started": "2026-12-02T12:35:19.117323+00:00",
+         "finished": "2026-12-02T12:35:38.061424+00:00"
         },
         "tasks": [
          {
-          "label": "Preparing the new copy of the table",
+          "label": "De nieuwe kopie van de tabel klaarzetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 1,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 2,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 3,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 4,
           "parts": 4
          },
          {
-          "label": "Checking the new copy of the table",
+          "label": "De nieuwe kopie van de tabel nakijken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Swapping the new copy in",
+          "label": "De nieuwe kopie in de plaats zetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Removing the unfinished copy",
+          "label": "De onafgewerkte kopie verwijderen",
           "state": "skipped",
-          "state_text": "Skipped",
+          "state_text": "Overgeslagen",
           "not_needed": true
          },
          {
-          "label": "Removing the old copy",
+          "label": "De oude kopie verwijderen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Saving the rebuild's results",
+          "label": "De resultaten van de herbouw bewaren",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "De foutmail versturen",
           "state": "skipped",
-          "state_text": "Skipped",
+          "state_text": "Overgeslagen",
           "not_needed": true
          }
         ]
@@ -567,141 +568,141 @@
      "t": 4.08,
      "actions": [
       {
-       "label": "Starting the table rebuild",
+       "label": "De herbouwrun starten",
        "status": "running",
-       "summary": "Working on the table rebuild: getting started",
+       "summary": "Bezig met de herbouwrun: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": {
-         "label": "Rows in the new copy",
+         "label": "Rijen in de nieuwe kopie",
          "value": 0
         }
        }
       },
       {
        "type": "tasks",
-       "title": "The rebuild",
+       "title": "De herbouw",
        "data": {
-        "title": "the table rebuild",
+        "title": "de herbouwrun",
         "run": {
          "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:03:10.585991+00:00",
+         "state_text": "Bezig",
+         "started": "2026-12-02T12:51:43.232247+00:00",
          "finished": null
         },
         "tasks": [
          {
-          "label": "Preparing the new copy of the table",
+          "label": "De nieuwe kopie van de tabel klaarzetten",
           "state": "running",
-          "state_text": "Running"
+          "state_text": "Bezig"
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 1,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 2,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 3,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 4,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 5,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 6,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 7,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 8,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 9,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 10,
           "parts": 10
          },
          {
-          "label": "Checking the new copy of the table",
+          "label": "De nieuwe kopie van de tabel nakijken",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Swapping the new copy in",
+          "label": "De nieuwe kopie in de plaats zetten",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Removing the old copy",
+          "label": "De oude kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Saving the rebuild's results",
+          "label": "De resultaten van de herbouw bewaren",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Removing the unfinished copy",
+          "label": "De onafgewerkte kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "De foutmail versturen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          }
         ]
        }
@@ -709,144 +710,144 @@
      ]
     },
     {
-     "t": 5.55,
+     "t": 5.59,
      "actions": [
       {
-       "label": "Starting the table rebuild",
+       "label": "De herbouwrun starten",
        "status": "running",
-       "summary": "Working on the table rebuild: Loading one part of the new copy",
+       "summary": "Bezig met de herbouwrun: Eén deel van de nieuwe kopie laden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": {
-         "label": "Rows in the new copy",
+         "label": "Rijen in de nieuwe kopie",
          "value": 0
         }
        }
       },
       {
        "type": "tasks",
-       "title": "The rebuild",
+       "title": "De herbouw",
        "data": {
-        "title": "the table rebuild",
+        "title": "de herbouwrun",
         "run": {
          "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:03:10.585991+00:00",
+         "state_text": "Bezig",
+         "started": "2026-12-02T12:51:43.232247+00:00",
          "finished": null
         },
         "tasks": [
          {
-          "label": "Preparing the new copy of the table",
+          "label": "De nieuwe kopie van de tabel klaarzetten",
           "state": "running",
-          "state_text": "Running"
+          "state_text": "Bezig"
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 1,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 2,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 3,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 4,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 5,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 6,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 7,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 8,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 9,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 10,
           "parts": 10
          },
          {
-          "label": "Checking the new copy of the table",
+          "label": "De nieuwe kopie van de tabel nakijken",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Swapping the new copy in",
+          "label": "De nieuwe kopie in de plaats zetten",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Removing the old copy",
+          "label": "De oude kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Saving the rebuild's results",
+          "label": "De resultaten van de herbouw bewaren",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Removing the unfinished copy",
+          "label": "De onafgewerkte kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "De foutmail versturen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          }
         ]
        }
@@ -857,141 +858,286 @@
      "t": 6.11,
      "actions": [
       {
-       "label": "Starting the table rebuild",
+       "label": "De herbouwrun starten",
        "status": "running",
-       "summary": "Working on the table rebuild: Loading one part of the new copy",
+       "summary": "Bezig met de herbouwrun: Eén deel van de nieuwe kopie laden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": {
-         "label": "Rows in the new copy",
+         "label": "Rijen in de nieuwe kopie",
+         "value": 0
+        }
+       }
+      },
+      {
+       "type": "tasks",
+       "title": "De herbouw",
+       "data": {
+        "title": "de herbouwrun",
+        "run": {
+         "state": "running",
+         "state_text": "Bezig",
+         "started": "2026-12-02T12:51:43.232247+00:00",
+         "finished": null
+        },
+        "tasks": [
+         {
+          "label": "De nieuwe kopie van de tabel klaarzetten",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "running",
+          "state_text": "Bezig",
+          "part": 1,
+          "parts": 10
+         },
+         {
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "todo",
+          "state_text": "Wacht",
+          "part": 2,
+          "parts": 10
+         },
+         {
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "todo",
+          "state_text": "Wacht",
+          "part": 3,
+          "parts": 10
+         },
+         {
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "todo",
+          "state_text": "Wacht",
+          "part": 4,
+          "parts": 10
+         },
+         {
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "todo",
+          "state_text": "Wacht",
+          "part": 5,
+          "parts": 10
+         },
+         {
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "todo",
+          "state_text": "Wacht",
+          "part": 6,
+          "parts": 10
+         },
+         {
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "todo",
+          "state_text": "Wacht",
+          "part": 7,
+          "parts": 10
+         },
+         {
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "todo",
+          "state_text": "Wacht",
+          "part": 8,
+          "parts": 10
+         },
+         {
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "todo",
+          "state_text": "Wacht",
+          "part": 9,
+          "parts": 10
+         },
+         {
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "todo",
+          "state_text": "Wacht",
+          "part": 10,
+          "parts": 10
+         },
+         {
+          "label": "De nieuwe kopie van de tabel nakijken",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De nieuwe kopie in de plaats zetten",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De oude kopie verwijderen",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De resultaten van de herbouw bewaren",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De onafgewerkte kopie verwijderen",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "todo",
+          "state_text": "Wacht"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "t": 8.13,
+     "actions": [
+      {
+       "label": "De herbouwrun starten",
+       "status": "running",
+       "summary": "Bezig met de herbouwrun: Eén deel van de nieuwe kopie laden",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "number",
+       "title": "Rijen die mensen kunnen lezen",
+       "data": {
+        "value": 100000,
+        "unit": "rijen",
+        "compare": {
+         "label": "Rijen in de nieuwe kopie",
          "value": 49863
         }
        }
       },
       {
        "type": "tasks",
-       "title": "The rebuild",
+       "title": "De herbouw",
        "data": {
-        "title": "the table rebuild",
+        "title": "de herbouwrun",
         "run": {
          "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:03:10.585991+00:00",
+         "state_text": "Bezig",
+         "started": "2026-12-02T12:51:43.232247+00:00",
          "finished": null
         },
         "tasks": [
          {
-          "label": "Preparing the new copy of the table",
+          "label": "De nieuwe kopie van de tabel klaarzetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 1,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
-          "state": "running",
-          "state_text": "Running",
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "done",
+          "state_text": "Klaar",
           "part": 2,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
-          "state": "todo",
-          "state_text": "Waiting",
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "running",
+          "state_text": "Bezig",
           "part": 3,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 4,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 5,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 6,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 7,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 8,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 9,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 10,
           "parts": 10
          },
          {
-          "label": "Checking the new copy of the table",
+          "label": "De nieuwe kopie van de tabel nakijken",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Swapping the new copy in",
+          "label": "De nieuwe kopie in de plaats zetten",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Removing the old copy",
+          "label": "De oude kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Saving the rebuild's results",
+          "label": "De resultaten van de herbouw bewaren",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Removing the unfinished copy",
+          "label": "De onafgewerkte kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "De foutmail versturen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          }
         ]
        }
@@ -999,144 +1145,144 @@
      ]
     },
     {
-     "t": 8.14,
+     "t": 8.61,
      "actions": [
       {
-       "label": "Starting the table rebuild",
+       "label": "De herbouwrun starten",
        "status": "running",
-       "summary": "Working on the table rebuild: Loading one part of the new copy",
+       "summary": "Bezig met de herbouwrun: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": {
-         "label": "Rows in the new copy",
-         "value": 100000
+         "label": "Rijen in de nieuwe kopie",
+         "value": 49863
         }
        }
       },
       {
        "type": "tasks",
-       "title": "The rebuild",
+       "title": "De herbouw",
        "data": {
-        "title": "the table rebuild",
+        "title": "de herbouwrun",
         "run": {
          "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:03:10.585991+00:00",
+         "state_text": "Bezig",
+         "started": "2026-12-02T12:51:43.232247+00:00",
          "finished": null
         },
         "tasks": [
          {
-          "label": "Preparing the new copy of the table",
+          "label": "De nieuwe kopie van de tabel klaarzetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 1,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 2,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
-          "state": "done",
-          "state_text": "Done",
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "running",
+          "state_text": "Bezig",
           "part": 3,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
-          "state": "running",
-          "state_text": "Running",
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "todo",
+          "state_text": "Wacht",
           "part": 4,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 5,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 6,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 7,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 8,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 9,
           "parts": 10
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 10,
           "parts": 10
          },
          {
-          "label": "Checking the new copy of the table",
+          "label": "De nieuwe kopie van de tabel nakijken",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Swapping the new copy in",
+          "label": "De nieuwe kopie in de plaats zetten",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Removing the old copy",
+          "label": "De oude kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Saving the rebuild's results",
+          "label": "De resultaten van de herbouw bewaren",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Removing the unfinished copy",
+          "label": "De onafgewerkte kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "De foutmail versturen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          }
         ]
        }
@@ -1144,144 +1290,137 @@
      ]
     },
     {
-     "t": 8.56,
+     "t": 10.17,
      "actions": [
       {
-       "label": "Starting the table rebuild",
+       "label": "De herbouwrun starten",
        "status": "running",
-       "summary": "Working on the table rebuild: getting started",
+       "summary": "Bezig met de herbouwrun: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": {
-         "label": "Rows in the new copy",
+         "label": "Rijen in de nieuwe kopie",
          "value": 100000
         }
        }
       },
       {
        "type": "tasks",
-       "title": "The rebuild",
+       "title": "De herbouw",
        "data": {
-        "title": "the table rebuild",
+        "title": "de herbouwrun",
         "run": {
          "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:03:10.585991+00:00",
+         "state_text": "Bezig",
+         "started": "2026-12-02T12:51:43.232247+00:00",
          "finished": null
         },
         "tasks": [
          {
-          "label": "Preparing the new copy of the table",
+          "label": "De nieuwe kopie van de tabel klaarzetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 1,
-          "parts": 10
+          "parts": 9
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 2,
-          "parts": 10
+          "parts": 9
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 3,
-          "parts": 10
+          "parts": 9
          },
          {
-          "label": "Loading one part of the new copy",
-          "state": "running",
-          "state_text": "Running",
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "done",
+          "state_text": "Klaar",
           "part": 4,
-          "parts": 10
+          "parts": 9
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 5,
-          "parts": 10
+          "parts": 9
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 6,
-          "parts": 10
+          "parts": 9
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 7,
-          "parts": 10
+          "parts": 9
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 8,
-          "parts": 10
+          "parts": 9
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 9,
-          "parts": 10
+          "parts": 9
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "De nieuwe kopie van de tabel nakijken",
           "state": "todo",
-          "state_text": "Waiting",
-          "part": 10,
-          "parts": 10
+          "state_text": "Wacht"
          },
          {
-          "label": "Checking the new copy of the table",
+          "label": "De nieuwe kopie in de plaats zetten",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Swapping the new copy in",
+          "label": "De oude kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Removing the old copy",
+          "label": "De resultaten van de herbouw bewaren",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Saving the rebuild's results",
+          "label": "De onafgewerkte kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Removing the unfinished copy",
+          "label": "De foutmail versturen",
           "state": "todo",
-          "state_text": "Waiting"
-         },
-         {
-          "label": "Sending the failure mail",
-          "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          }
         ]
        }
@@ -1289,247 +1428,137 @@
      ]
     },
     {
-     "t": 10.18,
+     "t": 11.62,
      "actions": [
       {
-       "label": "Starting the table rebuild",
+       "label": "De herbouwrun starten",
        "status": "running",
-       "summary": "Working on the table rebuild: getting started",
+       "summary": "Bezig met de herbouwrun: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": {
-         "label": "Rows in the new copy",
+         "label": "Rijen in de nieuwe kopie",
          "value": 100000
         }
        }
       },
       {
        "type": "tasks",
-       "title": "The rebuild",
+       "title": "De herbouw",
        "data": {
-        "title": "the table rebuild",
+        "title": "de herbouwrun",
         "run": {
          "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:03:10.585991+00:00",
+         "state_text": "Bezig",
+         "started": "2026-12-02T12:51:43.232247+00:00",
          "finished": null
         },
         "tasks": [
          {
-          "label": "Preparing the new copy of the table",
+          "label": "De nieuwe kopie van de tabel klaarzetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 1,
-          "parts": 7
+          "parts": 9
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 2,
-          "parts": 7
+          "parts": 9
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 3,
-          "parts": 7
+          "parts": 9
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 4,
-          "parts": 7
+          "parts": 9
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 5,
-          "parts": 7
+          "parts": 9
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 6,
-          "parts": 7
+          "parts": 9
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 7,
-          "parts": 7
+          "parts": 9
          },
          {
-          "label": "Checking the new copy of the table",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht",
+          "part": 8,
+          "parts": 9
          },
          {
-          "label": "Swapping the new copy in",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht",
+          "part": 9,
+          "parts": 9
          },
          {
-          "label": "Removing the old copy",
+          "label": "De nieuwe kopie van de tabel nakijken",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Saving the rebuild's results",
+          "label": "De nieuwe kopie in de plaats zetten",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Removing the unfinished copy",
+          "label": "De oude kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "De resultaten van de herbouw bewaren",
           "state": "todo",
-          "state_text": "Waiting"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "t": 11.57,
-     "actions": [
-      {
-       "label": "Starting the table rebuild",
-       "status": "running",
-       "summary": "Working on the table rebuild: getting started",
-       "details": ""
-      }
-     ],
-     "evidence": [
-      {
-       "type": "number",
-       "title": "Rows people can read",
-       "data": {
-        "value": 100000,
-        "unit": "rows",
-        "compare": {
-         "label": "Rows in the new copy",
-         "value": 100000
-        }
-       }
-      },
-      {
-       "type": "tasks",
-       "title": "The rebuild",
-       "data": {
-        "title": "the table rebuild",
-        "run": {
-         "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:03:10.585991+00:00",
-         "finished": null
-        },
-        "tasks": [
-         {
-          "label": "Preparing the new copy of the table",
-          "state": "done",
-          "state_text": "Done"
+          "state_text": "Wacht"
          },
          {
-          "label": "Loading one part of the new copy",
-          "state": "done",
-          "state_text": "Done",
-          "part": 1,
-          "parts": 7
-         },
-         {
-          "label": "Loading one part of the new copy",
-          "state": "done",
-          "state_text": "Done",
-          "part": 2,
-          "parts": 7
-         },
-         {
-          "label": "Loading one part of the new copy",
-          "state": "done",
-          "state_text": "Done",
-          "part": 3,
-          "parts": 7
-         },
-         {
-          "label": "Loading one part of the new copy",
-          "state": "done",
-          "state_text": "Done",
-          "part": 4,
-          "parts": 7
-         },
-         {
-          "label": "Loading one part of the new copy",
+          "label": "De onafgewerkte kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting",
-          "part": 5,
-          "parts": 7
+          "state_text": "Wacht"
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "De foutmail versturen",
           "state": "todo",
-          "state_text": "Waiting",
-          "part": 6,
-          "parts": 7
-         },
-         {
-          "label": "Loading one part of the new copy",
-          "state": "todo",
-          "state_text": "Waiting",
-          "part": 7,
-          "parts": 7
-         },
-         {
-          "label": "Checking the new copy of the table",
-          "state": "todo",
-          "state_text": "Waiting"
-         },
-         {
-          "label": "Swapping the new copy in",
-          "state": "todo",
-          "state_text": "Waiting"
-         },
-         {
-          "label": "Removing the old copy",
-          "state": "todo",
-          "state_text": "Waiting"
-         },
-         {
-          "label": "Saving the rebuild's results",
-          "state": "todo",
-          "state_text": "Waiting"
-         },
-         {
-          "label": "Removing the unfinished copy",
-          "state": "todo",
-          "state_text": "Waiting"
-         },
-         {
-          "label": "Sending the failure mail",
-          "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          }
         ]
        }
@@ -1540,106 +1569,120 @@
      "t": 12.21,
      "actions": [
       {
-       "label": "Starting the table rebuild",
+       "label": "De herbouwrun starten",
        "status": "running",
-       "summary": "Working on the table rebuild: getting started",
+       "summary": "Bezig met de herbouwrun: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": {
-         "label": "Rows in the new copy",
+         "label": "Rijen in de nieuwe kopie",
          "value": 100000
         }
        }
       },
       {
        "type": "tasks",
-       "title": "The rebuild",
+       "title": "De herbouw",
        "data": {
-        "title": "the table rebuild",
+        "title": "de herbouwrun",
         "run": {
          "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:03:10.585991+00:00",
+         "state_text": "Bezig",
+         "started": "2026-12-02T12:51:43.232247+00:00",
          "finished": null
         },
         "tasks": [
          {
-          "label": "Preparing the new copy of the table",
+          "label": "De nieuwe kopie van de tabel klaarzetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 1,
-          "parts": 5
+          "parts": 7
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 2,
-          "parts": 5
+          "parts": 7
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 3,
-          "parts": 5
+          "parts": 7
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 4,
-          "parts": 5
+          "parts": 7
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting",
+          "state_text": "Wacht",
           "part": 5,
-          "parts": 5
+          "parts": 7
          },
          {
-          "label": "Checking the new copy of the table",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht",
+          "part": 6,
+          "parts": 7
          },
          {
-          "label": "Swapping the new copy in",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht",
+          "part": 7,
+          "parts": 7
          },
          {
-          "label": "Removing the old copy",
+          "label": "De nieuwe kopie van de tabel nakijken",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Saving the rebuild's results",
+          "label": "De nieuwe kopie in de plaats zetten",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Removing the unfinished copy",
+          "label": "De oude kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "De resultaten van de herbouw bewaren",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De onafgewerkte kopie verwijderen",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "todo",
+          "state_text": "Wacht"
          }
         ]
        }
@@ -1650,99 +1693,99 @@
      "t": 14.24,
      "actions": [
       {
-       "label": "Starting the table rebuild",
+       "label": "De herbouwrun starten",
        "status": "running",
-       "summary": "Working on the table rebuild: getting started",
+       "summary": "Bezig met de herbouwrun: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": {
-         "label": "Rows in the new copy",
+         "label": "Rijen in de nieuwe kopie",
          "value": 100000
         }
        }
       },
       {
        "type": "tasks",
-       "title": "The rebuild",
+       "title": "De herbouw",
        "data": {
-        "title": "the table rebuild",
+        "title": "de herbouwrun",
         "run": {
          "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:03:10.585991+00:00",
+         "state_text": "Bezig",
+         "started": "2026-12-02T12:51:43.232247+00:00",
          "finished": null
         },
         "tasks": [
          {
-          "label": "Preparing the new copy of the table",
+          "label": "De nieuwe kopie van de tabel klaarzetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 1,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 2,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 3,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 4,
           "parts": 4
          },
          {
-          "label": "Checking the new copy of the table",
-          "state": "done",
-          "state_text": "Done"
+          "label": "De nieuwe kopie van de tabel nakijken",
+          "state": "todo",
+          "state_text": "Wacht"
          },
          {
-          "label": "Swapping the new copy in",
+          "label": "De nieuwe kopie in de plaats zetten",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Removing the old copy",
+          "label": "De oude kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Saving the rebuild's results",
+          "label": "De resultaten van de herbouw bewaren",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Removing the unfinished copy",
+          "label": "De onafgewerkte kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "De foutmail versturen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          }
         ]
        }
@@ -1750,102 +1793,102 @@
      ]
     },
     {
-     "t": 14.59,
+     "t": 14.64,
      "actions": [
       {
-       "label": "Starting the table rebuild",
+       "label": "De herbouwrun starten",
        "status": "running",
-       "summary": "Working on the table rebuild: Swapping the new copy in",
+       "summary": "Bezig met de herbouwrun: De nieuwe kopie van de tabel nakijken",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": {
-         "label": "Rows in the new copy",
+         "label": "Rijen in de nieuwe kopie",
          "value": 100000
         }
        }
       },
       {
        "type": "tasks",
-       "title": "The rebuild",
+       "title": "De herbouw",
        "data": {
-        "title": "the table rebuild",
+        "title": "de herbouwrun",
         "run": {
          "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:03:10.585991+00:00",
+         "state_text": "Bezig",
+         "started": "2026-12-02T12:51:43.232247+00:00",
          "finished": null
         },
         "tasks": [
          {
-          "label": "Preparing the new copy of the table",
+          "label": "De nieuwe kopie van de tabel klaarzetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 1,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 2,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 3,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 4,
           "parts": 4
          },
          {
-          "label": "Checking the new copy of the table",
-          "state": "done",
-          "state_text": "Done"
+          "label": "De nieuwe kopie van de tabel nakijken",
+          "state": "todo",
+          "state_text": "Wacht"
          },
          {
-          "label": "Swapping the new copy in",
+          "label": "De nieuwe kopie in de plaats zetten",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Removing the old copy",
+          "label": "De oude kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Saving the rebuild's results",
+          "label": "De resultaten van de herbouw bewaren",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Removing the unfinished copy",
+          "label": "De onafgewerkte kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "De foutmail versturen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          }
         ]
        }
@@ -1853,102 +1896,102 @@
      ]
     },
     {
-     "t": 16.27,
+     "t": 16.57,
      "actions": [
       {
-       "label": "Starting the table rebuild",
+       "label": "De herbouwrun starten",
        "status": "running",
-       "summary": "Working on the table rebuild: Swapping the new copy in",
+       "summary": "Bezig met de herbouwrun: De nieuwe kopie van de tabel nakijken",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": {
-         "label": "Rows in the new copy",
+         "label": "Rijen in de nieuwe kopie",
          "value": 0
         }
        }
       },
       {
        "type": "tasks",
-       "title": "The rebuild",
+       "title": "De herbouw",
        "data": {
-        "title": "the table rebuild",
+        "title": "de herbouwrun",
         "run": {
          "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:03:10.585991+00:00",
+         "state_text": "Bezig",
+         "started": "2026-12-02T12:51:43.232247+00:00",
          "finished": null
         },
         "tasks": [
          {
-          "label": "Preparing the new copy of the table",
+          "label": "De nieuwe kopie van de tabel klaarzetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 1,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 2,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 3,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 4,
           "parts": 4
          },
          {
-          "label": "Checking the new copy of the table",
+          "label": "De nieuwe kopie van de tabel nakijken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Swapping the new copy in",
-          "state": "done",
-          "state_text": "Done"
+          "label": "De nieuwe kopie in de plaats zetten",
+          "state": "running",
+          "state_text": "Bezig"
          },
          {
-          "label": "Removing the old copy",
+          "label": "De oude kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Saving the rebuild's results",
+          "label": "De resultaten van de herbouw bewaren",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Removing the unfinished copy",
+          "label": "De onafgewerkte kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "De foutmail versturen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          }
         ]
        }
@@ -1956,102 +1999,102 @@
      ]
     },
     {
-     "t": 17.6,
+     "t": 17.65,
      "actions": [
       {
-       "label": "Starting the table rebuild",
+       "label": "De herbouwrun starten",
        "status": "running",
-       "summary": "Working on the table rebuild: getting started",
+       "summary": "Bezig met de herbouwrun: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": {
-         "label": "Rows in the new copy",
+         "label": "Rijen in de nieuwe kopie",
          "value": 0
         }
        }
       },
       {
        "type": "tasks",
-       "title": "The rebuild",
+       "title": "De herbouw",
        "data": {
-        "title": "the table rebuild",
+        "title": "de herbouwrun",
         "run": {
          "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:03:10.585991+00:00",
+         "state_text": "Bezig",
+         "started": "2026-12-02T12:51:43.232247+00:00",
          "finished": null
         },
         "tasks": [
          {
-          "label": "Preparing the new copy of the table",
+          "label": "De nieuwe kopie van de tabel klaarzetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 1,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 2,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 3,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 4,
           "parts": 4
          },
          {
-          "label": "Checking the new copy of the table",
+          "label": "De nieuwe kopie van de tabel nakijken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Swapping the new copy in",
-          "state": "done",
-          "state_text": "Done"
+          "label": "De nieuwe kopie in de plaats zetten",
+          "state": "running",
+          "state_text": "Bezig"
          },
          {
-          "label": "Removing the old copy",
+          "label": "De oude kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Saving the rebuild's results",
+          "label": "De resultaten van de herbouw bewaren",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Removing the unfinished copy",
+          "label": "De onafgewerkte kopie verwijderen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "De foutmail versturen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          }
         ]
        }
@@ -2059,103 +2102,104 @@
      ]
     },
     {
-     "t": 18.3,
+     "t": 18.6,
      "actions": [
       {
-       "label": "Starting the table rebuild",
+       "label": "De herbouwrun starten",
        "status": "running",
-       "summary": "Working on the table rebuild: getting started",
+       "summary": "Bezig met de herbouwrun: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": {
-         "label": "Rows in the new copy",
+         "label": "Rijen in de nieuwe kopie",
          "value": 0
         }
        }
       },
       {
        "type": "tasks",
-       "title": "The rebuild",
+       "title": "De herbouw",
        "data": {
-        "title": "the table rebuild",
+        "title": "de herbouwrun",
         "run": {
          "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:03:10.585991+00:00",
+         "state_text": "Bezig",
+         "started": "2026-12-02T12:51:43.232247+00:00",
          "finished": null
         },
         "tasks": [
          {
-          "label": "Preparing the new copy of the table",
+          "label": "De nieuwe kopie van de tabel klaarzetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 1,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 2,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 3,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 4,
           "parts": 4
          },
          {
-          "label": "Checking the new copy of the table",
+          "label": "De nieuwe kopie van de tabel nakijken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Swapping the new copy in",
+          "label": "De nieuwe kopie in de plaats zetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Removing the unfinished copy",
+          "label": "De onafgewerkte kopie verwijderen",
           "state": "skipped",
-          "state_text": "Skipped",
+          "state_text": "Overgeslagen",
           "not_needed": true
          },
          {
-          "label": "Removing the old copy",
+          "label": "De oude kopie verwijderen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Saving the rebuild's results",
+          "label": "De resultaten van de herbouw bewaren",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Sending the failure mail",
-          "state": "todo",
-          "state_text": "Waiting"
+          "label": "De foutmail versturen",
+          "state": "skipped",
+          "state_text": "Overgeslagen",
+          "not_needed": true
          }
         ]
        }
@@ -2163,313 +2207,103 @@
      ]
     },
     {
-     "t": 20.32,
+     "t": 20.63,
      "actions": [
       {
-       "label": "Starting the table rebuild",
+       "label": "De herbouwrun starten",
        "status": "running",
-       "summary": "Working on the table rebuild: getting started",
+       "summary": "Bezig met de herbouwrun: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": {
-         "label": "Rows in the new copy",
+         "label": "Rijen in de nieuwe kopie",
          "value": 0
         }
        }
       },
       {
        "type": "tasks",
-       "title": "The rebuild",
+       "title": "De herbouw",
        "data": {
-        "title": "the table rebuild",
+        "title": "de herbouwrun",
         "run": {
          "state": "done",
-         "state_text": "Finished without problems",
-         "started": "2026-11-21T20:03:10.585991+00:00",
-         "finished": "2026-11-21T20:03:26.169758+00:00"
+         "state_text": "Klaar",
+         "started": "2026-12-02T12:51:43.232247+00:00",
+         "finished": "2026-12-02T12:51:59.520273+00:00"
         },
         "tasks": [
          {
-          "label": "Preparing the new copy of the table",
+          "label": "De nieuwe kopie van de tabel klaarzetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 1,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 2,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 3,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 4,
           "parts": 4
          },
          {
-          "label": "Checking the new copy of the table",
+          "label": "De nieuwe kopie van de tabel nakijken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Swapping the new copy in",
+          "label": "De nieuwe kopie in de plaats zetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Removing the unfinished copy",
+          "label": "De onafgewerkte kopie verwijderen",
           "state": "skipped",
-          "state_text": "Skipped",
+          "state_text": "Overgeslagen",
           "not_needed": true
          },
          {
-          "label": "Removing the old copy",
+          "label": "De oude kopie verwijderen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Saving the rebuild's results",
+          "label": "De resultaten van de herbouw bewaren",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "De foutmail versturen",
           "state": "skipped",
-          "state_text": "Skipped",
-          "not_needed": true
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "t": 20.62,
-     "actions": [
-      {
-       "label": "Starting the table rebuild",
-       "status": "done",
-       "summary": "The table rebuild finished without problems in development.",
-       "details": "run studio__1795291388_e3aee8: success; tasks: init_green_table=success, batched_incremental_loads.batch_chunk_1=success, batched_incremental_loads.batch_chunk_2=success, batched_incremental_loads.batch_chunk_3=success, batched_incremental_loads.batch_chunk_4=success, batched_incremental_loads.batch_chunk_5=skipped, batched_incremental_loads.batch_chunk_6=skipped, batched_incremental_loads.batch_chunk_7=skipped, batched_incremental_loads.batch_chunk_8=skipped, batched_incremental_loads.batch_chunk_9=skipped, batched_incremental_loads.batch_chunk_10=skipped, test_green_table=success, atomic_swap=success, cleanup_scratch_table=skipped, cleanup_backup_table=success, archive_reload_artifacts=success, send_failure_report=skipped"
-      }
-     ],
-     "evidence": [
-      {
-       "type": "number",
-       "title": "Rows people can read",
-       "data": {
-        "value": 100000,
-        "unit": "rows",
-        "compare": {
-         "label": "Rows in the new copy",
-         "value": 0
-        }
-       }
-      },
-      {
-       "type": "tasks",
-       "title": "The rebuild",
-       "data": {
-        "title": "the table rebuild",
-        "run": {
-         "state": "done",
-         "state_text": "Finished without problems",
-         "started": "2026-11-21T20:03:10.585991+00:00",
-         "finished": "2026-11-21T20:03:26.169758+00:00"
-        },
-        "tasks": [
-         {
-          "label": "Preparing the new copy of the table",
-          "state": "done",
-          "state_text": "Done"
-         },
-         {
-          "label": "Loading one part of the new copy",
-          "state": "done",
-          "state_text": "Done",
-          "part": 1,
-          "parts": 4
-         },
-         {
-          "label": "Loading one part of the new copy",
-          "state": "done",
-          "state_text": "Done",
-          "part": 2,
-          "parts": 4
-         },
-         {
-          "label": "Loading one part of the new copy",
-          "state": "done",
-          "state_text": "Done",
-          "part": 3,
-          "parts": 4
-         },
-         {
-          "label": "Loading one part of the new copy",
-          "state": "done",
-          "state_text": "Done",
-          "part": 4,
-          "parts": 4
-         },
-         {
-          "label": "Checking the new copy of the table",
-          "state": "done",
-          "state_text": "Done"
-         },
-         {
-          "label": "Swapping the new copy in",
-          "state": "done",
-          "state_text": "Done"
-         },
-         {
-          "label": "Removing the unfinished copy",
-          "state": "skipped",
-          "state_text": "Skipped",
-          "not_needed": true
-         },
-         {
-          "label": "Removing the old copy",
-          "state": "done",
-          "state_text": "Done"
-         },
-         {
-          "label": "Saving the rebuild's results",
-          "state": "done",
-          "state_text": "Done"
-         },
-         {
-          "label": "Sending the failure mail",
-          "state": "skipped",
-          "state_text": "Skipped",
-          "not_needed": true
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "t": 20.65,
-     "actions": [
-      {
-       "label": "Starting the table rebuild",
-       "status": "done",
-       "summary": "The table rebuild finished without problems in development.",
-       "details": "run studio__1795291388_e3aee8: success; tasks: init_green_table=success, batched_incremental_loads.batch_chunk_1=success, batched_incremental_loads.batch_chunk_2=success, batched_incremental_loads.batch_chunk_3=success, batched_incremental_loads.batch_chunk_4=success, batched_incremental_loads.batch_chunk_5=skipped, batched_incremental_loads.batch_chunk_6=skipped, batched_incremental_loads.batch_chunk_7=skipped, batched_incremental_loads.batch_chunk_8=skipped, batched_incremental_loads.batch_chunk_9=skipped, batched_incremental_loads.batch_chunk_10=skipped, test_green_table=success, atomic_swap=success, cleanup_scratch_table=skipped, cleanup_backup_table=success, archive_reload_artifacts=success, send_failure_report=skipped"
-      }
-     ],
-     "evidence": [
-      {
-       "type": "number",
-       "title": "Rows people can read",
-       "data": {
-        "value": 100000,
-        "unit": "rows",
-        "compare": {
-         "label": "Rows in the new copy",
-         "value": 0
-        }
-       }
-      },
-      {
-       "type": "tasks",
-       "title": "The rebuild",
-       "data": {
-        "title": "the table rebuild",
-        "run": {
-         "state": "done",
-         "state_text": "Finished without problems",
-         "started": "2026-11-21T20:03:10.585991+00:00",
-         "finished": "2026-11-21T20:03:26.169758+00:00"
-        },
-        "tasks": [
-         {
-          "label": "Preparing the new copy of the table",
-          "state": "done",
-          "state_text": "Done"
-         },
-         {
-          "label": "Loading one part of the new copy",
-          "state": "done",
-          "state_text": "Done",
-          "part": 1,
-          "parts": 4
-         },
-         {
-          "label": "Loading one part of the new copy",
-          "state": "done",
-          "state_text": "Done",
-          "part": 2,
-          "parts": 4
-         },
-         {
-          "label": "Loading one part of the new copy",
-          "state": "done",
-          "state_text": "Done",
-          "part": 3,
-          "parts": 4
-         },
-         {
-          "label": "Loading one part of the new copy",
-          "state": "done",
-          "state_text": "Done",
-          "part": 4,
-          "parts": 4
-         },
-         {
-          "label": "Checking the new copy of the table",
-          "state": "done",
-          "state_text": "Done"
-         },
-         {
-          "label": "Swapping the new copy in",
-          "state": "done",
-          "state_text": "Done"
-         },
-         {
-          "label": "Removing the unfinished copy",
-          "state": "skipped",
-          "state_text": "Skipped",
-          "not_needed": true
-         },
-         {
-          "label": "Removing the old copy",
-          "state": "done",
-          "state_text": "Done"
-         },
-         {
-          "label": "Saving the rebuild's results",
-          "state": "done",
-          "state_text": "Done"
-         },
-         {
-          "label": "Sending the failure mail",
-          "state": "skipped",
-          "state_text": "Skipped",
+          "state_text": "Overgeslagen",
           "not_needed": true
          }
         ]
@@ -2481,100 +2315,310 @@
      "t": 20.66,
      "actions": [
       {
-       "label": "Starting the table rebuild",
+       "label": "De herbouwrun starten",
        "status": "done",
-       "summary": "The table rebuild finished without problems in development.",
-       "details": "run studio__1795291388_e3aee8: success; tasks: init_green_table=success, batched_incremental_loads.batch_chunk_1=success, batched_incremental_loads.batch_chunk_2=success, batched_incremental_loads.batch_chunk_3=success, batched_incremental_loads.batch_chunk_4=success, batched_incremental_loads.batch_chunk_5=skipped, batched_incremental_loads.batch_chunk_6=skipped, batched_incremental_loads.batch_chunk_7=skipped, batched_incremental_loads.batch_chunk_8=skipped, batched_incremental_loads.batch_chunk_9=skipped, batched_incremental_loads.batch_chunk_10=skipped, test_green_table=success, atomic_swap=success, cleanup_scratch_table=skipped, cleanup_backup_table=success, archive_reload_artifacts=success, send_failure_report=skipped"
+       "summary": "De herbouwrun is zonder problemen afgelopen in development.",
+       "details": "run studio__1796215901_1cc1fa: success; tasks: init_green_table=success, batched_incremental_loads.batch_chunk_1=success, batched_incremental_loads.batch_chunk_2=success, batched_incremental_loads.batch_chunk_3=success, batched_incremental_loads.batch_chunk_4=success, batched_incremental_loads.batch_chunk_5=skipped, batched_incremental_loads.batch_chunk_6=skipped, batched_incremental_loads.batch_chunk_7=skipped, batched_incremental_loads.batch_chunk_8=skipped, batched_incremental_loads.batch_chunk_9=skipped, batched_incremental_loads.batch_chunk_10=skipped, test_green_table=success, atomic_swap=success, cleanup_scratch_table=skipped, cleanup_backup_table=success, archive_reload_artifacts=success, send_failure_report=skipped"
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Rows people can read",
+       "title": "Rijen die mensen kunnen lezen",
        "data": {
         "value": 100000,
-        "unit": "rows",
+        "unit": "rijen",
         "compare": {
-         "label": "Rows in the new copy",
+         "label": "Rijen in de nieuwe kopie",
          "value": 0
         }
        }
       },
       {
        "type": "tasks",
-       "title": "The rebuild",
+       "title": "De herbouw",
        "data": {
-        "title": "the table rebuild",
+        "title": "de herbouwrun",
         "run": {
          "state": "done",
-         "state_text": "Finished without problems",
-         "started": "2026-11-21T20:03:10.585991+00:00",
-         "finished": "2026-11-21T20:03:26.169758+00:00"
+         "state_text": "Klaar",
+         "started": "2026-12-02T12:51:43.232247+00:00",
+         "finished": "2026-12-02T12:51:59.520273+00:00"
         },
         "tasks": [
          {
-          "label": "Preparing the new copy of the table",
+          "label": "De nieuwe kopie van de tabel klaarzetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 1,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 2,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 3,
           "parts": 4
          },
          {
-          "label": "Loading one part of the new copy",
+          "label": "Eén deel van de nieuwe kopie laden",
           "state": "done",
-          "state_text": "Done",
+          "state_text": "Klaar",
           "part": 4,
           "parts": 4
          },
          {
-          "label": "Checking the new copy of the table",
+          "label": "De nieuwe kopie van de tabel nakijken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Swapping the new copy in",
+          "label": "De nieuwe kopie in de plaats zetten",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Removing the unfinished copy",
+          "label": "De onafgewerkte kopie verwijderen",
           "state": "skipped",
-          "state_text": "Skipped",
+          "state_text": "Overgeslagen",
           "not_needed": true
          },
          {
-          "label": "Removing the old copy",
+          "label": "De oude kopie verwijderen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Saving the rebuild's results",
+          "label": "De resultaten van de herbouw bewaren",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "De foutmail versturen",
           "state": "skipped",
-          "state_text": "Skipped",
+          "state_text": "Overgeslagen",
+          "not_needed": true
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "t": 20.69,
+     "actions": [
+      {
+       "label": "De herbouwrun starten",
+       "status": "done",
+       "summary": "De herbouwrun is zonder problemen afgelopen in development.",
+       "details": "run studio__1796215901_1cc1fa: success; tasks: init_green_table=success, batched_incremental_loads.batch_chunk_1=success, batched_incremental_loads.batch_chunk_2=success, batched_incremental_loads.batch_chunk_3=success, batched_incremental_loads.batch_chunk_4=success, batched_incremental_loads.batch_chunk_5=skipped, batched_incremental_loads.batch_chunk_6=skipped, batched_incremental_loads.batch_chunk_7=skipped, batched_incremental_loads.batch_chunk_8=skipped, batched_incremental_loads.batch_chunk_9=skipped, batched_incremental_loads.batch_chunk_10=skipped, test_green_table=success, atomic_swap=success, cleanup_scratch_table=skipped, cleanup_backup_table=success, archive_reload_artifacts=success, send_failure_report=skipped"
+      }
+     ],
+     "evidence": [
+      {
+       "type": "number",
+       "title": "Rijen die mensen kunnen lezen",
+       "data": {
+        "value": 100000,
+        "unit": "rijen",
+        "compare": {
+         "label": "Rijen in de nieuwe kopie",
+         "value": 0
+        }
+       }
+      },
+      {
+       "type": "tasks",
+       "title": "De herbouw",
+       "data": {
+        "title": "de herbouwrun",
+        "run": {
+         "state": "done",
+         "state_text": "Klaar",
+         "started": "2026-12-02T12:51:43.232247+00:00",
+         "finished": "2026-12-02T12:51:59.520273+00:00"
+        },
+        "tasks": [
+         {
+          "label": "De nieuwe kopie van de tabel klaarzetten",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "done",
+          "state_text": "Klaar",
+          "part": 1,
+          "parts": 4
+         },
+         {
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "done",
+          "state_text": "Klaar",
+          "part": 2,
+          "parts": 4
+         },
+         {
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "done",
+          "state_text": "Klaar",
+          "part": 3,
+          "parts": 4
+         },
+         {
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "done",
+          "state_text": "Klaar",
+          "part": 4,
+          "parts": 4
+         },
+         {
+          "label": "De nieuwe kopie van de tabel nakijken",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De nieuwe kopie in de plaats zetten",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De onafgewerkte kopie verwijderen",
+          "state": "skipped",
+          "state_text": "Overgeslagen",
+          "not_needed": true
+         },
+         {
+          "label": "De oude kopie verwijderen",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De resultaten van de herbouw bewaren",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "skipped",
+          "state_text": "Overgeslagen",
+          "not_needed": true
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "t": 20.7,
+     "actions": [
+      {
+       "label": "De herbouwrun starten",
+       "status": "done",
+       "summary": "De herbouwrun is zonder problemen afgelopen in development.",
+       "details": "run studio__1796215901_1cc1fa: success; tasks: init_green_table=success, batched_incremental_loads.batch_chunk_1=success, batched_incremental_loads.batch_chunk_2=success, batched_incremental_loads.batch_chunk_3=success, batched_incremental_loads.batch_chunk_4=success, batched_incremental_loads.batch_chunk_5=skipped, batched_incremental_loads.batch_chunk_6=skipped, batched_incremental_loads.batch_chunk_7=skipped, batched_incremental_loads.batch_chunk_8=skipped, batched_incremental_loads.batch_chunk_9=skipped, batched_incremental_loads.batch_chunk_10=skipped, test_green_table=success, atomic_swap=success, cleanup_scratch_table=skipped, cleanup_backup_table=success, archive_reload_artifacts=success, send_failure_report=skipped"
+      }
+     ],
+     "evidence": [
+      {
+       "type": "number",
+       "title": "Rijen die mensen kunnen lezen",
+       "data": {
+        "value": 100000,
+        "unit": "rijen",
+        "compare": {
+         "label": "Rijen in de nieuwe kopie",
+         "value": 0
+        }
+       }
+      },
+      {
+       "type": "tasks",
+       "title": "De herbouw",
+       "data": {
+        "title": "de herbouwrun",
+        "run": {
+         "state": "done",
+         "state_text": "Klaar",
+         "started": "2026-12-02T12:51:43.232247+00:00",
+         "finished": "2026-12-02T12:51:59.520273+00:00"
+        },
+        "tasks": [
+         {
+          "label": "De nieuwe kopie van de tabel klaarzetten",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "done",
+          "state_text": "Klaar",
+          "part": 1,
+          "parts": 4
+         },
+         {
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "done",
+          "state_text": "Klaar",
+          "part": 2,
+          "parts": 4
+         },
+         {
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "done",
+          "state_text": "Klaar",
+          "part": 3,
+          "parts": 4
+         },
+         {
+          "label": "Eén deel van de nieuwe kopie laden",
+          "state": "done",
+          "state_text": "Klaar",
+          "part": 4,
+          "parts": 4
+         },
+         {
+          "label": "De nieuwe kopie van de tabel nakijken",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De nieuwe kopie in de plaats zetten",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De onafgewerkte kopie verwijderen",
+          "state": "skipped",
+          "state_text": "Overgeslagen",
+          "not_needed": true
+         },
+         {
+          "label": "De oude kopie verwijderen",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De resultaten van de herbouw bewaren",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "skipped",
+          "state_text": "Overgeslagen",
           "not_needed": true
          }
         ]
@@ -2583,31 +2627,246 @@
      ]
     }
    ],
-   "summary": "The table rebuild finished without problems in development.",
-   "outcome": "The new copy was loaded in 4 parts and swapped in. Readers still see the same number of rows.",
+   "summary": "De herbouwrun is zonder problemen afgelopen in development.",
+   "outcome": "In 4 delen ingewisseld; lezers merkten niets.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T20:03:27+00:00",
+   "recorded_at": "2026-12-02T12:52:01+00:00",
    "durations": [
-    21.0,
-    20.7,
-    20.7,
     20.8,
+    20.7,
+    21.1,
+    23.8,
     20.7
    ],
    "show": [
     "number",
     "tasks"
-   ]
+   ],
+   "outcome_value": 0
+  },
+  "native": {
+   "inputs": {},
+   "frames": [
+    {
+     "t": 0.02,
+     "actions": [],
+     "evidence": [
+      {
+       "type": "number",
+       "title": "Rijen die mensen kunnen lezen",
+       "data": {
+        "value": 100000,
+        "unit": "rijen",
+        "compare": null
+       }
+      },
+      {
+       "type": "result",
+       "title": "Wat de rapportbouwer deed",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 0.02,
+     "actions": [
+      {
+       "label": "Bezig met de build van de rapporten",
+       "status": "running",
+       "summary": "",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "number",
+       "title": "Rijen die mensen kunnen lezen",
+       "data": {
+        "value": 100000,
+        "unit": "rijen",
+        "compare": null
+       }
+      },
+      {
+       "type": "result",
+       "title": "Wat de rapportbouwer deed",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 2.73,
+     "actions": [
+      {
+       "label": "Bezig met de build van de rapporten",
+       "status": "running",
+       "summary": "",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "number",
+       "title": "Rijen die mensen kunnen lezen",
+       "data": {
+        "value": 100000,
+        "unit": "rijen",
+        "compare": null
+       }
+      },
+      {
+       "type": "result",
+       "title": "Wat de rapportbouwer deed",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 4.72,
+     "actions": [
+      {
+       "label": "Bezig met de build van de rapporten",
+       "status": "done",
+       "summary": "De build van de rapporten is zonder problemen afgelopen.",
+       "details": "dbt build --select dummy_swap_chunks --full-refresh (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 3 threads (target: run)\nLoading chunk 1/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nLoading chunk 2/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nLoading chunk 3/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nLoading chunk 4/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nTested `dev_edw_dv_bdv`.`dummy_swap_chunks` (in `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`) before the swap: 3 tests passed\n Succeeded model dummy_swap_chunks (incremental) [1 of 4 in 1.07s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_swap_chunks_id [4 of 4 in 0.01s]\n    Passed test  not_null_dummy_swap_chunks_hkey_record [3 of 4 in 0.02s]\n    Passed test  not_null_dummy_swap_chunks_id [2 of 4 in 0.02s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'run' [3.2s]\nProcessed: 1 hook | 1 model | 3 tests\nSummary: 5 total | 5 success"
+      }
+     ],
+     "evidence": [
+      {
+       "type": "number",
+       "title": "Rijen die mensen kunnen lezen",
+       "data": {
+        "value": 100000,
+        "unit": "rijen",
+        "compare": null
+       }
+      },
+      {
+       "type": "result",
+       "title": "Wat de rapportbouwer deed",
+       "data": {
+        "summary": "",
+        "details": "",
+        "data": {}
+       }
+      }
+     ]
+    },
+    {
+     "t": 4.73,
+     "actions": [
+      {
+       "label": "Bezig met de build van de rapporten",
+       "status": "done",
+       "summary": "De build van de rapporten is zonder problemen afgelopen.",
+       "details": "dbt build --select dummy_swap_chunks --full-refresh (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 3 threads (target: run)\nLoading chunk 1/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nLoading chunk 2/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nLoading chunk 3/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nLoading chunk 4/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nTested `dev_edw_dv_bdv`.`dummy_swap_chunks` (in `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`) before the swap: 3 tests passed\n Succeeded model dummy_swap_chunks (incremental) [1 of 4 in 1.07s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_swap_chunks_id [4 of 4 in 0.01s]\n    Passed test  not_null_dummy_swap_chunks_hkey_record [3 of 4 in 0.02s]\n    Passed test  not_null_dummy_swap_chunks_id [2 of 4 in 0.02s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'run' [3.2s]\nProcessed: 1 hook | 1 model | 3 tests\nSummary: 5 total | 5 success"
+      }
+     ],
+     "evidence": [
+      {
+       "type": "number",
+       "title": "Rijen die mensen kunnen lezen",
+       "data": {
+        "value": 100000,
+        "unit": "rijen",
+        "compare": null
+       }
+      },
+      {
+       "type": "result",
+       "title": "Wat de rapportbouwer deed",
+       "data": {
+        "summary": "De build van de rapporten is zonder problemen afgelopen.",
+        "details": "dbt build --select dummy_swap_chunks --full-refresh (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 3 threads (target: run)\nLoading chunk 1/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nLoading chunk 2/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nLoading chunk 3/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nLoading chunk 4/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nTested `dev_edw_dv_bdv`.`dummy_swap_chunks` (in `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`) before the swap: 3 tests passed\n Succeeded model dummy_swap_chunks (incremental) [1 of 4 in 1.07s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_swap_chunks_id [4 of 4 in 0.01s]\n    Passed test  not_null_dummy_swap_chunks_hkey_record [3 of 4 in 0.02s]\n    Passed test  not_null_dummy_swap_chunks_id [2 of 4 in 0.02s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'run' [3.2s]\nProcessed: 1 hook | 1 model | 3 tests\nSummary: 5 total | 5 success",
+        "data": {
+         "outcome": "success",
+         "finished": "Finished 'build' successfully for target 'run' [3.2s]",
+         "reasons": [
+          "In 4 delen in een schaduwtabel geladen.",
+          "3 checks geslaagd vóór de wissel.",
+          "Pas daarna ingewisseld.",
+          "1 tabel gebuild en 3 checks gerund."
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "t": 4.76,
+     "actions": [
+      {
+       "label": "Bezig met de build van de rapporten",
+       "status": "done",
+       "summary": "De build van de rapporten is zonder problemen afgelopen.",
+       "details": "dbt build --select dummy_swap_chunks --full-refresh (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 3 threads (target: run)\nLoading chunk 1/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nLoading chunk 2/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nLoading chunk 3/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nLoading chunk 4/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nTested `dev_edw_dv_bdv`.`dummy_swap_chunks` (in `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`) before the swap: 3 tests passed\n Succeeded model dummy_swap_chunks (incremental) [1 of 4 in 1.07s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_swap_chunks_id [4 of 4 in 0.01s]\n    Passed test  not_null_dummy_swap_chunks_hkey_record [3 of 4 in 0.02s]\n    Passed test  not_null_dummy_swap_chunks_id [2 of 4 in 0.02s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'run' [3.2s]\nProcessed: 1 hook | 1 model | 3 tests\nSummary: 5 total | 5 success"
+      }
+     ],
+     "evidence": [
+      {
+       "type": "number",
+       "title": "Rijen die mensen kunnen lezen",
+       "data": {
+        "value": 100000,
+        "unit": "rijen",
+        "compare": null
+       }
+      },
+      {
+       "type": "result",
+       "title": "Wat de rapportbouwer deed",
+       "data": {
+        "summary": "De build van de rapporten is zonder problemen afgelopen.",
+        "details": "dbt build --select dummy_swap_chunks --full-refresh (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 3 threads (target: run)\nLoading chunk 1/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nLoading chunk 2/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nLoading chunk 3/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nLoading chunk 4/4 of `dev_edw_dv_bdv`.`dummy_swap_chunks` (into `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`)\nTested `dev_edw_dv_bdv`.`dummy_swap_chunks` (in `dev_edw_dv_bdv`.`dummy_swap_chunks__dbt_tmp_b964f42b9c`) before the swap: 3 tests passed\n Succeeded model dummy_swap_chunks (incremental) [1 of 4 in 1.07s]\n    Passed test  dbt_utils_unique_combination_of_columns_dummy_swap_chunks_id [4 of 4 in 0.01s]\n    Passed test  not_null_dummy_swap_chunks_hkey_record [3 of 4 in 0.02s]\n    Passed test  not_null_dummy_swap_chunks_id [2 of 4 in 0.02s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'build' successfully for target 'run' [3.2s]\nProcessed: 1 hook | 1 model | 3 tests\nSummary: 5 total | 5 success",
+        "data": {
+         "outcome": "success",
+         "finished": "Finished 'build' successfully for target 'run' [3.2s]",
+         "reasons": [
+          "In 4 delen in een schaduwtabel geladen.",
+          "3 checks geslaagd vóór de wissel.",
+          "Pas daarna ingewisseld.",
+          "1 tabel gebuild en 3 checks gerund."
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "summary": "De build van de rapporten is zonder problemen afgelopen.",
+   "outcome": "In vier delen ingewisseld, zonder aparte job.",
+   "outcome_kind": "good",
+   "recorded_at": "2026-12-02T12:52:06+00:00",
+   "durations": [
+    4.8
+   ],
+   "show": [
+    "number",
+    "result"
+   ],
+   "outcome_value": 0
   }
  },
- "recorded_at": "2026-11-21T20:03:27+00:00",
+ "recorded_at": "2026-12-02T12:52:06+00:00",
  "prepare": {
   "durations": [
    14.4,
-   14.2,
+   13.5,
    13.9,
-   14.4,
-   13.5
+   15.8,
+   1.4
   ]
  }
 }

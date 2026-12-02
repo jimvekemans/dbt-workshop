@@ -1,41 +1,43 @@
 id: rebuild-without-downtime
 group: daily
-title: Een grote tabel herbouwen terwijl mensen ze blijven lezen
+title: "Een grote tabel herbouwen zonder downtime"
 promise: "Een grote tabel wordt naast de oude opgebouwd en in één keer ingewisseld: lezers zien nooit een lege tabel."
 minutes: 4
 feature: "Een grote tabel herbouwen zonder downtime"
 status: next
 why: "Tijdens de herbouw van een grote tabel zien lezers een lege of half gevulde tabel en beslissen ze misschien op basis van een fout totaal."
-tech: ["dbt_reload", "meta.reload_strategy", "blue/green", "reload_helpers.sql"]
+tech: ["dbt_reload", "meta.reload_strategy", "blue/green", "reload_helpers.sql", "full_refresh_strategy: swap", "chunks", "chunk_and"]
+vdp: partial
+vdp_note: "Bouwstenen klaar; de volledige job nog niet."
 environment: dev
 related: []
-reality: "Eén grote historiektabel liep zeven maanden lang telkens opnieuw vast op te weinig geheugen. Bij een release werd een andere tabel in zeven stukken herbouwd. Herbouwen naast de oude tabel en dan inwisselen is in de maak."
+reality: "Een tabel in zeven stukken herbouwd."
 
 quiz:
-  situation: De factuurtabel telt 100.000 rijen en moet na een correctie herbouwd worden. Dat duurt negentig minuten. De boekhouding blijft ondertussen haar rapport openen.
+  situation: De factuurtabel moet herbouwd worden. Dat duurt negentig minuten. De boekhouding blijft ondertussen haar rapport openen.
   question: Hoe herbouw je de factuurtabel?
   options:
     - label: De tabel leegmaken en opnieuw vullen
-      impact: "Zo gaat het vandaag: de boekhouding ziet negentig minuten lang 0 rijen, dan 33.000, dan 66.000. Een half totaal kan al naar de bank vertrekken."
+      impact: "Vandaag: lezers zien 0, dan 33.000 rijen."
       tone: bad
     - label: De herbouw laten starten buiten de kantooruren
-      impact: Minder lezers zien het, maar de tabel is nog altijd leeg of half gevuld tijdens de herbouw. Wie dan leest, ziet een fout cijfer.
+      impact: "Minder lezers, maar tabel blijft half gevuld."
       tone: warn
-    - label: Een nieuwe kopie naast de oude opbouwen en inwisselen
-      impact: Lezers zien tot het inwisselen enkel de oude, volledige tabel. De kopie wordt eerst gecheckt. Meer delen betekent kleinere stappen en een iets tragere herbouw.
+    - label: "Een nieuwe kopie opbouwen en inwisselen"
+      impact: "Lezers zien enkel de oude, volledige tabel."
       tone: good
       platform: true
-  takeaway: Bouw naast de oude tabel en wissel in één keer in, zodat lezers nooit een tussenstand zien.
+  takeaway: "Bouw ernaast, wissel in één keer."
   minutes: 3
 
 problem:
-  headline: Tijdens de herbouw ziet de boekhouding een lege tabel, dan een half gevulde
+  headline: "Tijdens de herbouw zien lezers halve cijfers"
   story: |
     De factuurtabel telt 100.000 rijen en moet na een correctie herbouwd worden. De gewone manier is ze leegmaken en
     opnieuw vullen, en dat duurt negentig minuten. In die negentig minuten opent de boekhouding het rapport en ziet
     eerst 0 rijen, dan 33.000, dan 66.000. Iemand stuurt een half gevuld totaal naar de bank. Het juiste getal
     verschijnt pas als de herbouw klaar is.
-  cost: 90 minuten lang ziet de boekhouding totalen tussen 0 en twee derde van de waarheid, en misschien vertrekt er al een betaling op basis van een fout cijfer.
+  cost: "90 minuten lang onvolledige totalen."
   visual:
     type: timeline
     days:
@@ -45,14 +47,14 @@ problem:
       - {label: "10:00", state: bad, note: "Aan het vullen: 66.000 rijen"}
       - {label: "10:30", state: ok, note: "Weer vol: 100.000 rijen"}
     marker: {after: 0, label: De herbouw start}
-    caption: Negentig minuten lang kan niemand de rijen vertrouwen die hij ziet.
+    caption: "Negentig minuten lang vertrouwt niemand de rijen."
 
 idea:
-  headline: Een nieuwe kopie wordt naast de oude tabel gevuld en daarna ingewisseld
+  headline: "Nieuwe kopie ernaast vullen, dan inwisselen"
   points:
-    - De oude tabel blijft de hele tijd onaangeroerd en leesbaar.
-    - De nieuwe kopie wordt deel per deel gevuld, zodat een mislukt deel apart en in kleinere stukken opnieuw kan.
-    - De nieuwe kopie wordt eerst gecheckt en pas daarna ingewisseld voor de oude tabel, dus lezers merken niets.
+    - "Oude tabel blijft ongemoeid en leesbaar"
+    - "Nieuwe kopie wordt deel per deel gevuld"
+    - "Eerst checken, dan inwisselen: lezers merken niets"
   visual:
     type: flow
     nodes:
@@ -61,10 +63,10 @@ idea:
       - {id: check, label: Checks, state: ok, note: "Draaien vóór het inwisselen"}
       - {id: swap, label: Het inwisselen, state: fix, note: "De nieuwe kopie krijgt de oude naam"}
     links: [[old, new], [new, check], [check, swap]]
-    caption: Tot het inwisselen is alles wat lezers zien de oude, volledige tabel.
+    caption: "Tot de wissel zien lezers de oude."
 
 code:
-  - title: Elke grote tabel zegt hoe ze in delen gesneden kan worden
+  - title: "Elke grote tabel kan in delen"
     file: models/edw_dv_bdv/dummy_reload_hkey_mod.sql
     file_label: Het recept van de oefentabel
     from: "config("
@@ -72,21 +74,21 @@ code:
     max_lines: 6
     notes:
       - line: "unique_key"
-        says: Elke rij heeft een eigen sleutel en de delen worden op die sleutel gesneden.
+        says: "De delen worden op de sleutel gesneden."
       - line: "reload_strategy"
-        says: De tabel zegt dat ze in gelijke delen gesneden kan worden, die één voor één geladen worden.
-  - title: Het inwisselen is het enige moment waarop lezers iets merken
-    file: macros/utils/reload_helpers.sql
-    file_label: Hulpfuncties om een tabel te herbouwen
-    from: "{% if names.orig_identifier in types %}"
-    to: "{% do run_query(\"alter table \" ~ names.new ~ \" rename to \" ~ names.orig) %}"
-    max_lines: 12
+        says: "De tabel wordt in gelijke delen geladen."
+  - title: "Dezelfde herbouw, ingebouwd in de rapportbouwer"
+    file: models/edw_dv_bdv/dummy_reload.yml
+    file_label: De instellingen van de tweede oefentabel
+    from: "  - name: dummy_swap_chunks"
+    to: "      chunks: 4"
+    max_lines: 6
     notes:
-      - line: "rename to \" ~ names.backup"
-        says: De oude tabel wordt hernoemd en blijft als back-up bewaard tot het inwisselen gelukt is.
-      - line: "~ names.new ~ \" rename to \" ~ names.orig"
-        says: De nieuwe kopie neemt de oude naam over.
-  - title: De nieuwe kopie wordt gecheckt vóór het inwisselen
+      - line: "full_refresh_strategy: swap"
+        says: "Eerst een schaduwtabel, dan de wissel."
+      - line: "chunks: 4"
+        says: "De herbouw gebeurt in vier delen."
+  - title: "Nieuwe kopie wordt gecheckt vóór inwisselen"
     file: airflow/dags/dbt_reload.py
     file_label: De lijst met stappen van de herbouw
     from: '@dbt_task(task_id="test_green_table"'
@@ -94,12 +96,12 @@ code:
     max_lines: 12
     notes:
       - line: "def test_green_table"
-        says: De nieuwe kopie wordt gecheckt voor iemand ernaar verwezen wordt.
+        says: "Gecheckt voor iemand ernaar verwijst."
       - line: "def atomic_swap"
-        says: Pas als de checks slagen, gebeurt het inwisselen.
+        says: "Pas na geslaagde checks wordt ingewisseld."
 
 demo:
-  intro: We herbouwen een grote oefentabel die voor de factuurtabel in de plaats staat. Jij kiest in hoeveel delen de herbouw gesneden wordt.
+  intro: We herbouwen een grote oefentabel die voor de factuurtabel in de plaats staat. Jij kiest in hoeveel delen de herbouw gesneden wordt. Daarna doet de rapportbouwer hetzelfde zelf, zonder aparte job.
   setup: []
   steps:
     - id: before
@@ -117,8 +119,8 @@ demo:
       outcome:
         check: "select count(*) from {{ db('edw_dv_bdv') }}.dummy_reload_hkey_mod"
         good_when: positive
-        good: Mensen kunnen {{ value }} rijen lezen. Dit is het getal dat nooit leeg of half vol mag lijken.
-        not_quite: De tabel is leeg nog voor de herbouw begint, dus de demo kan niets tonen.
+        good: "Lezers zien {{ value }} rijen; dat moet blijven."
+        not_quite: "Tabel leeg: de demo kan niets tonen."
     - id: rebuild
       title: De tabel in delen herbouwen
       say: "Kies het aantal delen. Kijk naar het eerste getal: dat mag niet veranderen."
@@ -148,10 +150,34 @@ demo:
           compare_to:
             query: "select count(*) from {{ db('edw_dv_bdv') }}.__new_dummy_reload_hkey_mod"
             label: Rijen in de nieuwe kopie
-          caption: "Het eerste getal is wat lezers zien: dat mag niet veranderen. Het tweede is de nieuwe kopie die opgebouwd wordt: ze groeit terwijl de delen geladen worden en zakt naar 0 zodra ze de plaats heeft ingenomen."
-        - {type: tasks, dag: dbt_reload, title: De herbouw, caption: 'Voor elk deel dat je koos, staat één stap "Eén deel van de nieuwe kopie laden" op Klaar. "De onafgewerkte kopie verwijderen" en "De foutmail versturen" zijn niet nodig, want er liep niets mis.'}
+          caption: "Eerste getal blijft gelijk; de kopie groeit."
+        - {type: tasks, dag: dbt_reload, title: De herbouw, caption: 'Eén laadstap per deel, allemaal klaar.'}
       outcome:
         check: "select abs(count(*) - 100000) from {{ db('edw_dv_bdv') }}.dummy_reload_hkey_mod"
         good_when: zero
-        good: "De nieuwe kopie werd in {{ inputs.slices }} delen geladen en ingewisseld. Lezers zien nog altijd evenveel rijen."
-        not_quite: "Na het inwisselen wijkt de tabel {{ value }} rijen af van 100.000."
+        good: "In {{ inputs.slices }} delen ingewisseld; lezers merkten niets."
+        not_quite: "Tabel wijkt {{ value }} rijen af van 100.000."
+    - id: native
+      title: "Dezelfde herbouw, nu door de rapportbouwer"
+      feature: "Herbouw in delen door de rapportbouwer"
+      status: next
+      vdp: partial
+      vdp_note: "Op een werkbranch, nog niet in gebruik."
+      tech: "full_refresh_strategy: swap · chunks: 4 · chunk_and"
+      say: "Nu doet de rapportbouwer de herbouw zelf, zonder aparte job. Een tweede oefentabel met dezelfde 100.000 rijen: kijk weer naar het eerste getal."
+      button: Herbouwen met de rapportbouwer
+      inputs: []
+      do:
+        - {action: dbt.run, command: "build --select dummy_swap_chunks --full-refresh", explain: true}
+      show:
+        - type: number
+          title: Rijen die mensen kunnen lezen
+          query: "select count(*) from {{ db('edw_dv_bdv') }}.dummy_swap_chunks"
+          unit: rijen
+          caption: "Blijft gelijk tijdens de herbouw."
+        - {type: result, from_action: dbt.run, title: "Wat de rapportbouwer deed", caption: "Eerst delen en checks, dan de wissel."}
+      outcome:
+        check: "select abs(count(*) - 100000) from {{ db('edw_dv_bdv') }}.dummy_swap_chunks"
+        good_when: zero
+        good: "In vier delen ingewisseld, zonder aparte job."
+        not_quite: "Tabel wijkt {{ value }} rijen af."

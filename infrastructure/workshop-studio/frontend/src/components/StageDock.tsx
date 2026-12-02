@@ -25,7 +25,7 @@ export function StageDock() {
       : stage.bridge === 'leave' && stage.at < 0
         ? 'Zijsprong: waar die over gaat'
         : (stage.current?.label ?? 'De titel van deze pagina')
-  const then = stage.bridge === 'return' ? (stage.current?.label ?? 'De titel van deze pagina') : stage.waits ?? stage.upcoming?.label ?? (stage.onward ? (stage.onward.startsWith('Terug') ? stage.onward : `Verder naar: ${stage.onward}`) : 'Niets meer op deze pagina')
+  const then = stage.bridge === 'return' ? (stage.current?.label ?? 'De titel van deze pagina') : stage.waits ?? stage.starts ?? stage.upcoming?.label ?? (stage.onward ? (stage.onward.startsWith('Terug') ? stage.onward : `Verder naar: ${stage.onward}`) : 'Niets meer op deze pagina')
   const scale = STAGE_SCALES.indexOf(prefs.scale as (typeof STAGE_SCALES)[number])
   const run = (fn: () => void) => () => {
     fn()

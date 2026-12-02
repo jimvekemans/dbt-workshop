@@ -1,7 +1,7 @@
 # Workshop Studio
 
 The presenter's app for the workshop. It walks a non-technical audience through small scenarios (four parts each:
-what goes wrong, the idea, the code, a live demo; there are 26 today in six chapters that follow the growth of a
+what goes wrong, the idea, the code, a live demo; there are 27 today in six chapters that follow the growth of a
 project, see `scenarios/` and `_groups.yaml`; five of them are longer "flows") and ends with a closing overview of what is in place today and what comes
 next. The live demo drives the real stack: it feeds data, triggers
 Airflow, commits to GitLab, changes settings and shows what happens. Every scenario can be started alone, in any
@@ -39,11 +39,42 @@ hides the small technical lines that the presenter, who owns the platform, can r
 flags, jobs and files behind a scenario (see `tech` under "Add a scenario"). The scenario search matches those keywords
 whether or not the lines are shown.
 
+## Ask Claude ("Vraag het aan Claude")
+
+Mid-talk, usually after a question from the room, the presenter types what it is about ("dynamic model excludes in the
+daily run") and gets the places in the studio that deal with it. The button is in the top bar, the key is `?`, and the
+scenario search offers it when it finds nothing. It lives in the presenter's window only: the audience screen never
+shows it.
+
+- **The answer**: one or two sentences (what the platform does about it, and how the items differ), then at most six
+  items, most relevant first: a scenario, one stage of a flow, a chapter, or the introduction, the quiz page or the
+  closing overview. Each item says where it sits in the talk, why it fits (with the real names: the Variable, the macro,
+  the flag) and has the ways in as buttons: **Vraag** (the question for the room), **Scenario**, **Demo** (for a stage:
+  **Live**, the demo at that stage) and **Techniek** (the code with its real names). The way in that fits the question
+  best is filled in. A press goes there and closes the box; the last answer stays until the next question, so the
+  question can be opened first and the demo afterwards.
+- **Claude** reads an index of the whole catalog in one request (about 24,000 tokens, cached between questions): every
+  scenario with its story, idea, question, "Bij ons gebeurd", code blocks, steps and the presenter-only `tech` and
+  `say`, the chapters, the rows of the comparison and the closing overview. It answers with ids only; the backend drops
+  an id that does not exist and a "Vraag" on an item without a question (`backend/studio/assistant.py`).
+- **Setting it up**: put `ANTHROPIC_API_KEY=...` in `infrastructure/compose/.env` (not in git) or export it, then
+  `make up S=workshop-studio`. The container needs internet during the talk. `STUDIO_ASK_MODEL` chooses the model
+  (default `claude-opus-5-5`, asked at low effort: a lookup with a room waiting); `STUDIO_ASK_EFFORT` and
+  `STUDIO_ASK_TIMEOUT` (seconds, default 40) exist too. If a safety classifier declines a question, the API reruns it
+  on its fallback model in the same call.
+- **Without a key, or when Claude does not answer** (no internet, a refused key, a timeout), the same box answers with
+  a keyword search over the same index and says so in one line: a word that few items have counts for more than one
+  that is everywhere, a hit in the real names or a title for more than one in the text. It works in English only where
+  the real names are English, so use a word from a title or a technical name. It never fails the box.
+- **The API**: `POST /api/ask {"question": "...", "here": "<scenario id, optional>"}` returns `{source: claude|keywords,
+  answer, note, suggestions: [{kind, id, step, why, start}]}`; `ask` in `GET /api/catalog` says whether Claude is set
+  up. The frontend turns ids into buttons in `frontend/src/lib/ask.ts`.
+
 ## The quiz
 
 A question for the room belongs to a scenario (asked before it starts) or to one step of a demo (a stage of a flow). It
-is the `quiz` block of the scenario file (see "Add a scenario"); today all 21 ordinary scenarios have one and so has
-every stage of the five flows that has a `feature` (53 questions).
+is the `quiz` block of the scenario file (see "Add a scenario"); today all 22 ordinary scenarios have one and so has
+every stage of the five flows that has a `feature` (54 questions).
 
 - **The question** (`#/quiz/<scenario>` or `#/quiz/<scenario>/<step>`) shows the situation, the question and the
   choices A, B (and C). People raise a hand; the presenter taps a choice once per hand, or presses A, B or C (Shift +
@@ -59,6 +90,17 @@ every stage of the five flows that has a `feature` (53 questions).
   never before, and also in part 1 of the scenario (under "Wat het kost") and in the step card of a stage (there it
   waits until the question of that step was asked or skipped, unless questions are switched off). Today 20
   ordinary scenarios and 20 flow stages have one; the facts come from `client-history-report.md` in the repository
+  root.
+- **"Bij VDAB"** (the `vdp` mark of a scenario or a stage, see "Add a scenario"): whether the idea is in the client's
+  real platform today as shown ("Bij VDAB: zo in gebruik", green tick), partly ("Bij VDAB: deels", amber half circle) or
+  not yet ("Bij VDAB: nog niet", grey empty circle), with a short note of what differs there. Where a scenario or stage
+  has one, the mark takes the place of the "Vandaag al in gebruik" / "Volgende stap" badge (home card, step card, the
+  stage's demo slide), and it also appears under the title of every part of the scenario, in the story rail (the
+  scenario of the slide with its note, the others with the badge and the note as a tooltip) and as the last press of
+  the scenario's slide in its chapter on the audience screen. A flow has no mark of its own: it is "zo in gebruik" when
+  every marked stage is, "nog niet" when none is, otherwise "deels", and its note counts its stages ("4 van 7 stappen
+  zo in gebruik, 2 deels, 1 nog niet."). On the closing page a row that is only partly there says so. Every scenario and
+  every stage with a `feature` has one today; the evidence per mark is in `client-vdp-coverage.md` in the repository
   root.
 - **Opening a scenario** that has a question, at part 1, shows that question first, until it was asked or skipped
   ("Overslaan"). "Direct naar de demo", a related link and the other parts open as before. Part 1 and each step card
@@ -152,6 +194,13 @@ them is its subject. The scenarios keep their plain words.
 
 ## The audience screen (presenter mode)
 
+**At most 7 words per item.** Every text the audience screen shows is at most 7 words, most 3 to 5 (the owner's rule
+of 2026-12-02); the same short text is on the presenter's page. `python -m studio.catalog --check` lists every scenario,
+introduction, chapter, closing-page and glossary text over the limit and fails on them; `backend/studio/wordcap.py`
+says which fields count and how words are counted. Text the backend writes itself (the name of each action of a running
+step, the lines of a result card) is kept as short; the audience screen leaves out each action's summary. A replayed
+step says its outcome in the scenario's current words: the recording keeps the number its check read.
+
 A page shows everything at once, and a room that reads ahead does not listen. So the presenter can open a second
 window, the audience screen (`#/stage`, "Publieksscherm" in the top bar), drag it to the projector and press F for full
 screen. It shows only what the presenter is talking about and builds up one press at a time; the presenter's own window
@@ -162,10 +211,10 @@ keeps the full pages (they are the guidance text). Nothing changes while it is n
   | Presenter is on | The room gets, in this order |
   |---|---|
   | a question | the situation, sentence by sentence; the question; choice A, B (, C) with the hands counted live; then the impact of each choice, the platform's choice with its badge, "Bij ons gebeurd", what the room chose and the takeaway |
-  | part 1 | the headline; the picture piece by piece (a flow per stage, a timeline per group of days, a comparison left then right); its caption; "Wat het kost"; "Bij ons gebeurd" |
+  | part 1 | the headline; the picture piece by piece (a flow: its boxes stage by stage, then the note under each box in the same order; a timeline per group of days; a comparison left then right); its caption; "Wat het kost"; "Bij ons gebeurd" |
   | part 2 | the headline; the three points one by one; the picture piece by piece; its caption |
   | part 3 | per block: the title over the dimmed code; then one note at a time, with its line lit |
-  | part 4 | per step: the title; while it runs the progress lines and the values chosen; every evidence card alone and large (a "Voor / Na" pair in two presses); the outcome; "Bij ons gebeurd" |
+  | part 4 | per step: the title; while it runs the progress lines and the values chosen; every evidence card alone and large (a "Voor / Na" pair in two presses, side by side); the outcome; "Bij ons gebeurd" |
   | the introduction | per section its title, then each point, each piece of a picture or each chapter of the path; for a comparison its column names, then one slide per row that no chapter tells, cell by cell |
   | a chapter | the moment of growth; why it hurts, point by point; its rows of the comparison, cell by cell; the titles of its scenarios; then per scenario one slide: what goes wrong, the idea, its picture piece by piece |
   | the closing page | the intro; one slide per chapter (and one per area of rows without a demo) with what is in place today beside the next steps; the closing line |
@@ -184,8 +233,12 @@ keeps the full pages (they are the guidance text). Nothing changes while it is n
   part 1 to 4).
 - **A mail** is shown at reading size and cut off where the slide ends (its top, where the answer is), never whole and
   small; the button to open it at full size is only on the presenter's page.
-- **A demo step is never started by "next".** The step's own button starts it and puts it on the audience screen at
-  that moment; the evidence can be shown as soon as the step runs, the outcome when it is done.
+- **"Next" keeps a demo going.** When the next beat waits on a demo step, a press sets the demo up ("Demo
+  klaarzetten", the audience screen says "De demo wordt klaargezet") or starts the step with the values chosen on the
+  page, exactly like its own button; the dock's "Hierna" says which ("Demo klaarzetten", "Starten: <step>"). The
+  room is taken to the running step the moment it starts; the evidence can be shown as soon as it runs, the outcome
+  when it is done. A press only waits while something runs ("Wacht tot de stap klaar is") or when a step cannot start
+  (an earlier step to finish, no recording). So the presenter never has to leave the audience window for a button.
 - **It cannot show too much.** The impacts, the feature's name and "Bij ons gebeurd" stay closed until the answer is
   revealed, the outcome until the step is done. "Opnieuw vragen" or starting a demo again takes them off the audience
   screen too.
@@ -226,7 +279,7 @@ current time. So the dbt checks that compare with the real clock (freshness, "no
 | Code changes a demo commits | `patches/<name>/` (`_patch.yaml` plus full files) | bind-mounted read-only |
 | Recordings | `recordings/<scenario>.json` | bind-mounted read-write; written after every successful live step |
 | Touched set, feeder state, git baseline | volume `workshop_studio_state` at `/data` | |
-| Backend | `backend/studio/` (`actions/`, `feeder/`, `engine.py`, `catalog.py`) | tests in `backend/tests/` |
+| Backend | `backend/studio/` (`actions/`, `feeder/`, `engine.py`, `catalog.py`, `assistant.py`) | tests in `backend/tests/` |
 | Frontend | `frontend/` | built into the image by the Dockerfile |
 
 Code blocks are read from the dbt project (`/workshop/dbt-singlestore-workshop`), for the database setup files from
@@ -306,7 +359,9 @@ script are in the skill `.agents/skills/workshop-studio-scenarios/`. The field-l
      `target` and `target_drift_audit` manifests, the same source as the `rehearsed` total; 0 when unknown or for a retry), `checks_passed`, `checks_failed`, `checks_warned`, `checks_not_run`, `retry` (a small run that redid what the
      run before it left undone), `state` (`good|warn|bad`) and a `summary` ("30 of 30 tables built, 21 checks passed",
      "26 of 30 tables built, 4 tables and 2 checks not run, 1 check failed", "27 of 30 tables built, 3 left out on
-     purpose, 14 checks passed", "Retry: 4 tables built, 3 checks passed"); built + failed + not run = `tables_total`; the
+     purpose, 14 checks passed", "Retry: 4 tables built, 3 checks passed"); built + failed + not run = `tables_total`. A
+     nightly load that still runs (its live rows say `running`) also has `tables_busy`, counts those in `tables_total`,
+     leaves nothing out and says "Loopt nog: 9 tabellen gebuild, 3 bezig"; the
      `pipeline` card lists jobs in the order they run and, when a verify job failed on a data check, `failures:
      [{kind: check|table, text, rows, details}]` read from the job log; `tasks` collapse bookkeeping steps into one row with a `count`, mark a skipped clean-up or failure-mail step of a run
      without any failed step `not_needed: true`, number repeated "Loading one part of the new copy" rows (`part`,
@@ -352,7 +407,16 @@ script are in the skill `.agents/skills/workshop-studio-scenarios/`. The field-l
      is null for a tool missing on that side); `data.left_title` / `data.right_title` name the columns ("Toolbox";
      "First toolbox" / "Second toolbox"; "Toolbox" / "Production package"). Technical names and hashes are only in
      `details`. Nothing is changed. The other actions return `reasons` as plain strings.
-   - The scheduler's own switches (`airflow.*`): `wait_for_dag` (until a setting read at parse time has taken effect: `dag`, `schedule: assets|clock`, `has_tasks`, `lacks_tasks`; up to about 30 s, so it belongs in `demo.setup`), `unpause_dag` (the notice and on-demand jobs are created paused; the cleaner `dag` pauses them again, and a `run_dag` of the on-demand job does the same), `report_feeds` (`feeds: [orders, orders, carrier]`: a feed reports in by an asset event posted through the scheduler's container; `data.reasons` say what the nightly load still waits for), `wait_for_run` (`after: <id of an unpause_dag or report_feeds item>`: the first run that began after it, who started it and after how long), `announcements` (read-only: how many tables the newest nightly run announced and whether the named `tables` were among them). Clearing either of the two parse-time settings clears both and waits for the re-parse. `dbt.run` takes `explain: true` for a "Built 30 tables and ran 36 checks." line.
+   - The scheduler's own switches (`airflow.*`): `wait_for_dag` (until a setting read at parse time has taken effect: `dag`, `schedule: assets|clock`, `has_tasks`, `lacks_tasks`; up to about 30 s, so it belongs in `demo.setup`), `unpause_dag` (the notice and on-demand jobs are created paused; the cleaner `dag` pauses them again, and a `run_dag` of the on-demand job does the same), `report_feeds` (`feeds: [orders, orders, carrier]`: a feed reports in by an asset event posted through the scheduler's container; `data.reasons` say what the nightly load still waits for), `wait_for_run` (`after: <id of an unpause_dag or report_feeds item>`: the first run that began after it, who started it and after how long), `announcements` (read-only: how many tables the newest nightly run announced and whether the named `tables` were among them). Clearing either of the two parse-time settings clears both and waits for the re-parse. `dbt.run` takes `explain: true` for a "Built 30 tables and ran 36 checks." line; after a chunked rebuild by swap (`full_refresh_strategy: swap`, `chunks`) it also says into how many parts it was loaded, how many checks passed on the shadow table before the swap, and that it was swapped in only then.
+   - `airflow.run_dag` takes `watch_logbook: true` (and optionally `report: <model>`): while the run runs it reads the run
+     logbook about once a second, each read before the scheduler's state, and shows the counts in its progress line. Its
+     `data.reasons` are up to three moments read while the scheduler still called the run busy, each different from the
+     one before (the first, the last, evenly between: "Na 6 seconden: 23 tabellen klaar, 2 bezig. Het managementrapport
+     is nog niet begonnen."), and one line read after the end ("Na het einde: 29 tabellen klaar, 21 checks geslaagd,
+     geen enkele tabel nog bezig. ..."). The lines are short enough for a projector: which tables were busy at each
+     moment is only in `details`. The summary adds how often the logbook was read. Rows count as the run's when the run started after the newest run that was in the logbook before
+     the trigger; a live row is one without `rows_affected`. No moment with the run's own live rows fails the step, which
+     still reports what it touched (`models:<env>`, `mail`, as a plain run). Every read is in `details`.
    - An action may take `id: <name>`: its result is then kept under that name as well, so several runs of one action in a
      step each get a card, through `from_action: <name>` of a `result` item (without `id` the newest result of the action
      name is shown). `wait_for_run` reads its `after:` the same way.
@@ -389,10 +453,17 @@ script are in the skill `.agents/skills/workshop-studio-scenarios/`. The field-l
      keywords), unless the switch "Technical names" is off. Use the real names (`state:modified+`, `drop_nodes`,
      `dbt_dataset_dependencies`), checked against the code the scenario shows; an item the code does not confirm is left out.
    - `reality` (what really happened at the client, shown under the heading "Bij ons gebeurd"): optional on a scenario
-     and on a step, 1 to 260 characters, independent of `feature`, `status` and `quiz`. Served as `reality` in
+     and on a step, one fact in at most 7 words (the schema allows 260 characters), independent of `feature`, `status` and `quiz`. Served as `reality` in
      `GET /api/catalog` (scenario and `steps`, null without it) and in `GET /api/scenarios/<id>` (scenario; on a step
      only when it has one). The frontend draws it at the reveal of the question, in part 1 and in the step card (see
      "The quiz"). `[[term]]` works in it. How to write one: the skill, section "Bij ons gebeurd".
+   - `vdp` and `vdp_note` (the mark at the client, shown as "Bij VDAB: ..."): optional on an ordinary scenario and on a
+     step; `vdp` is `as_is`, `partial` or `missing`, `vdp_note` (1 to 160 characters, `[[term]]` works) says what differs
+     there and is required with `partial`. A flow has no `vdp` of its own: `GET /api/catalog` and
+     `GET /api/scenarios/<id>` serve the mark it takes from its stages. It must agree with `status`: `status: today` with
+     `vdp: missing` and `status: next` with `vdp: as_is` are refused (`partial` fits both). Served as `vdp` and
+     `vdp_note` (null without them; on a step of `GET /api/scenarios/<id>` only when it has them). How to judge one: the
+     skill, section "Bij VDAB".
    - a flow node may have `state: fix` (the safeguard; at most one per flow); a code block may have `file_label`
      (plain words, up to 60 characters, shown instead of the path).
    - `quiz` (a question for the room, see "The quiz"): on a scenario (asked before it starts) or on a step (asked before

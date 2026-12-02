@@ -96,7 +96,7 @@ describe('the story: chapters and what comes next', () => {
 describe('the introduction: its beats', () => {
   it('a picture piece by piece, the path chapter by chapter, points one by one, and only the rows no chapter tells', () => {
     expect(new Set(beats.map((b) => b.id)).size).toBe(beats.length)
-    expect(beats.filter((b) => b.frame === 'sec:picture').map((b) => b.id)).toEqual(['sec:picture', 'sec:picture:v:0', 'sec:picture:v:1', 'sec:picture:v:2', 'sec:picture:caption'])
+    expect(beats.filter((b) => b.frame === 'sec:picture').map((b) => b.id)).toEqual(['sec:picture', 'sec:picture:v:0', 'sec:picture:v:1', 'sec:picture:v:2', 'sec:picture:v:3', 'sec:picture:v:4', 'sec:picture:caption'])
     expect(beats.filter((b) => b.frame === 'sec:path').map((b) => b.id)).toEqual(['sec:path', ...chapters(full).map((c) => `sec:path:c:${c.id}`)])
     expect(beats.filter((b) => b.frame === 'sec:scope').map((b) => b.id)).toEqual(['sec:scope', 'sec:scope:p:0', 'sec:scope:p:1', 'sec:scope:p:2'])
     expect(beats.filter((b) => b.frame === 'sec:compare:r:0').map((b) => b.id)).toEqual(['sec:compare:r:0', 'sec:compare:r:0:1', 'sec:compare:r:0:2'])
@@ -428,10 +428,11 @@ describe('the closing overview and a picture in one press', () => {
   it('a picture with build: false is one press, caption included', () => {
     const intro = { ...MOCK_INTRO, sections: MOCK_INTRO.sections.map((sec) => (sec.id === 'picture' ? { ...sec, build: false } : sec)) }
     const list = introBeats(intro, full).filter((b) => b.frame === 'sec:picture').map((b) => b.id)
-    expect(list).toEqual(['sec:picture', 'sec:picture:v:2'])
+    // three boxes, then the notes of the two stages that have one: the last piece shows them all
+    expect(list).toEqual(['sec:picture', 'sec:picture:v:4'])
     const { container } = render(
       <PlainTerms>
-        <IntroFrame intro={intro} catalog={full} view={stageView(introBeats(intro, full), introBeats(intro, full).findIndex((b) => b.id === 'sec:picture:v:2'))} />
+        <IntroFrame intro={intro} catalog={full} view={stageView(introBeats(intro, full), introBeats(intro, full).findIndex((b) => b.id === 'sec:picture:v:4'))} />
       </PlainTerms>,
     )
     expect(seen(container)).toContain('Ready every morning')

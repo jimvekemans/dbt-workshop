@@ -1,6 +1,7 @@
-"""Airflow actions: runtime settings (Airflow Variables), running a scheduled job and retrying its failed part, and the
-scheduler's own switches: pausing a job, waiting until a setting that is read when a job is parsed has taken effect,
-letting a feed report in (an asset event) and waiting for a run that started by itself.
+"""Airflow actions: runtime settings (Airflow Variables), running a scheduled job (optionally reading the run logbook
+while it runs) and retrying its failed part, and the scheduler's own switches: pausing a job, waiting until a setting
+that is read when a job is parsed has taken effect, letting a feed report in (an asset event) and waiting for a run that
+started by itself.
 
 There is no Airflow API user in the stack. Commands go through `docker exec workshop-airflow-<env> airflow ...`;
 run and task state is read from the metadata database `airflow_<env>` (tables `dag_run` and `task_instance`).
@@ -11,10 +12,11 @@ from __future__ import annotations
 import json
 import time
 import uuid
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 from .. import names
 from . import clients
@@ -24,10 +26,10 @@ from .base import Cancelled, Ctx, Params, Result, StepFailed, action, cleaner
 DAG_NAMES = {
     "dbt_daily_load": "de nachtelijke load",
     "dbt_release": "de release run",
-    "dbt_reload": "de herbouw van de tabellen",
+    "dbt_reload": "de herbouwrun",
     "dbt_housekeeping": "de opkuisrun",
     "dbt_on_demand": "de build op aanvraag",
-    "report_refreshed_notice": "de verwittiging over ververste tabellen",
+    "report_refreshed_notice": "de verwittiging aan lezers",
 }
 # Created paused by design (the notice must be switched on, the on-demand build waits for a request): a demo that
 # starts them leaves them paused again (cleaner `dag`).
@@ -95,8 +97,8 @@ SETTING_NAMES = {
     "dbt_daily_load_dbtignore": "de lijst met overgeslagen bestanden",
     "disabled_dbt_models": "de lijst met uitgeschakelde tabellen",
     "dbt_image_tag": "de gedeployde versie",
-    "dbt_dataset_dependencies": "de lijst met feeds waarop de nachtelijke load wacht",
-    "dbt_emit_asset_events": "de schakelaar die ververste tabellen meldt",
+    "dbt_dataset_dependencies": "de lijst met verwachte feeds",
+    "dbt_emit_asset_events": "de meldingen van ververste tabellen",
 }
 
 
@@ -335,6 +337,17 @@ class RunDagParams(Params):
     conf: dict[str, Any] = Field(default_factory=dict)
     expect: Literal["success", "failed"] = "success"
     timeout: int = 900
+    # Read the run logbook about once a second while the run runs (`watch_logbook`): `data.reasons` says what it held at
+    # a few moments while the scheduler still called the run busy, and after the end. `report` names the table every line
+    # follows. A run without one such moment that has its own rows in the logbook fails the step.
+    watch_logbook: bool = False
+    report: str | None = Field(None, pattern=r"^[a-z][a-z0-9_]*$")
+
+    @model_validator(mode="after")
+    def report_needs_watching(self) -> "RunDagParams":
+        if self.report and not self.watch_logbook:
+            raise ValueError("`report` names the table the logbook lines follow, so it needs `watch_logbook: true`")
+        return self
 
 
 class RetryFailedParams(Params):
@@ -418,13 +431,246 @@ def judge(dag: str, env: str, expect: str, state: str, tasks: list[dict], run_id
     return Result(summary, details=details, touched=touched, data={"state": state})   # the run id is only in the details
 
 
+# --- watching the run logbook while a run runs ---------------------------------------------------------------
+# The nightly load writes a row per table in `<env>_vdp_mgmt.dbt_run_results` when the table starts (status `running`)
+# and marks it `success` when it is built (the hooks of macros/utils/log_run_progress.sql of the dbt project). When the
+# run ends, its complete rows replace those in one statement and the checks are added. A live row has no
+# `rows_affected` yet (NULL); a complete row always has one.
+
+LOGBOOK_EVERY = 1.0   # seconds between two reads of the logbook while a watched run runs
+WATCH_LINES = 3       # moments shown from during the run (the first, the last, evenly between), plus one after the end
+CHECK_TYPES = "resource_type IN ('test', 'unit_test')"
+REPORT_WORDS = {"running": "is bezig", "success": "is klaar", "pass": "is klaar", "error": "is mislukt",
+                "fail": "is mislukt", "skipped": "is niet gerund"}
+
+
+def utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+@dataclass
+class Moment:
+    """One read of the logbook: the rows of the watched run, and whether the scheduler still called the run busy."""
+
+    seconds: float | None = None   # since the scheduler started the run (None before it started)
+    during: bool = False           # read while the scheduler still called the run busy
+    rows: int = 0                  # rows of the watched run
+    live: int = 0                  # of those, rows the run itself wrote while it ran (no `rows_affected` yet)
+    built: int = 0
+    busy: int = 0
+    failed: int = 0
+    skipped: int = 0
+    passed: int = 0
+    checks_failed: int = 0
+    warned: int = 0
+    checks_skipped: int = 0
+    busy_names: tuple[str, ...] = ()
+    report: str | None = None      # status of the followed table in the watched run; None when it has no row yet
+    note: str = ""                 # why this read has nothing (technical, for the details)
+
+    @property
+    def checks(self) -> int:
+        return self.passed + self.checks_failed + self.warned + self.checks_skipped
+
+    @property
+    def key(self) -> tuple:
+        """What a line of this moment says: two moments with the same key read the same."""
+        return self.built, self.busy, self.failed, self.checks, self.report
+
+
+def logbook_table(env: str) -> str:
+    return f"{env}_vdp_mgmt.dbt_run_results"
+
+
+def logbook_mark(ctx: Ctx, env: str) -> str | None:
+    """When the newest run in the logbook started, before the watched run is started: rows of a later start are its."""
+    try:
+        _, rows = clients.read_rows(ctx.settings, f"SELECT MAX(run_started_at) FROM {logbook_table(env)}")
+    except Exception as exc:  # noqa: BLE001 - one plain sentence; nothing was started or changed yet
+        raise StepFailed(f"Het logboek van {clients.ENV_WORDS[env]} kon niet gelezen worden.",
+                         clients.mask(ctx.settings, f"{type(exc).__name__}: {exc}")) from exc
+    newest = rows[0][0] if rows and rows[0] else None
+    return newest.isoformat(sep=" ") if isinstance(newest, datetime) else (str(newest) if newest else None)
+
+
+def logbook_query(env: str, mark: str | None, report: str | None) -> str:
+    """One row for the newest run that started after `mark`: its counts per kind and status, the busy tables and the
+    status of the followed table."""
+    where = f"WHERE run_started_at > '{mark}' " if mark else ""
+    follow = f"MAX(CASE WHEN name = '{report}' AND resource_type = 'model' THEN status END)" if report else "NULL"
+    return (
+        "SELECT invocation_id, MAX(run_started_at), COUNT(*), SUM(rows_affected IS NULL), "
+        "SUM(resource_type = 'model' AND status IN ('success', 'pass')), SUM(status = 'running'), "
+        "SUM(resource_type = 'model' AND status IN ('error', 'fail')), SUM(resource_type = 'model' AND status = 'skipped'), "
+        f"SUM({CHECK_TYPES} AND status IN ('pass', 'success')), SUM({CHECK_TYPES} AND status IN ('fail', 'error')), "
+        f"SUM({CHECK_TYPES} AND status = 'warn'), SUM({CHECK_TYPES} AND status = 'skipped'), "
+        f"GROUP_CONCAT(CASE WHEN status = 'running' THEN name END ORDER BY name SEPARATOR ','), {follow} "
+        f"FROM {logbook_table(env)} {where}GROUP BY invocation_id ORDER BY 2 DESC LIMIT 1"
+    )
+
+
+def read_moment(ctx: Ctx, env: str, mark: str | None, report: str | None) -> tuple[Moment, str]:
+    """The watched run's rows in the logbook now, and the invocation they belong to. A read that fails is an empty
+    moment with a note: one missed read does not stop the run or the step."""
+    try:
+        _, rows = clients.read_rows(ctx.settings, logbook_query(env, mark, report))
+    except Exception as exc:  # noqa: BLE001
+        return Moment(note=f"read failed: {type(exc).__name__}"), ""
+    if not rows:
+        return Moment(), ""
+    row = list(rows[0])
+    number = lambda value: int(value or 0)  # noqa: E731 - SUM over no rows is NULL
+    invocation, counts, names_text, report_status = row[0], [number(v) for v in row[2:12]], row[12], row[13]
+    rows_, live, built, busy, failed, skipped, passed, checks_failed, warned, checks_skipped = counts
+    return Moment(rows=rows_, live=live, built=built, busy=busy, failed=failed, skipped=skipped, passed=passed,
+                  checks_failed=checks_failed, warned=warned, checks_skipped=checks_skipped,
+                  busy_names=tuple(n for n in str(names_text or "").split(",") if n),
+                  report=str(report_status) if report_status else None), str(invocation or "")
+
+
+def table_words(name: str) -> str | None:
+    """"de kalendertabel", "het managementrapport": a table with its article, None when it has no plain name."""
+    title = names.TABLES.get(name) or names.model_title(name)
+    return names.with_article(title) if title else None
+
+
+def report_sentence(report: str | None, status: str | None, after: bool) -> str:
+    """"Het managementrapport is klaar." / "... is nog niet begonnen." for the followed table; "" without one."""
+    if not report:
+        return ""
+    words = upper_first(table_words(report) or report)
+    if status is None:
+        return f" {words} {'staat niet in het logboek' if after else 'is nog niet begonnen'}."
+    if status == "running" and after:
+        return f" {words} staat nog op bezig."
+    return f" {words} {REPORT_WORDS.get(status, 'heeft de status ' + status)}."
+
+
+def during_line(m: Moment, report: str | None) -> str:
+    """"Na 6 seconden: 23 tabellen klaar, 2 bezig. Het managementrapport is nog niet begonnen." Short enough to read
+    from the back of a room: which tables were busy is only in the details."""
+    parts = [f"{plural(m.built, 'tabel', 'tabellen')} klaar" if m.built else "geen enkele tabel klaar"]
+    if m.failed:
+        parts.append(f"{names.format_number(m.failed)} mislukt")
+    parts.append(f"{names.format_number(m.busy)} bezig" if m.busy else "niets bezig")
+    if m.checks:   # never in a live moment (the end writes the checks), but a line must not hide them
+        parts.append(plural(m.checks, "check", "checks"))
+    when = f"Na {plural(round(m.seconds or 0), 'seconde', 'seconden')}: "
+    return when + ", ".join(parts) + "." + report_sentence(report, m.report, after=False)
+
+
+def after_line(m: Moment, report: str | None) -> str:
+    """"Na het einde: 29 tabellen klaar, 21 checks geslaagd, geen enkele tabel nog bezig. Het managementrapport is
+    klaar." """
+    if not m.rows:
+        return "Einde: geen rij van deze run in het logboek." + report_sentence(report, None, True)
+    parts = [f"{plural(m.built, 'tabel', 'tabellen')} klaar"]
+    parts += [f"{names.format_number(n)} {word}" for n, word in ((m.failed, "mislukt"), (m.skipped, "niet gerund")) if n]
+    checks = [f"{plural(n, 'check', 'checks')} {word}" for n, word in (
+        (m.passed, "geslaagd"), (m.checks_failed, "mislukt"), (m.warned, "met waarschuwing"),
+        (m.checks_skipped, "niet gerund")) if n]
+    parts += checks or ["geen enkele check"]
+    if m.busy:
+        parts.append(f"{plural(m.busy, 'tabel', 'tabellen')} nog bezig")
+    return f"Einde: {', '.join(parts)}." + report_sentence(report, m.report, after=True)
+
+
+def pick_moments(moments: list[Moment], count: int = WATCH_LINES) -> list[Moment]:
+    """At most `count` moments that differ from the one before them: the first, the last and evenly between."""
+    distinct: list[Moment] = []
+    for m in moments:
+        if not distinct or m.key != distinct[-1].key:
+            distinct.append(m)
+    if len(distinct) <= count:
+        return distinct
+    places = sorted({round(i * (len(distinct) - 1) / (count - 1)) for i in range(count)})
+    return [distinct[i] for i in places]
+
+
+def moment_details(m: Moment, invocation: str) -> str:
+    when = "after end" if not m.during else "queued" if m.seconds is None else f"{m.seconds:5.1f}s"
+    return (f"{when:>9} rows={m.rows} live={m.live} built={m.built} busy={m.busy} "
+            f"failed={m.failed} skipped={m.skipped} checks={m.checks} report={m.report} "
+            f"busy_names={','.join(m.busy_names) or '-'} invocation={invocation or '-'} {m.note}").rstrip()
+
+
+def watched(ctx: Ctx, dag: str, run_id: str, timeout: int, mark: str | None,
+            report: str | None) -> tuple[str, list[dict], list[Moment], Moment, list[str]]:
+    """`waited`, reading the logbook about once a second until the run ends, and once more after the end. Each read
+    of the logbook comes before the read of the run's state, so a moment counts as "during" only when the scheduler
+    still called the run busy after the logbook was read."""
+    env, name = ctx.env, dag_name(dag)
+    moments: list[Moment] = []
+    details: list[str] = []
+
+    def probe() -> tuple[str, list[dict]] | None:
+        moment, invocation = read_moment(ctx, env, mark, report)
+        run = latest_run(ctx, env, dag, run_id)
+        if run is None:
+            ctx.progress(f"Wachten tot {name} start")
+            return None
+        tasks = task_rows(ctx, env, dag, run_id)
+        state = run_state(dag, run, tasks)
+        if state in FINISHED_RUN:
+            return state, tasks
+        started = run.get("start_date")
+        if isinstance(started, datetime):
+            moment.seconds = max(0.0, (utc_now() - started.replace(tzinfo=timezone.utc)).total_seconds())
+        moment.during = True
+        moments.append(moment)
+        details.append(moment_details(moment, invocation))
+        logbook = (f". In het logboek: {plural(moment.built, 'tabel', 'tabellen')} klaar, "
+                   f"{names.format_number(moment.busy)} bezig" if moment.live else "")
+        ctx.progress(f"Bezig met {name}: {running_label(tasks, dag) or 'opstarten'}{logbook}")
+        return None
+
+    try:
+        state, tasks = ctx.wait_until(probe, timeout, every=LOGBOOK_EVERY, waiting=f"{name} is niet klaar geraakt")
+    except (StepFailed, Cancelled) as e:
+        e.touched = set(getattr(e, "touched", ())) | {f"models:{env}", "mail"}
+        raise
+    final, invocation = read_moment(ctx, env, mark, report)
+    details.append(moment_details(final, invocation))
+    return state, tasks, moments, final, details
+
+
+def watched_result(result: Result, dag: str, env: str, report: str | None, moments: list[Moment], final: Moment,
+                   details: list[str]) -> Result:
+    """The run's own result with the logbook lines added; no moment during the run with the run's own live rows fails
+    the step (what it touched is still reported)."""
+    live = [m for m in moments if m.during and m.live]
+    name = dag_name(dag)
+    if not live:
+        raise StepFailed(
+            f"{upper_first(name)} is afgelopen, maar terwijl ze liep, stond er geen enkele tabel van deze run in "
+            f"het logboek van {clients.ENV_WORDS[env]}.",
+            result.details + "\nlogbook reads:\n" + "\n".join(details), set(result.touched))
+    shown = pick_moments(live)
+    reasons = [during_line(m, report) for m in shown] + [after_line(final, report)]
+    reads = len([m for m in moments if m.during])
+    result.summary += f" Terwijl ze liep, is het logboek {plural(reads, 'keer', 'keer')} gelezen."
+    # which tables were busy at each moment on the card: for the presenter, not on the card itself
+    busy = [f"{line.split(':')[0]}: {', '.join(m.busy_names) or '-'}" for m, line in zip(shown, reasons)]
+    result.details += ("\nbusy tables at the moments shown:\n" + "\n".join(busy)
+                       + "\nlogbook reads (seconds since the run started):\n" + "\n".join(details))
+    result.data = {**result.data, "reasons": reasons, "reads": reads, "live_reads": len(live),
+                   "busy_seen": any(m.busy for m in live), "busy_after": final.busy, "checks_after": final.checks}
+    return result
+
+
 @action("airflow.run_dag", RunDagParams, lambda p: f"{upper_first(dag_name(p.dag))} starten")
 def run_dag(ctx: Ctx, p: RunDagParams) -> Result:
     rest = {f"dag:{ctx.env}:{p.dag}"} if p.dag in PAUSED_AT_REST else set()   # started here, so switched on here
     try:
+        mark = logbook_mark(ctx, ctx.env) if p.watch_logbook else None
         run_id = trigger(ctx, ctx.env, p.dag, p.conf)
-        state, tasks = waited(ctx, p.dag, run_id, p.timeout)
-        result = judge(p.dag, ctx.env, p.expect, state, tasks, run_id)
+        if p.watch_logbook:
+            state, tasks, moments, final, details = watched(ctx, p.dag, run_id, p.timeout, mark, p.report)
+            result = watched_result(judge(p.dag, ctx.env, p.expect, state, tasks, run_id), p.dag, ctx.env, p.report,
+                                    moments, final, details)
+        else:
+            state, tasks = waited(ctx, p.dag, run_id, p.timeout)
+            result = judge(p.dag, ctx.env, p.expect, state, tasks, run_id)
     except (StepFailed, Cancelled) as e:
         e.touched = set(getattr(e, "touched", ())) | rest
         raise
@@ -432,7 +678,7 @@ def run_dag(ctx: Ctx, p: RunDagParams) -> Result:
     return result
 
 
-@action("airflow.retry_failed", RetryFailedParams, lambda p: f"Retry van enkel het mislukte deel van {dag_name(p.dag)}")
+@action("airflow.retry_failed", RetryFailedParams, lambda p: "Retry van enkel het mislukte deel")
 def retry_failed(ctx: Ctx, p: RetryFailedParams) -> Result:
     run = latest_run(ctx, ctx.env, p.dag)
     if run is None or run["logical_date"] is None:
@@ -464,7 +710,7 @@ FEEDS = {
 }
 RUN_STARTERS = {"asset_triggered": "de feeds", "scheduled": "de klok", "manual": "een persoon"}
 # What an asset event is, per job, when a line says "N seconds after ..."
-EVENT_WORDS = {NIGHTLY: "de laatste feed zich had gemeld", "report_refreshed_notice": "het managementrapport gemeld werd"}
+EVENT_WORDS = {NIGHTLY: "de laatste feed", "report_refreshed_notice": "de melding van het rapport"}
 # The scheduler's container runs this; it is what the REST call `POST /assets/events` does, without a login. The
 # URIs come in as one JSON list, the `extra` of every event as the second argument.
 EMIT_SCRIPT = """
@@ -546,7 +792,7 @@ def wait_for_shape(
         kind, tasks = shape
         if (schedule is None or kind == schedule) and set(has) <= tasks and not set(lacks) & tasks:
             return shape
-        ctx.progress("Wachten tot de scheduler de nieuwe instelling inleest")
+        ctx.progress("Wachten tot de instelling ingelezen is")
         return None
 
     found = ctx.wait_until(probe, timeout, every=2, waiting=f"{dag_name(dag)} heeft de nieuwe instelling niet ingelezen")
@@ -561,7 +807,7 @@ class WaitForDagParams(Params):
     timeout: int = 120
 
 
-@action("airflow.wait_for_dag", WaitForDagParams, lambda p: "Wachten tot de scheduler de nieuwe instelling inleest")
+@action("airflow.wait_for_dag", WaitForDagParams, lambda p: "Wachten tot de instelling ingelezen is")
 def wait_for_dag(ctx: Ctx, p: WaitForDagParams) -> Result:
     kind, tasks = wait_for_shape(ctx, ctx.env, p.dag, p.schedule, tuple(p.has_tasks), tuple(p.lacks_tasks), p.timeout)
     name = dag_name(p.dag)
@@ -655,8 +901,8 @@ def report_feeds(ctx: Ctx, p: ReportFeedsParams) -> Result:
         waiting = [u for u in needed if u not in arrived]
         report = f"{feed_words(uri)}: {'opnieuw ' if again else ''}gemeld."
         reasons.append(
-            f"{report} {name} wacht nog op: {', '.join(feed_words(u) for u in waiting)}."
-            if waiting else f"{report} Elke feed waarop {dag_name(p.dag)} wacht, heeft zich nu gemeld."
+            f"{report} Nog nodig: {', '.join(feed_words(u) for u in waiting)}."
+            if waiting else f"{report} Alle feeds zijn binnen."
         )
     summary = (f"De feeds hebben zich gemeld; {dag_name(p.dag)} wacht nog op {plural(len(waiting), 'feed', 'feeds')}." if waiting
                else f"De feeds hebben zich gemeld; elke feed waarop {dag_name(p.dag)} wacht, heeft zich nu gemeld.")
@@ -698,7 +944,7 @@ def wait_for_run(ctx: Ctx, p: WaitForRunParams) -> Result:
     state, tasks = wait_for_finish(ctx, env, p.dag, run["run_id"], p.timeout)
     result = judge(p.dag, env, p.expect, state, tasks, run["run_id"])
     starter = RUN_STARTERS.get(run["run_type"], "iets anders")
-    reasons = [f"{upper_first(name)} is vanzelf gestart, op gang gebracht door {starter}."]
+    reasons = [f"Vanzelf gestart door {starter}."]
     if run["run_type"] == "asset_triggered":
         last = clients.airflow_query(
             ctx.settings, env,
@@ -707,9 +953,9 @@ def wait_for_run(ctx: Ctx, p: WaitForRunParams) -> Result:
         if last and isinstance(last[0]["at"], datetime) and isinstance(run["queued_at"], datetime):
             after = max(0.0, (run["queued_at"] - last[0]["at"]).total_seconds())
             delay = "minder dan een seconde" if after < 1 else plural(round(after), "seconde", "seconden")
-            reasons[0] = (f"{upper_first(name)} is vanzelf gestart, {delay} nadat "
-                          f"{EVENT_WORDS.get(p.dag, 'de laatste melding binnenkwam')}.")
-        reasons.append("Geen persoon en geen klok heeft dit in gang gezet.")
+            reasons[0] = (f"Vanzelf gestart, {delay} na "
+                          f"{EVENT_WORDS.get(p.dag, 'de laatste melding')}.")
+        reasons.append("Geen persoon, geen klok.")
     if p.dag in PAUSED_AT_REST:   # a notice builds nothing: only the inbox and the switch change
         result.touched = {"mail", f"dag:{env}:{p.dag}"}
     result.data = {**result.data, "reasons": reasons, "started_by": starter}

@@ -21,6 +21,10 @@ TECH_ITEMS_MAX = 8     # `tech` of a scenario: how many technical keywords
 TECH_ITEM_MAX = 40     # ... and how long one is
 STEP_TECH_MAX = 60     # `tech` of a step: one short technical line
 REALITY_MAX = 260      # `reality`: what really happened at the client, shown as "Bij ons gebeurd" (two short sentences)
+# `vdp`: is this, as shown, in the client's real platform (vdp at VDAB) today? as_is: yes, the same behaviour (other tools
+# are fine); partial: part of it, or a weaker form; missing: not there (at most a plan). `vdp_note` says what differs.
+VdpState = Literal["as_is", "partial", "missing"]
+VDP_NOTE_MAX = 160
 QuizTone = Literal["good", "warn", "bad"]                    # how a choice of a quiz question turns out
 NodeState = Literal["ok", "bad", "warn", "idle", "fix"]    # `fix`: the box that is the safeguard (flow only)
 OUTCOME_MAX = 300
@@ -253,6 +257,19 @@ def _feature_and_status_together(owner: Any, what: str) -> None:
         raise ValueError(f"{what}: 'why' only goes with 'feature' and 'status': add both, or remove 'why'")
 
 
+def _vdp_fits(owner: Any, what: str) -> None:
+    """`vdp_note` needs `vdp`; `partial` needs a note (which part); and the mark agrees with `status`: what is in use
+    today is not missing at the client, and a next step is not already there as shown."""
+    if owner.vdp_note is not None and owner.vdp is None:
+        raise ValueError(f"{what}: 'vdp_note' only goes with 'vdp' (as_is, partial or missing)")
+    if owner.vdp == "partial" and owner.vdp_note is None:
+        raise ValueError(f"{what}: 'vdp: partial' needs a 'vdp_note' that says which part is there and which is not")
+    if owner.status == "today" and owner.vdp == "missing":
+        raise ValueError(f"{what}: 'status: today' and 'vdp: missing' contradict each other: one of them is wrong")
+    if owner.status == "next" and owner.vdp == "as_is":
+        raise ValueError(f"{what}: 'status: next' and 'vdp: as_is' contradict each other: one of them is wrong")
+
+
 def _check_tech_list(value: list[str] | None) -> list[str] | None:
     """A scenario's `tech`: 1 to 8 keywords of 1 to 40 characters, said in plain sentences."""
     if value is None:
@@ -315,6 +332,8 @@ class Step(Strict):
     why: str | None = Field(default=None, min_length=1, max_length=WHY_MAX)   # what goes wrong without it (closing page)
     tech: str | None = None        # for the presenter only: the real names behind this step (1-60 characters)
     reality: str | None = Field(default=None, min_length=1, max_length=REALITY_MAX)   # what really happened ("Bij ons gebeurd")
+    vdp: VdpState | None = None    # in the client's real platform today: as shown, partly, or not yet (see `_vdp_fits`)
+    vdp_note: str | None = Field(default=None, min_length=1, max_length=VDP_NOTE_MAX)   # what is different there
     quiz: Quiz | None = None       # a question for the room before this step (see Quiz)
     say: str | None = Field(default=None, max_length=300)
     button: str = Field(min_length=1, max_length=40)
@@ -331,6 +350,7 @@ class Step(Strict):
     @model_validator(mode="after")
     def feature_comes_with_status(self) -> "Step":
         _feature_and_status_together(self, f"step '{self.id}'")
+        _vdp_fits(self, f"step '{self.id}'")
         return self
 
 
@@ -364,6 +384,8 @@ class Scenario(Strict):
     why: str | None = Field(default=None, min_length=1, max_length=WHY_MAX)   # what goes wrong without it (closing page)
     tech: list[str] | None = None  # for the presenter only: 1 to 8 keywords naming what the scenario really uses
     reality: str | None = Field(default=None, min_length=1, max_length=REALITY_MAX)   # what really happened ("Bij ons gebeurd")
+    vdp: VdpState | None = None    # in the client's real platform today; a flow has none: its mark comes from its stages
+    vdp_note: str | None = Field(default=None, min_length=1, max_length=VDP_NOTE_MAX)   # what is different there
     quiz: Quiz | None = None       # a question for the room before the scenario starts (see Quiz)
     minutes: int = Field(ge=1, le=30)
     environment: Literal["dev", "val", "prd"] = "dev"
@@ -385,6 +407,9 @@ class Scenario(Strict):
         name = "A flow" if self.kind == "flow" else "A scenario"
         hint = " Make it a flow (kind: flow) for more." if self.kind == "scenario" else ""
         _feature_and_status_together(self, "the scenario")
+        _vdp_fits(self, "the scenario")
+        if self.kind == "flow" and self.vdp is not None:
+            raise ValueError("A flow has no 'vdp' of its own: its mark comes from the 'vdp' of its stages.")
         steps = len(self.demo.steps)
         if not low <= steps <= high:
             raise ValueError(f"{name} has {low} to {high} demo steps, this one has {steps}.{hint}")
@@ -398,6 +423,19 @@ class Scenario(Strict):
                     raise ValueError(f"In a flow every stage needs a 'feature' and a 'status', except the last one; "
                                      f"step '{step.id}' has none.")
         return self
+
+    def vdp_mark(self) -> VdpState | None:
+        """The mark at the client: a scenario's own; a flow's from its stages (all as shown, none, or partly)."""
+        if self.kind != "flow":
+            return self.vdp
+        marks = [st.vdp for st in self.demo.steps if st.vdp]
+        if not marks:
+            return None
+        if all(m == "as_is" for m in marks):
+            return "as_is"
+        if all(m == "missing" for m in marks):
+            return "missing"
+        return "partial"
 
 
 class RoadmapExtra(Strict):
@@ -536,3 +574,8 @@ class ModeBody(Strict):
 
 class FeederBody(Strict):
     running: bool
+
+
+class AskBody(Strict):
+    question: str = Field(min_length=1, max_length=500)
+    here: str | None = Field(default=None, max_length=80)   # the scenario the presenter is on, when there is one

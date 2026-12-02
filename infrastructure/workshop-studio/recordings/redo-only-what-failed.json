@@ -10,66 +10,67 @@
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
-         "state": "failed",
-         "state_text": "Failed",
-         "started": "2026-11-21T20:01:59.023978+00:00",
-         "finished": "2026-11-21T20:02:09.086425+00:00"
+         "state": "done",
+         "state_text": "Klaar",
+         "started": "2026-12-02T10:17:40.877688+00:00",
+         "finished": "2026-12-02T10:17:53.192819+00:00"
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Building all the reports",
-          "state": "failed",
-          "state_text": "Failed"
+          "label": "Alle rapporten builden",
+          "state": "done",
+          "state_text": "Klaar"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Saving the run so it can be resumed",
-          "state": "done",
-          "state_text": "Done"
+          "label": "De foutmail versturen",
+          "state": "skipped",
+          "state_text": "Overgeslagen",
+          "not_needed": true
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran tonight",
+       "title": "Wat er vannacht liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
+          "started": "2026-12-02T10:17:42.785863",
+          "tables_built": 29,
           "tables_total": 29,
-          "tables_not_run": 4,
+          "tables_not_run": 0,
           "tables_failed": 0,
           "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
+          "checks_passed": 21,
+          "checks_failed": 0,
           "checks_warned": 0,
-          "checks_not_run": 2,
+          "checks_not_run": 0,
           "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "state": "good",
+          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
@@ -78,7 +79,7 @@
      "t": 0.03,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
        "summary": "",
        "details": ""
@@ -87,66 +88,67 @@
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
-         "state": "failed",
-         "state_text": "Failed",
-         "started": "2026-11-21T20:01:59.023978+00:00",
-         "finished": "2026-11-21T20:02:09.086425+00:00"
+         "state": "done",
+         "state_text": "Klaar",
+         "started": "2026-12-02T10:17:40.877688+00:00",
+         "finished": "2026-12-02T10:17:53.192819+00:00"
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Building all the reports",
-          "state": "failed",
-          "state_text": "Failed"
+          "label": "Alle rapporten builden",
+          "state": "done",
+          "state_text": "Klaar"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Saving the run so it can be resumed",
-          "state": "done",
-          "state_text": "Done"
+          "label": "De foutmail versturen",
+          "state": "skipped",
+          "state_text": "Overgeslagen",
+          "not_needed": true
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran tonight",
+       "title": "Wat er vannacht liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
+          "started": "2026-12-02T10:17:42.785863",
+          "tables_built": 29,
           "tables_total": 29,
-          "tables_not_run": 4,
+          "tables_not_run": 0,
           "tables_failed": 0,
           "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
+          "checks_passed": 21,
+          "checks_failed": 0,
           "checks_warned": 0,
-          "checks_not_run": 2,
+          "checks_not_run": 0,
           "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "state": "good",
+          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
@@ -155,7 +157,7 @@
      "t": 2.06,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
        "summary": "",
        "details": ""
@@ -164,822 +166,834 @@
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
-         "state": "failed",
-         "state_text": "Failed",
-         "started": "2026-11-21T20:01:59.023978+00:00",
-         "finished": "2026-11-21T20:02:09.086425+00:00"
+         "state": "done",
+         "state_text": "Klaar",
+         "started": "2026-12-02T10:17:40.877688+00:00",
+         "finished": "2026-12-02T10:17:53.192819+00:00"
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Building all the reports",
-          "state": "failed",
-          "state_text": "Failed"
+          "label": "Alle rapporten builden",
+          "state": "done",
+          "state_text": "Klaar"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Saving the run so it can be resumed",
-          "state": "done",
-          "state_text": "Done"
+          "label": "De foutmail versturen",
+          "state": "skipped",
+          "state_text": "Overgeslagen",
+          "not_needed": true
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran tonight",
+       "title": "Wat er vannacht liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
+          "started": "2026-12-02T10:17:42.785863",
+          "tables_built": 29,
           "tables_total": 29,
-          "tables_not_run": 4,
+          "tables_not_run": 0,
           "tables_failed": 0,
           "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
+          "checks_passed": 21,
+          "checks_failed": 0,
           "checks_warned": 0,
-          "checks_not_run": 2,
+          "checks_not_run": 0,
           "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "state": "good",
+          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 2.58,
+     "t": 2.84,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: getting started",
+       "summary": "Bezig met de nachtelijke load: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
-         "state": "failed",
-         "state_text": "Failed",
-         "started": "2026-11-21T20:01:59.023978+00:00",
-         "finished": "2026-11-21T20:02:09.086425+00:00"
+         "state": "done",
+         "state_text": "Klaar",
+         "started": "2026-12-02T10:17:40.877688+00:00",
+         "finished": "2026-12-02T10:17:53.192819+00:00"
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Building all the reports",
-          "state": "failed",
-          "state_text": "Failed"
+          "label": "Alle rapporten builden",
+          "state": "done",
+          "state_text": "Klaar"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Saving the run so it can be resumed",
-          "state": "done",
-          "state_text": "Done"
+          "label": "De foutmail versturen",
+          "state": "skipped",
+          "state_text": "Overgeslagen",
+          "not_needed": true
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran tonight",
+       "title": "Wat er vannacht liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
+          "started": "2026-12-02T10:17:42.785863",
+          "tables_built": 29,
           "tables_total": 29,
-          "tables_not_run": 4,
+          "tables_not_run": 0,
           "tables_failed": 0,
           "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
+          "checks_passed": 21,
+          "checks_failed": 0,
           "checks_warned": 0,
-          "checks_not_run": 2,
+          "checks_not_run": 0,
           "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "state": "good",
+          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 4.08,
+     "t": 4.1,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: getting started",
+       "summary": "Bezig met de nachtelijke load: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
          "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:02:32.052125+00:00",
+         "state_text": "Bezig",
+         "started": "2026-12-02T11:49:09.282331+00:00",
          "finished": null
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
-          "state": "done",
-          "state_text": "Done"
-         },
-         {
-          "label": "Building all the reports",
-          "state": "todo",
-          "state_text": "Waiting"
-         },
-         {
-          "label": "Saving the run so it can be resumed",
-          "state": "todo",
-          "state_text": "Waiting"
-         },
-         {
-          "label": "Checking that every data feed is up to date",
-          "state": "todo",
-          "state_text": "Waiting"
-         },
-         {
-          "label": "Sending the failure mail",
-          "state": "todo",
-          "state_text": "Waiting"
-         }
-        ]
-       }
-      },
-      {
-       "type": "run_history",
-       "title": "What ran tonight",
-       "data": {
-        "runs": [
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         }
-        ],
-        "empty": "No run has been recorded yet."
-       }
-      }
-     ]
-    },
-    {
-     "t": 5.59,
-     "actions": [
-      {
-       "label": "Starting the nightly load",
-       "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
-       "details": ""
-      }
-     ],
-     "evidence": [
-      {
-       "type": "tasks",
-       "title": "The nightly load",
-       "data": {
-        "title": "the nightly load",
-        "run": {
-         "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:02:32.052125+00:00",
-         "finished": null
-        },
-        "tasks": [
-         {
-          "label": "Checking for hand-made changes",
-          "state": "done",
-          "state_text": "Done"
-         },
-         {
-          "label": "Building all the reports",
-          "state": "todo",
-          "state_text": "Waiting"
-         },
-         {
-          "label": "Saving the run so it can be resumed",
-          "state": "todo",
-          "state_text": "Waiting"
-         },
-         {
-          "label": "Checking that every data feed is up to date",
-          "state": "todo",
-          "state_text": "Waiting"
-         },
-         {
-          "label": "Sending the failure mail",
-          "state": "todo",
-          "state_text": "Waiting"
-         }
-        ]
-       }
-      },
-      {
-       "type": "run_history",
-       "title": "What ran tonight",
-       "data": {
-        "runs": [
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         }
-        ],
-        "empty": "No run has been recorded yet."
-       }
-      }
-     ]
-    },
-    {
-     "t": 6.12,
-     "actions": [
-      {
-       "label": "Starting the nightly load",
-       "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
-       "details": ""
-      }
-     ],
-     "evidence": [
-      {
-       "type": "tasks",
-       "title": "The nightly load",
-       "data": {
-        "title": "the nightly load",
-        "run": {
-         "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:02:32.052125+00:00",
-         "finished": null
-        },
-        "tasks": [
-         {
-          "label": "Checking for hand-made changes",
-          "state": "done",
-          "state_text": "Done"
-         },
-         {
-          "label": "Building all the reports",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "running",
-          "state_text": "Running"
+          "state_text": "Bezig"
          },
          {
-          "label": "Saving the run so it can be resumed",
+          "label": "Alle rapporten builden",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "todo",
+          "state_text": "Wacht"
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran tonight",
+       "title": "Wat er vannacht liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
+          "started": "2026-12-02T10:17:42.785863",
+          "tables_built": 29,
           "tables_total": 29,
-          "tables_not_run": 4,
+          "tables_not_run": 0,
           "tables_failed": 0,
           "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
+          "checks_passed": 21,
+          "checks_failed": 0,
           "checks_warned": 0,
-          "checks_not_run": 2,
+          "checks_not_run": 0,
           "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "state": "good",
+          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 8.14,
+     "t": 5.85,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
          "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:02:32.052125+00:00",
+         "state_text": "Bezig",
+         "started": "2026-12-02T11:49:09.282331+00:00",
          "finished": null
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
-          "state": "done",
-          "state_text": "Done"
-         },
-         {
-          "label": "Building all the reports",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "running",
-          "state_text": "Running"
+          "state_text": "Bezig"
          },
          {
-          "label": "Saving the run so it can be resumed",
+          "label": "Alle rapporten builden",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "todo",
+          "state_text": "Wacht"
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran tonight",
+       "title": "Wat er vannacht liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
+          "started": "2026-12-02T10:17:42.785863",
+          "tables_built": 29,
           "tables_total": 29,
-          "tables_not_run": 4,
+          "tables_not_run": 0,
           "tables_failed": 0,
           "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
+          "checks_passed": 21,
+          "checks_failed": 0,
           "checks_warned": 0,
-          "checks_not_run": 2,
+          "checks_not_run": 0,
           "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "state": "good",
+          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 8.6,
+     "t": 6.13,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
          "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:02:32.052125+00:00",
+         "state_text": "Bezig",
+         "started": "2026-12-02T11:49:09.282331+00:00",
          "finished": null
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Building all the reports",
+          "label": "Alle rapporten builden",
           "state": "running",
-          "state_text": "Running"
+          "state_text": "Bezig"
          },
          {
-          "label": "Saving the run so it can be resumed",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "De foutmail versturen",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran tonight",
+       "title": "Wat er vannacht liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
+          "started": "2026-12-02T11:49:10.866548",
+          "tables_built": 3,
+          "tables_total": 6,
+          "tables_not_run": 0,
           "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
+          "tables_left_out": 0,
+          "checks_passed": 0,
+          "checks_failed": 0,
           "checks_warned": 0,
-          "checks_not_run": 2,
+          "checks_not_run": 0,
           "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         }
-        ],
-        "empty": "No run has been recorded yet."
-       }
-      }
-     ]
-    },
-    {
-     "t": 10.17,
-     "actions": [
-      {
-       "label": "Starting the nightly load",
-       "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
-       "details": ""
-      }
-     ],
-     "evidence": [
-      {
-       "type": "tasks",
-       "title": "The nightly load",
-       "data": {
-        "title": "the nightly load",
-        "run": {
-         "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:02:32.052125+00:00",
-         "finished": null
-        },
-        "tasks": [
-         {
-          "label": "Checking for hand-made changes",
-          "state": "done",
-          "state_text": "Done"
-         },
-         {
-          "label": "Building all the reports",
-          "state": "running",
-          "state_text": "Running"
-         },
-         {
-          "label": "Saving the run so it can be resumed",
-          "state": "todo",
-          "state_text": "Waiting"
-         },
-         {
-          "label": "Checking that every data feed is up to date",
-          "state": "todo",
-          "state_text": "Waiting"
-         },
-         {
-          "label": "Sending the failure mail",
-          "state": "todo",
-          "state_text": "Waiting"
-         }
-        ]
-       }
-      },
-      {
-       "type": "run_history",
-       "title": "What ran tonight",
-       "data": {
-        "runs": [
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         }
-        ],
-        "empty": "No run has been recorded yet."
-       }
-      }
-     ]
-    },
-    {
-     "t": 11.62,
-     "actions": [
-      {
-       "label": "Starting the nightly load",
-       "status": "running",
-       "summary": "Working on the nightly load: Sending the failure mail",
-       "details": ""
-      }
-     ],
-     "evidence": [
-      {
-       "type": "tasks",
-       "title": "The nightly load",
-       "data": {
-        "title": "the nightly load",
-        "run": {
-         "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:02:32.052125+00:00",
-         "finished": null
-        },
-        "tasks": [
-         {
-          "label": "Checking for hand-made changes",
-          "state": "done",
-          "state_text": "Done"
-         },
-         {
-          "label": "Building all the reports",
-          "state": "running",
-          "state_text": "Running"
-         },
-         {
-          "label": "Saving the run so it can be resumed",
-          "state": "todo",
-          "state_text": "Waiting"
-         },
-         {
-          "label": "Checking that every data feed is up to date",
-          "state": "todo",
-          "state_text": "Waiting"
-         },
-         {
-          "label": "Sending the failure mail",
-          "state": "todo",
-          "state_text": "Waiting"
-         }
-        ]
-       }
-      },
-      {
-       "type": "run_history",
-       "title": "What ran tonight",
-       "data": {
-        "runs": [
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         }
-        ],
-        "empty": "No run has been recorded yet."
-       }
-      }
-     ]
-    },
-    {
-     "t": 12.2,
-     "actions": [
-      {
-       "label": "Starting the nightly load",
-       "status": "running",
-       "summary": "Working on the nightly load: Sending the failure mail",
-       "details": ""
-      }
-     ],
-     "evidence": [
-      {
-       "type": "tasks",
-       "title": "The nightly load",
-       "data": {
-        "title": "the nightly load",
-        "run": {
-         "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:02:32.052125+00:00",
-         "finished": null
-        },
-        "tasks": [
-         {
-          "label": "Checking for hand-made changes",
-          "state": "done",
-          "state_text": "Done"
-         },
-         {
-          "label": "Building all the reports",
-          "state": "failed",
-          "state_text": "Failed"
-         },
-         {
-          "label": "Checking that every data feed is up to date",
-          "state": "done",
-          "state_text": "Done"
-         },
-         {
-          "label": "Saving the run so it can be resumed",
-          "state": "done",
-          "state_text": "Done"
-         },
-         {
-          "label": "Sending the failure mail",
-          "state": "done",
-          "state_text": "Done"
-         }
-        ]
-       }
-      },
-      {
-       "type": "run_history",
-       "title": "What ran tonight",
-       "data": {
-        "runs": [
-         {
-          "started": "2026-11-21T20:02:33.391775",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed",
+          "tables_busy": 3,
+          "state": "good",
+          "summary": "Loopt nog: 3 tabellen gebuild, 3 bezig",
           "current": true
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 14.23,
+     "t": 8.17,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: Sending the failure mail",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
-         "state": "failed",
-         "state_text": "Failed",
-         "started": "2026-11-21T20:02:32.052125+00:00",
-         "finished": "2026-11-21T20:02:41.529931+00:00"
+         "state": "running",
+         "state_text": "Bezig",
+         "started": "2026-12-02T11:49:09.282331+00:00",
+         "finished": null
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Building all the reports",
-          "state": "failed",
-          "state_text": "Failed"
+          "label": "Alle rapporten builden",
+          "state": "running",
+          "state_text": "Bezig"
          },
          {
-          "label": "Checking that every data feed is up to date",
-          "state": "done",
-          "state_text": "Done"
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "todo",
+          "state_text": "Wacht"
          },
          {
-          "label": "Saving the run so it can be resumed",
-          "state": "done",
-          "state_text": "Done"
+          "label": "Nakijken of elke feed recente data heeft",
+          "state": "todo",
+          "state_text": "Wacht"
          },
          {
-          "label": "Sending the failure mail",
-          "state": "done",
-          "state_text": "Done"
+          "label": "De foutmail versturen",
+          "state": "todo",
+          "state_text": "Wacht"
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran tonight",
+       "title": "Wat er vannacht liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:33.391775",
+          "started": "2026-12-02T11:49:10.866548",
+          "tables_built": 17,
+          "tables_total": 20,
+          "tables_not_run": 0,
+          "tables_failed": 0,
+          "tables_left_out": 0,
+          "checks_passed": 0,
+          "checks_failed": 0,
+          "checks_warned": 0,
+          "checks_not_run": 0,
+          "retry": false,
+          "tables_busy": 3,
+          "state": "good",
+          "summary": "Loopt nog: 17 tabellen gebuild, 3 bezig",
+          "current": true
+         }
+        ],
+        "empty": "Er is nog geen run vastgelegd."
+       }
+      }
+     ]
+    },
+    {
+     "t": 8.87,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "tasks",
+       "title": "De nachtelijke load",
+       "data": {
+        "title": "de nachtelijke load",
+        "run": {
+         "state": "running",
+         "state_text": "Bezig",
+         "started": "2026-12-02T11:49:09.282331+00:00",
+         "finished": null
+        },
+        "tasks": [
+         {
+          "label": "Nakijken op manuele wijzigingen",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Alle rapporten builden",
+          "state": "running",
+          "state_text": "Bezig"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "Nakijken of elke feed recente data heeft",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "todo",
+          "state_text": "Wacht"
+         }
+        ]
+       }
+      },
+      {
+       "type": "run_history",
+       "title": "Wat er vannacht liep",
+       "data": {
+        "runs": [
+         {
+          "started": "2026-12-02T11:49:10.866548",
+          "tables_built": 17,
+          "tables_total": 20,
+          "tables_not_run": 0,
+          "tables_failed": 0,
+          "tables_left_out": 0,
+          "checks_passed": 0,
+          "checks_failed": 0,
+          "checks_warned": 0,
+          "checks_not_run": 0,
+          "retry": false,
+          "tables_busy": 3,
+          "state": "good",
+          "summary": "Loopt nog: 17 tabellen gebuild, 3 bezig",
+          "current": true
+         }
+        ],
+        "empty": "Er is nog geen run vastgelegd."
+       }
+      }
+     ]
+    },
+    {
+     "t": 10.19,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "tasks",
+       "title": "De nachtelijke load",
+       "data": {
+        "title": "de nachtelijke load",
+        "run": {
+         "state": "running",
+         "state_text": "Bezig",
+         "started": "2026-12-02T11:49:09.282331+00:00",
+         "finished": null
+        },
+        "tasks": [
+         {
+          "label": "Nakijken op manuele wijzigingen",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Alle rapporten builden",
+          "state": "running",
+          "state_text": "Bezig"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "Nakijken of elke feed recente data heeft",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "todo",
+          "state_text": "Wacht"
+         }
+        ]
+       }
+      },
+      {
+       "type": "run_history",
+       "title": "Wat er vannacht liep",
+       "data": {
+        "runs": [
+         {
+          "started": "2026-12-02T11:49:10.866548",
+          "tables_built": 23,
+          "tables_total": 24,
+          "tables_not_run": 0,
+          "tables_failed": 0,
+          "tables_left_out": 0,
+          "checks_passed": 0,
+          "checks_failed": 0,
+          "checks_warned": 0,
+          "checks_not_run": 0,
+          "retry": false,
+          "tables_busy": 1,
+          "state": "good",
+          "summary": "Loopt nog: 23 tabellen gebuild, 1 bezig",
+          "current": true
+         }
+        ],
+        "empty": "Er is nog geen run vastgelegd."
+       }
+      }
+     ]
+    },
+    {
+     "t": 11.88,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "tasks",
+       "title": "De nachtelijke load",
+       "data": {
+        "title": "de nachtelijke load",
+        "run": {
+         "state": "running",
+         "state_text": "Bezig",
+         "started": "2026-12-02T11:49:09.282331+00:00",
+         "finished": null
+        },
+        "tasks": [
+         {
+          "label": "Nakijken op manuele wijzigingen",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Alle rapporten builden",
+          "state": "running",
+          "state_text": "Bezig"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "Nakijken of elke feed recente data heeft",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "todo",
+          "state_text": "Wacht"
+         }
+        ]
+       }
+      },
+      {
+       "type": "run_history",
+       "title": "Wat er vannacht liep",
+       "data": {
+        "runs": [
+         {
+          "started": "2026-12-02T11:49:10.866548",
+          "tables_built": 23,
+          "tables_total": 24,
+          "tables_not_run": 0,
+          "tables_failed": 0,
+          "tables_left_out": 0,
+          "checks_passed": 0,
+          "checks_failed": 0,
+          "checks_warned": 0,
+          "checks_not_run": 0,
+          "retry": false,
+          "tables_busy": 1,
+          "state": "good",
+          "summary": "Loopt nog: 23 tabellen gebuild, 1 bezig",
+          "current": true
+         }
+        ],
+        "empty": "Er is nog geen run vastgelegd."
+       }
+      }
+     ]
+    },
+    {
+     "t": 12.22,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "tasks",
+       "title": "De nachtelijke load",
+       "data": {
+        "title": "de nachtelijke load",
+        "run": {
+         "state": "running",
+         "state_text": "Bezig",
+         "started": "2026-12-02T11:49:09.282331+00:00",
+         "finished": null
+        },
+        "tasks": [
+         {
+          "label": "Nakijken op manuele wijzigingen",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Alle rapporten builden",
+          "state": "running",
+          "state_text": "Bezig"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "Nakijken of elke feed recente data heeft",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "todo",
+          "state_text": "Wacht"
+         }
+        ]
+       }
+      },
+      {
+       "type": "run_history",
+       "title": "Wat er vannacht liep",
+       "data": {
+        "runs": [
+         {
+          "started": "2026-12-02T11:49:10.866548",
+          "tables_built": 25,
+          "tables_total": 25,
+          "tables_not_run": 0,
+          "tables_failed": 0,
+          "tables_left_out": 5,
+          "checks_passed": 0,
+          "checks_failed": 0,
+          "checks_warned": 0,
+          "checks_not_run": 0,
+          "retry": false,
+          "state": "good",
+          "summary": "25 van 30 tabellen gebuild, 5 bewust overgeslagen",
+          "current": true
+         }
+        ],
+        "empty": "Er is nog geen run vastgelegd."
+       }
+      }
+     ]
+    },
+    {
+     "t": 14.26,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "tasks",
+       "title": "De nachtelijke load",
+       "data": {
+        "title": "de nachtelijke load",
+        "run": {
+         "state": "failed",
+         "state_text": "Mislukt",
+         "started": "2026-12-02T11:49:09.282331+00:00",
+         "finished": "2026-12-02T11:49:19.344156+00:00"
+        },
+        "tasks": [
+         {
+          "label": "Nakijken op manuele wijzigingen",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Alle rapporten builden",
+          "state": "failed",
+          "state_text": "Mislukt"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Nakijken of elke feed recente data heeft",
+          "state": "done",
+          "state_text": "Klaar"
+         }
+        ]
+       }
+      },
+      {
+       "type": "run_history",
+       "title": "Wat er vannacht liep",
+       "data": {
+        "runs": [
+         {
+          "started": "2026-12-02T11:49:10.866548",
           "tables_built": 25,
           "tables_total": 29,
           "tables_not_run": 4,
@@ -991,73 +1005,73 @@
           "checks_not_run": 2,
           "retry": false,
           "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed",
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt",
           "current": true
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 14.63,
+     "t": 14.9,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "done",
-       "summary": "The nightly load failed in development, as expected: it stopped at 'Building all the reports'.",
-       "details": "run studio__1795291350_5ebc69: failed; tasks: audit_environment_drift=success, dbt_build=failed, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=success"
+       "summary": "De nachtelijke load is mislukt in development, zoals verwacht, bij de stap 'Alle rapporten builden'.",
+       "details": "run studio__1796212147_c37da3: failed; tasks: audit_environment_drift=success, dbt_build=failed, persist_artifacts_to_state=success, send_failure_report=success, dbt_source_freshness=success"
       }
      ],
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
          "state": "failed",
-         "state_text": "Failed",
-         "started": "2026-11-21T20:02:32.052125+00:00",
-         "finished": "2026-11-21T20:02:41.529931+00:00"
+         "state_text": "Mislukt",
+         "started": "2026-12-02T11:49:09.282331+00:00",
+         "finished": "2026-12-02T11:49:19.344156+00:00"
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Building all the reports",
+          "label": "Alle rapporten builden",
           "state": "failed",
-          "state_text": "Failed"
+          "state_text": "Mislukt"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Saving the run so it can be resumed",
+          "label": "De foutmail versturen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran tonight",
+       "title": "Wat er vannacht liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:33.391775",
+          "started": "2026-12-02T11:49:10.866548",
           "tables_built": 25,
           "tables_total": 29,
           "tables_not_run": 4,
@@ -1069,73 +1083,73 @@
           "checks_not_run": 2,
           "retry": false,
           "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed",
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt",
           "current": true
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 14.66,
+     "t": 14.93,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "done",
-       "summary": "The nightly load failed in development, as expected: it stopped at 'Building all the reports'.",
-       "details": "run studio__1795291350_5ebc69: failed; tasks: audit_environment_drift=success, dbt_build=failed, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=success"
+       "summary": "De nachtelijke load is mislukt in development, zoals verwacht, bij de stap 'Alle rapporten builden'.",
+       "details": "run studio__1796212147_c37da3: failed; tasks: audit_environment_drift=success, dbt_build=failed, persist_artifacts_to_state=success, send_failure_report=success, dbt_source_freshness=success"
       }
      ],
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
          "state": "failed",
-         "state_text": "Failed",
-         "started": "2026-11-21T20:02:32.052125+00:00",
-         "finished": "2026-11-21T20:02:41.529931+00:00"
+         "state_text": "Mislukt",
+         "started": "2026-12-02T11:49:09.282331+00:00",
+         "finished": "2026-12-02T11:49:19.344156+00:00"
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Building all the reports",
+          "label": "Alle rapporten builden",
           "state": "failed",
-          "state_text": "Failed"
+          "state_text": "Mislukt"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Saving the run so it can be resumed",
+          "label": "De foutmail versturen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran tonight",
+       "title": "Wat er vannacht liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:33.391775",
+          "started": "2026-12-02T11:49:10.866548",
           "tables_built": 25,
           "tables_total": 29,
           "tables_not_run": 4,
@@ -1147,73 +1161,73 @@
           "checks_not_run": 2,
           "retry": false,
           "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed",
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt",
           "current": true
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 14.66,
+     "t": 14.93,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "done",
-       "summary": "The nightly load failed in development, as expected: it stopped at 'Building all the reports'.",
-       "details": "run studio__1795291350_5ebc69: failed; tasks: audit_environment_drift=success, dbt_build=failed, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=success"
+       "summary": "De nachtelijke load is mislukt in development, zoals verwacht, bij de stap 'Alle rapporten builden'.",
+       "details": "run studio__1796212147_c37da3: failed; tasks: audit_environment_drift=success, dbt_build=failed, persist_artifacts_to_state=success, send_failure_report=success, dbt_source_freshness=success"
       }
      ],
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
          "state": "failed",
-         "state_text": "Failed",
-         "started": "2026-11-21T20:02:32.052125+00:00",
-         "finished": "2026-11-21T20:02:41.529931+00:00"
+         "state_text": "Mislukt",
+         "started": "2026-12-02T11:49:09.282331+00:00",
+         "finished": "2026-12-02T11:49:19.344156+00:00"
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Building all the reports",
+          "label": "Alle rapporten builden",
           "state": "failed",
-          "state_text": "Failed"
+          "state_text": "Mislukt"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Saving the run so it can be resumed",
+          "label": "De foutmail versturen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran tonight",
+       "title": "Wat er vannacht liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:33.391775",
+          "started": "2026-12-02T11:49:10.866548",
           "tables_built": 25,
           "tables_total": 29,
           "tables_not_run": 4,
@@ -1225,26 +1239,26 @@
           "checks_not_run": 2,
           "retry": false,
           "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed",
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt",
           "current": true
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     }
    ],
-   "summary": "The nightly load failed in development, as expected: it stopped at 'Building all the reports'.",
-   "outcome": "The first night stopped partway. The line above counts what was built and what never ran, and 1 check failed.",
+   "summary": "De nachtelijke load is mislukt in development, zoals verwacht, bij de stap 'Alle rapporten builden'.",
+   "outcome": "Eerste nacht stopte halverwege; 1 check mislukte.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T20:02:43+00:00",
+   "recorded_at": "2026-12-02T11:49:20+00:00",
    "durations": [
-    14.7,
     14.7,
     14.8,
     14.7,
-    14.7
+    14.7,
+    14.9
    ],
    "show": [
     "tasks",
@@ -1260,10 +1274,10 @@
      "evidence": [
       {
        "type": "number",
-       "title": "Orders without an order number",
+       "title": "Bestellingen zonder bestelnummer",
        "data": {
         "value": 3,
-        "unit": "orders",
+        "unit": "bestellingen",
         "compare": null
        }
       }
@@ -1273,7 +1287,7 @@
      "t": 0.01,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "running",
        "summary": "",
        "details": ""
@@ -1282,10 +1296,10 @@
      "evidence": [
       {
        "type": "number",
-       "title": "Orders without an order number",
+       "title": "Bestellingen zonder bestelnummer",
        "data": {
         "value": 3,
-        "unit": "orders",
+        "unit": "bestellingen",
         "compare": null
        }
       }
@@ -1295,19 +1309,19 @@
      "t": 0.01,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 0 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 0 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 0}"
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Orders without an order number",
+       "title": "Bestellingen zonder bestelnummer",
        "data": {
         "value": 3,
-        "unit": "orders",
+        "unit": "bestellingen",
         "compare": null
        }
       }
@@ -1317,13 +1331,13 @@
      "t": 0.01,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 0 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 0 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 0}"
       },
       {
-       "label": "Changing the database",
+       "label": "De database wijzigen",
        "status": "running",
        "summary": "",
        "details": ""
@@ -1332,10 +1346,10 @@
      "evidence": [
       {
        "type": "number",
-       "title": "Orders without an order number",
+       "title": "Bestellingen zonder bestelnummer",
        "data": {
         "value": 3,
-        "unit": "orders",
+        "unit": "bestellingen",
         "compare": null
        }
       }
@@ -1345,25 +1359,25 @@
      "t": 0.02,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 0 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 0 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 0}"
       },
       {
-       "label": "Changing the database",
+       "label": "De database wijzigen",
        "status": "done",
-       "summary": "The database made the change.",
+       "summary": "De database heeft de wijziging doorgevoerd.",
        "details": "delete from dev_landing.raw_olist_orders where order_id is null or order_id = ''"
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Orders without an order number",
+       "title": "Bestellingen zonder bestelnummer",
        "data": {
         "value": 3,
-        "unit": "orders",
+        "unit": "bestellingen",
         "compare": null
        }
       }
@@ -1373,63 +1387,63 @@
      "t": 0.03,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 0 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 0 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 0}"
       },
       {
-       "label": "Changing the database",
+       "label": "De database wijzigen",
        "status": "done",
-       "summary": "The database made the change.",
+       "summary": "De database heeft de wijziging doorgevoerd.",
        "details": "delete from dev_landing.raw_olist_orders where order_id is null or order_id = ''"
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Orders without an order number",
+       "title": "Bestellingen zonder bestelnummer",
        "data": {
         "value": 0,
-        "unit": "orders",
+        "unit": "bestellingen",
         "compare": null
        }
       }
      ]
     },
     {
-     "t": 0.04,
+     "t": 0.03,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 0 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 0 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 0}"
       },
       {
-       "label": "Changing the database",
+       "label": "De database wijzigen",
        "status": "done",
-       "summary": "The database made the change.",
+       "summary": "De database heeft de wijziging doorgevoerd.",
        "details": "delete from dev_landing.raw_olist_orders where order_id is null or order_id = ''"
       }
      ],
      "evidence": [
       {
        "type": "number",
-       "title": "Orders without an order number",
+       "title": "Bestellingen zonder bestelnummer",
        "data": {
         "value": 0,
-        "unit": "orders",
+        "unit": "bestellingen",
         "compare": null
        }
       }
      ]
     }
    ],
-   "summary": "The database made the change.",
-   "outcome": "The cause is gone, no order without an order number is left. Only the retry remains.",
+   "summary": "De database heeft de wijziging doorgevoerd.",
+   "outcome": "Oorzaak weg; enkel de retry rest nog.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T20:02:44+00:00",
+   "recorded_at": "2026-12-02T11:49:20+00:00",
    "durations": [
     0.0,
     0.0,
@@ -1439,62 +1453,63 @@
    ],
    "show": [
     "number"
-   ]
+   ],
+   "outcome_value": 0
   },
   "retry": {
    "inputs": {},
    "frames": [
     {
-     "t": 0.03,
+     "t": 0.02,
      "actions": [],
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
          "state": "failed",
-         "state_text": "Failed",
-         "started": "2026-11-21T20:02:32.052125+00:00",
-         "finished": "2026-11-21T20:02:41.529931+00:00"
+         "state_text": "Mislukt",
+         "started": "2026-12-02T11:49:09.282331+00:00",
+         "finished": "2026-12-02T11:49:19.344156+00:00"
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Building all the reports",
+          "label": "Alle rapporten builden",
           "state": "failed",
-          "state_text": "Failed"
+          "state_text": "Mislukt"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Saving the run so it can be resumed",
+          "label": "De foutmail versturen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran",
+       "title": "Wat er liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:33.391775",
+          "started": "2026-12-02T11:49:10.866548",
           "tables_built": 25,
           "tables_total": 29,
           "tables_not_run": 4,
@@ -1506,34 +1521,34 @@
           "checks_not_run": 2,
           "retry": false,
           "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt"
          },
          {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
+          "started": "2026-12-02T10:17:42.785863",
+          "tables_built": 29,
           "tables_total": 29,
-          "tables_not_run": 4,
+          "tables_not_run": 0,
           "tables_failed": 0,
           "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
+          "checks_passed": 21,
+          "checks_failed": 0,
           "checks_warned": 0,
-          "checks_not_run": 2,
+          "checks_not_run": 0,
           "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "state": "good",
+          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 0.03,
+     "t": 0.02,
      "actions": [
       {
-       "label": "Retrying only the failed part of the nightly load",
+       "label": "Retry van enkel het mislukte deel",
        "status": "running",
        "summary": "",
        "details": ""
@@ -1542,51 +1557,51 @@
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
          "state": "failed",
-         "state_text": "Failed",
-         "started": "2026-11-21T20:02:32.052125+00:00",
-         "finished": "2026-11-21T20:02:41.529931+00:00"
+         "state_text": "Mislukt",
+         "started": "2026-12-02T11:49:09.282331+00:00",
+         "finished": "2026-12-02T11:49:19.344156+00:00"
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Building all the reports",
+          "label": "Alle rapporten builden",
           "state": "failed",
-          "state_text": "Failed"
+          "state_text": "Mislukt"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Saving the run so it can be resumed",
+          "label": "De foutmail versturen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran",
+       "title": "Wat er liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:33.391775",
+          "started": "2026-12-02T11:49:10.866548",
           "tables_built": 25,
           "tables_total": 29,
           "tables_not_run": 4,
@@ -1598,87 +1613,87 @@
           "checks_not_run": 2,
           "retry": false,
           "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt"
          },
          {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
+          "started": "2026-12-02T10:17:42.785863",
+          "tables_built": 29,
           "tables_total": 29,
-          "tables_not_run": 4,
+          "tables_not_run": 0,
           "tables_failed": 0,
           "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
+          "checks_passed": 21,
+          "checks_failed": 0,
           "checks_warned": 0,
-          "checks_not_run": 2,
+          "checks_not_run": 0,
           "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "state": "good",
+          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 1.22,
+     "t": 1.35,
      "actions": [
       {
-       "label": "Retrying only the failed part of the nightly load",
+       "label": "Retry van enkel het mislukte deel",
        "status": "running",
-       "summary": "Working on the nightly load: getting started",
+       "summary": "Bezig met de nachtelijke load: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
          "state": "failed",
-         "state_text": "Failed",
-         "started": "2026-11-21T20:02:32.052125+00:00",
-         "finished": "2026-11-21T20:02:41.529931+00:00"
+         "state_text": "Mislukt",
+         "started": "2026-12-02T11:49:09.282331+00:00",
+         "finished": "2026-12-02T11:49:19.344156+00:00"
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Building all the reports",
+          "label": "Alle rapporten builden",
           "state": "failed",
-          "state_text": "Failed"
+          "state_text": "Mislukt"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Saving the run so it can be resumed",
+          "label": "De foutmail versturen",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran",
+       "title": "Wat er liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:33.391775",
+          "started": "2026-12-02T11:49:10.866548",
           "tables_built": 25,
           "tables_total": 29,
           "tables_not_run": 4,
@@ -1690,25 +1705,25 @@
           "checks_not_run": 2,
           "retry": false,
           "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt"
          },
          {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
+          "started": "2026-12-02T10:17:42.785863",
+          "tables_built": 29,
           "tables_total": 29,
-          "tables_not_run": 4,
+          "tables_not_run": 0,
           "tables_failed": 0,
           "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
+          "checks_passed": 21,
+          "checks_failed": 0,
           "checks_warned": 0,
-          "checks_not_run": 2,
+          "checks_not_run": 0,
           "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "state": "good",
+          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
@@ -1717,60 +1732,60 @@
      "t": 2.05,
      "actions": [
       {
-       "label": "Retrying only the failed part of the nightly load",
+       "label": "Retry van enkel het mislukte deel",
        "status": "running",
-       "summary": "Working on the nightly load: getting started",
+       "summary": "Bezig met de nachtelijke load: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
          "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:02:46.074487+00:00",
+         "state_text": "Bezig",
+         "started": "2026-12-02T11:49:23.040907+00:00",
          "finished": null
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Saving the run so it can be resumed",
+          "label": "De foutmail versturen",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Building all the reports",
+          "label": "Alle rapporten builden",
           "state": "running",
-          "state_text": "Running"
+          "state_text": "Bezig"
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran",
+       "title": "Wat er liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:33.391775",
+          "started": "2026-12-02T11:49:10.866548",
           "tables_built": 25,
           "tables_total": 29,
           "tables_not_run": 4,
@@ -1782,25 +1797,25 @@
           "checks_not_run": 2,
           "retry": false,
           "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt"
          },
          {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
+          "started": "2026-12-02T10:17:42.785863",
+          "tables_built": 29,
           "tables_total": 29,
-          "tables_not_run": 4,
+          "tables_not_run": 0,
           "tables_failed": 0,
           "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
+          "checks_passed": 21,
+          "checks_failed": 0,
           "checks_warned": 0,
-          "checks_not_run": 2,
+          "checks_not_run": 0,
           "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "state": "good",
+          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
@@ -1809,76 +1824,77 @@
      "t": 4.08,
      "actions": [
       {
-       "label": "Retrying only the failed part of the nightly load",
+       "label": "Retry van enkel het mislukte deel",
        "status": "running",
-       "summary": "Working on the nightly load: getting started",
+       "summary": "Bezig met de nachtelijke load: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
          "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:02:46.074487+00:00",
+         "state_text": "Bezig",
+         "started": "2026-12-02T11:49:23.040907+00:00",
          "finished": null
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Saving the run so it can be resumed",
+          "label": "De foutmail versturen",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Building all the reports",
-          "state": "done",
-          "state_text": "Done"
+          "label": "Alle rapporten builden",
+          "state": "running",
+          "state_text": "Bezig"
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran",
+       "title": "Wat er liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
+          "started": "2026-12-02T11:49:23.370801",
+          "tables_built": 3,
           "tables_total": 4,
           "tables_not_run": 0,
           "tables_failed": 0,
           "tables_left_out": 0,
-          "checks_passed": 3,
+          "checks_passed": 0,
           "checks_failed": 0,
           "checks_warned": 0,
           "checks_not_run": 0,
-          "retry": true,
+          "retry": false,
+          "tables_busy": 1,
           "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed",
+          "summary": "Loopt nog: 3 tabellen gebuild, 1 bezig",
           "current": true
          },
          {
-          "started": "2026-11-21T20:02:33.391775",
+          "started": "2026-12-02T11:49:10.866548",
           "tables_built": 25,
           "tables_total": 29,
           "tables_not_run": 4,
@@ -1890,88 +1906,89 @@
           "checks_not_run": 2,
           "retry": false,
           "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 4.24,
+     "t": 4.37,
      "actions": [
       {
-       "label": "Retrying only the failed part of the nightly load",
+       "label": "Retry van enkel het mislukte deel",
        "status": "running",
-       "summary": "Working on the nightly load: getting started",
+       "summary": "Bezig met de nachtelijke load: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
          "state": "running",
-         "state_text": "Running",
-         "started": "2026-11-21T20:02:46.074487+00:00",
+         "state_text": "Bezig",
+         "started": "2026-12-02T11:49:23.040907+00:00",
          "finished": null
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Saving the run so it can be resumed",
+          "label": "De foutmail versturen",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Building all the reports",
-          "state": "done",
-          "state_text": "Done"
+          "label": "Alle rapporten builden",
+          "state": "running",
+          "state_text": "Bezig"
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran",
+       "title": "Wat er liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
+          "started": "2026-12-02T11:49:23.370801",
+          "tables_built": 3,
           "tables_total": 4,
           "tables_not_run": 0,
           "tables_failed": 0,
           "tables_left_out": 0,
-          "checks_passed": 3,
+          "checks_passed": 0,
           "checks_failed": 0,
           "checks_warned": 0,
           "checks_not_run": 0,
-          "retry": true,
+          "retry": false,
+          "tables_busy": 1,
           "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed",
+          "summary": "Loopt nog: 3 tabellen gebuild, 1 bezig",
           "current": true
          },
          {
-          "started": "2026-11-21T20:02:33.391775",
+          "started": "2026-12-02T11:49:10.866548",
           "tables_built": 25,
           "tables_total": 29,
           "tables_not_run": 4,
@@ -1983,10 +2000,10 @@
           "checks_not_run": 2,
           "retry": false,
           "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
@@ -1995,60 +2012,60 @@
      "t": 6.11,
      "actions": [
       {
-       "label": "Retrying only the failed part of the nightly load",
+       "label": "Retry van enkel het mislukte deel",
        "status": "running",
-       "summary": "Working on the nightly load: getting started",
+       "summary": "Bezig met de nachtelijke load: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
          "state": "done",
-         "state_text": "Finished without problems",
-         "started": "2026-11-21T20:02:46.074487+00:00",
-         "finished": "2026-11-21T20:02:49.153968+00:00"
+         "state_text": "Klaar",
+         "started": "2026-12-02T11:49:23.040907+00:00",
+         "finished": "2026-12-02T11:49:26.029729+00:00"
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Saving the run so it can be resumed",
+          "label": "De foutmail versturen",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Building all the reports",
+          "label": "Alle rapporten builden",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran",
+       "title": "Wat er liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:46.434212",
+          "started": "2026-12-02T11:49:23.370801",
           "tables_built": 4,
           "tables_total": 4,
           "tables_not_run": 0,
@@ -2060,11 +2077,11 @@
           "checks_not_run": 0,
           "retry": true,
           "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed",
+          "summary": "Retry: 4 tabellen gebuild, 3 checks geslaagd",
           "current": true
          },
          {
-          "started": "2026-11-21T20:02:33.391775",
+          "started": "2026-12-02T11:49:10.866548",
           "tables_built": 25,
           "tables_total": 29,
           "tables_not_run": 4,
@@ -2076,72 +2093,72 @@
           "checks_not_run": 2,
           "retry": false,
           "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 7.25,
+     "t": 7.38,
      "actions": [
       {
-       "label": "Retrying only the failed part of the nightly load",
+       "label": "Retry van enkel het mislukte deel",
        "status": "done",
-       "summary": "The nightly load finished without problems in development.",
-       "details": "run studio__1795291350_5ebc69: success; tasks: audit_environment_drift=success, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=success, dbt_build=success"
+       "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
+       "details": "run studio__1796212147_c37da3: success; tasks: audit_environment_drift=success, persist_artifacts_to_state=success, send_failure_report=success, dbt_source_freshness=success, dbt_build=success"
       }
      ],
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
          "state": "done",
-         "state_text": "Finished without problems",
-         "started": "2026-11-21T20:02:46.074487+00:00",
-         "finished": "2026-11-21T20:02:49.153968+00:00"
+         "state_text": "Klaar",
+         "started": "2026-12-02T11:49:23.040907+00:00",
+         "finished": "2026-12-02T11:49:26.029729+00:00"
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Saving the run so it can be resumed",
+          "label": "De foutmail versturen",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Building all the reports",
+          "label": "Alle rapporten builden",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran",
+       "title": "Wat er liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:46.434212",
+          "started": "2026-12-02T11:49:23.370801",
           "tables_built": 4,
           "tables_total": 4,
           "tables_not_run": 0,
@@ -2153,11 +2170,11 @@
           "checks_not_run": 0,
           "retry": true,
           "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed",
+          "summary": "Retry: 4 tabellen gebuild, 3 checks geslaagd",
           "current": true
          },
          {
-          "started": "2026-11-21T20:02:33.391775",
+          "started": "2026-12-02T11:49:10.866548",
           "tables_built": 25,
           "tables_total": 29,
           "tables_not_run": 4,
@@ -2169,72 +2186,72 @@
           "checks_not_run": 2,
           "retry": false,
           "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 7.28,
+     "t": 7.41,
      "actions": [
       {
-       "label": "Retrying only the failed part of the nightly load",
+       "label": "Retry van enkel het mislukte deel",
        "status": "done",
-       "summary": "The nightly load finished without problems in development.",
-       "details": "run studio__1795291350_5ebc69: success; tasks: audit_environment_drift=success, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=success, dbt_build=success"
+       "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
+       "details": "run studio__1796212147_c37da3: success; tasks: audit_environment_drift=success, persist_artifacts_to_state=success, send_failure_report=success, dbt_source_freshness=success, dbt_build=success"
       }
      ],
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
          "state": "done",
-         "state_text": "Finished without problems",
-         "started": "2026-11-21T20:02:46.074487+00:00",
-         "finished": "2026-11-21T20:02:49.153968+00:00"
+         "state_text": "Klaar",
+         "started": "2026-12-02T11:49:23.040907+00:00",
+         "finished": "2026-12-02T11:49:26.029729+00:00"
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Saving the run so it can be resumed",
+          "label": "De foutmail versturen",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Building all the reports",
+          "label": "Alle rapporten builden",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran",
+       "title": "Wat er liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:46.434212",
+          "started": "2026-12-02T11:49:23.370801",
           "tables_built": 4,
           "tables_total": 4,
           "tables_not_run": 0,
@@ -2246,11 +2263,11 @@
           "checks_not_run": 0,
           "retry": true,
           "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed",
+          "summary": "Retry: 4 tabellen gebuild, 3 checks geslaagd",
           "current": true
          },
          {
-          "started": "2026-11-21T20:02:33.391775",
+          "started": "2026-12-02T11:49:10.866548",
           "tables_built": 25,
           "tables_total": 29,
           "tables_not_run": 4,
@@ -2262,72 +2279,72 @@
           "checks_not_run": 2,
           "retry": false,
           "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 7.28,
+     "t": 7.41,
      "actions": [
       {
-       "label": "Retrying only the failed part of the nightly load",
+       "label": "Retry van enkel het mislukte deel",
        "status": "done",
-       "summary": "The nightly load finished without problems in development.",
-       "details": "run studio__1795291350_5ebc69: success; tasks: audit_environment_drift=success, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=success, dbt_build=success"
+       "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
+       "details": "run studio__1796212147_c37da3: success; tasks: audit_environment_drift=success, persist_artifacts_to_state=success, send_failure_report=success, dbt_source_freshness=success, dbt_build=success"
       }
      ],
      "evidence": [
       {
        "type": "tasks",
-       "title": "The nightly load",
+       "title": "De nachtelijke load",
        "data": {
-        "title": "the nightly load",
+        "title": "de nachtelijke load",
         "run": {
          "state": "done",
-         "state_text": "Finished without problems",
-         "started": "2026-11-21T20:02:46.074487+00:00",
-         "finished": "2026-11-21T20:02:49.153968+00:00"
+         "state_text": "Klaar",
+         "started": "2026-12-02T11:49:23.040907+00:00",
+         "finished": "2026-12-02T11:49:26.029729+00:00"
         },
         "tasks": [
          {
-          "label": "Checking for hand-made changes",
+          "label": "Nakijken op manuele wijzigingen",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Checking that every data feed is up to date",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Saving the run so it can be resumed",
+          "label": "De foutmail versturen",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Sending the failure mail",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "done",
-          "state_text": "Done the first time"
+          "state_text": "Klaar bij de eerste poging"
          },
          {
-          "label": "Building all the reports",
+          "label": "Alle rapporten builden",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          }
         ]
        }
       },
       {
        "type": "run_history",
-       "title": "What ran",
+       "title": "Wat er liep",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:46.434212",
+          "started": "2026-12-02T11:49:23.370801",
           "tables_built": 4,
           "tables_total": 4,
           "tables_not_run": 0,
@@ -2339,11 +2356,11 @@
           "checks_not_run": 0,
           "retry": true,
           "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed",
+          "summary": "Retry: 4 tabellen gebuild, 3 checks geslaagd",
           "current": true
          },
          {
-          "started": "2026-11-21T20:02:33.391775",
+          "started": "2026-12-02T11:49:10.866548",
           "tables_built": 25,
           "tables_total": 29,
           "tables_not_run": 4,
@@ -2355,25 +2372,25 @@
           "checks_not_run": 2,
           "retry": false,
           "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     }
    ],
-   "summary": "The nightly load finished without problems in development.",
-   "outcome": "The retry built only the tables that had not run and ran only their checks, not the whole night again (compare the two lines above), and the night is green.",
+   "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
+   "outcome": "Retry deed enkel de rest; nacht groen.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T20:02:51+00:00",
+   "recorded_at": "2026-12-02T11:49:28+00:00",
    "durations": [
-    4.3,
     7.3,
     10.3,
     4.3,
-    7.3
+    7.3,
+    7.4
    ],
    "show": [
     "tasks",
@@ -2381,14 +2398,14 @@
    ]
   }
  },
- "recorded_at": "2026-11-21T20:02:51+00:00",
+ "recorded_at": "2026-12-02T11:49:28+00:00",
  "prepare": {
   "durations": [
-   14.4,
    15.6,
    14.3,
    15.7,
-   14.3
+   14.3,
+   11.5
   ]
  }
 }

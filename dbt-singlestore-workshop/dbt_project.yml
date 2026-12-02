@@ -18,6 +18,11 @@ clean-targets:
 models:
   dbt_swf:
     +materialized: view
+    # Live run logbook (macros/utils/log_run_progress.sql): every model writes a `running` row when it starts and marks
+    # it `success` when it is built. Only with LOG_RUN_PROGRESS=TRUE (the nightly load); otherwise both render to
+    # nothing. These hooks come on top of a model's own hooks (dummy_reload_pit_with_deps), they do not replace them.
+    +pre-hook: "{{ log_model_started() }}"
+    +post-hook: "{{ log_model_finished() }}"
     edw_dv_bdv:
       +database: edw_dv_bdv
       +tags: edw_dv_bdv
@@ -31,6 +36,7 @@ models:
 
 # The run logbook (macros/utils/log_dbt_results.sql) is written only by a real run of the run target: should_log_results()
 # keeps `--empty` and other dry commands (compile, ls, parse) from writing rows that claim tables were built.
+# Its complete rows replace the live rows the model hooks above wrote during the run (same invocation_id and name).
 on-run-end:
   - "{% if env_var('LOG_RUN_RESULTS', '') == 'TRUE' and target.name == 'run' and should_log_results() %}{{ log_dbt_results(results) }}{% endif %}"
 

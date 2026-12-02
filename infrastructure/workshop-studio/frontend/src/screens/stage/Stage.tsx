@@ -111,7 +111,7 @@ export function Stage() {
   const body = (() => {
     if (!catalog) return null
     // the name of the workshop: the title of its introduction when there is one
-    const workshop = <TitleFrame kicker={catalog.intro ? catalog.intro.kicker : WORKSHOP_KICKER} title={catalog.intro?.title ?? WORKSHOP_TITLE} />
+    const workshop = <TitleFrame kicker={catalog.intro ? catalog.intro.kicker : WORKSHOP_KICKER} title={catalog.intro?.title ?? WORKSHOP_TITLE} poster />
     // between the talk and a side trip: the room is told where it goes, and on the way back where it was
     if (pos.bridge === 'return' && pos.topic) return <BridgeFrame kind="return" catalog={catalog} topic={pos.topic} scenario={null} tech={false} />
     if (pos.bridge === 'leave' && pos.topic && at < 0) return <BridgeFrame kind="leave" catalog={catalog} topic={pos.topic} scenario={scenario} tech={pos.tech} />

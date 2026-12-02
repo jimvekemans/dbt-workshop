@@ -120,7 +120,7 @@ def test_the_note_names_the_one_stored_version_its_fingerprint_equals(tmp_path, 
     out = storage.environment_copy(make_ctx(tmp_path), storage.EnvironmentCopyParams(show="note", expect_match=True))
     assert out.data["matches"] == ["v1.0.1"] and out.data["note"]["version"] == "v1.0.1"
     assert out.summary == "De kopie van development is gelijk aan het opgeslagen bestand van v1.0.1, en aan geen enkele andere opgeslagen versie."
-    assert out.data["reasons"][1] == "Fingerprint van de kopie: bbbb2222"
+    assert out.data["reasons"][1] == "Fingerprint kopie: bbbb2222"
     assert out.data["reasons"][2].endswith("bbbb2222 (dezelfde)") and not out.data["reasons"][3].endswith("(dezelfde)")
 
 
@@ -133,7 +133,7 @@ def test_a_copy_that_is_not_what_its_note_says_fails(tmp_path, registry):
 
 def test_the_copy_alone_shows_time_and_size_but_no_version(tmp_path, registry):
     out = storage.environment_copy(make_ctx(tmp_path), storage.EnvironmentCopyParams(show="copy"))
-    assert out.data["reasons"][0] == "De kopie van development is opgeslagen op 21 november, 18:51 en is 1,9 MB groot."
+    assert out.data["reasons"][0] == "Kopie van development: 21 november, 18:51, 1,9 MB."
     assert "geen versie" in out.data["reasons"][1]
 
 
@@ -259,16 +259,16 @@ def test_the_front_page_is_read_from_the_docs_blocks_of_the_site(tmp_path, monke
     parsed = docs.parse_front_page(page)
     assert parsed == {"written": True, "version": "v1.0.1", "written_at": "2026-11-21T17:46:00Z", "with_seconds": False, "tables": 30, "checks": 36, "feeds": 14, "teams": 2}
     assert docs.front_page_lines("Development", parsed) == [
-        "Development: de startpagina vermeldt versie v1.0.1, geschreven op 21 november, 18:46.",
-        "Ze telt 30 tabellen, 36 checks en 14 feeds en noemt 2 teams."]
+        "Development: versie v1.0.1, geschreven 21 november, 18:46.",
+        "30 tabellen, 36 checks, 14 feeds, 2 teams."]
     precise = docs.parse_front_page(page.replace("17:46 UTC", "17:46:35 UTC"))   # newer versions of the script write the second too
     assert precise["written_at"] == "2026-11-21T17:46:35Z"
-    assert docs.front_page_lines("Development", precise)[0] == "Development: de startpagina vermeldt versie v1.0.1, geschreven op 21 november, 18:46:35."
+    assert docs.front_page_lines("Development", precise)[0] == "Development: versie v1.0.1, geschreven 21 november, 18:46:35."
     ctx = make_ctx(tmp_path)
     monkeypatch.setattr(docs, "fetch", lambda s, env, path: type("R", (), {"content": both})())
     monkeypatch.setattr(clients, "deployed_tag", lambda c, env: "v1.0.1")
     out = docs.read_front_page(ctx, docs.FrontPageParams(expect="running"))
-    assert out.data["pages"][0]["version"] == "v1.0.1" and out.data["reasons"][0].startswith("Development: de startpagina vermeldt versie v1.0.1")
+    assert out.data["pages"][0]["version"] == "v1.0.1" and out.data["reasons"][0].startswith("Development: versie v1.0.1")
     monkeypatch.setattr(clients, "deployed_tag", lambda c, env: "v1.0.2")
     with pytest.raises(StepFailed) as err:
         docs.read_front_page(ctx, docs.FrontPageParams(expect="running"))
@@ -281,6 +281,6 @@ def test_the_standard_front_page_names_nothing(tmp_path, monkeypatch):
     monkeypatch.setattr(docs, "fetch", lambda s, env, path: type("R", (), {"content": out.getvalue()})())
     monkeypatch.setattr(clients, "deployed_tag", lambda c, env: "v1.0.0")
     got = docs.read_front_page(make_ctx(tmp_path), docs.FrontPageParams())
-    assert got.data["reasons"] == ["Development: de startpagina is de standaardpagina. Ze vermeldt geen versie, geen tijdstip en geen grootte."]
+    assert got.data["reasons"] == ["Development: standaardpagina, zonder versie of tijdstip."]
     with pytest.raises(StepFailed):
         docs.read_front_page(make_ctx(tmp_path), docs.FrontPageParams(expect="running"))

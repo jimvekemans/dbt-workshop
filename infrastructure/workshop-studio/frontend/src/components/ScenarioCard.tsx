@@ -4,6 +4,8 @@ import { plainText } from '../lib/glossary'
 import { Card } from './Card'
 import { Badge } from './Status'
 import { StatusBadge } from './StatusBadge'
+import { VdpBadge } from './VdpBadge'
+import { vdpNote } from '../lib/vdp'
 import { TechLine } from './TechLine'
 import { ScenarioPreview, hasPreview } from './ScenarioPreview'
 import { ArrowRightIcon, ClockIcon } from './icons'
@@ -112,7 +114,7 @@ export function ScenarioCard({ s, number, firstPick }: { s: CatalogScenario; num
           <ClockIcon size="1em" /> Ongeveer {s.minutes} min, inclusief demo
         </span>
         {!s.recorded && <Badge>Enkel live</Badge>}
-        {s.status && <StatusBadge status={s.status} />}
+        {s.vdp ? <VdpBadge mark={s.vdp} title={vdpNote(s)} /> : s.status && <StatusBadge status={s.status} />}
       </p>
       <div className={styles.actions}>
         <a className={styles.jump} href={`${base}/demo`} aria-label={`Direct naar de demo: ${title}`}>

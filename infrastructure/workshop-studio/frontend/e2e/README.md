@@ -19,7 +19,7 @@ of the audience window, default 1280 x 720), `CPUS` (a CPU limit for the contain
 walk also writes `stage-index.json`: every slide in the order it was shown, with its beat and the frame it belongs to.
 
 **The audience screen.** For every walked scenario the run also opens two windows in one browser, lets the presenter's
-window drive (`Publieksscherm`, then PageDown per beat; a demo step is started with its own button) and photographs the
+window drive (`Publieksscherm`, then PageDown per beat, which also sets a demo up and starts its steps) and photographs the
 audience window (`#/stage`, 1280 x 720) after every press: `NN-stage-<scenario>-<part>-<n>-<beat>.png`. It asserts per
 frame that nothing is taller or wider than the window and that no text for the presenter is on it.
 

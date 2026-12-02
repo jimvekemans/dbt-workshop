@@ -17,6 +17,8 @@
 }
 .on .bar { opacity: 0.85; }
 .readout { min-height: 3em; font-size: var(--text-sm); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+/* nobody points at a bar on the audience screen: no hint for the mouse there */
+:global(html[data-stage]) .readout { display: none; }
 @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 .counting { font-size: var(--text-sm); color: var(--ink-2); }
 .todayTag { fill: var(--ink-2); font-size: 11px; font-style: italic; font-family: var(--font-text); }

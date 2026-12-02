@@ -4,6 +4,7 @@ import { Dialog } from './Dialog'
 import { useStudio } from '../lib/studio'
 import { searchScenarios } from '../lib/store'
 import { navigate } from '../lib/router'
+import { useUi } from '../lib/ui'
 import { cx } from '../lib/cx'
 import { Button } from './Button'
 import styles from './Switcher.module.css'
@@ -11,6 +12,7 @@ import styles from './Switcher.module.css'
 /** Searchable, grouped scenario list. Type to filter, arrows to move, Enter to go, Esc to close. */
 export function Switcher({ open, onClose, currentId }: { open: boolean; onClose: () => void; currentId: string | null }) {
   const { catalog } = useStudio()
+  const { openAsk } = useUi()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const listRef = useRef<HTMLDivElement>(null)
@@ -82,7 +84,13 @@ export function Switcher({ open, onClose, currentId }: { open: boolean; onClose:
               Niets komt overeen met “{query}”. Wis de zoekopdracht om alle {total} te zien.
             </p>
             <p>Probeer een woord uit de titel, zoals “mail” of “release”.</p>
-            <Button onClick={() => setQuery('')}>Zoekopdracht wissen</Button>
+            <p>Dit zoekt enkel in titels en technische namen. Claude zoekt ook in de verhalen, de vragen en de demo’s.</p>
+            <div className={styles.noneActions}>
+              <Button variant="primary" onClick={() => openAsk(query)}>
+                Vraag het aan Claude
+              </Button>
+              <Button onClick={() => setQuery('')}>Zoekopdracht wissen</Button>
+            </div>
           </>
         )}
       </div>

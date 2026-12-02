@@ -35,19 +35,29 @@
             {% set relation_name = node.get("relation_name", "").replace("`", "") %}
             {% set materialized = node.get("unrendered_config").get("materialized") %}
 
-            {% if node.get("config").get("post-hook") and node.get("config").get(
-                "post-hook"
+            -- The live-logbook hooks of dbt_project.yml (log_model_started,
+            -- log_model_finished) are on every model: they are left out, so these
+            -- columns only show a model's own hooks. A model with no hooks of its own
+            -- keeps the empty list it had before. Note: dbt Fusion 2.0.11 names these
+            -- config keys pre_hook / post_hook, so today both columns hold [] for
+            -- every model, with or without the live-logbook hooks.
+            {% if node.get("config").get("pre-hook") and node.get("config").get(
+                "pre-hook"
             ) | length > 0 %}
                 {% for hook in node.get("config").get("pre-hook") %}
                     -- .replace('"', "'").replace("'", "''")
                     -- dbt.string_literal(
-                    {{
-                        pre_hook.append(
-                            hook.get("sql").replace('"', "'").replace("'", "''")
-                        )
-                    }}
+                    {% if "log_model_started(" not in hook.get("sql") %}
+                        {{
+                            pre_hook.append(
+                                hook.get("sql").replace('"', "'").replace("'", "''")
+                            )
+                        }}
+                    {% endif %}
                 {% endfor %}
-                {% set pre_hook = ",".join(pre_hook) %}
+                {% if pre_hook | length > 0 %}
+                    {% set pre_hook = ",".join(pre_hook) %}
+                {% endif %}
             {% endif %}
 
             {% if node.get("config").get("post-hook") and node.get("config").get(
@@ -56,13 +66,17 @@
                 {% for hook in node.get("config").get("post-hook") %}
                     -- .replace('"', "'").replace("'", "''")
                     -- dbt.string_literal(
-                    {{
-                        post_hook.append(
-                            hook.get("sql").replace('"', "'").replace("'", "''")
-                        )
-                    }}
+                    {% if "log_model_finished(" not in hook.get("sql") %}
+                        {{
+                            post_hook.append(
+                                hook.get("sql").replace('"', "'").replace("'", "''")
+                            )
+                        }}
+                    {% endif %}
                 {% endfor %}
-                {% set post_hook = ",".join(post_hook) %}
+                {% if post_hook | length > 0 %}
+                    {% set post_hook = ",".join(post_hook) %}
+                {% endif %}
             {% endif %}
         {% endif %}
 

@@ -32,7 +32,20 @@ description: >-
 `model_name`, `batch_count` (1..10), `start_date`/`end_date` (date_window), `limit` (pit), `run_tests`, `cleanup_backup`, `target_path`. `dbt_release` steps with `defer_to_reload: True` pass these through (`model`, `batch_count`, `start_date`, `end_date`, `limit`, ...).
 
 ## Dummy models (`models/edw_dv_bdv/`, tests in `dummy_reload.yml`)
-`ref_dummy_numbers` (1..100000), `dummy_loading_history`, `dummy_load_cycles` (the loading history written by the hooks `open_load_cycle` / `close_load_cycle` of `dummy_reload_pit_with_deps`; skipped on target `reload`), `dummy_reload_date_window` (1096 rows, `event_date`), `dummy_reload_hkey_mod` (100000 rows, `hkey_record`), `dummy_reload_pit_with_deps` (PIT on `datum`, `pit_key`).
+`ref_dummy_numbers` (1..100000), `dummy_loading_history`, `dummy_load_cycles` (the loading history written by the hooks `open_load_cycle` / `close_load_cycle` of `dummy_reload_pit_with_deps`; skipped on target `reload`), `dummy_reload_date_window` (1096 rows, `event_date`), `dummy_reload_hkey_mod` (100000 rows, `hkey_record`), `dummy_reload_pit_with_deps` (PIT on `datum`, `pit_key`), and `dummy_swap_chunks` (100000 rows, the engine's own swap in 4 chunks; next section).
+
+## The engine's own route, alongside (`dummy_swap_chunks`)
+The dbt fork in the base image (`feat/backfill-hardening-pr`) rebuilds a model by swap in chunks on its own, without
+Airflow: model config `full_refresh_strategy: swap` and `chunks: N` (set in YAML, here `dummy_reload.yml`), and
+`{{ chunk_and('<key>') }}` / `{{ chunk_where('<key>') }}` in the import CTE that holds the key. A table model rebuilds
+that way on every run, an incremental one on `--full-refresh` or when it does not exist yet; the shadow is
+`<model>__dbt_tmp_<suffix>`, the model's tests run on it before the swap ("Tested ... before the swap"), and
+`DBT_ENGINE_BETA_FEATURES=verify_chunked_rebuilds` also checks that the chunks add up. `dummy_swap_chunks` is the
+practice model: the same 100000 rows as `dummy_reload_hkey_mod`, `chunks: 4`, chunked on `seq`. The Workshop Studio shows
+it as the third step of `rebuild-without-downtime` (`dbt build --select dummy_swap_chunks --full-refresh`, `dbt.run`
+with `explain: true` tells the parts, the checks before the swap and the swap). The fork's own guide is
+`/opt/dbt/docs/full-refresh-swap.md` and its skill `singlestore-chunked-reloads`. At the client this is configured on
+12 models of the unmerged branch `feat/v2`, not on `main`, `dev` or the next release (`client-vdp-coverage.md`).
 
 ## Gotchas
 - In `--target reload` the graph alias already has `__new_`; `get_reload_relation_names` strips it.

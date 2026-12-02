@@ -10,6 +10,8 @@ import { useStudio } from '../lib/studio'
 import { useNow } from '../lib/useNow'
 import { ChevronLeftIcon, ChevronRightIcon, ClockIcon } from './icons'
 import { TopicLinks } from './TopicLinks'
+import { VdpBadge, VdpLine } from './VdpBadge'
+import { vdpNote } from '../lib/vdp'
 import styles from './StoryRail.module.css'
 
 const KEY = 'studio-story-rail'
@@ -158,6 +160,7 @@ export function StoryRail({ route }: { route: Route }) {
             {focus.map((s) => (
               <li key={s.id} className={styles.now} data-story-focus={s.id}>
                 <p className={styles.name}>{plainText(s.title)}</p>
+                <VdpLine mark={s.vdp} note={vdpNote(s)} size="sm" />
                 <TopicLinks scenario={s} compact />
               </li>
             ))}
@@ -172,6 +175,7 @@ export function StoryRail({ route }: { route: Route }) {
             {others.map((s) => (
               <li key={s.id} className={styles.item}>
                 <p className={styles.name}>{plainText(s.title)}</p>
+                <VdpBadge mark={s.vdp} title={vdpNote(s)} />
                 <TopicLinks scenario={s} compact />
               </li>
             ))}

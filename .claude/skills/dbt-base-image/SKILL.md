@@ -103,6 +103,25 @@ them.
 - The prebuilt `dbt` and `libadbc_driver_singlestore.so` are gitignored in the root `.gitignore`. After you bump a
   submodule, **delete the matching prebuilt file**, or the image keeps shipping the old binary.
 
+### Updating dbt from a local checkout
+
+A built release binary of the fork may already exist on the host (on this machine `/opt/dbt`, branch
+`feat/backfill-hardening-pr`; done on 2026-12-02 for `47296345b`). Then no compile is needed:
+
+1. Check the binary: built after the checkout's last commit with no newer source file (`find crates -newer
+   target/release/dbt -name '*.rs'` prints nothing), `strings target/release/dbt | grep -c /target/debug/` prints 0,
+   `objdump -T target/release/dbt | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1` is at most trixie's glibc 2.41, and
+   `ldd` shows only libc, libm and libgcc_s.
+2. Point the submodule at the same commit without the network: `git -C src/dbt fetch /opt/dbt
+   feat/backfill-hardening-pr` and `git -C src/dbt checkout -B feat/backfill-hardening-pr <commit>`.
+3. Copy the binary to `./dbt` (gitignored), build the base image, then the dev image (`--build-arg
+   CARGO_BUILD_JOBS=6`) and the Airflow and manager images, as `make images` does.
+4. `make reset`: its baseline pipeline rebuilds `dbt-vdp:v1.0.0` on the new base; all three environments run that
+   local tag.
+
+The fork's own version stays `dbt-oss 2.0.11` even after rebasing onto newer upstream releases: `dbt --version` does
+not tell two builds apart, compare `sha256sum` of `/usr/local/bin/dbt` (dev image: `/usr/local/libexec/dbt/dbt`).
+
 ## 4. Who builds and consumes it
 
 - `make images` and `make bootstrap` run `docker build -t dbt-singlestore-base:1.11.11 <this folder>` on the host (the

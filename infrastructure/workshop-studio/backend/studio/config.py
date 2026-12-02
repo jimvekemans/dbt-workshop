@@ -36,6 +36,11 @@ class Settings:
     mode: str = "live"
     overview_url: str = "http://localhost:8099"
     allowed_hosts: str = "localhost,127.0.0.1,[::1]"
+    # "Vraag het aan Claude": without a key the ask box answers with a keyword search (see assistant.py)
+    anthropic_api_key: str = ""
+    ask_model: str = "claude-opus-5-5"
+    ask_effort: str = "low"
+    ask_timeout: float = 40.0
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
@@ -77,6 +82,10 @@ class Settings:
             mode=mode,
             overview_url=text("OVERVIEW_URL", defaults.overview_url),
             allowed_hosts=text("STUDIO_ALLOWED_HOSTS", defaults.allowed_hosts),
+            anthropic_api_key=text("ANTHROPIC_API_KEY", "").strip(),
+            ask_model=text("STUDIO_ASK_MODEL", "").strip() or defaults.ask_model,
+            ask_effort=text("STUDIO_ASK_EFFORT", "").strip() or defaults.ask_effort,
+            ask_timeout=float(text("STUDIO_ASK_TIMEOUT", "").strip() or defaults.ask_timeout),
         )
 
     def allowed_host_set(self) -> set[str]:

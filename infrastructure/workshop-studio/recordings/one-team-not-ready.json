@@ -5,12 +5,12 @@
    "inputs": {},
    "frames": [
     {
-     "t": 1.38,
+     "t": 1.54,
      "actions": [],
      "evidence": [
       {
        "type": "result",
-       "title": "What happened",
+       "title": "Wat er gebeurd is",
        "data": {
         "summary": "",
         "details": "",
@@ -19,17 +19,17 @@
       },
       {
        "type": "pipeline",
-       "title": "Numbering and putting the release live",
+       "title": "De release nummeren en live zetten",
        "data": {
         "state": "todo",
-        "state_text": "Not started yet",
+        "state_text": "Nog niet gestart",
         "jobs": [],
         "failures": []
        }
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -39,12 +39,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -53,10 +53,10 @@
      ]
     },
     {
-     "t": 1.38,
+     "t": 1.54,
      "actions": [
       {
-       "label": "Letting the release go live in validation",
+       "label": "De release live zetten in validatie",
        "status": "running",
        "summary": "",
        "details": ""
@@ -65,7 +65,7 @@
      "evidence": [
       {
        "type": "result",
-       "title": "What happened",
+       "title": "Wat er gebeurd is",
        "data": {
         "summary": "",
         "details": "",
@@ -74,17 +74,17 @@
       },
       {
        "type": "pipeline",
-       "title": "Numbering and putting the release live",
+       "title": "De release nummeren en live zetten",
        "data": {
         "state": "todo",
-        "state_text": "Not started yet",
+        "state_text": "Nog niet gestart",
         "jobs": [],
         "failures": []
        }
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -94,12 +94,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -108,19 +108,19 @@
      ]
     },
     {
-     "t": 1.94,
+     "t": 2.15,
      "actions": [
       {
-       "label": "Letting the release go live in validation",
+       "label": "De release live zetten in validatie",
        "status": "done",
-       "summary": "The release goes live in validation; production waits for a person.",
-       "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'"
+       "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+       "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'"
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What happened",
+       "title": "Wat er gebeurd is",
        "data": {
         "summary": "",
         "details": "",
@@ -129,17 +129,17 @@
       },
       {
        "type": "pipeline",
-       "title": "Numbering and putting the release live",
+       "title": "De release nummeren en live zetten",
        "data": {
         "state": "todo",
-        "state_text": "Not started yet",
+        "state_text": "Nog niet gestart",
         "jobs": [],
         "failures": []
        }
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -149,12 +149,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -163,16 +163,16 @@
      ]
     },
     {
-     "t": 1.94,
+     "t": 2.15,
      "actions": [
       {
-       "label": "Letting the release go live in validation",
+       "label": "De release live zetten in validatie",
        "status": "done",
-       "summary": "The release goes live in validation; production waits for a person.",
-       "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'"
+       "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+       "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
        "summary": "",
        "details": ""
@@ -181,7 +181,7 @@
      "evidence": [
       {
        "type": "result",
-       "title": "What happened",
+       "title": "Wat er gebeurd is",
        "data": {
         "summary": "",
         "details": "",
@@ -190,17 +190,17 @@
       },
       {
        "type": "pipeline",
-       "title": "Numbering and putting the release live",
+       "title": "De release nummeren en live zetten",
        "data": {
         "state": "todo",
-        "state_text": "Not started yet",
+        "state_text": "Nog niet gestart",
         "jobs": [],
         "failures": []
        }
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -210,12 +210,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -224,25 +224,25 @@
      ]
     },
     {
-     "t": 2.06,
+     "t": 2.29,
      "actions": [
       {
-       "label": "Letting the release go live in validation",
+       "label": "De release live zetten in validatie",
        "status": "done",
-       "summary": "The release goes live in validation; production waits for a person.",
-       "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'"
+       "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+       "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Waiting for the automatic checks to start",
+       "summary": "Wachten tot de automatische checks starten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What happened",
+       "title": "Wat er gebeurd is",
        "data": {
         "summary": "",
         "details": "",
@@ -251,17 +251,17 @@
       },
       {
        "type": "pipeline",
-       "title": "Numbering and putting the release live",
+       "title": "De release nummeren en live zetten",
        "data": {
         "state": "todo",
-        "state_text": "Not started yet",
+        "state_text": "Nog niet gestart",
         "jobs": [],
         "failures": []
        }
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -271,12 +271,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -285,44 +285,44 @@
      ]
     },
     {
-     "t": 4.78,
+     "t": 5.04,
      "actions": [
       {
-       "label": "Letting the release go live in validation",
+       "label": "De release live zetten in validatie",
        "status": "done",
-       "summary": "The release goes live in validation; production waits for a person.",
-       "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'"
+       "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+       "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Waiting for the automatic checks to start",
+       "summary": "Wachten tot de automatische checks starten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What happened",
+       "title": "Wat er gebeurd is",
        "data": {
-        "summary": "The release goes live in validation; production waits for a person.",
-        "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'",
+        "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+        "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'",
         "data": {}
        }
       },
       {
        "type": "pipeline",
-       "title": "Numbering and putting the release live",
+       "title": "De release nummeren en live zetten",
        "data": {
         "state": "todo",
-        "state_text": "Not started yet",
+        "state_text": "Nog niet gestart",
         "jobs": [],
         "failures": []
        }
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -332,12 +332,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -346,57 +346,179 @@
      ]
     },
     {
-     "t": 8.28,
+     "t": 8.69,
      "actions": [
       {
-       "label": "Letting the release go live in validation",
+       "label": "De release live zetten in validatie",
        "status": "done",
-       "summary": "The release goes live in validation; production waits for a person.",
-       "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'"
+       "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+       "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Waiting for the automatic checks to start",
+       "summary": "Wachten tot de automatische checks starten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What happened",
+       "title": "Wat er gebeurd is",
        "data": {
-        "summary": "The release goes live in validation; production waits for a person.",
-        "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'",
+        "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+        "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'",
         "data": {}
        }
       },
       {
        "type": "pipeline",
-       "title": "Numbering and putting the release live",
+       "title": "De release nummeren en live zetten",
+       "data": {
+        "state": "todo",
+        "state_text": "Nog niet gestart",
+        "jobs": [],
+        "failures": []
+       }
+      },
+      {
+       "type": "versions",
+       "title": "Versie in elke omgeving",
+       "data": {
+        "environments": [
+         {
+          "env": "dev",
+          "label": "Development",
+          "tag": "v1.2.0"
+         },
+         {
+          "env": "val",
+          "label": "Validatie",
+          "tag": "v1.0.0"
+         },
+         {
+          "env": "prd",
+          "label": "Productie",
+          "tag": "v1.0.0"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "t": 10.44,
+     "actions": [
+      {
+       "label": "De release live zetten in validatie",
+       "status": "done",
+       "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+       "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'"
+      },
+      {
+       "label": "Wachten op de automatische checks",
+       "status": "running",
+       "summary": "Automatische checks: het package van de versie maken",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat er gebeurd is",
+       "data": {
+        "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+        "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'",
+        "data": {}
+       }
+      },
+      {
+       "type": "pipeline",
+       "title": "De release nummeren en live zetten",
+       "data": {
+        "state": "todo",
+        "state_text": "Nog niet gestart",
+        "jobs": [],
+        "failures": []
+       }
+      },
+      {
+       "type": "versions",
+       "title": "Versie in elke omgeving",
+       "data": {
+        "environments": [
+         {
+          "env": "dev",
+          "label": "Development",
+          "tag": "v1.2.0"
+         },
+         {
+          "env": "val",
+          "label": "Validatie",
+          "tag": "v1.0.0"
+         },
+         {
+          "env": "prd",
+          "label": "Productie",
+          "tag": "v1.0.0"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "t": 12.36,
+     "actions": [
+      {
+       "label": "De release live zetten in validatie",
+       "status": "done",
+       "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+       "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'"
+      },
+      {
+       "label": "Wachten op de automatische checks",
+       "status": "running",
+       "summary": "Automatische checks: het package van de versie maken",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat er gebeurd is",
+       "data": {
+        "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+        "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'",
+        "data": {}
+       }
+      },
+      {
+       "type": "pipeline",
+       "title": "De release nummeren en live zetten",
        "data": {
         "state": "running",
-        "state_text": "Running",
+        "state_text": "Bezig",
         "jobs": [
          {
-          "label": "Packaging the version",
+          "label": "Het package van de versie maken",
           "state": "running",
-          "state_text": "Running"
+          "state_text": "Bezig"
          },
          {
-          "label": "Storing the description of the version",
+          "label": "De beschrijving van de versie in storage opslaan",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Putting the version live in validation",
+          "label": "De versie deployen in validatie",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Putting the version live in production",
+          "label": "De versie deployen in productie",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          }
         ],
         "failures": []
@@ -404,7 +526,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -414,12 +536,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -428,57 +550,139 @@
      ]
     },
     {
-     "t": 10.23,
+     "t": 16.0,
      "actions": [
       {
-       "label": "Letting the release go live in validation",
+       "label": "De release live zetten in validatie",
        "status": "done",
-       "summary": "The release goes live in validation; production waits for a person.",
-       "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'"
+       "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+       "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Automatic checks: storing the description of the version",
+       "summary": "Automatische checks: het package van de versie maken",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What happened",
+       "title": "Wat er gebeurd is",
        "data": {
-        "summary": "The release goes live in validation; production waits for a person.",
-        "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'",
+        "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+        "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'",
         "data": {}
        }
       },
       {
        "type": "pipeline",
-       "title": "Numbering and putting the release live",
+       "title": "De release nummeren en live zetten",
        "data": {
         "state": "running",
-        "state_text": "Running",
+        "state_text": "Bezig",
         "jobs": [
          {
-          "label": "Packaging the version",
+          "label": "Het package van de versie maken",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De beschrijving van de versie in storage opslaan",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De versie deployen in validatie",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De versie deployen in productie",
+          "state": "todo",
+          "state_text": "Wacht"
+         }
+        ],
+        "failures": []
+       }
+      },
+      {
+       "type": "versions",
+       "title": "Versie in elke omgeving",
+       "data": {
+        "environments": [
+         {
+          "env": "dev",
+          "label": "Development",
+          "tag": "v1.2.0"
+         },
+         {
+          "env": "val",
+          "label": "Validatie",
+          "tag": "v1.0.0"
+         },
+         {
+          "env": "prd",
+          "label": "Productie",
+          "tag": "v1.0.0"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "t": 18.67,
+     "actions": [
+      {
+       "label": "De release live zetten in validatie",
+       "status": "done",
+       "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+       "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'"
+      },
+      {
+       "label": "Wachten op de automatische checks",
+       "status": "running",
+       "summary": "Automatische checks: de beschrijving van de versie in storage opslaan",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "result",
+       "title": "Wat er gebeurd is",
+       "data": {
+        "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+        "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'",
+        "data": {}
+       }
+      },
+      {
+       "type": "pipeline",
+       "title": "De release nummeren en live zetten",
+       "data": {
+        "state": "running",
+        "state_text": "Bezig",
+        "jobs": [
+         {
+          "label": "Het package van de versie maken",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De beschrijving van de versie in storage opslaan",
           "state": "running",
-          "state_text": "Running"
+          "state_text": "Bezig"
          },
          {
-          "label": "Storing the description of the version",
+          "label": "De versie deployen in validatie",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Putting the version live in validation",
+          "label": "De versie deployen in productie",
           "state": "todo",
-          "state_text": "Waiting"
-         },
-         {
-          "label": "Putting the version live in production",
-          "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          }
         ],
         "failures": []
@@ -486,7 +690,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -496,12 +700,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -510,57 +714,57 @@
      ]
     },
     {
-     "t": 11.77,
+     "t": 19.71,
      "actions": [
       {
-       "label": "Letting the release go live in validation",
+       "label": "De release live zetten in validatie",
        "status": "done",
-       "summary": "The release goes live in validation; production waits for a person.",
-       "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'"
+       "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+       "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Automatic checks: storing the description of the version",
+       "summary": "Automatische checks: de beschrijving van de versie in storage opslaan",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What happened",
+       "title": "Wat er gebeurd is",
        "data": {
-        "summary": "The release goes live in validation; production waits for a person.",
-        "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'",
+        "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+        "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'",
         "data": {}
        }
       },
       {
        "type": "pipeline",
-       "title": "Numbering and putting the release live",
+       "title": "De release nummeren en live zetten",
        "data": {
         "state": "running",
-        "state_text": "Running",
+        "state_text": "Bezig",
         "jobs": [
          {
-          "label": "Packaging the version",
+          "label": "Het package van de versie maken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Storing the description of the version",
+          "label": "De beschrijving van de versie in storage opslaan",
           "state": "running",
-          "state_text": "Running"
+          "state_text": "Bezig"
          },
          {
-          "label": "Putting the version live in validation",
+          "label": "De versie deployen in validatie",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Putting the version live in production",
+          "label": "De versie deployen in productie",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          }
         ],
         "failures": []
@@ -568,7 +772,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -578,12 +782,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -592,57 +796,57 @@
      ]
     },
     {
-     "t": 15.27,
+     "t": 23.37,
      "actions": [
       {
-       "label": "Letting the release go live in validation",
+       "label": "De release live zetten in validatie",
        "status": "done",
-       "summary": "The release goes live in validation; production waits for a person.",
-       "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'"
+       "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+       "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Automatic checks: storing the description of the version",
+       "summary": "Automatische checks: de beschrijving van de versie in storage opslaan",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What happened",
+       "title": "Wat er gebeurd is",
        "data": {
-        "summary": "The release goes live in validation; production waits for a person.",
-        "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'",
+        "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+        "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'",
         "data": {}
        }
       },
       {
        "type": "pipeline",
-       "title": "Numbering and putting the release live",
+       "title": "De release nummeren en live zetten",
        "data": {
         "state": "running",
-        "state_text": "Running",
+        "state_text": "Bezig",
         "jobs": [
          {
-          "label": "Packaging the version",
+          "label": "Het package van de versie maken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Storing the description of the version",
+          "label": "De beschrijving van de versie in storage opslaan",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Putting the version live in validation",
+          "label": "De versie deployen in validatie",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          },
          {
-          "label": "Putting the version live in production",
+          "label": "De versie deployen in productie",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          }
         ],
         "failures": []
@@ -650,7 +854,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -660,12 +864,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -674,57 +878,57 @@
      ]
     },
     {
-     "t": 18.41,
+     "t": 26.96,
      "actions": [
       {
-       "label": "Letting the release go live in validation",
+       "label": "De release live zetten in validatie",
        "status": "done",
-       "summary": "The release goes live in validation; production waits for a person.",
-       "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'"
+       "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+       "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Automatic checks: putting the version live in validation",
+       "summary": "Automatische checks: de versie deployen in validatie",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What happened",
+       "title": "Wat er gebeurd is",
        "data": {
-        "summary": "The release goes live in validation; production waits for a person.",
-        "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'",
+        "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+        "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'",
         "data": {}
        }
       },
       {
        "type": "pipeline",
-       "title": "Numbering and putting the release live",
+       "title": "De release nummeren en live zetten",
        "data": {
         "state": "running",
-        "state_text": "Running",
+        "state_text": "Bezig",
         "jobs": [
          {
-          "label": "Packaging the version",
+          "label": "Het package van de versie maken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Storing the description of the version",
+          "label": "De beschrijving van de versie in storage opslaan",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Putting the version live in validation",
+          "label": "De versie deployen in validatie",
           "state": "running",
-          "state_text": "Running"
+          "state_text": "Bezig"
          },
          {
-          "label": "Putting the version live in production",
+          "label": "De versie deployen in productie",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          }
         ],
         "failures": []
@@ -732,7 +936,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -742,12 +946,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -756,57 +960,57 @@
      ]
     },
     {
-     "t": 18.82,
+     "t": 27.13,
      "actions": [
       {
-       "label": "Letting the release go live in validation",
+       "label": "De release live zetten in validatie",
        "status": "done",
-       "summary": "The release goes live in validation; production waits for a person.",
-       "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'"
+       "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+       "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Automatic checks: putting the version live in validation",
+       "summary": "Automatische checks: de versie deployen in validatie",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What happened",
+       "title": "Wat er gebeurd is",
        "data": {
-        "summary": "The release goes live in validation; production waits for a person.",
-        "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'",
+        "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+        "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'",
         "data": {}
        }
       },
       {
        "type": "pipeline",
-       "title": "Numbering and putting the release live",
+       "title": "De release nummeren en live zetten",
        "data": {
         "state": "running",
-        "state_text": "Running",
+        "state_text": "Bezig",
         "jobs": [
          {
-          "label": "Packaging the version",
+          "label": "Het package van de versie maken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Storing the description of the version",
+          "label": "De beschrijving van de versie in storage opslaan",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Putting the version live in validation",
+          "label": "De versie deployen in validatie",
           "state": "running",
-          "state_text": "Running"
+          "state_text": "Bezig"
          },
          {
-          "label": "Putting the version live in production",
+          "label": "De versie deployen in productie",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          }
         ],
         "failures": []
@@ -814,7 +1018,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -824,12 +1028,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -838,57 +1042,57 @@
      ]
     },
     {
-     "t": 22.39,
+     "t": 30.85,
      "actions": [
       {
-       "label": "Letting the release go live in validation",
+       "label": "De release live zetten in validatie",
        "status": "done",
-       "summary": "The release goes live in validation; production waits for a person.",
-       "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'"
+       "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+       "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Automatic checks: putting the version live in validation",
+       "summary": "Automatische checks: de versie deployen in validatie",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What happened",
+       "title": "Wat er gebeurd is",
        "data": {
-        "summary": "The release goes live in validation; production waits for a person.",
-        "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'",
+        "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+        "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'",
         "data": {}
        }
       },
       {
        "type": "pipeline",
-       "title": "Numbering and putting the release live",
+       "title": "De release nummeren en live zetten",
        "data": {
         "state": "running",
-        "state_text": "Running",
+        "state_text": "Bezig",
         "jobs": [
          {
-          "label": "Packaging the version",
+          "label": "Het package van de versie maken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Storing the description of the version",
+          "label": "De beschrijving van de versie in storage opslaan",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Putting the version live in validation",
+          "label": "De versie deployen in validatie",
           "state": "running",
-          "state_text": "Running"
+          "state_text": "Bezig"
          },
          {
-          "label": "Putting the version live in production",
+          "label": "De versie deployen in productie",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          }
         ],
         "failures": []
@@ -896,7 +1100,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -906,12 +1110,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "2026-Q4.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -920,57 +1124,57 @@
      ]
     },
     {
-     "t": 25.93,
+     "t": 34.59,
      "actions": [
       {
-       "label": "Letting the release go live in validation",
+       "label": "De release live zetten in validatie",
        "status": "done",
-       "summary": "The release goes live in validation; production waits for a person.",
-       "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'"
+       "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+       "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Automatic checks: putting the version live in validation",
+       "summary": "Automatische checks: de versie deployen in validatie",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What happened",
+       "title": "Wat er gebeurd is",
        "data": {
-        "summary": "The release goes live in validation; production waits for a person.",
-        "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'",
+        "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+        "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'",
         "data": {}
        }
       },
       {
        "type": "pipeline",
-       "title": "Numbering and putting the release live",
+       "title": "De release nummeren en live zetten",
        "data": {
         "state": "done",
-        "state_text": "Done",
+        "state_text": "Klaar",
         "jobs": [
          {
-          "label": "Packaging the version",
+          "label": "Het package van de versie maken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Storing the description of the version",
+          "label": "De beschrijving van de versie in storage opslaan",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Putting the version live in validation",
+          "label": "De versie deployen in validatie",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Putting the version live in production",
+          "label": "De versie deployen in productie",
           "state": "todo",
-          "state_text": "Waiting for a person"
+          "state_text": "Wacht op een persoon"
          }
         ],
         "failures": []
@@ -978,7 +1182,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -988,12 +1192,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "2026-Q4.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -1002,57 +1206,57 @@
      ]
     },
     {
-     "t": 26.55,
+     "t": 35.13,
      "actions": [
       {
-       "label": "Letting the release go live in validation",
+       "label": "De release live zetten in validatie",
        "status": "done",
-       "summary": "The release goes live in validation; production waits for a person.",
-       "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'"
+       "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+       "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Automatic checks: waiting for the next step",
+       "summary": "Automatische checks: wachten op de volgende stap",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What happened",
+       "title": "Wat er gebeurd is",
        "data": {
-        "summary": "The release goes live in validation; production waits for a person.",
-        "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'",
+        "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+        "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'",
         "data": {}
        }
       },
       {
        "type": "pipeline",
-       "title": "Numbering and putting the release live",
+       "title": "De release nummeren en live zetten",
        "data": {
         "state": "done",
-        "state_text": "Done",
+        "state_text": "Klaar",
         "jobs": [
          {
-          "label": "Packaging the version",
+          "label": "Het package van de versie maken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Storing the description of the version",
+          "label": "De beschrijving van de versie in storage opslaan",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Putting the version live in validation",
+          "label": "De versie deployen in validatie",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Putting the version live in production",
+          "label": "De versie deployen in productie",
           "state": "todo",
-          "state_text": "Waiting for a person"
+          "state_text": "Wacht op een persoon"
          }
         ],
         "failures": []
@@ -1060,7 +1264,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -1070,12 +1274,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "2026-Q4.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -1084,57 +1288,57 @@
      ]
     },
     {
-     "t": 26.66,
+     "t": 35.26,
      "actions": [
       {
-       "label": "Letting the release go live in validation",
+       "label": "De release live zetten in validatie",
        "status": "done",
-       "summary": "The release goes live in validation; production waits for a person.",
-       "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'"
+       "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+       "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "done",
-       "summary": "The version was packaged and put live in validation.",
-       "details": "pipeline 224 on 2026-Q4.0: success"
+       "summary": "De versie is verpakt en gedeployd in validatie.",
+       "details": "pipeline 53 on 2026-Q4.0: success"
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What happened",
+       "title": "Wat er gebeurd is",
        "data": {
-        "summary": "The release goes live in validation; production waits for a person.",
-        "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'",
+        "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+        "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'",
         "data": {}
        }
       },
       {
        "type": "pipeline",
-       "title": "Numbering and putting the release live",
+       "title": "De release nummeren en live zetten",
        "data": {
         "state": "done",
-        "state_text": "Done",
+        "state_text": "Klaar",
         "jobs": [
          {
-          "label": "Packaging the version",
+          "label": "Het package van de versie maken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Storing the description of the version",
+          "label": "De beschrijving van de versie in storage opslaan",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Putting the version live in validation",
+          "label": "De versie deployen in validatie",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Putting the version live in production",
+          "label": "De versie deployen in productie",
           "state": "todo",
-          "state_text": "Waiting for a person"
+          "state_text": "Wacht op een persoon"
          }
         ],
         "failures": []
@@ -1142,7 +1346,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -1152,12 +1356,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "2026-Q4.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -1166,57 +1370,57 @@
      ]
     },
     {
-     "t": 28.19,
+     "t": 36.95,
      "actions": [
       {
-       "label": "Letting the release go live in validation",
+       "label": "De release live zetten in validatie",
        "status": "done",
-       "summary": "The release goes live in validation; production waits for a person.",
-       "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'"
+       "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+       "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "done",
-       "summary": "The version was packaged and put live in validation.",
-       "details": "pipeline 224 on 2026-Q4.0: success"
+       "summary": "De versie is verpakt en gedeployd in validatie.",
+       "details": "pipeline 53 on 2026-Q4.0: success"
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What happened",
+       "title": "Wat er gebeurd is",
        "data": {
-        "summary": "The release goes live in validation; production waits for a person.",
-        "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'",
+        "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+        "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'",
         "data": {}
        }
       },
       {
        "type": "pipeline",
-       "title": "Numbering and putting the release live",
+       "title": "De release nummeren en live zetten",
        "data": {
         "state": "done",
-        "state_text": "Done",
+        "state_text": "Klaar",
         "jobs": [
          {
-          "label": "Packaging the version",
+          "label": "Het package van de versie maken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Storing the description of the version",
+          "label": "De beschrijving van de versie in storage opslaan",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Putting the version live in validation",
+          "label": "De versie deployen in validatie",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Putting the version live in production",
+          "label": "De versie deployen in productie",
           "state": "todo",
-          "state_text": "Waiting for a person"
+          "state_text": "Wacht op een persoon"
          }
         ],
         "failures": []
@@ -1224,7 +1428,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -1234,12 +1438,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "2026-Q4.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -1248,57 +1452,57 @@
      ]
     },
     {
-     "t": 28.19,
+     "t": 36.95,
      "actions": [
       {
-       "label": "Letting the release go live in validation",
+       "label": "De release live zetten in validatie",
        "status": "done",
-       "summary": "The release goes live in validation; production waits for a person.",
-       "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'"
+       "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+       "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "done",
-       "summary": "The version was packaged and put live in validation.",
-       "details": "pipeline 224 on 2026-Q4.0: success"
+       "summary": "De versie is verpakt en gedeployd in validatie.",
+       "details": "pipeline 53 on 2026-Q4.0: success"
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What happened",
+       "title": "Wat er gebeurd is",
        "data": {
-        "summary": "The release goes live in validation; production waits for a person.",
-        "details": "b53fc1c Merge branch 'release/2026-Q4' into 'main'",
+        "summary": "De release gaat live in validatie; productie wacht op een persoon.",
+        "details": "2c74449 Merge branch 'release/2026-Q4' into 'main'",
         "data": {}
        }
       },
       {
        "type": "pipeline",
-       "title": "Numbering and putting the release live",
+       "title": "De release nummeren en live zetten",
        "data": {
         "state": "done",
-        "state_text": "Done",
+        "state_text": "Klaar",
         "jobs": [
          {
-          "label": "Packaging the version",
+          "label": "Het package van de versie maken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Storing the description of the version",
+          "label": "De beschrijving van de versie in storage opslaan",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Putting the version live in validation",
+          "label": "De versie deployen in validatie",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          },
          {
-          "label": "Putting the version live in production",
+          "label": "De versie deployen in productie",
           "state": "todo",
-          "state_text": "Waiting for a person"
+          "state_text": "Wacht op een persoon"
          }
         ],
         "failures": []
@@ -1306,7 +1510,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -1316,12 +1520,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "2026-Q4.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -1330,16 +1534,16 @@
      ]
     }
    ],
-   "summary": "The version was packaged and put live in validation.",
-   "outcome": "The release is numbered 2026-Q4.0 and runs in validation. The team that was not ready is not in it.",
+   "summary": "De versie is verpakt en gedeployd in validatie.",
+   "outcome": "Release 2026-Q4.0 draait in validatie.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T19:59:42+00:00",
+   "recorded_at": "2026-12-02T11:45:41+00:00",
    "durations": [
-    21.0,
     20.5,
     20.4,
     36.2,
-    28.2
+    28.2,
+    37.0
    ],
    "show": [
     "result",
@@ -1353,12 +1557,12 @@
    },
    "frames": [
     {
-     "t": 1.4,
+     "t": 1.55,
      "actions": [],
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
         "summary": "",
         "details": "",
@@ -1367,17 +1571,17 @@
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "todo",
-        "state_text": "Not started yet",
+        "state_text": "Nog niet gestart",
         "jobs": [],
         "failures": []
        }
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -1387,12 +1591,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -1401,10 +1605,10 @@
      ]
     },
     {
-     "t": 1.4,
+     "t": 1.55,
      "actions": [
       {
-       "label": "Making a copy for the release",
+       "label": "Een kopie maken voor de release",
        "status": "running",
        "summary": "",
        "details": ""
@@ -1413,7 +1617,7 @@
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
         "summary": "",
         "details": "",
@@ -1422,17 +1626,17 @@
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "todo",
-        "state_text": "Not started yet",
+        "state_text": "Nog niet gestart",
         "jobs": [],
         "failures": []
        }
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -1442,12 +1646,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -1456,19 +1660,19 @@
      ]
     },
     {
-     "t": 1.65,
+     "t": 1.9,
      "actions": [
       {
-       "label": "Making a copy for the release",
+       "label": "Een kopie maken voor de release",
        "status": "done",
-       "summary": "Made a copy for the release, taken from the shared work in progress.",
+       "summary": "Kopie voor de release gemaakt, gebaseerd op het gedeelde werk in opbouw.",
        "details": "branch release/2026-Q4 created from dev"
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
         "summary": "",
         "details": "",
@@ -1477,17 +1681,17 @@
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "todo",
-        "state_text": "Not started yet",
+        "state_text": "Nog niet gestart",
         "jobs": [],
         "failures": []
        }
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -1497,12 +1701,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -1511,16 +1715,16 @@
      ]
     },
     {
-     "t": 1.65,
+     "t": 1.9,
      "actions": [
       {
-       "label": "Making a copy for the release",
+       "label": "Een kopie maken voor de release",
        "status": "done",
-       "summary": "Made a copy for the release, taken from the shared work in progress.",
+       "summary": "Kopie voor de release gemaakt, gebaseerd op het gedeelde werk in opbouw.",
        "details": "branch release/2026-Q4 created from dev"
       },
       {
-       "label": "Taking one team's change out of the copy for the release",
+       "label": "Eén teamwijziging uit de release halen",
        "status": "running",
        "summary": "",
        "details": ""
@@ -1529,7 +1733,7 @@
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
         "summary": "",
         "details": "",
@@ -1538,17 +1742,17 @@
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "todo",
-        "state_text": "Not started yet",
+        "state_text": "Nog niet gestart",
         "jobs": [],
         "failures": []
        }
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -1558,12 +1762,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -1572,25 +1776,25 @@
      ]
     },
     {
-     "t": 2.11,
+     "t": 2.47,
      "actions": [
       {
-       "label": "Making a copy for the release",
+       "label": "Een kopie maken voor de release",
        "status": "done",
-       "summary": "Made a copy for the release, taken from the shared work in progress.",
+       "summary": "Kopie voor de release gemaakt, gebaseerd op het gedeelde werk in opbouw.",
        "details": "branch release/2026-Q4 created from dev"
       },
       {
-       "label": "Taking one team's change out of the copy for the release",
+       "label": "Eén teamwijziging uit de release halen",
        "status": "done",
-       "summary": "The change was taken out of the copy for the release; everything else is still in.",
-       "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
+       "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+       "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
         "summary": "",
         "details": "",
@@ -1599,17 +1803,17 @@
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "todo",
-        "state_text": "Not started yet",
+        "state_text": "Nog niet gestart",
         "jobs": [],
         "failures": []
        }
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -1619,12 +1823,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -1633,22 +1837,22 @@
      ]
     },
     {
-     "t": 2.11,
+     "t": 2.47,
      "actions": [
       {
-       "label": "Making a copy for the release",
+       "label": "Een kopie maken voor de release",
        "status": "done",
-       "summary": "Made a copy for the release, taken from the shared work in progress.",
+       "summary": "Kopie voor de release gemaakt, gebaseerd op het gedeelde werk in opbouw.",
        "details": "branch release/2026-Q4 created from dev"
       },
       {
-       "label": "Taking one team's change out of the copy for the release",
+       "label": "Eén teamwijziging uit de release halen",
        "status": "done",
-       "summary": "The change was taken out of the copy for the release; everything else is still in.",
-       "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
+       "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+       "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
        "summary": "",
        "details": ""
@@ -1657,7 +1861,7 @@
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
         "summary": "",
         "details": "",
@@ -1666,17 +1870,17 @@
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "todo",
-        "state_text": "Not started yet",
+        "state_text": "Nog niet gestart",
         "jobs": [],
         "failures": []
        }
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -1686,12 +1890,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -1700,31 +1904,31 @@
      ]
     },
     {
-     "t": 2.27,
+     "t": 2.67,
      "actions": [
       {
-       "label": "Making a copy for the release",
+       "label": "Een kopie maken voor de release",
        "status": "done",
-       "summary": "Made a copy for the release, taken from the shared work in progress.",
+       "summary": "Kopie voor de release gemaakt, gebaseerd op het gedeelde werk in opbouw.",
        "details": "branch release/2026-Q4 created from dev"
       },
       {
-       "label": "Taking one team's change out of the copy for the release",
+       "label": "Eén teamwijziging uit de release halen",
        "status": "done",
-       "summary": "The change was taken out of the copy for the release; everything else is still in.",
-       "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
+       "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+       "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Waiting for the automatic checks to start",
+       "summary": "Wachten tot de automatische checks starten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
         "summary": "",
         "details": "",
@@ -1733,17 +1937,17 @@
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "todo",
-        "state_text": "Not started yet",
+        "state_text": "Nog niet gestart",
         "jobs": [],
         "failures": []
        }
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -1753,12 +1957,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -1767,59 +1971,59 @@
      ]
     },
     {
-     "t": 4.9,
+     "t": 5.18,
      "actions": [
       {
-       "label": "Making a copy for the release",
+       "label": "Een kopie maken voor de release",
        "status": "done",
-       "summary": "Made a copy for the release, taken from the shared work in progress.",
+       "summary": "Kopie voor de release gemaakt, gebaseerd op het gedeelde werk in opbouw.",
        "details": "branch release/2026-Q4 created from dev"
       },
       {
-       "label": "Taking one team's change out of the copy for the release",
+       "label": "Eén teamwijziging uit de release halen",
        "status": "done",
-       "summary": "The change was taken out of the copy for the release; everything else is still in.",
-       "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
+       "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+       "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Waiting for the automatic checks to start",
+       "summary": "Wachten tot de automatische checks starten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
-        "summary": "The change was taken out of the copy for the release; everything else is still in.",
-        "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
+        "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+        "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
         "data": {
          "reasons": [
-          "Taken out: the reviews team's change (v1.2.0), review scores overview",
-          "Still in: the payments team's change (v1.1.0), payments overview"
+          "Eruit gehaald: de wijziging van team reviews (v1.2.0), overzicht van de reviewscores",
+          "Nog erin: de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ],
          "taken_out": [
-          "the reviews team's change (v1.2.0), review scores overview"
+          "de wijziging van team reviews (v1.2.0), overzicht van de reviewscores"
          ],
          "still_in": [
-          "the payments team's change (v1.1.0), payments overview"
+          "de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ]
         }
        }
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "todo",
-        "state_text": "Waiting",
+        "state_text": "Wacht",
         "jobs": [
          {
-          "label": "Checking the whole release",
+          "label": "De hele release nakijken",
           "state": "todo",
-          "state_text": "Waiting"
+          "state_text": "Wacht"
          }
         ],
         "failures": []
@@ -1827,7 +2031,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -1837,12 +2041,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -1851,59 +2055,59 @@
      ]
     },
     {
-     "t": 8.48,
+     "t": 8.93,
      "actions": [
       {
-       "label": "Making a copy for the release",
+       "label": "Een kopie maken voor de release",
        "status": "done",
-       "summary": "Made a copy for the release, taken from the shared work in progress.",
+       "summary": "Kopie voor de release gemaakt, gebaseerd op het gedeelde werk in opbouw.",
        "details": "branch release/2026-Q4 created from dev"
       },
       {
-       "label": "Taking one team's change out of the copy for the release",
+       "label": "Eén teamwijziging uit de release halen",
        "status": "done",
-       "summary": "The change was taken out of the copy for the release; everything else is still in.",
-       "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
+       "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+       "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Waiting for the automatic checks to start",
+       "summary": "Wachten tot de automatische checks starten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
-        "summary": "The change was taken out of the copy for the release; everything else is still in.",
-        "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
+        "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+        "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
         "data": {
          "reasons": [
-          "Taken out: the reviews team's change (v1.2.0), review scores overview",
-          "Still in: the payments team's change (v1.1.0), payments overview"
+          "Eruit gehaald: de wijziging van team reviews (v1.2.0), overzicht van de reviewscores",
+          "Nog erin: de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ],
          "taken_out": [
-          "the reviews team's change (v1.2.0), review scores overview"
+          "de wijziging van team reviews (v1.2.0), overzicht van de reviewscores"
          ],
          "still_in": [
-          "the payments team's change (v1.1.0), payments overview"
+          "de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ]
         }
        }
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "running",
-        "state_text": "Running",
+        "state_text": "Bezig",
         "jobs": [
          {
-          "label": "Checking the whole release",
+          "label": "De hele release nakijken",
           "state": "running",
-          "state_text": "Running"
+          "state_text": "Bezig"
          }
         ],
         "failures": []
@@ -1911,7 +2115,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -1921,12 +2125,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -1935,59 +2139,59 @@
      ]
     },
     {
-     "t": 10.38,
+     "t": 10.81,
      "actions": [
       {
-       "label": "Making a copy for the release",
+       "label": "Een kopie maken voor de release",
        "status": "done",
-       "summary": "Made a copy for the release, taken from the shared work in progress.",
+       "summary": "Kopie voor de release gemaakt, gebaseerd op het gedeelde werk in opbouw.",
        "details": "branch release/2026-Q4 created from dev"
       },
       {
-       "label": "Taking one team's change out of the copy for the release",
+       "label": "Eén teamwijziging uit de release halen",
        "status": "done",
-       "summary": "The change was taken out of the copy for the release; everything else is still in.",
-       "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
+       "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+       "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Automatic checks: checking the whole release",
+       "summary": "Automatische checks: de hele release nakijken",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
-        "summary": "The change was taken out of the copy for the release; everything else is still in.",
-        "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
+        "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+        "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
         "data": {
          "reasons": [
-          "Taken out: the reviews team's change (v1.2.0), review scores overview",
-          "Still in: the payments team's change (v1.1.0), payments overview"
+          "Eruit gehaald: de wijziging van team reviews (v1.2.0), overzicht van de reviewscores",
+          "Nog erin: de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ],
          "taken_out": [
-          "the reviews team's change (v1.2.0), review scores overview"
+          "de wijziging van team reviews (v1.2.0), overzicht van de reviewscores"
          ],
          "still_in": [
-          "the payments team's change (v1.1.0), payments overview"
+          "de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ]
         }
        }
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "running",
-        "state_text": "Running",
+        "state_text": "Bezig",
         "jobs": [
          {
-          "label": "Checking the whole release",
+          "label": "De hele release nakijken",
           "state": "running",
-          "state_text": "Running"
+          "state_text": "Bezig"
          }
         ],
         "failures": []
@@ -1995,7 +2199,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -2005,12 +2209,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -2019,59 +2223,59 @@
      ]
     },
     {
-     "t": 11.97,
+     "t": 12.61,
      "actions": [
       {
-       "label": "Making a copy for the release",
+       "label": "Een kopie maken voor de release",
        "status": "done",
-       "summary": "Made a copy for the release, taken from the shared work in progress.",
+       "summary": "Kopie voor de release gemaakt, gebaseerd op het gedeelde werk in opbouw.",
        "details": "branch release/2026-Q4 created from dev"
       },
       {
-       "label": "Taking one team's change out of the copy for the release",
+       "label": "Eén teamwijziging uit de release halen",
        "status": "done",
-       "summary": "The change was taken out of the copy for the release; everything else is still in.",
-       "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
+       "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+       "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Automatic checks: checking the whole release",
+       "summary": "Automatische checks: de hele release nakijken",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
-        "summary": "The change was taken out of the copy for the release; everything else is still in.",
-        "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
+        "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+        "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
         "data": {
          "reasons": [
-          "Taken out: the reviews team's change (v1.2.0), review scores overview",
-          "Still in: the payments team's change (v1.1.0), payments overview"
+          "Eruit gehaald: de wijziging van team reviews (v1.2.0), overzicht van de reviewscores",
+          "Nog erin: de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ],
          "taken_out": [
-          "the reviews team's change (v1.2.0), review scores overview"
+          "de wijziging van team reviews (v1.2.0), overzicht van de reviewscores"
          ],
          "still_in": [
-          "the payments team's change (v1.1.0), payments overview"
+          "de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ]
         }
        }
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "running",
-        "state_text": "Running",
+        "state_text": "Bezig",
         "jobs": [
          {
-          "label": "Checking the whole release",
+          "label": "De hele release nakijken",
           "state": "running",
-          "state_text": "Running"
+          "state_text": "Bezig"
          }
         ],
         "failures": []
@@ -2079,7 +2283,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -2089,12 +2293,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -2103,59 +2307,59 @@
      ]
     },
     {
-     "t": 15.43,
+     "t": 16.2,
      "actions": [
       {
-       "label": "Making a copy for the release",
+       "label": "Een kopie maken voor de release",
        "status": "done",
-       "summary": "Made a copy for the release, taken from the shared work in progress.",
+       "summary": "Kopie voor de release gemaakt, gebaseerd op het gedeelde werk in opbouw.",
        "details": "branch release/2026-Q4 created from dev"
       },
       {
-       "label": "Taking one team's change out of the copy for the release",
+       "label": "Eén teamwijziging uit de release halen",
        "status": "done",
-       "summary": "The change was taken out of the copy for the release; everything else is still in.",
-       "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
+       "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+       "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Automatic checks: checking the whole release",
+       "summary": "Automatische checks: de hele release nakijken",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
-        "summary": "The change was taken out of the copy for the release; everything else is still in.",
-        "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
+        "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+        "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
         "data": {
          "reasons": [
-          "Taken out: the reviews team's change (v1.2.0), review scores overview",
-          "Still in: the payments team's change (v1.1.0), payments overview"
+          "Eruit gehaald: de wijziging van team reviews (v1.2.0), overzicht van de reviewscores",
+          "Nog erin: de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ],
          "taken_out": [
-          "the reviews team's change (v1.2.0), review scores overview"
+          "de wijziging van team reviews (v1.2.0), overzicht van de reviewscores"
          ],
          "still_in": [
-          "the payments team's change (v1.1.0), payments overview"
+          "de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ]
         }
        }
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "running",
-        "state_text": "Running",
+        "state_text": "Bezig",
         "jobs": [
          {
-          "label": "Checking the whole release",
+          "label": "De hele release nakijken",
           "state": "running",
-          "state_text": "Running"
+          "state_text": "Bezig"
          }
         ],
         "failures": []
@@ -2163,7 +2367,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -2173,12 +2377,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -2187,59 +2391,59 @@
      ]
     },
     {
-     "t": 18.52,
+     "t": 18.97,
      "actions": [
       {
-       "label": "Making a copy for the release",
+       "label": "Een kopie maken voor de release",
        "status": "done",
-       "summary": "Made a copy for the release, taken from the shared work in progress.",
+       "summary": "Kopie voor de release gemaakt, gebaseerd op het gedeelde werk in opbouw.",
        "details": "branch release/2026-Q4 created from dev"
       },
       {
-       "label": "Taking one team's change out of the copy for the release",
+       "label": "Eén teamwijziging uit de release halen",
        "status": "done",
-       "summary": "The change was taken out of the copy for the release; everything else is still in.",
-       "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
+       "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+       "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Automatic checks: checking the whole release",
+       "summary": "Automatische checks: de hele release nakijken",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
-        "summary": "The change was taken out of the copy for the release; everything else is still in.",
-        "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
+        "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+        "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
         "data": {
          "reasons": [
-          "Taken out: the reviews team's change (v1.2.0), review scores overview",
-          "Still in: the payments team's change (v1.1.0), payments overview"
+          "Eruit gehaald: de wijziging van team reviews (v1.2.0), overzicht van de reviewscores",
+          "Nog erin: de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ],
          "taken_out": [
-          "the reviews team's change (v1.2.0), review scores overview"
+          "de wijziging van team reviews (v1.2.0), overzicht van de reviewscores"
          ],
          "still_in": [
-          "the payments team's change (v1.1.0), payments overview"
+          "de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ]
         }
        }
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "running",
-        "state_text": "Running",
+        "state_text": "Bezig",
         "jobs": [
          {
-          "label": "Checking the whole release",
+          "label": "De hele release nakijken",
           "state": "running",
-          "state_text": "Running"
+          "state_text": "Bezig"
          }
         ],
         "failures": []
@@ -2247,7 +2451,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -2257,12 +2461,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -2271,59 +2475,59 @@
      ]
     },
     {
-     "t": 18.93,
+     "t": 19.83,
      "actions": [
       {
-       "label": "Making a copy for the release",
+       "label": "Een kopie maken voor de release",
        "status": "done",
-       "summary": "Made a copy for the release, taken from the shared work in progress.",
+       "summary": "Kopie voor de release gemaakt, gebaseerd op het gedeelde werk in opbouw.",
        "details": "branch release/2026-Q4 created from dev"
       },
       {
-       "label": "Taking one team's change out of the copy for the release",
+       "label": "Eén teamwijziging uit de release halen",
        "status": "done",
-       "summary": "The change was taken out of the copy for the release; everything else is still in.",
-       "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
+       "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+       "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Automatic checks: checking the whole release",
+       "summary": "Automatische checks: de hele release nakijken",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
-        "summary": "The change was taken out of the copy for the release; everything else is still in.",
-        "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
+        "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+        "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
         "data": {
          "reasons": [
-          "Taken out: the reviews team's change (v1.2.0), review scores overview",
-          "Still in: the payments team's change (v1.1.0), payments overview"
+          "Eruit gehaald: de wijziging van team reviews (v1.2.0), overzicht van de reviewscores",
+          "Nog erin: de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ],
          "taken_out": [
-          "the reviews team's change (v1.2.0), review scores overview"
+          "de wijziging van team reviews (v1.2.0), overzicht van de reviewscores"
          ],
          "still_in": [
-          "the payments team's change (v1.1.0), payments overview"
+          "de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ]
         }
        }
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "running",
-        "state_text": "Running",
+        "state_text": "Bezig",
         "jobs": [
          {
-          "label": "Checking the whole release",
+          "label": "De hele release nakijken",
           "state": "running",
-          "state_text": "Running"
+          "state_text": "Bezig"
          }
         ],
         "failures": []
@@ -2331,7 +2535,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -2341,12 +2545,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -2355,59 +2559,59 @@
      ]
     },
     {
-     "t": 22.4,
+     "t": 23.42,
      "actions": [
       {
-       "label": "Making a copy for the release",
+       "label": "Een kopie maken voor de release",
        "status": "done",
-       "summary": "Made a copy for the release, taken from the shared work in progress.",
+       "summary": "Kopie voor de release gemaakt, gebaseerd op het gedeelde werk in opbouw.",
        "details": "branch release/2026-Q4 created from dev"
       },
       {
-       "label": "Taking one team's change out of the copy for the release",
+       "label": "Eén teamwijziging uit de release halen",
        "status": "done",
-       "summary": "The change was taken out of the copy for the release; everything else is still in.",
-       "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
+       "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+       "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Automatic checks: checking the whole release",
+       "summary": "Automatische checks: de hele release nakijken",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
-        "summary": "The change was taken out of the copy for the release; everything else is still in.",
-        "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
+        "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+        "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
         "data": {
          "reasons": [
-          "Taken out: the reviews team's change (v1.2.0), review scores overview",
-          "Still in: the payments team's change (v1.1.0), payments overview"
+          "Eruit gehaald: de wijziging van team reviews (v1.2.0), overzicht van de reviewscores",
+          "Nog erin: de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ],
          "taken_out": [
-          "the reviews team's change (v1.2.0), review scores overview"
+          "de wijziging van team reviews (v1.2.0), overzicht van de reviewscores"
          ],
          "still_in": [
-          "the payments team's change (v1.1.0), payments overview"
+          "de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ]
         }
        }
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "done",
-        "state_text": "Done",
+        "state_text": "Klaar",
         "jobs": [
          {
-          "label": "Checking the whole release",
+          "label": "De hele release nakijken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          }
         ],
         "failures": []
@@ -2415,7 +2619,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -2425,12 +2629,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -2439,59 +2643,59 @@
      ]
     },
     {
-     "t": 25.85,
+     "t": 27.04,
      "actions": [
       {
-       "label": "Making a copy for the release",
+       "label": "Een kopie maken voor de release",
        "status": "done",
-       "summary": "Made a copy for the release, taken from the shared work in progress.",
+       "summary": "Kopie voor de release gemaakt, gebaseerd op het gedeelde werk in opbouw.",
        "details": "branch release/2026-Q4 created from dev"
       },
       {
-       "label": "Taking one team's change out of the copy for the release",
+       "label": "Eén teamwijziging uit de release halen",
        "status": "done",
-       "summary": "The change was taken out of the copy for the release; everything else is still in.",
-       "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
+       "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+       "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Automatic checks: checking the whole release",
+       "summary": "Automatische checks: de hele release nakijken",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
-        "summary": "The change was taken out of the copy for the release; everything else is still in.",
-        "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
+        "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+        "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
         "data": {
          "reasons": [
-          "Taken out: the reviews team's change (v1.2.0), review scores overview",
-          "Still in: the payments team's change (v1.1.0), payments overview"
+          "Eruit gehaald: de wijziging van team reviews (v1.2.0), overzicht van de reviewscores",
+          "Nog erin: de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ],
          "taken_out": [
-          "the reviews team's change (v1.2.0), review scores overview"
+          "de wijziging van team reviews (v1.2.0), overzicht van de reviewscores"
          ],
          "still_in": [
-          "the payments team's change (v1.1.0), payments overview"
+          "de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ]
         }
        }
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "done",
-        "state_text": "Done",
+        "state_text": "Klaar",
         "jobs": [
          {
-          "label": "Checking the whole release",
+          "label": "De hele release nakijken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          }
         ],
         "failures": []
@@ -2499,7 +2703,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -2509,12 +2713,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -2523,59 +2727,59 @@
      ]
     },
     {
-     "t": 26.63,
+     "t": 27.1,
      "actions": [
       {
-       "label": "Making a copy for the release",
+       "label": "Een kopie maken voor de release",
        "status": "done",
-       "summary": "Made a copy for the release, taken from the shared work in progress.",
+       "summary": "Kopie voor de release gemaakt, gebaseerd op het gedeelde werk in opbouw.",
        "details": "branch release/2026-Q4 created from dev"
       },
       {
-       "label": "Taking one team's change out of the copy for the release",
+       "label": "Eén teamwijziging uit de release halen",
        "status": "done",
-       "summary": "The change was taken out of the copy for the release; everything else is still in.",
-       "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
+       "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+       "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Automatic checks: waiting for the next step",
+       "summary": "Automatische checks: wachten op de volgende stap",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
-        "summary": "The change was taken out of the copy for the release; everything else is still in.",
-        "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
+        "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+        "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
         "data": {
          "reasons": [
-          "Taken out: the reviews team's change (v1.2.0), review scores overview",
-          "Still in: the payments team's change (v1.1.0), payments overview"
+          "Eruit gehaald: de wijziging van team reviews (v1.2.0), overzicht van de reviewscores",
+          "Nog erin: de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ],
          "taken_out": [
-          "the reviews team's change (v1.2.0), review scores overview"
+          "de wijziging van team reviews (v1.2.0), overzicht van de reviewscores"
          ],
          "still_in": [
-          "the payments team's change (v1.1.0), payments overview"
+          "de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ]
         }
        }
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "done",
-        "state_text": "Done",
+        "state_text": "Klaar",
         "jobs": [
          {
-          "label": "Checking the whole release",
+          "label": "De hele release nakijken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          }
         ],
         "failures": []
@@ -2583,7 +2787,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -2593,12 +2797,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -2607,59 +2811,59 @@
      ]
     },
     {
-     "t": 26.67,
+     "t": 27.15,
      "actions": [
       {
-       "label": "Making a copy for the release",
+       "label": "Een kopie maken voor de release",
        "status": "done",
-       "summary": "Made a copy for the release, taken from the shared work in progress.",
+       "summary": "Kopie voor de release gemaakt, gebaseerd op het gedeelde werk in opbouw.",
        "details": "branch release/2026-Q4 created from dev"
       },
       {
-       "label": "Taking one team's change out of the copy for the release",
+       "label": "Eén teamwijziging uit de release halen",
        "status": "done",
-       "summary": "The change was taken out of the copy for the release; everything else is still in.",
-       "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
+       "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+       "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "done",
-       "summary": "The automatic checks passed.",
-       "details": "pipeline 222 on release/2026-Q4: success"
+       "summary": "De automatische checks zijn geslaagd.",
+       "details": "pipeline 51 on release/2026-Q4: success"
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
-        "summary": "The change was taken out of the copy for the release; everything else is still in.",
-        "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
+        "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+        "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
         "data": {
          "reasons": [
-          "Taken out: the reviews team's change (v1.2.0), review scores overview",
-          "Still in: the payments team's change (v1.1.0), payments overview"
+          "Eruit gehaald: de wijziging van team reviews (v1.2.0), overzicht van de reviewscores",
+          "Nog erin: de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ],
          "taken_out": [
-          "the reviews team's change (v1.2.0), review scores overview"
+          "de wijziging van team reviews (v1.2.0), overzicht van de reviewscores"
          ],
          "still_in": [
-          "the payments team's change (v1.1.0), payments overview"
+          "de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ]
         }
        }
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "done",
-        "state_text": "Done",
+        "state_text": "Klaar",
         "jobs": [
          {
-          "label": "Checking the whole release",
+          "label": "De hele release nakijken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          }
         ],
         "failures": []
@@ -2667,7 +2871,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -2677,12 +2881,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -2691,59 +2895,59 @@
      ]
     },
     {
-     "t": 28.11,
+     "t": 28.72,
      "actions": [
       {
-       "label": "Making a copy for the release",
+       "label": "Een kopie maken voor de release",
        "status": "done",
-       "summary": "Made a copy for the release, taken from the shared work in progress.",
+       "summary": "Kopie voor de release gemaakt, gebaseerd op het gedeelde werk in opbouw.",
        "details": "branch release/2026-Q4 created from dev"
       },
       {
-       "label": "Taking one team's change out of the copy for the release",
+       "label": "Eén teamwijziging uit de release halen",
        "status": "done",
-       "summary": "The change was taken out of the copy for the release; everything else is still in.",
-       "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
+       "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+       "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "done",
-       "summary": "The automatic checks passed.",
-       "details": "pipeline 222 on release/2026-Q4: success"
+       "summary": "De automatische checks zijn geslaagd.",
+       "details": "pipeline 51 on release/2026-Q4: success"
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
-        "summary": "The change was taken out of the copy for the release; everything else is still in.",
-        "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
+        "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+        "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
         "data": {
          "reasons": [
-          "Taken out: the reviews team's change (v1.2.0), review scores overview",
-          "Still in: the payments team's change (v1.1.0), payments overview"
+          "Eruit gehaald: de wijziging van team reviews (v1.2.0), overzicht van de reviewscores",
+          "Nog erin: de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ],
          "taken_out": [
-          "the reviews team's change (v1.2.0), review scores overview"
+          "de wijziging van team reviews (v1.2.0), overzicht van de reviewscores"
          ],
          "still_in": [
-          "the payments team's change (v1.1.0), payments overview"
+          "de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ]
         }
        }
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "done",
-        "state_text": "Done",
+        "state_text": "Klaar",
         "jobs": [
          {
-          "label": "Checking the whole release",
+          "label": "De hele release nakijken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          }
         ],
         "failures": []
@@ -2751,7 +2955,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -2761,12 +2965,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -2775,59 +2979,59 @@
      ]
     },
     {
-     "t": 28.11,
+     "t": 28.72,
      "actions": [
       {
-       "label": "Making a copy for the release",
+       "label": "Een kopie maken voor de release",
        "status": "done",
-       "summary": "Made a copy for the release, taken from the shared work in progress.",
+       "summary": "Kopie voor de release gemaakt, gebaseerd op het gedeelde werk in opbouw.",
        "details": "branch release/2026-Q4 created from dev"
       },
       {
-       "label": "Taking one team's change out of the copy for the release",
+       "label": "Eén teamwijziging uit de release halen",
        "status": "done",
-       "summary": "The change was taken out of the copy for the release; everything else is still in.",
-       "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
+       "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+       "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4"
       },
       {
-       "label": "Waiting for the automatic checks",
+       "label": "Wachten op de automatische checks",
        "status": "done",
-       "summary": "The automatic checks passed.",
-       "details": "pipeline 222 on release/2026-Q4: success"
+       "summary": "De automatische checks zijn geslaagd.",
+       "details": "pipeline 51 on release/2026-Q4: success"
       }
      ],
      "evidence": [
       {
        "type": "result",
-       "title": "What is in the release",
+       "title": "Wat er in de release zit",
        "data": {
-        "summary": "The change was taken out of the copy for the release; everything else is still in.",
-        "details": "revert applied cleanly\n621f294 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
+        "summary": "De wijziging is uit de kopie voor de release gehaald; al de rest zit er nog in.",
+        "details": "revert applied cleanly\nb80a751 Revert \"Merge branch 'demo/feature/team-reviews' into 'dev'\"\nreverted tag v1.2.0 on release/2026-Q4",
         "data": {
          "reasons": [
-          "Taken out: the reviews team's change (v1.2.0), review scores overview",
-          "Still in: the payments team's change (v1.1.0), payments overview"
+          "Eruit gehaald: de wijziging van team reviews (v1.2.0), overzicht van de reviewscores",
+          "Nog erin: de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ],
          "taken_out": [
-          "the reviews team's change (v1.2.0), review scores overview"
+          "de wijziging van team reviews (v1.2.0), overzicht van de reviewscores"
          ],
          "still_in": [
-          "the payments team's change (v1.1.0), payments overview"
+          "de wijziging van team payments (v1.1.0), betalingenoverzicht"
          ]
         }
        }
       },
       {
        "type": "pipeline",
-       "title": "Complete check of the release",
+       "title": "Volledige controle van de release",
        "data": {
         "state": "done",
-        "state_text": "Done",
+        "state_text": "Klaar",
         "jobs": [
          {
-          "label": "Checking the whole release",
+          "label": "De hele release nakijken",
           "state": "done",
-          "state_text": "Done"
+          "state_text": "Klaar"
          }
         ],
         "failures": []
@@ -2835,7 +3039,7 @@
       },
       {
        "type": "versions",
-       "title": "Version in each environment",
+       "title": "Versie in elke omgeving",
        "data": {
         "environments": [
          {
@@ -2845,12 +3049,12 @@
          },
          {
           "env": "val",
-          "label": "Validation",
+          "label": "Validatie",
           "tag": "v1.0.0"
          },
          {
           "env": "prd",
-          "label": "Production",
+          "label": "Productie",
           "tag": "v1.0.0"
          }
         ]
@@ -2859,16 +3063,16 @@
      ]
     }
    ],
-   "summary": "The automatic checks passed.",
-   "outcome": "The release holds the shared work minus the chosen team's change. Development still runs both changes.",
+   "summary": "De automatische checks zijn geslaagd.",
+   "outcome": "De release mist de gekozen wijziging.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T19:59:13+00:00",
+   "recorded_at": "2026-12-02T11:45:04+00:00",
    "durations": [
-    21.0,
     20.3,
     20.3,
     28.2,
-    28.1
+    28.1,
+    28.7
    ],
    "show": [
     "result",
@@ -2879,12 +3083,12 @@
  },
  "prepare": {
   "durations": [
-   59.4,
    58.4,
    58.7,
    124.2,
-   91.9
+   91.9,
+   137.6
   ]
  },
- "recorded_at": "2026-11-21T19:59:42+00:00"
+ "recorded_at": "2026-12-02T11:45:41+00:00"
 }

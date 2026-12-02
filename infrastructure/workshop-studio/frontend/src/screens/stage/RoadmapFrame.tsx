@@ -9,6 +9,7 @@ import type { RoadmapRow } from '../../lib/roadmap'
 import { roadmapAreas } from '../../lib/stage/beats'
 import type { StageView } from '../../lib/stage/beats'
 import { chapters } from '../../lib/story'
+import { VdpBadge } from '../../components/VdpBadge'
 import { Fit } from './Fit'
 import f from './frames.module.css'
 import s from './RoadmapFrame.module.css'
@@ -19,6 +20,7 @@ function Rows({ rows }: { rows: RoadmapRow[] }) {
       {rows.map((r) => (
         <li key={r.key} className={s.row}>
           <RichText text={r.feature} />
+          {r.vdp === 'partial' && <> <VdpBadge mark="partial" className={s.partial} /></>}
         </li>
       ))}
     </ul>
@@ -86,7 +88,7 @@ export function RoadmapFrame({ catalog, view }: { catalog: Catalog; view: StageV
       <h1 className={f.headline} data-small="">
         {chapter ? <RichText text={chapter.title} /> : plainText(area ?? '')}
       </h1>
-      <Fit align="start" start={1.3} fitKey={frame}>
+      <Fit align="start" start={1.5} fitKey={frame}>
         <div className={s.columns}>
           {columns.map((c) => (
             <div key={c.status} className={s.block} data-status={c.status}>

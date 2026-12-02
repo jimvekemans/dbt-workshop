@@ -73,9 +73,10 @@ class Catalog:
                     {"id": s.id, "kind": s.kind, "title": s.title, "promise": s.promise, "minutes": s.minutes,
                      "environment": s.environment, "related": [r.model_dump() for r in s.related],
                      "feature": s.feature, "status": s.status, "why": s.why, "tech": s.tech,
-                     "reality": s.reality, "quiz": _quiz(s.quiz),
+                     "reality": s.reality, "vdp": s.vdp_mark(), "vdp_note": s.vdp_note, "quiz": _quiz(s.quiz),
                      "steps": [{"id": st.id, "title": st.title, "feature": st.feature, "status": st.status,
-                                "why": st.why, "tech": st.tech, "reality": st.reality, "quiz": _quiz(st.quiz)}
+                                "why": st.why, "tech": st.tech, "reality": st.reality, "vdp": st.vdp,
+                                "vdp_note": st.vdp_note, "quiz": _quiz(st.quiz)}
                                for st in s.demo.steps],
                      "idea": _idea_preview(s), "pain": s.problem.headline,
                      "recorded": recorded(s)} for s in members]})
@@ -115,10 +116,12 @@ class Catalog:
                           **({"feature": step.feature, "status": step.status} if step.status else {}),
                           **({"tech": step.tech} if step.tech else {}),
                           **({"reality": step.reality} if step.reality else {}),
+                          **({"vdp": step.vdp} if step.vdp else {}),
+                          **({"vdp_note": step.vdp_note} if step.vdp_note else {}),
                           **({"quiz": _quiz(step.quiz)} if step.quiz else {})})
         return {"id": sc.id, "kind": sc.kind, "group": sc.group, "title": sc.title, "promise": sc.promise,
                 "feature": sc.feature, "status": sc.status, "tech": sc.tech, "reality": sc.reality,
-                "quiz": _quiz(sc.quiz),
+                "vdp": sc.vdp_mark(), "vdp_note": sc.vdp_note, "quiz": _quiz(sc.quiz),
                 "minutes": sc.minutes,
                 "environment": sc.environment, "related": [r.model_dump() for r in sc.related],
                 "problem": sc.problem.model_dump(by_alias=True), "idea": sc.idea.model_dump(by_alias=True),
@@ -570,6 +573,23 @@ def _resolve_block(block: Any, settings: Settings, add: Callable[[str], None]) -
     return resolved
 
 
+def room_text_problems(catalog: Catalog) -> list[str]:
+    """Every text that reaches the audience screen and is longer than 7 words (studio/wordcap.py), file by file."""
+    from . import wordcap
+    out: list[str] = []
+    for group in catalog.groups:
+        for sid in group.scenarios:
+            if sid in catalog.scenarios:
+                out += wordcap.too_long(wordcap.scenario_items(catalog.scenarios[sid].model_dump(by_alias=True)), f"{sid}.yaml")
+    out += wordcap.too_long(wordcap.groups_items([g.model_dump() for g in catalog.groups]), "_groups.yaml")
+    if catalog.intro:
+        out += wordcap.too_long(wordcap.intro_items(catalog.intro.model_dump()), "_intro.yaml")
+    if catalog.roadmap:
+        out += wordcap.too_long(wordcap.roadmap_items(catalog.roadmap.model_dump()), "_roadmap.yaml")
+    out += wordcap.too_long(wordcap.glossary_items(catalog.glossary), "_glossary.yaml")
+    return out
+
+
 def main(argv: list[str]) -> int:
     if "--check" not in argv:
         print("usage: python -m studio.catalog --check")
@@ -579,6 +599,11 @@ def main(argv: list[str]) -> int:
         catalog = load_catalog(Settings.from_env())
     except CatalogError as e:
         print(e)
+        return 1
+    long = room_text_problems(catalog)
+    if long:
+        print("\n".join(long))
+        print(f"{len(long)} texts for the audience screen are longer than 7 words")
         return 1
     print(f"OK: {len(catalog.scenarios)} scenarios in {len(catalog.groups)} groups")
     return 0

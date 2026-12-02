@@ -11,6 +11,8 @@ import { QuizStrip } from '../components/QuizStrip'
 import { plainText } from '../lib/glossary'
 import { RichText } from '../components/Term'
 import { TechLine } from '../components/TechLine'
+import { VdpLine } from '../components/VdpBadge'
+import { stagesLine } from '../lib/vdp'
 import { Stepper } from '../components/Stepper'
 import { LinkButton } from '../components/LinkButton'
 import { Callout } from '../components/Callout'
@@ -169,6 +171,7 @@ export function ScenarioPage({ id, part, from, step }: { id: string; part: PartI
         </p>
         <h1 className={styles.h1}><RichText text={scenario.title} /></h1>
         <TechLine tech={scenario.tech ?? entry?.tech} />
+        <VdpLine mark={scenario.vdp} note={scenario.vdp_note || (scenario.kind === 'flow' ? stagesLine(scenario.demo.steps) : null)} size="sm" className={styles.vdp} />
       </header>
       <Stepper parts={PARTS} current={part} onSelect={go} />
       <div className={parts.part} data-dir={dir} key={part}>

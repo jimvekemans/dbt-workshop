@@ -1,7 +1,7 @@
 id: the-night-steered-from-airflow
 kind: flow
 group: daily
-title: "Een nachtelijke load die regels volgt, niet enkel de klok"
+title: "Een nacht die regels volgt"
 promise: Een lijst bepaalt wat gebuild wordt, de load start als zijn feeds binnen zijn en verwittigt de lezers.
 minutes: 18
 tech: ["selector daily_load", "tag:on-demand", "dbt_on_demand", "Airflow Assets", "dbt_dataset_dependencies", "dbt_emit_asset_events", "disabled_dbt_models"]
@@ -15,13 +15,13 @@ related:
     why: Dat scenario toont de mail voor een mislukte nacht. Hier krijgen de lezers van een tabel een mail wanneer ze klaar is.
 
 problem:
-  headline: Een nacht op de klok is traag, te vroeg en stil
+  headline: "Een vaste klok: traag, te vroeg, stil"
   story: |
     Sam beheert de [[nachtelijke load]]. Elke nacht herbouwt ze elk rapport, ook een zwaar rapport dat één analist één
     keer per maand opent, dus iedereen wacht erop. Op een ochtend was de [[feed]] met pakketscans laat, maar de nacht
     startte toch op zijn vaste uur en werkte met de data van gisteren. Toen het rapport van het management eindelijk
     herbouwd was, kreeg niemand die erop steunt een bericht, dus ze bleven in de chat vragen of het klaar was.
-  cost: Het management kan cijfers lezen die op de data van gisteren steunen zonder het te weten, één zelden gebruikt rapport vertraagt elke nacht en lezers blijven vragen of hun rapport klaar is.
+  cost: "Oude cijfers, trage nacht, vragende lezers"
   visual:
     type: compare
     left:
@@ -29,7 +29,7 @@ problem:
       state: bad
       items:
         - Elk rapport wordt gebuild, ook de zware
-        - Start op een vast uur, klaar of niet
+        - "Start op vast uur, klaar of niet"
         - Zegt niet wat hij ververst heeft
         - Lezers moeten in de chat vragen
     right:
@@ -41,26 +41,26 @@ problem:
         - Start als elke feed binnen is
         - Meldt elke ververste tabel
         - Lezers krijgen één korte mail
-    caption: Elk punt rechts beantwoordt het punt ertegenover, en de laatste twee stappen tonen wat nog ontbreekt.
+    caption: "Elk punt rechts lost links iets op."
 
 idea:
-  headline: De nacht volgt eigen regels, niet enkel een klok
+  headline: "Regels sturen de nacht, niet de klok"
   points:
-    - Een benoemde lijst bepaalt wat er in de nacht gebuild wordt, en een zwaar rapport dat niet op de lijst staat, wordt enkel gebuild als iemand erom vraagt.
-    - De nacht start als elke feed die hij nodig heeft zich gemeld heeft, en stuurt daarna een [[melding]] voor elke [[tabel]] die hij ververst heeft.
-    - Wie van een tabel afhangt, krijgt één korte [[verwittiging]] per mail, en een nacht die misliep meldt niets wat hij niet afwerkte.
+    - "Een lijst bepaalt wat de nacht buildt"
+    - "Start pas als alle feeds binnen zijn"
+    - "Lezers krijgen één korte [[verwittiging]] per mail"
   visual:
     type: flow
     nodes:
-      - {id: feeds, label: De feeds, state: ok, note: "Elke feed meldt zich als zijn data binnen is"}
+      - {id: feeds, label: De feeds, state: ok, note: "Elke feed meldt wanneer hij binnen is"}
       - {id: night, label: De nachtelijke load, state: ok, note: "Start als elke feed binnen is"}
-      - {id: news, label: Eén melding per tabel, state: fix, note: "Enkel voor tabellen die ververst werden en slaagden"}
+      - {id: news, label: Eén melding per tabel, state: fix, note: "Enkel voor geslaagde, ververste tabellen"}
       - {id: reader, label: De lezer van een rapport, state: ok, note: "Krijgt één korte mail"}
     links: [[feeds, night], [night, news], [news, reader]]
-    caption: De melding is de schakel waardoor lezers een verversing vernemen zonder te vragen.
+    caption: "Een melding laat lezers het vanzelf weten."
 
 code:
-  - title: De lijst die bepaalt wat er in de nacht gebuild wordt
+  - title: "Lijst die bepaalt wat de nacht buildt"
     status: today
     file: selectors.yml
     file_label: De benoemde lijsten van wat gebuild wordt
@@ -69,10 +69,10 @@ code:
     max_lines: 6
     notes:
       - line: "Excludes models tagged"
-        says: Tabellen die als op aanvraag of maandelijks gemarkeerd zijn, blijven buiten de nacht.
+        says: "Gemarkeerde tabellen blijven buiten de nacht."
       - line: "default: true"
-        says: Dit is de lijst die de nachtelijke load gebruikt als niemand een andere noemt.
-  - title: Het zware rapport is als op aanvraag gemarkeerd
+        says: "Deze lijst gebruikt de nacht standaard."
+  - title: "Het zware rapport staat op aanvraag"
     status: today
     file: models/im_dimensional/on_demand/mart_olist_customer_cohorts.sql
     file_label: Het zware rapport
@@ -81,8 +81,8 @@ code:
     max_lines: 1
     notes:
       - line: 'tags=["on-demand"]'
-        says: De markering waardoor de lijst dit rapport uit de nacht laat.
-  - title: Bij een aanvraag wordt enkel gebuild wat gevraagd werd
+        says: "Markering: dit rapport blijft uit de nacht."
+  - title: "Bij aanvraag builden we enkel het gevraagde"
     status: today
     file: airflow/dags/dbt_on_demand.py
     file_label: De job voor builds op aanvraag
@@ -91,36 +91,36 @@ code:
     max_lines: 6
     notes:
       - line: "select=_conf"
-        says: De aanvraag noemt wat gebuild moet worden en de zware tabellen zijn de standaard.
+        says: "De aanvraag noemt wat gebuild wordt."
       - line: "exclude=_conf"
-        says: Een aanvraag kan ook noemen wat weggelaten moet worden.
+        says: "Een aanvraag kan ook dingen weglaten."
   - title: De nacht wacht op zijn feeds
     status: today
     file: airflow/dags/dbt_daily_load.py
-    file_label: De lijst met stappen van de nachtelijke load
+    file_label: "Stappen van de nachtelijke load"
     from: "uris = read_asset_dependencies(get_variable)"
     to: "return None if _schedule.lower()"
     max_lines: 6
     notes:
       - line: "read_asset_dependencies"
-        says: Een [[instelling]] somt de feeds op waarop de nacht wacht.
+        says: "Een [[instelling]] somt de feeds op."
       - line: "return [make_asset(uri) for uri in uris]"
-        says: Met een lijst start de nacht zodra elke feed uit die lijst zich gemeld heeft.
+        says: "Elke feed gemeld: de nacht start."
       - line: "return None if _schedule.lower()"
-        says: Zonder lijst houdt de nacht zijn vaste uur, zoals voorheen.
+        says: "Zonder lijst blijft het vaste uur."
   - title: Elke ververste tabel wordt gemeld
     status: today
     file: airflow/dags/dbt_daily_load.py
-    file_label: De lijst met stappen van de nachtelijke load
+    file_label: "Stappen van de nachtelijke load"
     from: "for uri, extra in plan:"
     to: "outlet_events[AssetAlias(REFRESHED_ALIAS)].add(make_asset(uri), extra=extra)"
     max_lines: 6
     notes:
       - line: "for uri, extra in plan:"
-        says: Eén melding voor elke tabel die de nacht ververste.
+        says: "Eén melding per ververste tabel."
       - line: ".add(make_asset(uri), extra=extra)"
-        says: Elke melding draagt het resultaat, zoals het aantal rijen.
-  - title: Een tabel met een mislukte check wordt niet gemeld
+        says: "Elke melding draagt ook het aantal rijen."
+  - title: "Tabel met mislukte check: geen melding"
     status: today
     file: airflow/utils/dbt_state_utils.py
     file_label: De hulpfuncties die de ververste tabellen kiezen
@@ -131,31 +131,31 @@ code:
       - line: '("fail", "error")'
         says: Een [[check]] die mislukte, wordt opgemerkt.
       - line: "held_back.update("
-        says: De tabellen waartoe die check behoort, worden uit de melding gehouden.
-  - title: De verwittiging start op de melding van het rapport
+        says: "Hun tabellen blijven uit de melding."
+  - title: "De verwittiging start op de melding"
     status: today
     file: airflow/dags/report_refreshed_notice.py
-    file_label: De job die de lezers van een rapport verwittigt
+    file_label: "Job die lezers van een rapport verwittigt"
     from: "schedule=[make_asset(get_outlet_path(REPORT_DATABASE, REPORT_TABLE))],"
     to: "is_paused_upon_creation=True,"
     max_lines: 6
     notes:
       - line: "schedule=[make_asset"
-        says: Deze job start wanneer het managementrapport gemeld wordt, niet op een uur.
+        says: "Start bij melding van het managementrapport."
       - line: "is_paused_upon_creation=True,"
-        says: Hij start uitgeschakeld, dus iemand moet kiezen om de mail te ontvangen.
-  - title: De nacht weet enkel op welke feeds hij moet wachten
+        says: "Start uitgeschakeld: iemand moet hem aanzetten."
+  - title: "De nacht wacht zonder tijdslimiet"
     status: next
     file: airflow/dags/dbt_daily_load.py
-    file_label: De lijst met stappen van de nachtelijke load
+    file_label: "Stappen van de nachtelijke load"
     from: "schedule=_daily_schedule(),"
     to: "max_active_runs=1,"
     max_lines: 3
     notes:
       - line: "schedule=_daily_schedule(),"
-        says: Het schema somt op waarop de nacht wacht, maar niet hoelang hij mag wachten.
+        says: "Het schema noemt waarop, niet hoelang."
       - line: "max_active_runs=1,"
-        says: Niets hier waarschuwt iemand als een feed nooit aankomt.
+        says: "Niets waarschuwt als een feed wegblijft."
 
 demo:
   intro: >-
@@ -177,23 +177,24 @@ demo:
   steps:
     - id: list
       title: Eerst alles builden, dan met de lijst
-      feature: Enkel wat op een lijst staat, wordt gebuild
+      feature: "Enkel genoemde tabellen worden gebuild"
       status: today
       tech: "selector daily_load"
-      reality: "De lijst van wat elke nacht gebuild wordt, moest na een release twee keer hersteld worden: de nacht buildde nog alles."
+      reality: "Lijst na een release tweemaal hersteld."
+      vdp: as_is
       quiz:
-        situation: Elke nacht wordt elk rapport herbouwd, ook een zwaar rapport dat één analist één keer per maand opent. Elke ochtend wachten alle andere lezers mee op dat zware rapport.
-        question: Wat gaat er elke nacht in de load?
+        situation: Elke nacht wordt elk rapport herbouwd. Ook het zware, dat bijna niemand opent. Iedereen wacht erop.
+        question: "Wat gaat er in de load?"
         options:
           - label: Alle rapporten builden, zodat er niets ontbreekt
-            impact: Elk rapport is vers, ook het zware. Maar elke nacht doet werk dat bijna niemand nodig heeft, en iedereen wacht daarop.
+            impact: "Alles vers, maar iedereen wacht erop."
             tone: warn
-          - label: Enkel builden wat vooraf benoemd is, de rest op aanvraag
-            impact: De nacht doet minder werk. Wie het zware rapport nodig heeft, vraagt het aan en krijgt het op dat moment.
+          - label: "Enkel benoemde tabellen builden, rest op aanvraag"
+            impact: "Minder werk, zwaar rapport op aanvraag."
             tone: good
             platform: true
-          - label: Het zware rapport helemaal uit de load schrappen
-            impact: De nacht is lichter, maar de analist die het zware rapport nodig heeft, krijgt het niet meer.
+          - label: "Het zware rapport helemaal schrappen"
+            impact: "Lichter, maar niemand krijgt het rapport nog."
             tone: bad
         takeaway: Niet elk rapport hoort in elke nacht.
         minutes: 2
@@ -207,38 +208,39 @@ demo:
           undo: "drop table if exists {{ db('im_dimensional') }}.mart_olist_customer_cohorts"
         - {action: airflow.run_dag, dag: dbt_daily_load, expect: success}
       show:
-        - {type: result, from_action: everything, title: "Gebuild zonder lijst", caption: "Kijk naar de regel: alles werd gebuild, het zware rapport inbegrepen."}
-        - {type: run_history, limit: 1, title: "De nacht met zijn lijst", caption: "Vergelijk met de eerste kaart: de nacht heeft één tabel minder gebuild en minder checks gerund, want het zware rapport bleef buiten."}
+        - {type: result, from_action: everything, title: "Gebuild zonder lijst", caption: "Alles werd gebuild, het zware rapport ook."}
+        - {type: run_history, limit: 1, title: "De nacht met zijn lijst", caption: "De nacht liet het zware rapport weg."}
         - type: number
           title: "Rijen in het zware rapport"
-          caption: "De nacht heeft het niet gebuild, dus er zijn geen rijen."
+          caption: "Niet gebuild, dus geen rijen."
           query: "select count(*) from {{ db('im_dimensional') }}.mart_olist_customer_cohorts"
           unit: rijen
       outcome:
         check: "select count(*) from information_schema.tables where table_schema = '{{ db('im_dimensional') }}' and table_name = 'mart_olist_customer_cohorts'"
         good_when: zero
-        good: De nacht eindigde groen zonder het zware rapport, en enkel zijn lijst bepaalde dat, dus het werk van dat rapport hoort niet meer bij elke nacht.
-        not_quite: De nacht heeft het zware rapport toch gebuild, dus de lijst liet het niet weg.
+        good: "Groene nacht zonder het zware rapport."
+        not_quite: "Het zware rapport werd toch gebuild."
     - id: leave_out
       title: Een kapotte tabel stopt de nacht
-      feature: Een kapotte tabel kan een nacht weggelaten worden
+      feature: "Een kapotte tabel mag een nacht wegblijven"
       status: today
       tech: "Variable disabled_dbt_models -> --exclude"
+      vdp: as_is
       quiz:
-        situation: "Sommige pakketscans komen binnen zonder scannummer en een check stopt de nacht. De beslissing is genomen: de pakketscans en wat erop steunt blijven vannacht uit de load, de rest moet door."
-        question: "Hoe haal je de pakketscans vannacht uit de load?"
+        situation: "Een externe feed levert foute rijen. Een check stopt de hele nacht. Die feed moet vannacht uit de load."
+        question: "Hoe laat je die feed vannacht weg?"
         options:
           - label: "De code aanpassen en een spoedrelease uitbrengen"
-            impact: "Het werkt, maar het vraagt midden in de nacht een developer, een goedkeuring en een release. Morgen moet dezelfde weg terug afgelegd worden."
+            impact: "Werkt, maar kost developer en release."
             tone: warn
-          - label: "De check op de scans uitzetten en alles laten doorlopen"
-            impact: "Elk rapport is op tijd, maar de scans zonder nummer zitten erin. Niemand weet nog welke cijfers te vertrouwen zijn."
+          - label: "De check uitzetten en alles laten doorlopen"
+            impact: "Op tijd, maar foute rijen zitten erin."
             tone: bad
-          - label: "Een operator één instelling laten wijzigen, zonder release"
-            impact: "Geen codewijziging en geen release. De weggelaten tabellen houden de cijfers van de laatste goede nacht. De instelling blijft wel gelden tot iemand ze weer weghaalt."
+          - label: "Een operator één instelling laten wijzigen"
+            impact: "Geen release, maar de instelling blijft staan."
             tone: good
             platform: true
-        takeaway: "Wat één nacht moet overbruggen, hoort in een instelling, niet in een release."
+        takeaway: "Eén nacht overbruggen: instelling, geen release."
         minutes: 2
       say: Sommige pakketscans komen binnen zonder scannummer, dus een check stopt de nacht. Een [[operator]] laat de pakketscans, en wat erop steunt, dan weg uit de load van vannacht met één [[instelling]].
       button: De nacht runnen, dan de tabel weglaten
@@ -257,39 +259,41 @@ demo:
           expect: ok
           undo: "select 1"
       show:
-        - {type: run_history, limit: 2, title: "De twee nachten", caption: "Kijk naar de twee regels. De eerste nacht stopte op een mislukte check. De tweede nacht liet met de instelling de pakketscans en alles wat ervan afhangt bewust weg en liet geen mislukte check lopen."}
-        - {type: tasks, dag: dbt_daily_load, title: "De tweede nacht", caption: "Geen enkele stap mislukte: de nacht heeft alles gebuild wat niet van de kapotte pakketscans afhing."}
+        - {type: run_history, limit: 2, title: "De twee nachten", caption: "Eerste nacht stopte, tweede liep door."}
+        - {type: tasks, dag: dbt_daily_load, title: "De tweede nacht", caption: "Tweede nacht: geen enkele stap mislukte."}
         - type: number
           title: "Rijen in de leveringstabel"
-          caption: "De weggelaten tabel werd vannacht niet herbouwd, dus ze houdt wat de laatste goede nacht gebuild had."
+          caption: "Weggelaten tabel houdt oude cijfers."
           query: "select count(*) from {{ db('im_dimensional') }}.fct_olist_deliveries"
           unit: rijen
       outcome:
         check: "select count(*) from {{ db('im_dimensional') }}.fct_olist_deliveries"
         good_when: positive
-        good: Eén instelling bracht de nacht erdoor zonder codewijziging of release. De leveringstabel, die van de kapotte scans afhangt, bleef in het project en bevat nog {{ value }} rijen van de laatste goede nacht.
-        not_quite: De nacht kwam erdoor, maar de leveringstabel is leeg.
+        good: "Eén instelling, geen release, {{ value }} rijen bewaard."
+        not_quite: "Nacht doorgekomen, maar de tabel is leeg."
     - id: request
       title: Het zware rapport aanvragen
       feature: Zware rapporten enkel op aanvraag gebuild
       status: today
       tech: "tag:on-demand + DAG dbt_on_demand"
-      reality: "Vier zware tabellen draaien enkel op aanvraag, niet in de nacht."
+      reality: "Vier zware tabellen draaien enkel op aanvraag."
+      vdp: partial
+      vdp_note: "Met de hand gestart; geen aparte job."
       quiz:
-        situation: "Het zware rapport zit niet in de nacht. Midden op de dag heeft een analist het toch nodig, met verse cijfers."
+        situation: "Zwaar rapport zit niet in de nacht. Toch heeft een analist het nu nodig. Met verse cijfers."
         question: "Hoe krijgt de analist dat rapport?"
         options:
           - label: "Enkel dat rapport laten builden op aanvraag"
-            impact: "De analist heeft het rapport kort daarna, met verse cijfers. Verder verandert er niets aan de andere tabellen."
+            impact: "Rapport komt snel, de rest blijft ongemoeid."
             tone: good
             platform: true
-          - label: "De analist de cijfers van vorige maand geven, met de glimlach"
-            impact: "Vers zijn ze niet, vriendelijk wel. De analist vraagt het morgen opnieuw, iets minder vriendelijk."
+          - label: "Oude cijfers van vorige maand geven"
+            impact: "Vriendelijk, niet vers: morgen vraagt hij opnieuw."
             tone: bad
           - label: "Het rapport voortaan in elke nacht opnemen"
-            impact: "De analist heeft het morgen, maar elke nacht doet opnieuw dat zware werk en iedereen wacht erop."
+            impact: "Morgen klaar, maar elke nacht zwaar werk."
             tone: warn
-        takeaway: "Wat zelden nodig is, bouw je enkel wanneer iemand erom vraagt."
+        takeaway: "Zelden nodig? Enkel builden op aanvraag."
         minutes: 1
       say: Iemand vraagt het zware rapport met de hand aan. Enkel dat rapport wordt gebuild, niets anders.
       button: Het zware rapport aanvragen
@@ -297,7 +301,7 @@ demo:
       do:
         - {action: airflow.run_dag, dag: dbt_on_demand, expect: success}
       show:
-        - {type: tasks, dag: dbt_on_demand, title: "De aanvraag", caption: "De aanvraag liep en haar buildstap is klaar."}
+        - {type: tasks, dag: dbt_on_demand, title: "De aanvraag", caption: "De aanvraag liep, de build slaagde."}
         - type: number
           title: "Tabellen gebuild door de aanvraag"
           caption: "Enkel de gevraagde tabel werd gebuild."
@@ -306,7 +310,7 @@ demo:
         - type: number
           before_of: list
           title: "Rijen in het zware rapport"
-          caption: "Vergelijk met de rijen vóór de aanvraag: het rapport had er geen na de nacht."
+          caption: "Vóór de aanvraag waren er geen rijen."
           query: "select count(*) from {{ db('im_dimensional') }}.mart_olist_customer_cohorts"
           unit: rijen
         - type: table
@@ -322,29 +326,30 @@ demo:
       outcome:
         check: "select count(*) from {{ db('im_dimensional') }}.mart_olist_customer_cohorts"
         good_when: positive
-        good: "Het zware rapport werd gebuild omdat iemand erom vroeg en bevat {{ value }} rijen: de analist die het nodig heeft, krijgt het nog."
-        not_quite: De aanvraag liep, maar het zware rapport is leeg.
+        good: "Op aanvraag gebuild: {{ value }} rijen."
+        not_quite: "Aanvraag liep, maar het rapport is leeg."
     - id: landed
       title: De feeds laten melden
-      feature: De nacht start als al zijn data binnen is
+      feature: "Nacht start zodra alle data binnen is"
       status: today
       tech: "Asset schedule (dbt_dataset_dependencies)"
-      reality: "De nacht start wanneer de data binnen is, niet meer op de klok. Die ombouw werd de dag voor een release nog aan die release toegevoegd en had dezelfde dag twee herstellingen nodig."
+      reality: "Omschakeling naar data-start: twee herstellingen dezelfde dag."
+      vdp: as_is
       quiz:
-        situation: De nacht heeft twee feeds nodig. Het vaste uur is aangebroken, de bestellingenfeed is binnen en de pakketscanfeed nog niet.
+        situation: De nacht heeft twee feeds nodig. Het vaste uur is aangebroken. Eén feed is binnen, de andere niet.
         question: Wanneer start de nacht?
         options:
-          - label: Op het vaste uur, met wat er dan binnen is
-            impact: De nacht start, maar met de pakketscans van gisteren. Het rapport lijkt vers en niemand heeft het door.
+          - label: "Starten op het vaste uur, ongeacht data"
+            impact: "Start met oude data; niemand merkt het."
             tone: bad
           - label: Pas als elke feed zich gemeld heeft
-            impact: De nacht werkt met de juiste data en niemand moet iets doen. Komt een feed nooit aan, dan blijft de nacht wachten.
+            impact: "Juiste data; blijft wachten als feed wegblijft."
             tone: good
             platform: true
-          - label: Een operator de start met de hand laten geven
-            impact: De data is juist, maar iemand moet de feeds in de gaten houden en de nacht zelf starten.
+          - label: "Een operator met de hand laten starten"
+            impact: "Juiste data, maar iemand moet meekijken."
             tone: warn
-        takeaway: Laat de nacht starten wanneer zijn data er is, niet wanneer de klok het zegt.
+        takeaway: "Start als de data er is."
         minutes: 2
       say: De nacht wacht op twee feeds. De bestellingenfeed meldt zich twee keer, wat niet volstaat, en daarna meldt de pakketscanfeed zich.
       button: De feeds laten melden
@@ -354,31 +359,33 @@ demo:
         - {id: feeds, action: airflow.report_feeds, feeds: [orders, orders, carrier]}
         - {id: started, action: airflow.wait_for_run, dag: dbt_daily_load, after: feeds, expect: success}
       show:
-        - {type: result, from_action: feeds, title: "De feeds melden zich", caption: "Lees de regels één voor één: de nacht bleef wachten tot de laatste feed binnen was."}
-        - {type: result, from_action: started, title: "Wat de nacht deed starten", caption: 'Kijk naar de derde regel: "Geen persoon en geen klok heeft dit in gang gezet."'}
-        - {type: tasks, dag: dbt_daily_load, title: "De nachtelijke load", caption: "De nacht liep van begin tot einde zonder dat iemand op een knop drukte."}
-      outcome: De nacht startte vanzelf toen de laatste feed zich meldde, en dat de eerste feed zich twee keer meldde, volstond niet. Een nacht op de klok was gestart met de data van gisteren.
+        - {type: result, from_action: feeds, title: "De feeds melden zich", caption: "De nacht wachtte op de laatste feed."}
+        - {type: result, from_action: started, title: "Wat de nacht deed starten", caption: 'Derde regel: geen persoon, geen klok.'}
+        - {type: tasks, dag: dbt_daily_load, title: "De nachtelijke load", caption: "Niemand drukte op een knop."}
+      outcome: "Nacht startte pas na de laatste feed."
     - id: told
       title: De lezer van een rapport wordt verwittigd
-      feature: Lezers krijgen een mail als hun rapport klaar is
+      feature: "Lezers mailen zodra hun rapport klaar is"
       status: today
       tech: "Asset events + DAG report_refreshed_notice"
-      reality: "Wie een tabel gebruikt, hoeft niet te vragen of ze klaar is: de runs van andere teams starten vanzelf zodra hun tabellen ververst zijn."
+      reality: "Runs van andere teams starten vanzelf."
+      vdp: partial
+      vdp_note: "Mail aan lezers is er niet."
       quiz:
-        situation: "Het managementrapport is vannacht herbouwd. Wie erop steunt, weet dat niet en vraagt 's ochtends in de chat of het klaar is."
-        question: "Hoe weten de lezers dat het rapport klaar is?"
+        situation: "Het managementrapport is vannacht herbouwd. Wie erop steunt, weet dat niet. Ze vragen 's ochtends in de chat."
+        question: "Hoe weten lezers dat het klaar is?"
         options:
-          - label: "Hen elke ochtend in de chat laten vragen of het al klaar is"
-            impact: "Om 8:02 de eerste vraag, om 8:03 een duimpje van iemand die het ook niet weet. Intussen lezen sommigen gewoon de oude cijfers."
+          - label: "Lezers elke ochtend laten navragen"
+            impact: "Elke ochtend vragen; sommigen lezen oude cijfers."
             tone: bad
-          - label: "Een vast uur afspreken waarna ze mogen kijken"
-            impact: "Op een goede nacht werkt dat. Loopt de nacht uit of mislukt hij, dan lezen ze toch oude cijfers zonder het te weten."
+          - label: "Een vast uur afspreken om te kijken"
+            impact: "Bij problemen lezen ze ongemerkt oude cijfers."
             tone: warn
-          - label: "Elke lezer een korte mail sturen zodra het rapport klaar is"
-            impact: "Lezers horen het meteen. Iemand moet die verwittiging wel eerst aanzetten, anders vertrekt er geen mail."
+          - label: "Lezers mailen zodra het rapport klaar is"
+            impact: "Lezers weten het meteen, mits aangezet."
             tone: good
             platform: true
-        takeaway: "Laat het rapport zelf zeggen wanneer het klaar is."
+        takeaway: "Laat het rapport zelf melden."
         minutes: 2
       say: De nacht meldt elke ververste tabel aan de andere jobs. De lezer van het managementrapport zet de [[verwittiging]] aan, zodat er een mail vertrekt wanneer die tabel gemeld wordt.
       button: Verwittiging aanzetten, nacht runnen
@@ -390,9 +397,9 @@ demo:
         - {id: notice, action: airflow.wait_for_run, dag: report_refreshed_notice, after: switch_on, expect: success}
         - {id: news, action: airflow.announcements, tables: [mart_olist_management_kpi]}
       show:
-        - {type: result, from_action: news, title: "Wat de nacht meldde", caption: 'Kijk naar de derde regel: "Managementrapport: wel gemeld."'}
-        - {type: result, from_action: notice, title: "Wat de verwittiging deed starten", caption: "De verwittiging startte vanzelf toen het rapport gemeld werd."}
-        - {type: mail, match: "Het managementrapport is ververst", title: "De mail van de lezer", caption: 'De stack schrijft deze mail zelf, in gesproken Vlaams: het onderwerp is "[development] Het managementrapport is ververst". Kijk naar de regel "Rijen in het rapport": dat is het getal op de volgende kaart.'}
+        - {type: result, from_action: news, title: "Wat de nacht meldde", caption: 'Derde regel: "Managementrapport: wel gemeld."'}
+        - {type: result, from_action: notice, title: "Wat de verwittiging deed starten", caption: "De verwittiging startte vanzelf bij de melding."}
+        - {type: mail, match: "Het managementrapport is ververst", title: "De mail van de lezer", caption: 'Let op de regel met aantal rijen.'}
         - type: number
           title: "Rijen in het managementrapport"
           caption: "De mail noemt dit getal."
@@ -401,26 +408,27 @@ demo:
       outcome:
         check: "select count(*) from {{ db('im_dimensional') }}.mart_olist_management_kpi"
         good_when: positive
-        good: Het managementrapport werd ververst en zijn lezer kreeg één mail die de {{ value }} rijen vermeldt.
-        not_quite: De verwittiging werd verstuurd, maar het managementrapport is leeg.
+        good: "Eén mail, vermeldt {{ value }} rijen."
+        not_quite: "Mail verstuurd, maar het rapport is leeg."
     - id: failed
       title: Een nacht die mislukt
-      feature: Een mislukte nacht meldt geen rapport als klaar
+      feature: "Mislukte nacht meldt geen rapport als klaar"
       status: today
       tech: "events only for status success"
+      vdp: as_is
       quiz:
-        situation: Sommige bestellingen komen binnen zonder bestelnummer en een check stopt de nacht. Het managementrapport is niet herbouwd, en zijn lezers wachten op nieuws.
+        situation: Bestellingen zonder nummer stoppen de nacht. Het managementrapport wordt niet herbouwd. Lezers wachten op nieuws.
         question: Wat horen de lezers van het rapport?
         options:
-          - label: De lezers niets laten horen, enkel het team verwittigen
-            impact: Er komt geen mail die ten onrechte zegt dat het rapport klaar is. Het team krijgt wel een foutmail om het op te lossen.
+          - label: "Lezers niets laten horen, team wel verwittigen"
+            impact: "Geen valse mail; team krijgt foutmail."
             tone: good
             platform: true
-          - label: De lezers toch een mail sturen dat de nacht gelopen heeft
-            impact: De lezers openen het rapport in de verwachting van verse cijfers en lezen de cijfers van gisteren.
+          - label: "Lezers toch mailen dat de nacht liep"
+            impact: "Ze verwachten vers, lezen cijfers van gisteren."
             tone: bad
-          - label: De lezers een mail sturen dat het rapport later komt
-            impact: De lezers weten waarom ze wachten, maar iemand moet bij elke fout beslissen wat die mail zegt.
+          - label: "Lezers mailen dat het rapport later komt"
+            impact: "Lezers weten het; elke fout vraagt handwerk."
             tone: warn
         takeaway: Meld enkel wat echt klaar is.
         minutes: 2
@@ -440,32 +448,33 @@ demo:
           expect: ok
           undo: "select 1"
       show:
-        - {type: tasks, dag: dbt_daily_load, title: "De nachtelijke load", caption: 'De nacht mislukte bij de stap "Alle rapporten builden".'}
-        - {type: result, from_action: news, title: "Wat de nacht meldde", caption: 'Kijk naar de derde regel: "Managementrapport: niet gemeld."'}
-        - {type: mail, match: "Het managementrapport is ververst", title: "De mail van de lezer", caption: "De lezer van het rapport kreeg geen mail."}
-        - {type: mail, match: "Nachtelijke load mislukt", title: "De mail van het team", caption: 'Het team dat de nacht beheert, kreeg een eigen mail over de fout, met als onderwerp "[development] Nachtelijke load mislukt" en daarna wat mislukte. Kijk enkel naar de titel en de eerste regels: één check mislukte en de stappen erna liepen niet.'}
-      outcome: De mislukte nacht meldde enkel de tabellen die hij afwerkte en checkte, dus de lezer van het managementrapport hoorde niets, en het team kreeg de foutmail.
+        - {type: tasks, dag: dbt_daily_load, title: "De nachtelijke load", caption: 'Mislukt bij de stap "Alle rapporten builden".'}
+        - {type: result, from_action: news, title: "Wat de nacht meldde", caption: 'Derde regel: "Managementrapport: niet gemeld."'}
+        - {type: mail, match: "Het managementrapport is ververst", title: "De mail van de lezer", caption: "De lezer kreeg geen mail."}
+        - {type: mail, match: "Nachtelijke load mislukt", title: "De mail van het team", caption: 'Het team kreeg wel een foutmail.'}
+      outcome: "Lezer hoorde niets, team kreeg de foutmail."
     - id: silence
       title: Een feed die nooit aankomt
       feature: Een waarschuwing als verwachte data niet aankomt
       status: next
       why: "Een feed die nooit aankomt, maakt het rapport van het management te laat, en niemand merkt het tot iemand ernaar vraagt."
       tech: "no deadline on a missing Asset"
+      vdp: missing
       quiz:
-        situation: De nacht wacht op twee feeds. Enkel de bestellingenfeed heeft zich gemeld, de pakketscanfeed komt niet. Het rapport van het management hangt erop.
-        question: Wat gebeurt er met een nacht die blijft wachten?
+        situation: De nacht wacht op twee feeds. Eén feed meldt zich, de andere niet. Het rapport van het management hangt erop.
+        question: "Wat gebeurt er met een wachtende nacht?"
         options:
-          - label: Hem blijven laten wachten tot de feed komt
-            impact: "Zo gaat het vandaag: niemand krijgt een bericht. Het rapport is te laat en dat merkt niemand tot iemand ernaar vraagt."
+          - label: "Gewoon blijven wachten tot de feed komt"
+            impact: "Vandaag: niemand krijgt een bericht."
             tone: bad
-          - label: Het team een mail sturen als de feed na een afgesproken tijd niet komt
-            impact: "Het team hoort dat de feed ontbreekt en kan de afzender aanspreken. Dit kan het platform nog niet: dat is de volgende stap."
+          - label: "Het team mailen na een afgesproken tijd"
+            impact: "Team kan handelen; nog niet mogelijk."
             tone: good
             platform: true
-          - label: Hem toch laten starten met de data van gisteren
-            impact: Het rapport is op tijd, maar met oude cijfers van de pakketscans, zonder dat iemand het weet.
+          - label: "Toch starten met de data van gisteren"
+            impact: "Op tijd, maar met oude cijfers, onopgemerkt."
             tone: bad
-        takeaway: Een nacht die wacht, moet iemand verwittigen die er iets aan kan doen.
+        takeaway: "Een wachtende nacht verwittigt wie kan ingrijpen."
         minutes: 2
       say: Enkel de bestellingenfeed meldt zich; de pakketscanfeed doet dat nooit. Kijk wat de nacht doet en wie het te horen krijgt.
       button: Enkel de bestellingenfeed laten melden
@@ -473,32 +482,34 @@ demo:
       do:
         - {action: airflow.unpause_dag, dag: dbt_daily_load}
         - {id: feeds, action: airflow.report_feeds, feeds: [orders]}
-        - {action: wait, seconds: 5, because: "De nachtelijke load de tijd geven om te reageren"}
+        - {action: wait, seconds: 5, because: "De load tijd geven om te reageren"}
       show:
-        - {type: result, from_action: feeds, title: "De feeds melden zich", caption: "Kijk naar de tweede regel: de nachtelijke load wacht nog op de Pakketscanfeed."}
-        - {type: mail, match: "feed has not arrived", title: "Een waarschuwing voor het team", caption: "Niets in de nacht stelt een tijdslimiet voor de ontbrekende feed en er kwam geen waarschuwingsmail binnen: niemand hoort dat de nacht nog wacht."}
-      outcome: De nacht bleef wachten en niemand werd verwittigd. Komt de pakketscanfeed nooit aan, dan is het rapport van het management gewoon te laat en merkt niemand het tot iemand ernaar vraagt. Een deadline die het team een waarschuwingsmail stuurt, is de volgende stap.
+        - {type: result, from_action: feeds, title: "De feeds melden zich", caption: "Tweede regel: de nacht wacht nog."}
+        - {type: mail, match: "feed has not arrived", title: "Een waarschuwing voor het team", caption: "Geen tijdslimiet, geen waarschuwing voor het team."}
+      outcome: "Niemand verwittigd; een deadline is volgende stap."
     - id: retry
       title: Het mislukte deel loopt opnieuw
       feature: Lezers verwittigd na een retry
       status: next
       why: "Na een retry van een mislukte nacht wordt het rapport herbouwd, maar de lezer wordt nooit verwittigd en blijft wachten."
       tech: "no Asset events after dbt retry"
+      vdp: partial
+      vdp_note: "Seintje kan opnieuw; mail aan lezers ontbreekt."
       quiz:
-        situation: De nacht mislukte. De slechte bestellingen zijn opgekuist en enkel het mislukte deel loopt opnieuw. Daarbij wordt het managementrapport alsnog herbouwd.
+        situation: De nacht mislukte. Enkel het mislukte deel loopt opnieuw. Daarbij wordt het managementrapport alsnog herbouwd.
         question: Wat horen de lezers na die retry?
         options:
           - label: De lezers niets laten horen
-            impact: "Zo gaat het vandaag: het rapport is klaar, maar de lezer blijft wachten op een mail die niet komt."
+            impact: "Vandaag: rapport klaar, lezer wacht op mail."
             tone: bad
           - label: De lezers met de hand laten verwittigen
-            impact: De lezers horen het, maar iemand moet er na elke retry aan denken om dat te doen.
+            impact: "Lezers horen het, mits iemand eraan denkt."
             tone: warn
-          - label: De lezers vanzelf een mail laten krijgen na de retry
-            impact: "Lezers horen dat het rapport klaar is zonder dat iemand eraan moet denken. Dit kan het platform nog niet: dat is de volgende stap."
+          - label: "Lezers na de retry vanzelf laten mailen"
+            impact: "Vanzelf op de hoogte; nog niet mogelijk."
             tone: good
             platform: true
-        takeaway: Ook na een herstel horen de lezers dat hun rapport klaar is.
+        takeaway: "Ook na herstel horen lezers het."
         minutes: 2
       say: De nacht mislukt, de slechte bestellingen worden verwijderd en enkel het mislukte deel loopt opnieuw. Kijk of de lezer iets over het rapport hoort.
       button: Mislukken, herstellen en retry
@@ -518,14 +529,14 @@ demo:
         - {action: airflow.retry_failed, dag: dbt_daily_load, expect: success}
         - {id: news, action: airflow.announcements, tables: [mart_olist_management_kpi]}
       show:
-        - {type: tasks, dag: dbt_daily_load, title: "De nachtelijke load na de retry", caption: 'Kijk naar de twee stappen die de tabellen opsommen en melden: ze staan op "Klaar bij de eerste poging", dus de retry voerde ze niet opnieuw uit.'}
-        - {type: run_history, limit: 2, title: "Wat er liep", caption: "De bovenste regel is de retry: ze heeft enkel de tabellen gebuild die nog niet gerund hadden."}
+        - {type: tasks, dag: dbt_daily_load, title: "De nachtelijke load na de retry", caption: 'Opsommen en melden liepen niet opnieuw.'}
+        - {type: run_history, limit: 2, title: "Wat er liep", caption: "Retry bouwde enkel wat nog ontbrak."}
         - type: table
           title: "Tabellen gebuild door de retry"
-          caption: "Zoek de Managementrapporttabel: de retry heeft ze gebuild."
+          caption: "Zoek het managementrapport: opnieuw gebuild."
           query: "select name from {{ db('vdp_mgmt') }}.dbt_run_results where resource_type = 'model' and invocation_id = (select invocation_id from {{ db('vdp_mgmt') }}.dbt_run_results order by run_started_at desc limit 1) order by name"
           columns: [{key: name, label: Tabel}]
           empty: Er werd geen tabel gebuild.
-        - {type: result, from_action: news, title: "Wat de nacht meldde", caption: 'Kijk naar de derde regel: het managementrapport is nog altijd niet gemeld ("Managementrapport: niet gemeld.").'}
-        - {type: mail, match: "Het managementrapport is ververst", title: "De mail van de lezer", caption: "De lezer kreeg geen mail, hoewel het rapport klaar is."}
-      outcome: Het mislukte deel liep opnieuw en herbouwde het managementrapport, maar de lezer werd nooit verwittigd en blijft wachten op een mail die niet komt. De lezers verwittigen na een retry van het mislukte deel is de volgende stap.
+        - {type: result, from_action: news, title: "Wat de nacht meldde", caption: 'Derde regel: nog altijd "niet gemeld".'}
+        - {type: mail, match: "Het managementrapport is ververst", title: "De mail van de lezer", caption: "Geen mail, hoewel het rapport klaar is."}
+      outcome: "Rapport herbouwd, maar lezer niet verwittigd."

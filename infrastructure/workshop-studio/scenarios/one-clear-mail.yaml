@@ -1,41 +1,43 @@
 id: one-clear-mail
 group: daily
-title: Een mislukte nacht levert één duidelijke mail op
+title: "Eén duidelijke mail na een mislukte nacht"
 promise: Mislukt de nacht, dan krijgt de persoon van wacht één korte mail die zegt wat mislukte, geen muur van tekst.
 minutes: 3
 feature: "Eén duidelijke mail na een mislukte nacht"
 status: today
 tech: ["failure e-mail", "send_failure_report", "dbt_failure_report.py"]
+vdp: partial
+vdp_note: "Korte mail per stap, zonder overzicht."
 environment: dev
 related:
   - id: redo-only-what-failed
     why: Na het lezen van de mail en het herstellen van de oorzaak wordt enkel het mislukte deel opnieuw gerund.
-reality: "De foutmail bestaat van in de eerste maanden. Later kwam er één verfijning bij: runs die iemand met de hand start om iets te testen, sturen geen mail meer, zodat de mailbox leesbaar blijft."
+reality: "Handmatige testruns sturen geen mail meer."
 
 quiz:
-  situation: "Om 03:10 stopt de nachtelijke load door een fout. De collega die die week van wacht is, moet 's morgens snel weten wat er misliep, terwijl anderen in de chat al vragen wat er gebeurd is."
-  question: "Hoe laat je weten dat de nacht mislukt is?"
+  situation: "Om 03:10 stopt de nacht. De wachtpersoon moet snel weten waarom. Intussen vragen collega's wat er gebeurd is."
+  question: "Hoe meld je dat de nacht mislukte?"
   options:
-    - label: "Bij elke mislukte stap meteen een melding sturen"
-      impact: "Niets blijft onopgemerkt en wie wil, kan vroeg beginnen. Maar één oorzaak laat vaak meerdere stappen mislukken: dat wordt een reeks meldingen waarin de eerste oorzaak zoek raakt."
+    - label: "Bij elke mislukte stap melden"
+      impact: "Eén oorzaak, veel meldingen: de oorzaak verdrinkt."
       tone: warn
-    - label: "Eén mail per mislukte nacht sturen, met de mislukte check bovenaan"
-      impact: "De mail noemt de mislukte check, telt wat geslaagd, mislukt en niet gerund is, en komt één keer per nacht. De logregels staan eronder, voor wie ze wil nalezen."
+    - label: "Eén mail per nacht, mislukte check bovenaan"
+      impact: "Eén mail, mislukte check eerst, logregels eronder."
       tone: good
       platform: true
-    - label: "Geen mail, wel een scherm dat toont hoe de laatste nacht liep"
-      impact: "Er komt geen enkele mail bij en iedereen kan het zelf nakijken. Maar iemand moet eraan denken om te kijken, en wie kijkt, zoekt nog altijd zelf de oorzaak."
+    - label: "Geen mail, enkel een scherm"
+      impact: "Geen mail; iemand moet eraan denken."
       tone: warn
-  takeaway: "Een goede foutmail zegt wat er misliep, niet alles wat er gebeurd is."
+  takeaway: "Een foutmail zegt wat misliep, niet alles."
   minutes: 3
 
 problem:
-  headline: De nacht mislukt en de oorzaak zit begraven in honderden regels
+  headline: "Oorzaak begraven in honderden logregels"
   story: |
     Om 03:10 stopt de nacht. 's Morgens opent de persoon van wacht het [[log]]: honderden regels van een dozijn
     stappen, met de ene regel die telt ergens in het midden. Twintig minuten later is duidelijk dat drie bestellingen
     geen bestelnummer hebben. Dan zijn de rapporten al uren fout en vragen collega's in de chat wat er gebeurd is.
-  cost: Elke fout kost de persoon van wacht ongeveer 20 minuten lezen voor het herstel kan beginnen.
+  cost: "Ongeveer 20 minuten lezen voor herstel."
   visual:
     type: flow
     nodes:
@@ -44,14 +46,14 @@ problem:
       - {id: find, label: Iemand zoekt, state: warn, note: "Ongeveer 20 minuten"}
       - {id: fix, label: Het herstel begint, state: idle, note: "Pas na het zoeken"}
     links: [[fail, logs], [logs, find], [find, fix]]
-    caption: Niets zegt het team waar het moet kijken.
+    caption: "Niets wijst het team de weg."
 
 idea:
-  headline: Eén mail per mislukte nacht, met het antwoord bovenaan
+  headline: "Eén mail per mislukte nacht"
   points:
-    - Mislukt een stap, dan verzamelt een laatste stap wat er misliep en schrijft die het op.
-    - De mail noemt de mislukte check en telt wat geslaagd, mislukt en niet gerund is.
-    - Hij wordt één keer per nacht verstuurd, hoeveel stappen er ook mislukten, met de laatste logregels eronder.
+    - "Een laatste stap verzamelt wat misliep"
+    - "Mail telt geslaagd, mislukt, niet gerund"
+    - "Eén mail per nacht, logregels eronder"
   visual:
     type: flow
     nodes:
@@ -60,10 +62,10 @@ idea:
       - {id: mail, label: Eén mail, state: ok, note: "Mislukte check, tellingen, logregels"}
       - {id: team, label: Inbox van de persoon van wacht, state: ok, note: "In één minuut gelezen"}
     links: [[steps, last], [last, mail], [mail, team]]
-    caption: De mail doet het lezen, zodat het team kan herstellen.
+    caption: "De mail neemt het lezen over."
 
 code:
-  - title: Een laatste stap die enkel na een fout draait
+  - title: "Laatste stap draait enkel na een fout"
     file: airflow/utils/dbt_dag_utils.py
     file_label: Hulpfuncties voor de stappen van de nacht
     from: "@task(task_id=REPORT_TASK_ID"
@@ -71,10 +73,10 @@ code:
     max_lines: 6
     notes:
       - line: "trigger_rule=\"one_failed\""
-        says: In een goede nacht blijft deze stap stil; elke mislukte stap zet hem in gang.
+        says: "Stil tot een stap mislukt."
       - line: "One mail: dbt findings"
-        says: "Hij verstuurt precies één mail: de bevindingen, de checkresultaten en de laatste logregels."
-  - title: Hij hangt aan het einde van de nacht
+        says: "Eén mail: bevindingen, checks en laatste logregels."
+  - title: "Hangt aan het einde van de nacht"
     file: airflow/dags/dbt_daily_load.py
     file_label: De lijst met stappen van de nacht
     from: "# 6. One failure report per run, whichever task failed"
@@ -82,9 +84,9 @@ code:
     max_lines: 4
     notes:
       - line: "# 6. One failure report per run"
-        says: Eén mail per nacht, welke stap ook mislukte.
+        says: "Eén mail per nacht, welke stap ook"
       - line: "failure_report_task()"
-        says: Elke stap van de nacht leidt naar de mailstap, dus elke fout stuurt hem.
+        says: "Elke stap leidt naar de mailstap."
   - title: De onderwerpregel van de mail
     file: airflow/utils/dbt_failure_report.py
     file_label: De code die de foutmail schrijft
@@ -97,7 +99,7 @@ code:
       - line: "{_count(t.not_run, 'stap', 'stappen')} niet gerund"
         says: Stappen die nooit liepen, worden ook geteld.
       - line: "_load_label(ctx)"
-        says: Het onderwerp noemt de omgeving, de job en wat mislukte of niet gerund werd.
+        says: "Onderwerp noemt omgeving, job en wat mislukte."
 
 demo:
   intro: Drie bestellingen komen binnen zonder bestelnummer. De nacht mislukt en daarna openen we de mail van de persoon van wacht.
@@ -114,15 +116,15 @@ demo:
       do:
         - {action: airflow.run_dag, dag: dbt_daily_load, expect: failed}
       show:
-        - {type: tasks, dag: dbt_daily_load, title: De nacht, caption: '1 stap van de nacht mislukte: "Alle rapporten builden". Een check erin vond de 3 bestellingen. De laatste stap van de nacht verstuurde daarna de foutmail.'}
-      outcome: "1 stap van de nacht mislukte en de nacht stopte daar; de laatste stap verstuurde daarna de mail."
+        - {type: tasks, dag: dbt_daily_load, title: De nacht, caption: 'Eén stap mislukte; de laatste stap mailde.'}
+      outcome: "Eén stap mislukte; de laatste mailde."
     - id: mail
       title: De mail in de inbox
       say: Dit is alles wat de persoon van wacht ontvangt. De mislukte check staat bovenaan; de logregels staan helemaal onderaan.
       button: De mail openen
       inputs: []
       do:
-        - {action: wait, seconds: 2, because: "De mail wordt verstuurd door de laatste stap van de nacht"}
+        - {action: wait, seconds: 2, because: "De laatste stap verstuurt de mail"}
       show:
-        - {type: mail, match: Nachtelijke load mislukt, title: De mail voor de persoon van wacht, caption: 'De stack schrijft deze mail zelf, in gesproken Vlaams. Het onderwerp begint met "[development] Nachtelijke load mislukt" en noemt daarna de mislukte check en het aantal stappen dat niet gerund is. De mislukte check staat onder "Wat mislukte". De laatste regels uit de log, voor de developer, staan helemaal onderaan.'}
-      outcome: De mail noemt de mislukte check helemaal bovenaan. De logregels staan pas eronder, voor de developer die ze wil nalezen.
+        - {type: mail, match: Nachtelijke load mislukt, title: De mail voor de persoon van wacht, caption: 'Onderwerp noemt mislukte check; logregels staan onderaan.'}
+      outcome: "Mislukte check bovenaan, logregels eronder."

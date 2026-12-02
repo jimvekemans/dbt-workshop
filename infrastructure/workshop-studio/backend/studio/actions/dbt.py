@@ -36,7 +36,7 @@ PLAIN_COMMANDS = {
     "source": "de controle van de feeds",
     "compile": "de controle van de code",
     "parse": "de controle van de code",
-    "retry": "de retry van het mislukte deel",
+    "retry": "de retry",
 }
 
 
@@ -47,7 +47,8 @@ class DbtRunParams(Params):
     command: str
     expect: Literal["success", "failed"] = "success"
     timeout: int = 1800
-    explain: bool = False   # also say, in one plain line for a `result` card, how many tables were built and checks run
+    explain: bool = False   # also say, in plain lines for a `result` card, how many tables were built and checks run, and for
+                            # a chunked rebuild by swap into how many parts and whether its checks passed before the swap
 
     @field_validator("as_")
     @classmethod
@@ -140,6 +141,28 @@ def processed_words(output: str) -> str | None:
     return f"{plural(tables, 'tabel', 'tabellen')} gebuild en {plural(checks, 'check', 'checks')} gerund."
 
 
+# A rebuild by swap (full_refresh_strategy: swap, chunks: N): dbt's own lines about the shadow table
+CHUNK_LOADED = re.compile(r"Loading chunk \d+/(\d+) of ")
+CHUNK_VERIFIED = re.compile(r"Verified chunk \d+/\d+ of ")
+TESTED_BEFORE_SWAP = re.compile(r"before the swap: (\d+) tests? passed")
+
+
+def swap_words(output: str) -> list[str]:
+    """A chunked rebuild by swap in short plain lines: into how many parts it was loaded, whether the parts were
+    verified, how many checks passed on the shadow table before the swap. Empty for any other run."""
+    parts = [int(n) for n in CHUNK_LOADED.findall(output)]
+    if not parts:
+        return []
+    out = [f"In {max(parts)} delen in een schaduwtabel geladen."]
+    if CHUNK_VERIFIED.search(output):
+        out.append("De delen nagekeken: dezelfde rijen.")
+    if (tested := TESTED_BEFORE_SWAP.search(output)):
+        n = int(tested.group(1))
+        out.append(f"{names.format_number(n)} {'check' if n == 1 else 'checks'} geslaagd vóór de wissel.")
+    out.append("Pas daarna ingewisseld.")
+    return out
+
+
 def tail(proc: clients.Proc, lines: int = 40) -> str:
     return "\n".join(proc.text.splitlines()[-lines:])
 
@@ -164,8 +187,10 @@ def dbt_run(ctx: Ctx, p: DbtRunParams) -> Result:
         else f"{what} is met problemen gestopt, zoals verwacht."
     )
     data = {"outcome": outcome, "finished": line or ""}
-    if p.explain and (counted := processed_words(proc.text)):
-        data["reasons"] = [counted]
+    if p.explain:
+        reasons = swap_words(proc.text) + ([counted] if (counted := processed_words(proc.text)) else [])
+        if reasons:
+            data["reasons"] = reasons
     return Result(summary, details=details, touched=touched, data=data)
 
 

@@ -13,13 +13,13 @@ related:
     why: Dat scenario toont de live documentatie die de versie volgt. Deze flow bewaart ook de beschrijving van oudere versies.
 
 problem:
-  headline: Een wijziging wordt goedgekeurd, en niets zegt wat er daarna van werd
+  headline: Goedgekeurd, maar daarna spoorloos
   story: |
     Op maandag wordt de wijziging van een developer goedgekeurd. Op vrijdag vraagt een analist in welke [[versie]] ze zit,
     en of de beschrijving van het managementrapport van vorige week nog te lezen is. Niemand kan het zeggen. De oude versie
     kan niet meer geopend worden, haar beschrijving is weg, de [[catalogus]] noemt tabellen met namen die enkel op de laptop
     van een developer bestaan, en de kopie die development gebruikt, is gewoon een bestand zonder versie erop.
-  cost: Een cijfer van vorige week is niet terug te voeren op de versie die het maakte, en de catalogus stuurt mensen naar tabellen die niet bestaan.
+  cost: Cijfers zijn niet te herleiden.
   visual:
     type: compare
     left:
@@ -28,24 +28,24 @@ problem:
       items:
         - Wijzigingen zijn enkel gekend onder een referentiecode
         - Oude versies kunnen niet meer geopend worden
-        - Een beschrijving verdwijnt zodra een nieuwere versie live gaat
-        - De catalogus noemt namen die niemand kan opvragen
+        - Beschrijving verdwijnt bij een nieuwere versie
+        - Catalogus noemt tabellen die niet bestaan
     right:
       title: Met de keten
       state: ok
       items:
         - Elke goedgekeurde wijziging heeft haar eigen nummer
-        - Elke versie is verzegeld in een package met haar tools
-        - De beschrijving van elke versie wordt bewaard in storage
+        - Elke versie verzegeld in een package
+        - Beschrijving van elke versie bewaard
         - Het catalogusbestand bevat de echte tabelnamen
-    caption: Elke schakel rechts beantwoordt een vraag die links onbeantwoord blijft.
+    caption: Rechts beantwoordt elke schakel een vraag.
 
 idea:
-  headline: Elke schakel van de keten bewaart één antwoord voor later
+  headline: Elke schakel bewaart een antwoord
   points:
-    - Als een wijziging goedgekeurd wordt, krijgt ze het volgende nummer en worden haar code en tools in één package verzegeld.
-    - Op datzelfde moment wordt de beschrijving van die versie opgeslagen, met de echte tabelnamen, onder haar nummer.
-    - Elke [[omgeving]] houdt een notitie bij van precies welke versie er draait, zodat niemand moet raden wat live staat.
+    - Nummer en package bij goedkeuring
+    - Beschrijving bewaard onder het nummer
+    - Elke [[omgeving]] noteert haar versie
   visual:
     type: flow
     nodes:
@@ -55,10 +55,10 @@ idea:
       - {id: stored, label: Opgeslagen beschrijving, state: fix, note: "Bewaard onder het nummer"}
       - {id: live, label: "Live, met een notitie", state: ok, note: "Zegt welke versie het is"}
     links: [[accepted, number], [number, package], [package, stored], [stored, live]]
-    caption: Eén goedgekeurde wijziging laat een spoor na dat iedereen later kan volgen.
+    caption: Een spoor dat iedereen kan volgen.
 
 code:
-  - title: Na elke goedgekeurde wijziging wordt een nummer gekozen
+  - title: Elke goedkeuring krijgt een nummer
     status: today
     file: .gitlab-ci.yml
     file_label: De instructies om een versie te nummeren
@@ -67,10 +67,10 @@ code:
     max_lines: 12
     notes:
       - line: "latest_tag=$(git tag -l 'v*.*.*' | sort -V | tail -n 1)"
-        says: Het hoogste nummer dat tot nu toe gebruikt is, wordt opgezocht.
+        says: Het hoogste bestaande nummer opzoeken.
       - line: 'new_tag="${major}.${minor}.$((patch + 1))"'
-        says: Een kleine fix verhoogt het laatste getal, bijvoorbeeld v1.0.1.
-  - title: De code en de tools worden in één package verzegeld
+        says: Een kleine fix verhoogt het laatste getal.
+  - title: Code en tools in één package
     status: today
     file: Dockerfile
     file_label: Het recept van het package
@@ -79,56 +79,56 @@ code:
     max_lines: 12
     notes:
       - line: "FROM ${BASE_IMAGE}"
-        says: Het package vertrekt van een kant-en-klare basis die de tools bevat.
+        says: Vertrekt van een basis met de tools.
       - line: "ARG GIT_TAG=untagged"
-        says: Het versienummer wordt meegegeven wanneer het package gebuild wordt.
+        says: Het versienummer gaat mee bij de build.
       - line: "COPY --chown"
-        says: Alle code van deze versie wordt in het package gekopieerd.
-  - title: De beschrijving van de versie wordt onder haar nummer bewaard
+        says: Alle code van deze versie erin.
+  - title: Beschrijving bewaard onder het nummer
     status: today
     file: .gitlab-ci.yml
-    file_label: De instructies om een versie op te slaan
+    file_label: Instructies om op te slaan
     from: "dbt compile --target collibra"
     to: "dbt-artifacts/${CI_COMMIT_TAG}/target.tar.gz"
     max_lines: 12
     notes:
       - line: "dbt compile --target collibra"
-        says: Het catalogusbestand wordt geschreven, met de echte tabelnamen.
+        says: Catalogusbestand met de echte tabelnamen.
       - line: "dbt docs generate"
-        says: De documentatie van deze versie wordt ook geschreven.
+        says: Ook de documentatie van deze versie.
       - line: "--upload-file target.tar.gz"
-        says: Beide worden samen ingepakt en bewaard onder het nummer van de versie.
+        says: Samen bewaard onder het versienummer.
   - title: Het catalogusbestand krijgt de gewone tabelnamen
     status: today
     file: macros/core/generate_alias_name.sql
-    file_label: De regel die elke tabel een naam geeft
+    file_label: De regel voor tabelnamen
     from: '{%- if target.name == "collibra" -%}'
     to: "{%- endif -%}"
     max_lines: 12
     notes:
       - line: 'target.name == "collibra"'
-        says: Voor het catalogusbestand wordt de tabelnaam gebruikt zoals ze is.
+        says: "Voor de catalogus: de gewone naam."
       - line: "{{ node.schema }}_"
-        says: Overal elders komt er een voorvoegsel voor, bijvoorbeeld dat van een developer.
-  - title: Een notitie naast de kopie van de omgeving zegt welke versie dat is
+        says: Elders komt er een voorvoegsel voor.
+  - title: Een notitie zegt welke versie draait
     status: next
     file: .gitlab-ci.yml
-    file_label: De instructies om een versie live te zetten
+    file_label: Instructies om live te zetten
     from: 'printf "{\"version\"'
     to: "done'"
     max_lines: 12
     notes:
       - line: "sha256sum target.tar.gz"
-        says: Er wordt een [[fingerprint]] van het opgeslagen bestand berekend.
+        says: Een [[fingerprint]] van het bestand.
       - line: "> deployed.json"
-        says: Een kleine notitie naast de kopie bevat de versie, de fingerprint en het tijdstip.
+        says: Notitie met versie, fingerprint, tijdstip.
       - line: "dbt-artifacts-env"
-        says: De kopie en haar notitie worden bewaard onder de naam van de omgeving.
+        says: Bewaard onder de naam van de omgeving.
 
 demo:
   intro: >-
     Bij het klaarzetten wordt één kleine wijziging voorgesteld en goedgekeurd. Elke stap bekijkt daarna één schakel
-    van de keten. Vier schakels zijn al in gebruik. De notitie naast de kopie en de startpagina op het einde zijn volgende stappen: ze liepen hier al, maar het platform heeft ze nog niet.
+    van de keten. Vier schakels zijn al in gebruik, net als de startpagina op het einde. De notitie naast de kopie is een volgende stap: ze liep hier al, maar het platform heeft ze nog niet.
   setup:
     - {action: gitlab.branch, name: demo/clearer-description, from: dev}
     - {action: gitlab.commit, branch: demo/clearer-description, patch: report-description-meaning}
@@ -141,22 +141,23 @@ demo:
       feature: Een nummer voor elke goedgekeurde wijziging
       status: today
       tech: "tag_dev / tag_main"
-      reality: "Elke goedgekeurde wijziging krijgt een nummer: ongeveer 1.090 nummers in 18 maanden."
+      reality: "Ongeveer 1.090 nummers in 18 maanden."
+      vdp: as_is
       quiz:
-        situation: Op maandag wordt de wijziging van een developer goedgekeurd. Op vrijdag vraagt een analist welke wijziging een bepaald cijfer in het managementrapport maakte.
+        situation: Een wijziging wordt goedgekeurd. Wie maakte dit cijfer?
         question: Hoe herken je een goedgekeurde wijziging later?
         options:
-          - label: Met een nummer dat automatisch het volgende wordt
-            impact: Een groter nummer is een nieuwere wijziging, en elk nummer zegt wat het bevat. Niemand moet iets bijhouden.
+          - label: Met een nummer dat vanzelf groeit
+            impact: Groter is nieuwer. Niemand houdt iets bij.
             tone: good
             platform: true
-          - label: Met de referentiecode die het systeem er zelf aan geeft
-            impact: Niets zegt welke wijziging nieuwer is of welke versie development draait. Niemand kan zeggen welke wijziging een cijfer maakte.
+          - label: Met de code die het systeem geeft
+            impact: Niets zegt wat nieuwer is.
             tone: bad
-          - label: Met een naam die de developer zelf kiest
-            impact: Elke developer kiest anders, en een naam zegt niet welke wijziging nieuwer is.
+          - label: Met een naam die de developer kiest
+            impact: Iedereen kiest anders. Volgorde onduidelijk.
             tone: warn
-        takeaway: Een nummer dat vanzelf groeit, zegt later welke wijziging nieuwer is.
+        takeaway: Een groeiend nummer toont wat nieuwer is.
         minutes: 2
       say: De versies die tot nu toe gemaakt zijn, worden twee keer getoond. Eerst zoals ze zonder nummer gekend zijn, dan met nummer.
       button: Toon beide lijsten
@@ -165,31 +166,32 @@ demo:
         - {id: codes, action: storage.versions, show: codes}
         - {id: numbers, action: storage.versions, show: numbers}
       show:
-        - {type: result, from_action: codes, title: "Zonder nummers", caption: "Kijk naar de referentiecodes: niets zegt welke wijziging nieuwer is, of welke development draait."}
-        - {type: result, from_action: numbers, title: "Met nummers", caption: "Kijk naar de nummers: een groter nummer is een nieuwere wijziging, en elk zegt wat het bevat."}
-        - {type: versions, title: "Versie in elke omgeving", caption: "Kijk naar de rij Development: ze draait één exact nummer."}
-      outcome: Elke goedgekeurde wijziging heeft haar eigen nummer, en het nummer zegt welke wijziging nieuwer is. Zonder nummer kan niemand zeggen welke wijziging een bepaald cijfer maakte.
+        - {type: result, from_action: codes, title: "Zonder nummers", caption: "Codes zeggen niet wat nieuwer is."}
+        - {type: result, from_action: numbers, title: "Met nummers", caption: "Groter nummer is nieuwer."}
+        - {type: versions, title: "Versie in elke omgeving", caption: "Development draait één exact nummer."}
+      outcome: Elke wijziging heeft een eigen nummer.
     - id: package
       title: Het eerste en het nieuwste package openen
       feature: Elke versie verzegeld in één package
       status: today
       tech: "build_image (dbt-vdp:<tag>)"
-      reality: "Het recept om het package te maken werd 37 keer aangepast en meteen uitgeprobeerd, waarvan 13 keer op één dag. 23 versienummers zijn enkel zulke probeersels."
+      reality: "23 versienummers waren enkel probeersels."
+      vdp: as_is
       quiz:
-        situation: "Een analist wil een cijfer van lang geleden narekenen met de code van toen. Sindsdien zijn er nieuwe versies live gegaan."
+        situation: "Iemand wil een oud cijfer narekenen. Sindsdien gingen nieuwe versies live."
         question: "Wat bewaar je van elke versie?"
         options:
-          - label: "Enkel de code van elke versie bewaren"
-            impact: "De code is er nog, maar wie een oude versie wil openen, moet eerst de juiste tools terugzoeken."
+          - label: "Enkel de code bewaren"
+            impact: "Tools moet je eerst terugzoeken."
             tone: warn
-          - label: "Enkel de cijfers van elke versie bewaren"
-            impact: "De cijfers van toen blijven te lezen, maar niemand kan nog narekenen hoe ze gemaakt werden."
+          - label: "Enkel de cijfers bewaren"
+            impact: "Narekenen kan niet meer."
             tone: warn
-          - label: "De code en de tools van elke versie samen verzegelen"
-            impact: "Elke oude versie opent precies zoals ze gebuild werd, ook de versie die productie nog draait."
+          - label: "Code en tools samen verzegelen"
+            impact: "Elke oude versie opent zoals toen."
             tone: good
             platform: true
-        takeaway: "Een versie die je niet meer kan openen, kan je ook niet meer narekenen."
+        takeaway: "Niet te openen, niet na te rekenen."
         minutes: 2
       say: Een package bevat de code van één versie en de tools om ze te runnen, zodat een oude versie altijd te openen blijft. Hier openen we het eerste en het nieuwste naast elkaar.
       button: Open beide packages
@@ -197,28 +199,29 @@ demo:
       do:
         - {action: package.open, versions: [baseline, latest]}
       show:
-        - {type: result, title: "In de twee packages", caption: "Kijk naar de rijen: elk package draagt zijn eigen nummer en zijn eigen beschrijving, en de tools erin staan naast elkaar."}
-      outcome: Beide packages openen vandaag precies zoals ze gebuild werden, ook het oudere dat productie nog draait.
+        - {type: result, title: "In de twee packages", caption: "Elk package draagt zijn eigen nummer."}
+      outcome: Beide packages openen zoals ze gebuild werden.
     - id: description
-      title: Een beschrijving lezen die niet meer live staat
+      title: Een oude beschrijving lezen
       feature: Beschrijving van elke versie bewaard in storage
       status: today
       tech: "publish_artifacts (target.tar.gz)"
+      vdp: as_is
       quiz:
-        situation: "Het managementrapport kreeg een nieuwe beschrijving. Development toont enkel de nieuwste, en een analist wil lezen wat er in de vorige versie stond."
-        question: "Wat doe je met de beschrijving van een oudere versie?"
+        situation: "Het rapport kreeg een nieuwe beschrijving. Development toont enkel de nieuwste. Iemand wil de vorige lezen."
+        question: "Wat doe je met oude beschrijvingen?"
         options:
-          - label: "Ze laten verdwijnen, want niemand leest oude beschrijvingen"
-            impact: "Behalve de analist, zo blijkt. Vrijdag vraagt die wat er vorige week stond, en niemand kan het zeggen."
+          - label: "Ze laten verdwijnen"
+            impact: "Niemand kan nog zeggen wat er stond."
             tone: bad
-          - label: "Ze bij elke versie bewaren in storage, onder haar nummer"
-            impact: "De live pagina toont de nieuwste, en elke oudere beschrijving blijft te lezen."
+          - label: "Ze bewaren onder het nummer"
+            impact: "Elke oudere beschrijving blijft leesbaar."
             tone: good
             platform: true
-          - label: "Ze laten afdrukken en bewaren in een map in de kast"
-            impact: "De map staat in de kast naast de printer. De sleutel heeft een collega die op dinsdag en donderdag thuiswerkt."
+          - label: "Ze laten afdrukken in een map"
+            impact: "De sleutel van de kast is zoek."
             tone: bad
-        takeaway: "Bewaar de beschrijving op het moment dat de versie ontstaat, niet achteraf."
+        takeaway: "Bewaar de beschrijving bij de versie."
         minutes: 1
       say: Development toont de nieuwste beschrijving van het managementrapport. De beschrijving van de eerste versie wordt gelezen uit [[storage]], waar elke versie de hare bewaart.
       button: Lees alle drie
@@ -228,31 +231,32 @@ demo:
         - {id: first, action: storage.description, version: previous}
         - {id: newest, action: storage.description, version: latest}
       show:
-        - {type: result, from_action: live, title: "Wat development nu toont", caption: "Kijk naar de zin: de live pagina toont enkel de nieuwste beschrijving."}
-        - {type: result, from_action: first, title: "Opgeslagen bij de eerste versie", caption: "Kijk naar de zin: de oudere beschrijving is er nog, bewaard in storage."}
-        - {type: result, from_action: newest, title: "Opgeslagen bij de nieuwste versie", caption: "De nieuwste beschrijving is ook opgeslagen, naast de oudere."}
-      outcome: Nu de nieuwste versie live staat, is de beschrijving van de eerste versie nog te lezen. Zonder storage zou ze weg zijn.
+        - {type: result, from_action: live, title: "Wat development nu toont", caption: "De live pagina toont enkel de nieuwste."}
+        - {type: result, from_action: first, title: "Opgeslagen bij de eerste versie", caption: "De oudere beschrijving is bewaard."}
+        - {type: result, from_action: newest, title: "Opgeslagen bij de nieuwste versie", caption: "Ook de nieuwste is bewaard."}
+      outcome: De oude beschrijving is nog te lezen.
     - id: catalogue
       title: De echte naam van een tabel opzoeken
       feature: Catalogusitems met de echte tabelnamen
       status: today
       tech: "dbt compile --target collibra"
-      reality: "De instelling voor de catalogus verdween ongemerkt toen twee lijnen van werk samengevoegd werden, en kwam 19 dagen later terug."
+      reality: "Een instelling verdween ongemerkt, 19 dagen lang."
+      vdp: as_is
       quiz:
-        situation: "Analisten zoeken tabellen op in de [[catalogus]] en kopiëren er de naam uit. Het bestand achter die catalogus moet na elke goedgekeurde wijziging opnieuw gemaakt worden. Een developer kan dat snel op de eigen computer."
+        situation: "Mensen zoeken tabellen op in de [[catalogus]]. Ze wordt na elke wijziging vernieuwd. Een developer doet dat snel lokaal."
         question: "Wie maakt het bestand van de catalogus?"
         options:
-          - label: "De developer van de wijziging, op de eigen computer"
-            impact: "Snel, maar daar dragen de tabellen de naam van de eigen kopieën. De catalogus noemt dan tabellen die enkel bij die developer bestaan, en de analist zoekt iets wat er niet is."
+          - label: "De developer, op de eigen computer"
+            impact: "Namen van eigen kopieën. Tabellen bestaan niet."
             tone: bad
-          - label: "Een collega, die de namen bijhoudt in een lijst"
-            impact: "De lijst klopt zolang iemand ze bijwerkt. Een nieuwe of hernoemde tabel kan er vergeten worden."
+          - label: "Een collega, met een lijst"
+            impact: "Nieuwe tabellen worden vergeten."
             tone: warn
-          - label: "Het systeem, bij elke versie, met de namen uit de database"
-            impact: "De namen zijn die van de tabellen in de database, dus een zoekopdracht in de catalogus leidt naar een tabel die echt bestaat."
+          - label: "Het systeem, bij elke versie"
+            impact: "Namen kloppen met de database."
             tone: good
             platform: true
-        takeaway: "Een catalogus is enkel bruikbaar als de namen erin bestaan."
+        takeaway: "Namen in de catalogus moeten bestaan."
         minutes: 2
       say: De catalogus is de lijst van tabellen waarin mensen zoeken. Drie tabellen worden opgezocht in het opgeslagen catalogusbestand en in de versie die een developer op de eigen computer klaarmaakt.
       button: Vergelijk de namen
@@ -260,34 +264,36 @@ demo:
       do:
         - {action: storage.catalogue_names, version: latest, compare_with: "developer:pu_dev1"}
       show:
-        - {type: result, title: "Drie tabellen, twee manieren", caption: "Kijk naar de twee kolommen met namen: het opgeslagen bestand heeft de namen zoals ze in de [[database]] staan, de eigen versie van een developer zet er een persoonlijk voorvoegsel voor."}
+        - {type: result, title: "Drie tabellen, twee manieren", caption: "Opgeslagen: echte namen. Lokaal: voorvoegsel."}
       outcome:
         check: "select 3 - count(*) from information_schema.tables where table_schema = '{{ db('im_dimensional') }}' and table_name in ('fct_olist_orders', 'dim_olist_customers', 'mart_olist_management_kpi')"
         good_when: zero
-        good: Alle drie de tabellen bestaan in de database onder exact de namen van het catalogusbestand, dus een zoekopdracht in de catalogus leidt naar een tabel die echt bestaat.
-        not_quite: "{{ value }} van de drie tabellen staan niet in de database onder de namen van het catalogusbestand."
+        good: Alle drie de tabellen bestaan echt.
+        not_quite: "{{ value }} van de drie ontbreken."
     - id: copy
       title: Welke versie is de kopie van development?
       feature: Elke omgeving noteert welke versie ze draait
       status: next
       why: "Niemand kan bewijzen welke versie de cijfers van vandaag maakte, want de kopie die een omgeving draait, draagt geen versie."
       tech: "dbt-artifacts-env + deployed.json"
-      reality: "Het package krijgt de naam van de omgeving mee, niet het nummer van de versie. De omgeving zelf zegt dus niet welk nummer ze draait."
+      reality: "Omgeving krijgt een naam, geen nummer."
+      vdp: partial
+      vdp_note: "Kopie per omgeving, zonder versienotitie."
       quiz:
-        situation: "Telkens een versie live gaat, vervangt haar opgeslagen bestand de vorige kopie van de omgeving. Iemand vraagt welke versie de cijfers van vandaag in development maakte."
-        question: "Hoe weet je welke versie een omgeving draait?"
+        situation: "Elke deploy vervangt de kopie. Welke versie maakte de cijfers van vandaag?"
+        question: "Hoe weet je welke versie draait?"
         options:
-          - label: "Vertrouwen op de versie die als laatste live ging"
-            impact: "Zo gaat het vandaag: de kopie draagt geen versie, dus niemand kan bewijzen welke versie de cijfers van vandaag maakte."
+          - label: "Vertrouwen op de laatste deploy"
+            impact: "Vandaag: niemand kan het bewijzen."
             tone: bad
-          - label: "Het versienummer in de naam van de kopie laten zetten"
-            impact: "Eén blik geeft een nummer. Maar een naam bewijst niets: niets zegt of de inhoud echt die van dat nummer is."
+          - label: "Het nummer in de naam zetten"
+            impact: "Een naam bewijst niets."
             tone: warn
-          - label: "Bij elke deploy een notitie met versie en fingerprint laten schrijven"
-            impact: "De fingerprint is gelijk aan het opgeslagen bestand van die versie, dus de notitie bewijst welke versie de kopie is. Niemand moet raden."
+          - label: "Bij elke deploy een notitie schrijven"
+            impact: "De fingerprint bewijst de versie."
             tone: good
             platform: true
-        takeaway: "Wie het kan bewijzen, moet niet raden wat er draait."
+        takeaway: "Bewijzen is beter dan raden."
         minutes: 2
       say: Telkens een versie live gaat, vervangt haar opgeslagen bestand de vorige kopie van de omgeving, en niets op de kopie zegt welke versie het is. Een notitie met een [[fingerprint]] ernaast doet dat wel.
       button: Lees de kopie en haar notitie
@@ -297,20 +303,20 @@ demo:
         - {id: thenote, action: storage.environment_copy, show: note, expect_match: true}
         - {id: thestored, action: storage.versions, show: stored}
       show:
-        - {type: result, from_action: thecopy, title: "De kopie zoals ze is", caption: "Kijk naar de tweede en derde regel: een tijdstip en een grootte, maar geen versie."}
-        - {type: result, from_action: thenote, title: "De notitie naast de kopie", caption: "Kijk naar de fingerprints: de kopie is gelijk aan het opgeslagen bestand van één versie."}
-        - {type: result, from_action: thestored, title: "De versies in storage", caption: "Elke versie bewaart haar eigen bestand. De kopie verving de vorige, dus ze heeft haar notitie nodig."}
-      outcome: De fingerprint in de notitie is gelijk aan het opgeslagen bestand van precies de versie die de notitie noemt, dus ze bewijst welke versie development draait. Zonder notitie kan niemand bewijzen welke versie de cijfers van vandaag maakte.
+        - {type: result, from_action: thecopy, title: "De kopie zoals ze is", caption: "Een tijdstip en grootte, geen versie."}
+        - {type: result, from_action: thenote, title: "De notitie naast de kopie", caption: "De fingerprints zijn gelijk."}
+        - {type: result, from_action: thestored, title: "De versies in storage", caption: "De kopie verving de vorige."}
+      outcome: De notitie bewijst welke versie draait.
     - id: all
       title: Alle schakels in één keer
       tech: "tag pipeline: build, publish, deploy"
-      say: "De wijziging die bij het klaarzetten goedgekeurd werd, liep vanzelf door elke schakel: niemand schreef een nummer, een beschrijving of de startpagina van de documentatie. De notitie naast de kopie en de startpagina zijn volgende stappen."
+      say: "De wijziging die bij het klaarzetten goedgekeurd werd, liep vanzelf door elke schakel: niemand schreef een nummer, een beschrijving of de startpagina van de documentatie. Enkel de notitie naast de kopie is nog een volgende stap."
       button: Toon de hele reis
       inputs: []
       do:
         - {id: page, action: docs.read_front_page, expect: running}
       show:
-        - {type: pipeline, for: "tag:^v", title: "De reis van de goedgekeurde wijziging", caption: "Kijk naar de drie stappen nadat het nummer gekozen was: het package van de versie werd gemaakt, haar beschrijving in storage opgeslagen en de versie gedeployd."}
-        - {type: result, from_action: page, title: "De startpagina van de documentatie", caption: "Kijk naar de tweede regel: de pagina noemt de versie die draait, geschreven door dezelfde reis."}
-        - {type: versions, title: "Versie in elke omgeving", caption: "Kijk naar de rij Development: ze draait de versie die net genummerd werd."}
-      outcome: Eén goedgekeurde wijziging werd genummerd, verpakt, opgeslagen en gedeployd zonder dat iemand iets met de hand deed. De startpagina schreef zich hier ook vanzelf, maar die schakel is, net als de notitie naast de kopie, een volgende stap.
+        - {type: pipeline, for: "tag:^v", title: "De reis van de goedgekeurde wijziging", caption: "Package, beschrijving, deploy: vanzelf."}
+        - {type: result, from_action: page, title: "De startpagina van de documentatie", caption: "De pagina noemt de draaiende versie."}
+        - {type: versions, title: "Versie in elke omgeving", caption: "Development draait de nieuwe versie."}
+      outcome: "Genummerd, verpakt, opgeslagen, gedeployd: vanzelf."

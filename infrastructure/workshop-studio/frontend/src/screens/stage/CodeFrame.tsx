@@ -39,7 +39,7 @@ export function CodeFrame({ scenario, view, tech = false }: { scenario: Scenario
           </p>
         )}
       </header>
-      <Fit className={s.fit} start={1.45} align="start" fitKey={`${scenario.id}:${bi}`}>
+      <Fit className={s.fit} start={1.6} align="start" fitKey={`${scenario.id}:${bi}`}>
         <StageCode block={block} note={note} />
       </Fit>
     </section>

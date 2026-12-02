@@ -77,7 +77,7 @@ def refusal_reasons(output: str) -> list[str]:
     return reasons
 
 
-@action("precommit.run", PreCommitParams, lambda p: "De wijziging nakijken op de regels van het team")
+@action("precommit.run", PreCommitParams, lambda p: "De wijziging nakijken op de huisregels")
 def precommit_run(ctx: Ctx, p: PreCommitParams) -> Result:
     patch = load_patch(ctx.settings.patches_dir, p.patch)
     project = patched_project(clients.project_tar(ctx, f"dbt-vdp:{ctx.settings.baseline_tag}"), patch)

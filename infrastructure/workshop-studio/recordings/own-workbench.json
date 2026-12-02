@@ -5,7 +5,7 @@
    "inputs": {},
    "frames": [
     {
-     "t": 0.0,
+     "t": 0.01,
      "actions": [],
      "evidence": [
       {
@@ -39,7 +39,7 @@
      ]
     },
     {
-     "t": 0.0,
+     "t": 0.01,
      "actions": [
       {
        "label": "Bezig met de build van de rapporten",
@@ -80,7 +80,7 @@
      ]
     },
     {
-     "t": 2.01,
+     "t": 2.02,
      "actions": [
       {
        "label": "Bezig met de build van de rapporten",
@@ -121,13 +121,13 @@
      ]
     },
     {
-     "t": 2.5,
+     "t": 2.75,
      "actions": [
       {
        "label": "Bezig met de build van de rapporten",
        "status": "done",
        "summary": "De build van de rapporten is zonder problemen afgelopen.",
-       "details": "dbt run --select +dim_olist_customers (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 2 threads (target: default)\n   Started downloading referenced relations (1 items)\n  Finished [  0.01s] downloading referenced relations (1 items)\n Succeeded model pu_dev1.pu_dev1_stg_olist_customers (incremental) [1 of 2 in 0.03s]\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [2 of 2 in 0.13s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'run' successfully for target 'default' [473ms]\nProcessed: 1 hook | 2 models\nSummary: 3 total | 3 success"
+       "details": "dbt run --select +dim_olist_customers (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 2 threads (target: default)\n   Started downloading referenced relations (1 items)\n  Finished [  0.01s] downloading referenced relations (1 items)\n Succeeded model pu_dev1.pu_dev1_stg_olist_customers (incremental) [1 of 2 in 0.03s]\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [2 of 2 in 0.49s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'run' successfully for target 'default' [785ms]\nProcessed: 1 hook | 2 models\nSummary: 3 total | 3 success"
       }
      ],
      "evidence": [
@@ -162,13 +162,13 @@
      ]
     },
     {
-     "t": 2.5,
+     "t": 2.76,
      "actions": [
       {
        "label": "Bezig met de build van de rapporten",
        "status": "done",
        "summary": "De build van de rapporten is zonder problemen afgelopen.",
-       "details": "dbt run --select +dim_olist_customers (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 2 threads (target: default)\n   Started downloading referenced relations (1 items)\n  Finished [  0.01s] downloading referenced relations (1 items)\n Succeeded model pu_dev1.pu_dev1_stg_olist_customers (incremental) [1 of 2 in 0.03s]\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [2 of 2 in 0.13s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'run' successfully for target 'default' [473ms]\nProcessed: 1 hook | 2 models\nSummary: 3 total | 3 success"
+       "details": "dbt run --select +dim_olist_customers (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 2 threads (target: default)\n   Started downloading referenced relations (1 items)\n  Finished [  0.01s] downloading referenced relations (1 items)\n Succeeded model pu_dev1.pu_dev1_stg_olist_customers (incremental) [1 of 2 in 0.03s]\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [2 of 2 in 0.49s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'run' successfully for target 'default' [785ms]\nProcessed: 1 hook | 2 models\nSummary: 3 total | 3 success"
       }
      ],
      "evidence": [
@@ -211,13 +211,13 @@
      ]
     },
     {
-     "t": 2.5,
+     "t": 2.76,
      "actions": [
       {
        "label": "Bezig met de build van de rapporten",
        "status": "done",
        "summary": "De build van de rapporten is zonder problemen afgelopen.",
-       "details": "dbt run --select +dim_olist_customers (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 2 threads (target: default)\n   Started downloading referenced relations (1 items)\n  Finished [  0.01s] downloading referenced relations (1 items)\n Succeeded model pu_dev1.pu_dev1_stg_olist_customers (incremental) [1 of 2 in 0.03s]\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [2 of 2 in 0.13s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'run' successfully for target 'default' [473ms]\nProcessed: 1 hook | 2 models\nSummary: 3 total | 3 success"
+       "details": "dbt run --select +dim_olist_customers (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 2 threads (target: default)\n   Started downloading referenced relations (1 items)\n  Finished [  0.01s] downloading referenced relations (1 items)\n Succeeded model pu_dev1.pu_dev1_stg_olist_customers (incremental) [1 of 2 in 0.03s]\n Succeeded model pu_dev1.pu_dev1_dim_olist_customers (table) [2 of 2 in 0.49s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'run' successfully for target 'default' [785ms]\nProcessed: 1 hook | 2 models\nSummary: 3 total | 3 success"
       }
      ],
      "evidence": [
@@ -263,13 +263,13 @@
    "summary": "De build van de rapporten is zonder problemen afgelopen.",
    "outcome": "Developer één heeft zijn eigen kopie, en de gedeelde tabel staat er nog. Er bestaan 2 tabellen.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T22:12:50+00:00",
+   "recorded_at": "2026-12-02T09:40:58+00:00",
    "durations": [
-    2.3,
     2.7,
     2.6,
     2.5,
-    2.5
+    2.5,
+    2.8
    ],
    "show": [
     "table"
@@ -419,13 +419,13 @@
      ]
     },
     {
-     "t": 2.38,
+     "t": 2.61,
      "actions": [
       {
        "label": "Bezig met de build van de rapporten",
        "status": "done",
        "summary": "De build van de rapporten is zonder problemen afgelopen.",
-       "details": "dbt run --select +dim_olist_customers (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 2 threads (target: default)\n   Started downloading referenced relations (1 items)\n  Finished [  0.01s] downloading referenced relations (1 items)\n Succeeded model pu_dev2.pu_dev2_stg_olist_customers (incremental) [1 of 2 in 0.03s]\n Succeeded model pu_dev2.pu_dev2_dim_olist_customers (table) [2 of 2 in 0.13s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'run' successfully for target 'default' [436ms]\nProcessed: 1 hook | 2 models\nSummary: 3 total | 3 success"
+       "details": "dbt run --select +dim_olist_customers (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 2 threads (target: default)\n   Started downloading referenced relations (1 items)\n  Finished [  0.01s] downloading referenced relations (1 items)\n Succeeded model pu_dev2.pu_dev2_stg_olist_customers (incremental) [1 of 2 in 0.06s]\n Succeeded model pu_dev2.pu_dev2_dim_olist_customers (table) [2 of 2 in 0.29s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'run' successfully for target 'default' [619ms]\nProcessed: 1 hook | 2 models\nSummary: 3 total | 3 success"
       }
      ],
      "evidence": [
@@ -468,13 +468,13 @@
      ]
     },
     {
-     "t": 2.39,
+     "t": 2.62,
      "actions": [
       {
        "label": "Bezig met de build van de rapporten",
        "status": "done",
        "summary": "De build van de rapporten is zonder problemen afgelopen.",
-       "details": "dbt run --select +dim_olist_customers (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 2 threads (target: default)\n   Started downloading referenced relations (1 items)\n  Finished [  0.01s] downloading referenced relations (1 items)\n Succeeded model pu_dev2.pu_dev2_stg_olist_customers (incremental) [1 of 2 in 0.03s]\n Succeeded model pu_dev2.pu_dev2_dim_olist_customers (table) [2 of 2 in 0.13s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'run' successfully for target 'default' [436ms]\nProcessed: 1 hook | 2 models\nSummary: 3 total | 3 success"
+       "details": "dbt run --select +dim_olist_customers (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 2 threads (target: default)\n   Started downloading referenced relations (1 items)\n  Finished [  0.01s] downloading referenced relations (1 items)\n Succeeded model pu_dev2.pu_dev2_stg_olist_customers (incremental) [1 of 2 in 0.06s]\n Succeeded model pu_dev2.pu_dev2_dim_olist_customers (table) [2 of 2 in 0.29s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'run' successfully for target 'default' [619ms]\nProcessed: 1 hook | 2 models\nSummary: 3 total | 3 success"
       }
      ],
      "evidence": [
@@ -525,13 +525,13 @@
      ]
     },
     {
-     "t": 2.39,
+     "t": 2.62,
      "actions": [
       {
        "label": "Bezig met de build van de rapporten",
        "status": "done",
        "summary": "De build van de rapporten is zonder problemen afgelopen.",
-       "details": "dbt run --select +dim_olist_customers (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 2 threads (target: default)\n   Started downloading referenced relations (1 items)\n  Finished [  0.01s] downloading referenced relations (1 items)\n Succeeded model pu_dev2.pu_dev2_stg_olist_customers (incremental) [1 of 2 in 0.03s]\n Succeeded model pu_dev2.pu_dev2_dim_olist_customers (table) [2 of 2 in 0.13s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'run' successfully for target 'default' [436ms]\nProcessed: 1 hook | 2 models\nSummary: 3 total | 3 success"
+       "details": "dbt run --select +dim_olist_customers (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 2 threads (target: default)\n   Started downloading referenced relations (1 items)\n  Finished [  0.01s] downloading referenced relations (1 items)\n Succeeded model pu_dev2.pu_dev2_stg_olist_customers (incremental) [1 of 2 in 0.06s]\n Succeeded model pu_dev2.pu_dev2_dim_olist_customers (table) [2 of 2 in 0.29s]\n  Finished [  0.00s] hook  dbt_swf-on-run-end-0\n\n==================== Execution Summary =====================\nFinished 'run' successfully for target 'default' [619ms]\nProcessed: 1 hook | 2 models\nSummary: 3 total | 3 success"
       }
      ],
      "evidence": [
@@ -585,13 +585,13 @@
    "summary": "De build van de rapporten is zonder problemen afgelopen.",
    "outcome": "Nu bestaan er 3 tabellen naast elkaar. Elke developer kan in alle rust zijn eigen cijfers nakijken.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T22:12:52+00:00",
+   "recorded_at": "2026-12-02T09:41:01+00:00",
    "durations": [
-    2.7,
     2.5,
     2.2,
     2.4,
-    2.4
+    2.4,
+    2.6
    ],
    "show": [
     "table"
@@ -742,6 +742,14 @@
          },
          {
           "cells": {
+           "copy": "Klantentabel (kopie van developer één)",
+           "owner": "Developer één"
+          },
+          "state": null,
+          "details": "pu_dev1"
+         },
+         {
+          "cells": {
            "copy": "Klantentabel (kopie van developer twee)",
            "owner": "Developer twee"
           },
@@ -757,13 +765,70 @@
      ]
     },
     {
-     "t": 2.07,
+     "t": 2.16,
      "actions": [
       {
        "label": "Bezig met de opkuisstap",
        "status": "done",
        "summary": "De opkuisstap is zonder problemen afgelopen.",
-       "details": "dbt run-operation cleanup_user_models (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 2 threads (target: default)\n\n        select \n            concat('`', table_schema, '`.`', table_name, '`') as identifier,\n            case \n                when table_type = 'BASE TABLE' \n                then 'table'\n                else 'view'\n            end as type\n        from information_schema.tables\n        where table_schema in ('dev_edw_dv_rdv', 'dev_edw_dv_bdv', 'dev_im_dimensional')\n        and create_time < date_sub(NOW(), interval 0 DAY)\n        and table_name like 'pu_dev1_%'\ndrop table if exists `dev_im_dimensional`.`pu_dev1_dim_olist_customers`\ndrop table if exists `dev_edw_dv_bdv`.`pu_dev1_stg_olist_customers`\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'default' [175ms]"
+       "details": "dbt run-operation cleanup_user_models (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 2 threads (target: default)\n\n        select \n            concat('`', table_schema, '`.`', table_name, '`') as identifier,\n            case \n                when table_type = 'BASE TABLE' \n                then 'table'\n                else 'view'\n            end as type\n        from information_schema.tables\n        where table_schema in ('dev_edw_dv_rdv', 'dev_edw_dv_bdv', 'dev_im_dimensional')\n        and create_time < date_sub(NOW(), interval 0 DAY)\n        and table_name like 'pu_dev1_%'\ndrop table if exists `dev_im_dimensional`.`pu_dev1_dim_olist_customers`\ndrop table if exists `dev_edw_dv_bdv`.`pu_dev1_stg_olist_customers`\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'default' [180ms]"
+      }
+     ],
+     "evidence": [
+      {
+       "type": "table",
+       "title": "Kopieën van de klantentabel",
+       "data": {
+        "columns": [
+         {
+          "key": "copy",
+          "label": "Tabel"
+         },
+         {
+          "key": "owner",
+          "label": "Hoort bij"
+         }
+        ],
+        "rows": [
+         {
+          "cells": {
+           "copy": "Klantentabel (gedeeld)",
+           "owner": "gedeeld"
+          },
+          "state": null
+         },
+         {
+          "cells": {
+           "copy": "Klantentabel (kopie van developer één)",
+           "owner": "Developer één"
+          },
+          "state": null,
+          "details": "pu_dev1"
+         },
+         {
+          "cells": {
+           "copy": "Klantentabel (kopie van developer twee)",
+           "owner": "Developer twee"
+          },
+          "state": null,
+          "details": "pu_dev2"
+         }
+        ],
+        "empty": "Nog geen kopieën.",
+        "truncated": false,
+        "footer": null
+       }
+      }
+     ]
+    },
+    {
+     "t": 2.16,
+     "actions": [
+      {
+       "label": "Bezig met de opkuisstap",
+       "status": "done",
+       "summary": "De opkuisstap is zonder problemen afgelopen.",
+       "details": "dbt run-operation cleanup_user_models (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 2 threads (target: default)\n\n        select \n            concat('`', table_schema, '`.`', table_name, '`') as identifier,\n            case \n                when table_type = 'BASE TABLE' \n                then 'table'\n                else 'view'\n            end as type\n        from information_schema.tables\n        where table_schema in ('dev_edw_dv_rdv', 'dev_edw_dv_bdv', 'dev_im_dimensional')\n        and create_time < date_sub(NOW(), interval 0 DAY)\n        and table_name like 'pu_dev1_%'\ndrop table if exists `dev_im_dimensional`.`pu_dev1_dim_olist_customers`\ndrop table if exists `dev_edw_dv_bdv`.`pu_dev1_stg_olist_customers`\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'default' [180ms]"
       }
      ],
      "evidence": [
@@ -806,62 +871,13 @@
      ]
     },
     {
-     "t": 2.08,
+     "t": 2.16,
      "actions": [
       {
        "label": "Bezig met de opkuisstap",
        "status": "done",
        "summary": "De opkuisstap is zonder problemen afgelopen.",
-       "details": "dbt run-operation cleanup_user_models (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 2 threads (target: default)\n\n        select \n            concat('`', table_schema, '`.`', table_name, '`') as identifier,\n            case \n                when table_type = 'BASE TABLE' \n                then 'table'\n                else 'view'\n            end as type\n        from information_schema.tables\n        where table_schema in ('dev_edw_dv_rdv', 'dev_edw_dv_bdv', 'dev_im_dimensional')\n        and create_time < date_sub(NOW(), interval 0 DAY)\n        and table_name like 'pu_dev1_%'\ndrop table if exists `dev_im_dimensional`.`pu_dev1_dim_olist_customers`\ndrop table if exists `dev_edw_dv_bdv`.`pu_dev1_stg_olist_customers`\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'default' [175ms]"
-      }
-     ],
-     "evidence": [
-      {
-       "type": "table",
-       "title": "Kopieën van de klantentabel",
-       "data": {
-        "columns": [
-         {
-          "key": "copy",
-          "label": "Tabel"
-         },
-         {
-          "key": "owner",
-          "label": "Hoort bij"
-         }
-        ],
-        "rows": [
-         {
-          "cells": {
-           "copy": "Klantentabel (gedeeld)",
-           "owner": "gedeeld"
-          },
-          "state": null
-         },
-         {
-          "cells": {
-           "copy": "Klantentabel (kopie van developer twee)",
-           "owner": "Developer twee"
-          },
-          "state": null,
-          "details": "pu_dev2"
-         }
-        ],
-        "empty": "Nog geen kopieën.",
-        "truncated": false,
-        "footer": null
-       }
-      }
-     ]
-    },
-    {
-     "t": 2.08,
-     "actions": [
-      {
-       "label": "Bezig met de opkuisstap",
-       "status": "done",
-       "summary": "De opkuisstap is zonder problemen afgelopen.",
-       "details": "dbt run-operation cleanup_user_models (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 2 threads (target: default)\n\n        select \n            concat('`', table_schema, '`.`', table_name, '`') as identifier,\n            case \n                when table_type = 'BASE TABLE' \n                then 'table'\n                else 'view'\n            end as type\n        from information_schema.tables\n        where table_schema in ('dev_edw_dv_rdv', 'dev_edw_dv_bdv', 'dev_im_dimensional')\n        and create_time < date_sub(NOW(), interval 0 DAY)\n        and table_name like 'pu_dev1_%'\ndrop table if exists `dev_im_dimensional`.`pu_dev1_dim_olist_customers`\ndrop table if exists `dev_edw_dv_bdv`.`pu_dev1_stg_olist_customers`\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'default' [175ms]"
+       "details": "dbt run-operation cleanup_user_models (exit code 0)\ndbt-oss 2.0.11\n   Loading profiles.yml\n   Loading packages.yml\n     Using 2 threads (target: default)\n\n        select \n            concat('`', table_schema, '`.`', table_name, '`') as identifier,\n            case \n                when table_type = 'BASE TABLE' \n                then 'table'\n                else 'view'\n            end as type\n        from information_schema.tables\n        where table_schema in ('dev_edw_dv_rdv', 'dev_edw_dv_bdv', 'dev_im_dimensional')\n        and create_time < date_sub(NOW(), interval 0 DAY)\n        and table_name like 'pu_dev1_%'\ndrop table if exists `dev_im_dimensional`.`pu_dev1_dim_olist_customers`\ndrop table if exists `dev_edw_dv_bdv`.`pu_dev1_stg_olist_customers`\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'default' [180ms]"
       }
      ],
      "evidence": [
@@ -907,13 +923,13 @@
    "summary": "De opkuisstap is zonder problemen afgelopen.",
    "outcome": "Enkel de kopie van developer één is weg. Er blijven 2 tabellen over: de gedeelde en de kopie van developer twee.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T22:12:54+00:00",
+   "recorded_at": "2026-12-02T09:41:03+00:00",
    "durations": [
     2.0,
     2.0,
-    2.0,
     1.9,
-    2.1
+    2.1,
+    2.2
    ],
    "show": [
     "table"
@@ -923,11 +939,11 @@
  "prepare": {
   "durations": [
    1.4,
-   1.4,
    17.3,
    1.4,
-   1.5
+   1.5,
+   11.4
   ]
  },
- "recorded_at": "2026-11-21T22:12:54+00:00"
+ "recorded_at": "2026-12-02T09:41:03+00:00"
 }

@@ -125,7 +125,7 @@ def release_contents(ctx: Ctx, repo: str) -> tuple[list[str], list[str]]:
     return out, kept
 
 
-@action("git.revert_on_release", RevertParams, lambda p: "De wijziging van één team uit de kopie voor de release halen")
+@action("git.revert_on_release", RevertParams, lambda p: "Eén teamwijziging uit de release halen")
 def revert_on_release(ctx: Ctx, p: RevertParams) -> Result:
     connect(ctx)
     with tempfile.TemporaryDirectory() as tmp:

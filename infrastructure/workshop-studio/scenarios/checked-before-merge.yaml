@@ -1,39 +1,41 @@
 id: checked-before-merge
 group: changes
-title: Elke wijziging krijgt eerst een testrun in een privékopie
+title: Eerst een testrun in een privékopie
 promise: Een automatische testrun vindt de fout in een voorstel, lang voor een rapport fout is.
 minutes: 3
 tech: ["CI verify", "verify_feature_to_dev", "drop_nodes", "data tests on a merge request"]
+vdp: partial
+vdp_note: "Eigen kopie, maar zonder data of datachecks."
 environment: dev
 related:
   - id: own-workbench
     why: Elke testrun werkt in zijn eigen privékopie, hetzelfde idee als de eigen tabellen van een developer daar.
-reality: "In twee weken tijd moesten dubbele rijen hersteld worden in drie tabellen die andere teams lezen. Een wijziging aan 333 bestanden werd goedgekeurd, de dag erna teruggedraaid, een week later opnieuw goedgekeurd en opnieuw teruggedraaid."
+reality: "Wijziging aan 333 bestanden twee keer teruggedraaid."
 
 quiz:
-  situation: "Een developer voegt een leveringskalender toe aan de bestellingentabel. De wijziging lijkt klein en onschuldig. Het managementrapport leest die tabel, en finance stuurt de cijfers ervan door naar de raad van bestuur."
-  question: "Wat moet er gebeuren voor de wijziging goedgekeurd wordt?"
+  situation: "Een developer voegt een leveringskalender toe. De wijziging lijkt klein en onschuldig. Het managementrapport leest die tabel. Het rapport gaat naar het bestuur."
+  question: "Wat moet eerst gebeuren?"
   options:
     - label: "Een collega de code laten nalezen"
-      impact: "Een nalezer ziet wat de code zegt, niet wat ze met de rijen doet. Dat elke bestelling nu drie keer in de tabel staat, valt in de code amper op. Wordt het gemist, dan toont het managementrapport drie keer te veel."
+      impact: "Nalezen ziet de code, niet de rijen."
       tone: warn
-    - label: "Een automatische testrun laten lopen in een privékopie"
-      impact: "De testrun buildt de tabel in een privékopie en vindt hetzelfde bestelnummer meer dan één keer. De wijziging is geblokkeerd en de gedeelde tabellen bleven ongewijzigd. De developer wacht wel op elke testrun."
+    - label: "Een testrun in een privékopie laten lopen"
+      impact: "Dubbel bestelnummer gevonden, wijziging geblokkeerd."
       tone: good
       platform: true
-    - label: "De developer zelf laten tonen dat de cijfers kloppen"
-      impact: "Wie de eigen wijziging test, kijkt naar wat veranderd is: de kalender staat er mooi in. Dat elke bestelling nu drie keer meetelt, zoekt niemand."
+    - label: "De developer de cijfers zelf laten tonen"
+      impact: "Wie zijn eigen werk test, mist dit."
       tone: bad
-  takeaway: "Nalezen toont wat de code zegt. Een testrun toont wat ze met de data doet."
+  takeaway: "Nalezen toont code, testrun toont data."
   minutes: 2
 
 problem:
-  headline: Eén kleine wijziging doet elke bestelling drie keer meetellen
+  headline: Elke bestelling telt ineens drie keer
   story: |
     Een developer verbetert de bestellingentabel en per ongeluk staat elke bestelling nu drie keer in de tabel. De
     wijziging lijkt klein, dus niemand kijkt ze na. Later zegt het managementrapport dat de webshop drie keer zoveel
     bestellingen kreeg als in werkelijkheid. Finance heeft dat getal al naar de raad van bestuur gestuurd.
-  cost: Finance stuurt de raad van bestuur een aantal bestellingen dat drie keer te hoog is, en de developers zijn een dag kwijt aan het zoeken naar de oorzaak.
+  cost: Bestuur krijgt drie keer te hoge aantallen.
   visual:
     type: flow
     nodes:
@@ -42,14 +44,14 @@ problem:
       - {id: report, label: "Managementrapport", state: bad, note: "Drie keer te veel bestellingen"}
       - {id: board, label: "Raad van bestuur", state: bad, note: "Beslissingen op foute cijfers"}
     links: [[change, orders], [orders, report], [report, board]]
-    caption: Eén foute stap en alles erna is ook fout.
+    caption: Eén foute stap, alles erna fout.
 
 idea:
-  headline: Elk voorstel krijgt eerst een testrun, en een mislukte testrun blokkeert het
+  headline: Eerst een testrun, bij rood geblokkeerd
   points:
-    - De automatische testrun buildt enkel opnieuw wat de wijziging raakt, plus de rapporten die ervan afhangen.
-    - Dat gebeurt in een [[sandbox]], een privékopie in de database met de naam van de wijziging, en daar lopen alle checks.
-    - Bij rood is de wijziging geblokkeerd, en de sandbox wordt achteraf weggegooid.
+    - Enkel gewijzigde en afhankelijke tabellen opnieuw builden.
+    - In een [[sandbox]] lopen alle checks.
+    - Bij rood geblokkeerd, sandbox wordt weggegooid.
   visual:
     type: flow
     nodes:
@@ -58,7 +60,7 @@ idea:
       - {id: result, label: Rood of groen, state: idle, note: "Rood blokkeert de wijziging"}
       - {id: shared, label: Gedeelde tabellen, state: ok, note: "Enkel groene wijzigingen komen aan"}
     links: [[change, rehearsal], [rehearsal, result], [result, shared]]
-    caption: De testrun vindt de fout, niet de mensen die het rapport lezen.
+    caption: Testrun vindt de fout, niet de lezers.
 
 code:
   - title: De testrun die bij elk voorstel loopt
@@ -69,13 +71,13 @@ code:
     max_lines: 12
     notes:
       - line: "needs: [verify_structure]"
-        says: Deze tweede ronde start pas als de eerste ronde, met lege kopieën, gelukt is.
+        says: Start pas als de lege ronde slaagt.
       - line: "VERIFY_SCHEMA:"
-        says: De sandbox heeft de naam van de wijziging, dus twee testruns storen elkaar nooit.
+        says: Sandbox draagt de naam van de wijziging.
       - line: "!reference [.rehearsal-prepare, script]"
-        says: De wijziging wordt uitgeprobeerd bovenop het nieuwste werk van iedereen.
+        says: Uitgeprobeerd op het nieuwste werk van iedereen.
       - line: "dbt build --select state:modified+"
-        says: Enkel de gewijzigde tabellen en de tabellen die ervan afhangen worden opnieuw gebuild en gecontroleerd.
+        says: Enkel gewijzigde en afhankelijke tabellen builden.
   - title: De sandbox achteraf opkuisen
     file: .gitlab-ci.yml
     file_label: De instructies voor de automatische checks
@@ -84,9 +86,9 @@ code:
     max_lines: 12
     notes:
       - line: "after_script:"
-        says: Dit loopt altijd op het einde, ook als de testrun mislukt is.
+        says: Loopt altijd op het einde.
       - line: "dbt run-operation drop_nodes"
-        says: Het gooit elke tabel weg die de testrun gebuild heeft, zodat er niets achterblijft.
+        says: Gooit alles weg wat gebuild werd.
 
 demo:
   intro: >-
@@ -107,16 +109,16 @@ demo:
         - {action: gitlab.merge_request, source: demo/orders-calendar, target: dev, title: "Leveringskalender toevoegen aan de bestellingentabel"}
         - {action: gitlab.wait_pipeline, for: "mr:demo/orders-calendar", expect: failed, timeout: 600}
       show:
-        - {type: pipeline, for: "mr:demo/orders-calendar", title: "De automatische testrun", caption: "Een mislukte stap betekent dat de wijziging niet goedgekeurd kan worden. De regel eronder zegt wat er misliep."}
+        - {type: pipeline, for: "mr:demo/orders-calendar", title: "De automatische testrun", caption: "Mislukt, dus geblokkeerd. De regel zegt waarom."}
         - type: number
           title: Bestellingen in de gedeelde tabel
-          caption: "De gedeelde tabel werd nooit aangeraakt: het aantal bestellingen is gelijk aan het aantal verschillende bestelnummers, dus elke bestelling staat er één keer in."
+          caption: "Gedeelde tabel onaangeroerd, elke bestelling één keer."
           query: "select count(*) from {{ db('im_dimensional') }}.fct_olist_orders"
           unit: bestellingen
           compare_to:
             query: "select count(distinct order_id) from {{ db('im_dimensional') }}.fct_olist_orders"
             label: Daarvan verschillende bestelnummers
-      outcome: De testrun is mislukt omdat eenzelfde bestelnummer meer dan één keer opgeslagen zou worden. Deze wijziging kan niet goedgekeurd worden, en de gedeelde tabel is ongewijzigd.
+      outcome: Dubbel bestelnummer gevonden, wijziging geblokkeerd.
     - id: fixed
       title: De wijziging herstellen
       say: De developer haalt de fout weg en stuurt de wijziging opnieuw door.
@@ -126,13 +128,13 @@ demo:
         - {action: gitlab.commit, branch: demo/orders-calendar, patch: orders-fixed}
         - {action: gitlab.wait_pipeline, for: "mr:demo/orders-calendar", expect: success, timeout: 600}
       show:
-        - {type: pipeline, before_of: broken, for: "mr:demo/orders-calendar", title: "De automatische testrun", caption: "Elke stap is klaar, dus de wijziging mag goedgekeurd worden."}
+        - {type: pipeline, before_of: broken, for: "mr:demo/orders-calendar", title: "De automatische testrun", caption: "Alles klaar, dus goedkeuren mag."}
         - type: number
           title: Bestellingen in de gedeelde tabel
-          caption: "Nog altijd één regel per bestelling: de herstelde wijziging kreeg enkel een testrun, ze is nog niet goedgekeurd."
+          caption: "Nog één regel per bestelling."
           query: "select count(*) from {{ db('im_dimensional') }}.fct_olist_orders"
           unit: bestellingen
           compare_to:
             query: "select count(distinct order_id) from {{ db('im_dimensional') }}.fct_olist_orders"
             label: Daarvan verschillende bestelnummers
-      outcome: De herstelde wijziging komt door de testrun. Goedkeuren is de volgende stap, maar die zit niet in deze demo.
+      outcome: De herstelde wijziging komt door de testrun.

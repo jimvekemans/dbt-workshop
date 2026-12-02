@@ -29,7 +29,7 @@ export function ProblemFrame({ scenario, view }: { scenario: Scenario; view: Sta
         <p className={f.kicker}>{partTitle('problem')}</p>
         {headline(true)}
         {/* a long cost with a long "Bij ons gebeurd" under it is drawn smaller, never cut */}
-        <Fit align="start" fitKey={`${scenario.id}:cost`}>
+        <Fit align="start" start={1.2} fitKey={`${scenario.id}:cost`}>
           <div className={s.costBody}>
             <div className={cx(s.costBox, view.now('cost') && f.enter)}>
               <Callout tone="bad" title="Wat het kost">

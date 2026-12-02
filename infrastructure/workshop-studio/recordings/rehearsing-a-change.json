@@ -5041,7 +5041,7 @@
     }
    ],
    "summary": "De automatische testrun is mislukt, zoals verwacht: lege kopieën van de gewijzigde tabellen builden. De testrun heeft 2 van de 30 tabellen doorlopen, zonder datachecks.",
-   "outcome": "De testrun stopte de wijziging terecht, maar haar kopieën werden niet opgekuist: er staan er nog 1 in de testdatabase. Ook na een mislukking opkuisen is de volgende stap.",
+   "outcome": "De testrun stopte de wijziging terecht, maar haar kopieën werden niet opgekuist: er staan er nog 1 in de testdatabase. Daarom moet het opkuisen ook na een mislukking gebeuren.",
    "outcome_kind": "good",
    "recorded_at": "2026-11-21T22:02:04+00:00",
    "durations": [
@@ -6924,11 +6924,11 @@
  },
  "prepare": {
   "durations": [
-   10.4,
    10.1,
    9.6,
    9.6,
-   11.4
+   11.4,
+   11.5
   ]
  },
  "recorded_at": "2026-11-21T22:02:47+00:00"

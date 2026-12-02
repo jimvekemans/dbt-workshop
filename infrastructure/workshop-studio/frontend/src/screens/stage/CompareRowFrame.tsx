@@ -21,7 +21,7 @@ export function CompareRowFrame({ id, kicker, row, columns, view, trail, at = 0 
       <h1 className={s.topic}>
         <RichText text={row.topic} />
       </h1>
-      <Fit align="start" start={1.3} fitKey={id}>
+      <Fit align="start" start={1.6} fitKey={id}>
         <ol className={s.cells}>
           {row.cells.map((cell, c) => {
             const beat = c === 0 ? id : `${id}:${c}`

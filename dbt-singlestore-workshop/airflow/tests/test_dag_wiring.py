@@ -1,5 +1,6 @@
 """The DAG files of dbt_daily_load, report_refreshed_notice and dbt_on_demand, run against stand-ins of the Airflow names
-they use: which tasks exist, how they are wired, the schedule, and what the task callables return.
+they use: which tasks exist, how they are wired, the schedule, and what the task callables return. dbt_release is
+loaded too, for the environment of its dbt tasks only.
 
 There is no Airflow on the host, and test_pod_utils.py installs its own stand-ins for the same modules, so every test
 here swaps the `airflow` and `utils` modules for a fresh set and puts the old ones back afterwards.
@@ -118,14 +119,24 @@ def task(**kwargs):
     return lambda fn: TaskDefinition(kwargs, fn)
 
 
+def TriggerDagRunOperator(task_id, **kwargs):
+    """dbt_release hands a reload step to dbt_reload with this operator: here it is a plain task node."""
+    return TaskNode(TaskDefinition({"task_id": task_id, **kwargs}, None), ())
+
+
+TRIGGER_MODULE = "airflow.providers.standard.operators.trigger_dagrun"
+
+
 def _install_stand_ins():
-    names = ["airflow", "airflow.sdk", "airflow.sdk.exceptions", "airflow.sdk.definitions", "airflow.sdk.definitions.param"]
+    names = ["airflow", "airflow.sdk", "airflow.sdk.exceptions", "airflow.sdk.definitions", "airflow.sdk.definitions.param",
+             "airflow.providers", "airflow.providers.standard", "airflow.providers.standard.operators", TRIGGER_MODULE]
     modules = {name: types.ModuleType(name) for name in names}
     sdk = modules["airflow.sdk"]
     sdk.DAG, sdk.Asset, sdk.AssetAlias, sdk.Param, sdk.Variable, sdk.task = DAG, Asset, AssetAlias, Param, Variable, task
     modules["airflow.sdk.exceptions"].AirflowException = AirflowException
     modules["airflow.sdk.exceptions"].AirflowSkipException = AirflowSkipException
     modules["airflow.sdk.definitions.param"].ParamsDict = dict
+    modules[TRIGGER_MODULE].TriggerDagRunOperator = TriggerDagRunOperator
     sys.modules.update(modules)
 
 
@@ -300,6 +311,50 @@ def test_failure_report_still_reads_the_shared_target_dir(stand_ins):
     dag_utils.send_failure_report_for_run = lambda context, target_dir=None: seen.append(target_dir)
     call(dag, "send_failure_report")
     assert seen == ["/mnt/dbt/target"]
+
+
+# ---------------------------------------------------------------------------
+# Live run logbook: LOG_RUN_PROGRESS (macros/utils/log_run_progress.sql) only on the nightly build
+# ---------------------------------------------------------------------------
+
+
+def dbt_env(dag: DAG, task_id: str, **context) -> dict:
+    """The environment the dbt container of this task would get."""
+    call(dag, task_id, **context)
+    run_task_id, _, env = dag.runs[-1]
+    assert run_task_id == task_id
+    return env
+
+
+def _daily_context(try_number=1):
+    return {"task_instance": SimpleNamespace(try_number=try_number), "logical_date": datetime(2026, 12, 2, 3, 0)}
+
+
+def test_the_nightly_build_writes_live_rows_also_when_it_is_retried(stand_ins):
+    _, dag = load("dbt_daily_load")
+    for try_number in (1, 2):                                    # 2 = `dbt retry`: the same build, the same rows
+        env = dbt_env(dag, "dbt_build", **_daily_context(try_number))
+        assert env["LOG_RUN_PROGRESS"] == "TRUE" and env["LOG_RUN_RESULTS"] == "TRUE"
+    for task_id in ("audit_environment_drift", "persist_artifacts_to_state", "dbt_source_freshness"):
+        assert "LOG_RUN_PROGRESS" not in dbt_env(dag, task_id)
+
+
+def test_live_rows_switch_off_without_a_deploy(stand_ins):
+    _, dag = load("dbt_daily_load", dbt_env_vars='{"LOG_RUN_PROGRESS": "FALSE"}')
+    # the exported value comes after the container's TRUE, so the shell running dbt sees FALSE
+    assert dbt_command(dag, "dbt_build", **_daily_context()).startswith("export LOG_RUN_PROGRESS=FALSE; dbt build ")
+
+
+def test_release_and_on_demand_builds_write_no_live_rows(stand_ins):
+    _, dag = load("dbt_on_demand")
+    assert "LOG_RUN_PROGRESS" not in dbt_env(dag, "dbt_build", **_context())
+    _, dag = load("dbt_release")
+    context = {"run_id": "manual__2026-12-02T03:00:00+00:00", "params": {"dry_run": False}}
+    dbt_steps = [task_id for task_id, node in dag.tasks.items()
+                 if node.definition.fn is not None and task_id.startswith(("build", "prep", "run_operation"))]
+    assert {"build__datum_and_staging", "build_remaining", "run_operation__sync_grants"} <= set(dbt_steps)
+    for task_id in dbt_steps:
+        assert "LOG_RUN_PROGRESS" not in dbt_env(dag, task_id, **context), task_id
 
 
 # ---------------------------------------------------------------------------

@@ -301,3 +301,41 @@ def test_broker_coalesces_and_closes():
     ("models:dev", "Tabellen opnieuw gebuild in development"), ("weird:x", "Iets dat een demo gewijzigd heeft")])
 def test_leftover_labels(resource, label):
     assert leftover_label(resource) == label
+
+
+# --- replay tells the outcome in today's words --------------------------------------------------------------------
+
+def _checked(live, good: str, not_quite: str = "Niets te zien."):
+    from studio.models import Step
+    sc = live.catalog.scenarios["demo-one"]
+    step = Step.model_validate({**sc.demo.steps[0].model_dump(by_alias=True), "outcome": {
+        "check": "select 1", "good_when": "positive", "good": good, "not_quite": not_quite}})
+    return sc, step
+
+
+def test_a_replayed_outcome_is_the_current_text_not_the_recorded_one(live):
+    sc = live.catalog.scenarios["demo-one"]
+    out = live._replayed_outcome(sc, sc.demo.steps[0], {"outcome": "An old, much longer sentence.", "outcome_kind": "good"})
+    assert out == ("It worked.", "good")
+
+
+def test_a_replayed_check_uses_the_recorded_number(live):
+    sc, step = _checked(live, "{{ value }} kopieën blijven staan.")
+    assert live._replayed_outcome(sc, step, {"outcome": "Oud: 9 dingen.", "outcome_kind": "good", "outcome_value": 3412}) \
+        == ("3.412 kopieën blijven staan.", "good")
+    # an older recording kept only its sentence: its one number is the value (also written the Belgian way)
+    assert live._replayed_outcome(sc, step, {"outcome": "Er staan er nog 3.412 in de testdatabase.", "outcome_kind": "good"}) \
+        == ("3.412 kopieën blijven staan.", "good")
+    # two numbers: which one was it? The recorded sentence stays
+    two = {"outcome": "Bij 4 van de 6 maanden.", "outcome_kind": "good"}
+    assert live._replayed_outcome(sc, step, two) == ("Bij 4 van de 6 maanden.", "good")
+    # the other branch of the check, and a text without a number needs none
+    assert live._replayed_outcome(sc, step, {"outcome": "x", "outcome_kind": "not_quite"}) == ("Niets te zien.", "not_quite")
+
+
+def test_a_recorded_step_keeps_the_number_its_check_read(tmp_path):
+    rec = Recorder(tmp_path)
+    rec.save_step("demo-one", "first", {}, [], "ok", "5 kopieën.", "good", 1.0, ["table"], 5)
+    assert rec.load_step("demo-one", "first")["outcome_value"] == 5
+    rec.save_step("demo-one", "second", {}, [], "ok", "Klaar.", "good", 1.0, ["table"])
+    assert "outcome_value" not in rec.load_step("demo-one", "second")

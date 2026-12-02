@@ -1,0 +1,29 @@
+/* The ask box: one line to type in, then a short list. Each item reads top to bottom: where, what, why, how to start. */
+.form { display: flex; gap: var(--space-2); align-items: stretch; margin-top: calc(var(--space-1) * -1); }
+.input { flex: 1 1 auto; min-width: 0; min-height: 3rem; padding: 0 var(--space-4); border-radius: var(--radius-md); border: 2px solid var(--line-strong); background: var(--bg); color: var(--ink); font-size: var(--text-lg); }
+.input:focus-visible { border-color: var(--accent); outline-offset: 2px; }
+.sub { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--ink-2); }
+.result { margin-top: var(--space-4); display: grid; gap: var(--space-3); max-height: min(60vh, 34rem); overflow: auto; padding-right: var(--space-2); scrollbar-width: thin; scrollbar-color: var(--ink-faint) var(--bg-sunk); }
+.result:empty { display: none; }
+/* the answer on screen belongs to an earlier question than the one in the box */
+.result[data-stale] { opacity: 0.6; }
+.busy { display: flex; align-items: center; gap: var(--space-3); color: var(--ink-2); font-weight: 600; padding: var(--space-3) 0; }
+.dot { width: 0.7em; height: 0.7em; border-radius: 50%; background: var(--accent); animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+.answer { font-size: var(--text-md); font-weight: 600; color: var(--ink); max-width: 70ch; }
+.note { font-size: var(--text-sm); color: var(--ink-2); }
+.none { color: var(--ink-2); padding: var(--space-2) 0; }
+.list { list-style: none; display: grid; gap: var(--space-2); }
+.item { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); border: 1.5px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.item:first-child { border-color: var(--line-strong); }
+.context { font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.title { font-size: var(--text-md); font-weight: 700; color: var(--ink); }
+.why { color: var(--ink-2); max-width: 70ch; }
+.links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.link { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 1em; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: var(--text-sm); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.link[data-way='tech'] { border-style: dashed; font-family: var(--font-mono); font-weight: 600; }
+/* the way in that fits the question best */
+.link[data-primary] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink, #fff); border-style: solid; }
+@media (hover: hover) and (pointer: fine) { .link:hover { border-color: var(--ink); } .link[data-primary]:hover { filter: brightness(1.08); } }
+.hint { margin-top: var(--space-3); font-size: max(13px, var(--text-sm)); color: var(--ink-2); }

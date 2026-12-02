@@ -9,6 +9,8 @@ export type VisualState = 'ok' | 'bad' | 'warn' | 'idle' | 'fix'
 // ---------------------------------------------------------------- catalog
 /** "In place today" or "next step". Anything else is ignored (no badge). */
 export type FeatureStatus = 'today' | 'next'
+/** Is it in the client's real platform (vdp at VDAB) today: as shown, partly, or not yet. Anything else: no mark. */
+export type VdpMark = 'as_is' | 'partial' | 'missing'
 /** `scenario` is a short story; `flow` is a long one with 3 to 8 stages (steps). Absent means `scenario`. */
 export type ScenarioKind = 'scenario' | 'flow'
 /** How a choice of a quiz question turns out: it works, it works at a price, or the harm happens. */
@@ -44,6 +46,9 @@ export interface CatalogStage {
   tech?: string | null
   /** Optional: what really happened at the client, shown as "Bij ons gebeurd" once the question is revealed. */
   reality?: string | null
+  /** Optional: in the client's real platform today (for a flow: taken from its stages), and what differs there. */
+  vdp?: VdpMark | null
+  vdp_note?: string | null
 }
 export interface RelatedLink {
   id: string
@@ -73,6 +78,9 @@ export interface CatalogScenario {
   tech?: string[] | null
   /** Optional: what really happened at the client, shown as "Bij ons gebeurd" (question reveal and part 1). */
   reality?: string | null
+  /** Optional: in the client's real platform today (for a flow: taken from its stages), and what differs there. */
+  vdp?: VdpMark | null
+  vdp_note?: string | null
   /** Optional: the demo steps in order (a flow's stages, for the closing overview). */
   steps?: CatalogStage[]
   /** Optional: a question for the room before the scenario starts. */
@@ -161,6 +169,8 @@ export interface Catalog {
   glossary: Record<string, string>
   /** Where the overview page of the whole stack lives (the backend knows; null/absent on old servers). */
   overview_url?: string | null
+  /** Optional: who answers the ask box: Claude (with the model's name) or, without a key, a keyword search. */
+  ask?: { claude: boolean; model?: string | null } | null
   /** Optional: the id of the scenario to recommend first. Without it (and without a marked scenario) the first one in the list is. */
   first_pick?: string | null
 }
@@ -289,6 +299,9 @@ export interface StepDef {
   tech?: string | null
   /** Optional: what really happened at the client, shown as "Bij ons gebeurd" in the step. */
   reality?: string | null
+  /** Optional: in the client's real platform today (for a flow: taken from its stages), and what differs there. */
+  vdp?: VdpMark | null
+  vdp_note?: string | null
   /** Optional: a question for the room before this step. */
   quiz?: Quiz | null
   inputs: StepInput[]
@@ -309,6 +322,9 @@ export interface Scenario {
   tech?: string[] | null
   /** Optional: what really happened at the client, shown as "Bij ons gebeurd" in part 1. */
   reality?: string | null
+  /** Optional: in the client's real platform today (for a flow: taken from its stages), and what differs there. */
+  vdp?: VdpMark | null
+  vdp_note?: string | null
   /** Optional: a question for the room before the scenario starts. */
   quiz?: Quiz | null
   group: string
@@ -550,6 +566,26 @@ export interface Subscription {
   onConnection: (connected: boolean) => void
 }
 
+/** One place the ask box points at: a scenario, one stage of a flow, a chapter or one of the fixed pages. */
+export interface AskSuggestion {
+  kind: 'scenario' | 'stage' | 'chapter' | 'intro' | 'quiz' | 'roadmap'
+  /** A scenario id (scenario, stage) or a chapter id (chapter); empty otherwise. */
+  id: string
+  /** The stage's step id; empty unless `kind` is `stage`. */
+  step: string
+  /** One sentence for the presenter: why this fits the question. */
+  why: string
+  /** The way in that fits the question best. */
+  start: 'question' | 'scenario' | 'demo' | 'tech'
+}
+/** The answer to the presenter's question. `source: keywords`: Claude was not asked or did not answer; `note` says why. */
+export interface AskReply {
+  source: 'claude' | 'keywords'
+  answer: string
+  note: string | null
+  suggestions: AskSuggestion[]
+}
+
 /** What the app needs from a backend: the real HTTP one or the in-browser mock. */
 export interface Backend {
   getCatalog(): Promise<Catalog>
@@ -561,5 +597,7 @@ export interface Backend {
   cancel(): Promise<ServerState>
   setMode(mode: Mode): Promise<ServerState>
   setFeeder(running: boolean): Promise<ServerState>
+  /** The presenter's question; `here` is the scenario the presenter is on. */
+  ask(question: string, here?: string | null): Promise<AskReply>
   subscribe(sub: Subscription): () => void
 }

@@ -1,10 +1,12 @@
 /* A demo step on the audience screen. Sizes are shares of the 64 x 36 rem canvas; nothing here scrolls. */
-.feature { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 1.2rem; }
+.feature { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 1.4rem; }
 .featureName { font-weight: 700; color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
-.run { display: grid; gap: 1.1rem; justify-items: start; min-height: 0; font-size: 1.3rem; }
-.state { font-size: 1.3rem; }
-.values { font-size: 1.3rem; font-weight: 700; max-width: 50ch; }
-.progress { list-style: none; display: grid; gap: 0.7rem; width: 100%; max-width: 50rem; padding: 1.1rem 1.4rem; border-radius: 1rem; background: var(--surface-2); font-size: 1.25rem; }
+/* the badge (status or the mark at VDAB) reads at the size of the feature next to it */
+.feature [data-vdp], .feature [data-status] { font-size: 1.05rem; }
+.run { display: grid; gap: 1.2rem; justify-items: start; min-height: 0; font-size: 1.6rem; }
+.state { font-size: 1.6rem; }
+.values { font-size: 1.6rem; font-weight: 700; max-width: 50ch; }
+.progress { list-style: none; display: grid; gap: 0.9rem; width: 100%; max-width: 58rem; padding: 1.4rem 1.7rem; border-radius: 1.1rem; background: var(--surface-2); font-size: 1.55rem; }
 .act { display: flex; gap: 0.8rem; align-items: flex-start; line-height: 1.35; }
 .act > :first-child { margin-top: 0.2em; flex: none; }
 .act[data-state='idle'] { color: var(--ink-2); }
@@ -15,5 +17,5 @@
 .evidence { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; gap: 1rem; }
 /* the size container the pair's side-by-side rule looks at */
 .holder { container-type: inline-size; min-width: 0; }
-.outcome { max-width: 50rem; font-size: 1.3rem; }
-.reality { max-width: 50rem; }
+.outcome { max-width: 56rem; font-size: 2rem; line-height: 1.3; }
+.reality { max-width: 56rem; }

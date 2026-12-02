@@ -39,7 +39,7 @@ export function QuestionFrame({ item, view, quiz }: { item: QuizItem; view: Stag
         <h1 className={s.question} data-small="">
           <RichText text={q.question} />
         </h1>
-        <Fit align="start" fitKey={item.key}>
+        <Fit align="start" start={1.35} fitKey={item.key}>
         <div className={s.afterBody}>
         {mine && (
           <p className={s.recap}>
@@ -86,7 +86,7 @@ export function QuestionFrame({ item, view, quiz }: { item: QuizItem; view: Stag
         </h1>
       )}
       {options && (
-        <Fit align="start" fitKey={`${item.key}:${impact ? 'impact' : 'ask'}`}>
+        <Fit align="start" start={impact ? 1.45 : 1.6} fitKey={`${item.key}:${impact ? 'impact' : 'ask'}`}>
         <ol className={s.options} data-count={q.options.length}>
           {q.options.map((o, i) => {
             const on = impact || view.has(`opt:${i}`)

@@ -1,43 +1,44 @@
 id: late-delivery
 group: sources
-title: Een late feed wordt gemeld, de rest laadt door
+title: Late feed gemeld, de rest laadt
 promise: Komt een feed niet aan, dan meldt de load hem als laat en laden alle andere rapporten gewoon op tijd.
 minutes: 3
-feature: "Een late feed wordt gemeld, de rest laadt door"
+feature: "Late feed gemeld, de rest laadt"
 status: next
 why: "Een stille feed lijkt een rustige dag, dus belooft de klantendienst leverdatums op basis van cijfers die dagen oud zijn."
 tech: ["dbt source freshness", "warn_after"]
+vdp: missing
 environment: dev
 related:
   - id: skip-one-table
     why: Is een feed niet enkel laat maar stuk, dan kan een operator hem uit de nachtelijke load halen.
-reality: "De feeds zijn beschreven in 14 bestanden, goed voor meer dan 650 brontabellen. Voor geen enkele brontabel staat ingesteld hoe oud de data mag zijn. Blijft een feed stil, dan meldt de load dat niet."
+reality: "Meer dan 650 brontabellen, geen enkele deadline."
 
 quiz:
-  situation: Elke avond stuurt de pakjesdienst de pakketscans van de dag. Vandaag blijven ze uit. Er verschijnt geen fout en de nacht toont dezelfde oude cijfers.
-  question: Wat doet de nacht met een feed die niet aankomt?
+  situation: Elke avond komt een feed binnen. Vandaag blijft hij uit. Er verschijnt geen fout. De nacht toont oude cijfers.
+  question: Wat doet de nacht zonder feed?
   options:
-    - label: De rapporten die van die feed afhangen tegenhouden, de rest laden
-      impact: "Niemand leest oude cijfers als nieuwe. Maar de klantendienst heeft vanochtend geen rapport, terwijl dat van gisteren voor de meeste vragen nog volstond."
+    - label: Afhankelijke rapporten tegenhouden, de rest laden
+      impact: "Niemand leest oude cijfers, maar rapporten ontbreken."
       tone: warn
-    - label: Alles laden, en melden welke feed laat is
-      impact: "Het team ziet welke feed laat is en kan de afzender aanspreken. De andere rapporten zijn op tijd. De prijs: wie het rapport leest, moet weten dat de scans oud zijn. Dit kan het platform nog niet."
+    - label: Alles laden en de late feed melden
+      impact: "Team ziet het, rest blijft op tijd."
       tone: good
       platform: true
-    - label: Niets melden en laden met wat er is
-      impact: "Zo gaat het vandaag: de klantendienst belooft leverdata op basis van oude cijfers, tot een manager het na twee dagen merkt."
+    - label: Niets melden, laden wat er is
+      impact: "Vandaag: niemand merkt de oude cijfers."
       tone: bad
-  takeaway: Een late feed is een gesprek met de afzender, geen reden om alles stil te leggen.
+  takeaway: Praat met de afzender, niet alles stil.
   minutes: 3
 
 problem:
-  headline: De pakjesdienst valt stil en twee dagen lang merkt niemand het
+  headline: Een feed valt stil, niemand merkt het
   story: |
     Elke avond stuurt de pakjesdienst de pakketscans van de dag. Op een dag blijven de scans uit. Er verschijnt geen
     fout, want er is niets verstuurd dat mis kon lopen. De nachtelijke load blijft dezelfde oude cijfers tonen. Twee
     dagen later merkt een manager dat er al twee dagen geen scan meer binnenkwam, en iedereen vraagt zich af hoe lang
     dit al bezig is.
-  cost: De klantendienst belooft leverdatums op basis van cijfers die twee dagen oud zijn.
+  cost: Beloftes gebaseerd op twee dagen oude cijfers.
   visual:
     type: flow
     nodes:
@@ -45,60 +46,60 @@ problem:
       - {id: load, label: Nachtelijke load, state: warn, note: "Toont de oude cijfers"}
       - {id: team, label: Klantendienst, state: bad, note: "Weet van niets"}
     links: [[carrier, load], [load, team]]
-    caption: Een stille feed lijkt precies op een rustige dag.
+    caption: Stilte lijkt op een rustige dag.
 
 idea:
-  headline: Elke nacht kijken we na wanneer elke feed voor het laatst aankwam
+  headline: Elke nacht nakijken wanneer elke feed aankwam
   points:
-    - Elke [[feed]] heeft een afgesproken deadline, hier één dag.
-    - Na de [[nachtelijke load]] vergelijkt een aparte check de nieuwste aankomst van elke feed met zijn deadline en meldt hij de late feeds.
-    - De check meldt enkel, zodat de feeds die wel aankwamen toch geladen worden.
+    - Elke [[feed]] krijgt een deadline, één dag.
+    - Een check vergelijkt feeds met hun deadline.
+    - De check meldt enkel, de rest laadt.
   visual:
     type: flow
     nodes:
       - {id: load, label: Nachtelijke load, state: ok, note: "Laadt elke feed die aankwam"}
       - {id: check, label: Elke feed nakijken, state: fix, note: "Nieuwste aankomst tegenover deadline"}
-      - {id: named, label: Late feeds gemeld, state: ok, note: "Te zien in het resultaat van de check"}
+      - {id: named, label: Late feeds gemeld, state: ok, note: "Te zien in het checkresultaat"}
       - {id: team, label: Het team, state: ok, note: "Spreekt de afzender aan"}
     links: [[load, check], [check, named], [named, team]]
-    caption: Laat zijn is een gesprek met de afzender, geen reden om alles stil te leggen.
+    caption: Laat is een gesprek, geen stilstand.
 
 code:
   - title: Elke feed heeft zijn eigen deadline
     file: models/edw_dv_bdv/carrier/sources_carrier.yml
-    file_label: De beschrijving van de feed van de pakjesdienst
+    file_label: De beschrijving van de feed
     from: "freshness:"
     to: "warn_after:"
     max_lines: 4
     notes:
       - line: "freshness:"
-        says: Een feed kan een deadline krijgen voor zijn nieuwste scan.
+        says: Een feed krijgt een deadline.
       - line: "warn_after:"
-        says: Na één dag zonder nieuws wordt de feed van de pakjesdienst als laat gemeld.
+        says: Na één dag stilte wordt hij gemeld.
   - title: De check stopt de nachtelijke load nooit
     file: airflow/dags/dbt_daily_load.py
-    file_label: De lijst met stappen van de nachtelijke load
+    file_label: De stappen van de nachtelijke load
     from: "# 4. Report source freshness after the build"
     to: "build_task >> freshness_task"
     max_lines: 4
     notes:
       - line: "# 4. Report source freshness"
-        says: Deze stap vergelijkt elke feed met zijn deadline.
+        says: Vergelijkt elke feed met zijn deadline.
       - line: "build_task >> freshness_task"
-        says: Hij loopt naast de build, dus een late feed blokkeert de load nooit.
-  - title: Een late feed wordt genoteerd, niet als fout behandeld
+        says: Loopt naast de build, blokkeert niets.
+  - title: Genoteerd, niet als fout behandeld
     file: airflow/dags/dbt_daily_load.py
-    file_label: De lijst met stappen van de nachtelijke load
+    file_label: De stappen van de nachtelijke load
     from: "# dbt exits 1 for both"
     to: "        ]"
     max_lines: 10
     notes:
       - line: "out=$(dbt source freshness"
-        says: De stap voert de check uit en bewaart alles wat hij afdrukt.
+        says: Voert de check uit, bewaart de uitvoer.
       - line: "one or more sources are stale or missing"
-        says: Een late feed wordt enkel als bericht genoteerd.
+        says: Een late feed wordt enkel genoteerd.
       - line: "exit 0; fi; exit $rc"
-        says: Een kapotte check mislukt wel, zodat niemand hem met een late feed verwart.
+        says: Een kapotte check mislukt wel.
 
 demo:
   intro: We leggen de scans van de pakjesdienst stil en runnen de nachtelijke load. De late feed wordt gemeld en de andere rapporten laden gewoon.
@@ -114,9 +115,9 @@ demo:
         - {action: feed.deliver, days: 3}
         - {action: airflow.run_dag, dag: dbt_daily_load, expect: success}
       show:
-        - {type: freshness, title: Wanneer elke feed voor het laatst aankwam, caption: 'De pakketscans van de pakjesdienst staan op "Laat"; de andere 5 feeds zijn "Up-to-date". Een feed is laat als hij langer dan 1 dag niets gestuurd heeft.'}
-        - {type: tasks, dag: dbt_daily_load, title: "De nachtelijke load, stap voor stap", caption: "Elke stap is klaar en er was geen foutmail nodig: de late feed heeft de nachtelijke load niet gestopt."}
-      outcome: De pakketscans van de pakjesdienst staan op Laat (de nieuwste scan is 2 dagen oud), de andere 5 feeds zijn up-to-date en de nachtelijke load is toch afgerond.
+        - {type: freshness, title: Wanneer elke feed voor het laatst aankwam, caption: 'Eén feed "Laat", vijf anderen "Up-to-date".'}
+        - {type: tasks, dag: dbt_daily_load, title: "De nachtelijke load, stap voor stap", caption: "Elke stap klaar, geen foutmail nodig."}
+      outcome: Eén feed laat, load toch afgerond.
     - id: back
       title: De pakjesdienst levert weer
       say: De pakjesdienst stuurt de ontbrekende scans en de volgende nachtelijke load toont geen late feed.
@@ -128,4 +129,4 @@ demo:
         - {action: airflow.run_dag, dag: dbt_daily_load, expect: success}
       show:
         - {type: freshness, before_of: silent, title: Wanneer elke feed voor het laatst aankwam, caption: Alle 6 feeds zijn weer up-to-date.}
-      outcome: Alle 6 feeds zijn weer up-to-date, dus de check noemt geen late feed meer.
+      outcome: Alle 6 feeds zijn weer up-to-date.

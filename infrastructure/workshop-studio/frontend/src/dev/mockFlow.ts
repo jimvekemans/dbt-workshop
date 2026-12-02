@@ -1,7 +1,7 @@
 // A sample FLOW (a long scenario) and a sample closing overview for the mock: six stages with mixed statuses (the last
 // one, "everything switched on", has none), five code blocks with badges, and a `_roadmap.yaml` with two extra rows.
 // The mock adds the flow to its own group and the roadmap to the catalog (see mockContent.withFlowAndRoadmap).
-import type { Catalog, CatalogScenario, CodeBlockData, EvidenceItem, Intro, Quiz, Roadmap, Scenario, StepDef } from '../api/types'
+import type { Catalog, CatalogScenario, CodeBlockData, EvidenceItem, Intro, Quiz, Roadmap, Scenario, StepDef, VdpMark } from '../api/types'
 
 const codeBlock = (n: number, title: string, label: string, status?: 'today' | 'next'): CodeBlockData => ({
   title,
@@ -261,6 +261,41 @@ export const MOCK_QUIZ: Record<string, Quiz> = {
 export const MOCK_REALITY: Record<string, string> = {
   'skip-one-table': 'De lijst om kapotte tabellen een nacht over te slaan bestaat al van de eerste nachtelijke load. Ze moest één keer hersteld worden: na een verhuis van de load werkte ze niet meer zoals bedoeld.',
   'flow-test/try': 'Eén wijziging werd in zeven dagen vijf keer goedgekeurd en op releasedag vier keer teruggedraaid.',
+}
+
+/** Sample marks at the client (`vdp`, `vdp_note`), on scenarios and on stages of the sample flow (dev mock only). */
+export const MOCK_VDP: Record<string, { vdp: VdpMark; vdp_note?: string }> = {
+  'skip-one-table': { vdp: 'as_is' },
+  'switchover-date': { vdp: 'partial', vdp_note: 'De omschakeldag per omgeving staat in de code. Een dag verzetten vraagt een nieuwe release.' },
+  'late-delivery': { vdp: 'partial', vdp_note: 'Een late feed wordt gemeld, maar enkel voor de helft van de feeds.' },
+  'right-keys-only': { vdp: 'missing' },
+  'flow-test/pick_up': { vdp: 'as_is' },
+  'flow-test/check': { vdp: 'as_is' },
+  'flow-test/build': { vdp: 'partial', vdp_note: 'De tabellen worden elke nacht gebuild, maar een persoon start de load.' },
+  'flow-test/try': { vdp: 'partial', vdp_note: 'Een testrun is er, maar zonder data.' },
+  'flow-test/release': { vdp: 'missing' },
+}
+
+/** The flow's own mark, as the backend derives it: as shown when every marked stage is, missing when none is. */
+function flowMark(marks: VdpMark[]): VdpMark | null {
+  if (marks.length === 0) return null
+  if (marks.every((m) => m === 'as_is')) return 'as_is'
+  if (marks.every((m) => m === 'missing')) return 'missing'
+  return 'partial'
+}
+
+/** Adds the sample marks to a catalog entry or a scenario (both carry `steps` or `demo.steps`). */
+export function withVdpMarks<T extends { id: string; kind?: string; vdp?: VdpMark | null; vdp_note?: string | null }>(s: T, steps: { id: string; vdp?: VdpMark | null; vdp_note?: string | null }[]): T {
+  if (MOCK_VDP[s.id]) Object.assign(s, MOCK_VDP[s.id])
+  for (const st of steps) if (MOCK_VDP[`${s.id}/${st.id}`]) Object.assign(st, MOCK_VDP[`${s.id}/${st.id}`])
+  if (s.kind === 'flow') s.vdp = flowMark(steps.map((st) => st.vdp).filter((m): m is VdpMark => !!m))
+  return s
+}
+
+export function withVdp(c: Catalog): Catalog {
+  const out = structuredClone(c)
+  for (const s of out.groups.flatMap((g) => g.scenarios)) withVdpMarks(s, s.steps ?? [])
+  return out
 }
 
 export function withQuiz(c: Catalog): Catalog {

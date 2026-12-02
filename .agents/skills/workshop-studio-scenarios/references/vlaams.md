@@ -7,6 +7,7 @@ Documentatie, code, commentaar, testnamen, ids en `tech`-regels blijven Engels.
 ## Toon
 
 - Korte, actieve zinnen. Zeg wat er gebeurt en wie er last van heeft. Geen omhaal, geen marketingtaal.
+- Op het publieksscherm hoogstens 7 woorden per item, liefst 3 tot 5 (de skill, sectie 4, regel 0).
 - Spreek aan met "je" (nooit "u", nooit "ge/gij"). Meestal is aanspreken niet nodig: beschrijf wat er gebeurt.
 - Gesproken, niet plat: geen dialect, geen tussenwerpsels. Schrijf zoals een collega het aan een andere afdeling
   uitlegt.
@@ -66,6 +67,7 @@ wijziging, fout, mail, bestand, instelling, stap, nacht.
 | development / validation / production | development / validatie / productie |
 | scenario / flow / stage / step | scenario / flow / stap / stap |
 | In place today / Next step | Vandaag al in gebruik / Volgende stap |
+| in the client's platform as shown / partly / not yet | Bij VDAB: zo in gebruik / Bij VDAB: deels / Bij VDAB: nog niet |
 | Without it: | Zonder: |
 | What goes wrong / The idea / The code / Live demo | Wat loopt er mis / Het idee / De code / Live demo |
 | Getting ready / Prepare this demo | Klaarzetten / Demo klaarzetten |
@@ -98,7 +100,7 @@ wijziging, fout, mail, bestand, instelling, stap, nacht.
 | what a choice leads to | de impact van een keuze |
 | works out / works at a price / goes wrong | Loopt goed / Heeft een prijs / Loopt mis |
 | the presenter's picked questions | de route |
-| how it goes today (a choice the platform still makes) | "Zo gaat het vandaag:" aan het begin van de impact |
+| how it goes today (a choice the platform still makes) | "Vandaag:" aan het begin van de impact |
 | what really happened at the client (the `reality` line) | "Bij ons gebeurd" (de kop boven de regel; in de regel zelf: verleden tijd, aantallen wel, datums en namen niet) |
 | the audience screen (the second window for the projector) | het publieksscherm ("Publieksscherm volgt", "Publieksscherm is niet open") |
 | what the room sees now / what the next press shows | "Op het scherm" / "Hierna" |
@@ -121,7 +123,7 @@ De sleutels van `_glossary.yaml` (en dus elke `[[term]]` in een tekst) heten:
 
 catalogus, check, database, omgeving, feed, fingerprint, manuele wijziging, log, model, nachtelijke load, operator,
 voorstel, testrun, release, robotaccount, sandbox, instelling, storage, tabel, test, vault, versie, dry run,
-laadhistoriek, logboek, opkuisstap, melding, verwittiging, robot.
+laadhistoriek, logboek, opkuisstap, melding, verwittiging, robot, hook.
 
 ## Wat niet vertaald wordt
 

@@ -5,100 +5,24 @@
    "inputs": {},
    "frames": [
     {
-     "t": 0.02,
+     "t": 0.04,
      "actions": [],
      "evidence": [
       {
        "type": "run_history",
-       "title": "The latest nights",
+       "title": "De laatste nachten",
        "data": {
-        "runs": [
-         {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
-          "tables_total": 4,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 0,
-          "checks_passed": 3,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": true,
-          "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed"
-         },
-         {
-          "started": "2026-11-21T20:02:33.391775",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T19:48:24.671669",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 20,
-          "checks_failed": 0,
-          "checks_warned": 1,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "warn",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 20 checks passed, 1 warning"
-         },
-         {
-          "started": "2026-11-21T19:47:50.703322",
-          "tables_built": 26,
-          "tables_total": 26,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 4,
-          "checks_passed": 14,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "26 of 30 tables built, 4 left out on purpose, 14 checks passed"
-         }
-        ],
-        "empty": "No run has been recorded yet."
+        "runs": [],
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 0.02,
+     "t": 0.04,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
        "summary": "",
        "details": ""
@@ -107,95 +31,19 @@
      "evidence": [
       {
        "type": "run_history",
-       "title": "The latest nights",
+       "title": "De laatste nachten",
        "data": {
-        "runs": [
-         {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
-          "tables_total": 4,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 0,
-          "checks_passed": 3,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": true,
-          "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed"
-         },
-         {
-          "started": "2026-11-21T20:02:33.391775",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T19:48:24.671669",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 20,
-          "checks_failed": 0,
-          "checks_warned": 1,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "warn",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 20 checks passed, 1 warning"
-         },
-         {
-          "started": "2026-11-21T19:47:50.703322",
-          "tables_built": 26,
-          "tables_total": 26,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 4,
-          "checks_passed": 14,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "26 of 30 tables built, 4 left out on purpose, 14 checks passed"
-         }
-        ],
-        "empty": "No run has been recorded yet."
+        "runs": [],
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 2.06,
+     "t": 2.05,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
        "summary": "",
        "details": ""
@@ -204,183 +52,31 @@
      "evidence": [
       {
        "type": "run_history",
-       "title": "The latest nights",
+       "title": "De laatste nachten",
        "data": {
-        "runs": [
-         {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
-          "tables_total": 4,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 0,
-          "checks_passed": 3,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": true,
-          "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed"
-         },
-         {
-          "started": "2026-11-21T20:02:33.391775",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T19:48:24.671669",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 20,
-          "checks_failed": 0,
-          "checks_warned": 1,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "warn",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 20 checks passed, 1 warning"
-         },
-         {
-          "started": "2026-11-21T19:47:50.703322",
-          "tables_built": 26,
-          "tables_total": 26,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 4,
-          "checks_passed": 14,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "26 of 30 tables built, 4 left out on purpose, 14 checks passed"
-         }
-        ],
-        "empty": "No run has been recorded yet."
+        "runs": [],
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 2.54,
+     "t": 2.64,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: getting started",
+       "summary": "Bezig met de nachtelijke load: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "run_history",
-       "title": "The latest nights",
+       "title": "De laatste nachten",
        "data": {
-        "runs": [
-         {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
-          "tables_total": 4,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 0,
-          "checks_passed": 3,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": true,
-          "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed"
-         },
-         {
-          "started": "2026-11-21T20:02:33.391775",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T19:48:24.671669",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 20,
-          "checks_failed": 0,
-          "checks_warned": 1,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "warn",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 20 checks passed, 1 warning"
-         },
-         {
-          "started": "2026-11-21T19:47:50.703322",
-          "tables_built": 26,
-          "tables_total": 26,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 4,
-          "checks_passed": 14,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "26 of 30 tables built, 4 left out on purpose, 14 checks passed"
-         }
-        ],
-        "empty": "No run has been recorded yet."
+        "runs": [],
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
@@ -389,192 +85,40 @@
      "t": 4.07,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: getting started",
+       "summary": "Bezig met de nachtelijke load: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "run_history",
-       "title": "The latest nights",
+       "title": "De laatste nachten",
        "data": {
-        "runs": [
-         {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
-          "tables_total": 4,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 0,
-          "checks_passed": 3,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": true,
-          "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed"
-         },
-         {
-          "started": "2026-11-21T20:02:33.391775",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T19:48:24.671669",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 20,
-          "checks_failed": 0,
-          "checks_warned": 1,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "warn",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 20 checks passed, 1 warning"
-         },
-         {
-          "started": "2026-11-21T19:47:50.703322",
-          "tables_built": 26,
-          "tables_total": 26,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 4,
-          "checks_passed": 14,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "26 of 30 tables built, 4 left out on purpose, 14 checks passed"
-         }
-        ],
-        "empty": "No run has been recorded yet."
+        "runs": [],
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 5.55,
+     "t": 5.66,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "run_history",
-       "title": "The latest nights",
+       "title": "De laatste nachten",
        "data": {
-        "runs": [
-         {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
-          "tables_total": 4,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 0,
-          "checks_passed": 3,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": true,
-          "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed"
-         },
-         {
-          "started": "2026-11-21T20:02:33.391775",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T19:48:24.671669",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 20,
-          "checks_failed": 0,
-          "checks_warned": 1,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "warn",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 20 checks passed, 1 warning"
-         },
-         {
-          "started": "2026-11-21T19:47:50.703322",
-          "tables_built": 26,
-          "tables_total": 26,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 4,
-          "checks_passed": 14,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "26 of 30 tables built, 4 left out on purpose, 14 checks passed"
-         }
-        ],
-        "empty": "No run has been recorded yet."
+        "runs": [],
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
@@ -583,289 +127,115 @@
      "t": 6.09,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "run_history",
-       "title": "The latest nights",
+       "title": "De laatste nachten",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
-          "tables_total": 4,
+          "started": "2026-12-02T12:34:23.064200",
+          "tables_built": 3,
+          "tables_total": 6,
           "tables_not_run": 0,
           "tables_failed": 0,
           "tables_left_out": 0,
-          "checks_passed": 3,
+          "checks_passed": 0,
           "checks_failed": 0,
           "checks_warned": 0,
           "checks_not_run": 0,
-          "retry": true,
+          "retry": false,
+          "tables_busy": 3,
           "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed"
-         },
-         {
-          "started": "2026-11-21T20:02:33.391775",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T19:48:24.671669",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 20,
-          "checks_failed": 0,
-          "checks_warned": 1,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "warn",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 20 checks passed, 1 warning"
-         },
-         {
-          "started": "2026-11-21T19:47:50.703322",
-          "tables_built": 26,
-          "tables_total": 26,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 4,
-          "checks_passed": 14,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "26 of 30 tables built, 4 left out on purpose, 14 checks passed"
+          "summary": "Loopt nog: 3 tabellen gebuild, 3 bezig",
+          "current": true
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 8.11,
+     "t": 8.1,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "run_history",
-       "title": "The latest nights",
+       "title": "De laatste nachten",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
-          "tables_total": 4,
+          "started": "2026-12-02T12:34:23.064200",
+          "tables_built": 15,
+          "tables_total": 17,
           "tables_not_run": 0,
           "tables_failed": 0,
           "tables_left_out": 0,
-          "checks_passed": 3,
+          "checks_passed": 0,
           "checks_failed": 0,
           "checks_warned": 0,
           "checks_not_run": 0,
-          "retry": true,
+          "retry": false,
+          "tables_busy": 2,
           "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed"
-         },
-         {
-          "started": "2026-11-21T20:02:33.391775",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T19:48:24.671669",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 20,
-          "checks_failed": 0,
-          "checks_warned": 1,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "warn",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 20 checks passed, 1 warning"
-         },
-         {
-          "started": "2026-11-21T19:47:50.703322",
-          "tables_built": 26,
-          "tables_total": 26,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 4,
-          "checks_passed": 14,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "26 of 30 tables built, 4 left out on purpose, 14 checks passed"
+          "summary": "Loopt nog: 15 tabellen gebuild, 2 bezig",
+          "current": true
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 8.57,
+     "t": 8.67,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "run_history",
-       "title": "The latest nights",
+       "title": "De laatste nachten",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
-          "tables_total": 4,
+          "started": "2026-12-02T12:34:23.064200",
+          "tables_built": 15,
+          "tables_total": 17,
           "tables_not_run": 0,
           "tables_failed": 0,
           "tables_left_out": 0,
-          "checks_passed": 3,
+          "checks_passed": 0,
           "checks_failed": 0,
           "checks_warned": 0,
           "checks_not_run": 0,
-          "retry": true,
+          "retry": false,
+          "tables_busy": 2,
           "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed"
-         },
-         {
-          "started": "2026-11-21T20:02:33.391775",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T19:48:24.671669",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 20,
-          "checks_failed": 0,
-          "checks_warned": 1,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "warn",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 20 checks passed, 1 warning"
-         },
-         {
-          "started": "2026-11-21T19:47:50.703322",
-          "tables_built": 26,
-          "tables_total": 26,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 4,
-          "checks_passed": 14,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "26 of 30 tables built, 4 left out on purpose, 14 checks passed"
+          "summary": "Loopt nog: 15 tabellen gebuild, 2 bezig",
+          "current": true
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
@@ -874,192 +244,76 @@
      "t": 10.12,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "run_history",
-       "title": "The latest nights",
+       "title": "De laatste nachten",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
-          "tables_total": 4,
+          "started": "2026-12-02T12:34:23.064200",
+          "tables_built": 24,
+          "tables_total": 25,
           "tables_not_run": 0,
           "tables_failed": 0,
           "tables_left_out": 0,
-          "checks_passed": 3,
+          "checks_passed": 0,
           "checks_failed": 0,
           "checks_warned": 0,
           "checks_not_run": 0,
-          "retry": true,
+          "retry": false,
+          "tables_busy": 1,
           "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed"
-         },
-         {
-          "started": "2026-11-21T20:02:33.391775",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T19:48:24.671669",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 20,
-          "checks_failed": 0,
-          "checks_warned": 1,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "warn",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 20 checks passed, 1 warning"
-         },
-         {
-          "started": "2026-11-21T19:47:50.703322",
-          "tables_built": 26,
-          "tables_total": 26,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 4,
-          "checks_passed": 14,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "26 of 30 tables built, 4 left out on purpose, 14 checks passed"
+          "summary": "Loopt nog: 24 tabellen gebuild, 1 bezig",
+          "current": true
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 11.58,
+     "t": 11.68,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "run_history",
-       "title": "The latest nights",
+       "title": "De laatste nachten",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
-          "tables_total": 4,
+          "started": "2026-12-02T12:34:23.064200",
+          "tables_built": 24,
+          "tables_total": 25,
           "tables_not_run": 0,
           "tables_failed": 0,
           "tables_left_out": 0,
-          "checks_passed": 3,
+          "checks_passed": 0,
           "checks_failed": 0,
           "checks_warned": 0,
           "checks_not_run": 0,
-          "retry": true,
+          "retry": false,
+          "tables_busy": 1,
           "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed"
-         },
-         {
-          "started": "2026-11-21T20:02:33.391775",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T19:48:24.671669",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 20,
-          "checks_failed": 0,
-          "checks_warned": 1,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "warn",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 20 checks passed, 1 warning"
-         },
-         {
-          "started": "2026-11-21T19:47:50.703322",
-          "tables_built": 26,
-          "tables_total": 26,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 4,
-          "checks_passed": 14,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "26 of 30 tables built, 4 left out on purpose, 14 checks passed"
+          "summary": "Loopt nog: 24 tabellen gebuild, 1 bezig",
+          "current": true
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
@@ -1068,95 +322,37 @@
      "t": 12.14,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "run_history",
-       "title": "The latest nights",
+       "title": "De laatste nachten",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
-          "tables_total": 4,
+          "started": "2026-12-02T12:34:23.064200",
+          "tables_built": 26,
+          "tables_total": 27,
           "tables_not_run": 0,
           "tables_failed": 0,
           "tables_left_out": 0,
-          "checks_passed": 3,
+          "checks_passed": 0,
           "checks_failed": 0,
           "checks_warned": 0,
           "checks_not_run": 0,
-          "retry": true,
+          "retry": false,
+          "tables_busy": 1,
           "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed"
-         },
-         {
-          "started": "2026-11-21T20:02:33.391775",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T19:48:24.671669",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 20,
-          "checks_failed": 0,
-          "checks_warned": 1,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "warn",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 20 checks passed, 1 warning"
-         },
-         {
-          "started": "2026-11-21T19:47:50.703322",
-          "tables_built": 26,
-          "tables_total": 26,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 4,
-          "checks_passed": 14,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "26 of 30 tables built, 4 left out on purpose, 14 checks passed"
+          "summary": "Loopt nog: 26 tabellen gebuild, 1 bezig",
+          "current": true
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
@@ -1165,20 +361,20 @@
      "t": 14.15,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "run_history",
-       "title": "The latest nights",
+       "title": "De laatste nachten",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:03:44.120035",
+          "started": "2026-12-02T12:34:23.064200",
           "tables_built": 29,
           "tables_total": 29,
           "tables_not_run": 0,
@@ -1190,93 +386,33 @@
           "checks_not_run": 0,
           "retry": false,
           "state": "good",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 21 checks passed",
+          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd",
           "current": true
-         },
-         {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
-          "tables_total": 4,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 0,
-          "checks_passed": 3,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": true,
-          "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed"
-         },
-         {
-          "started": "2026-11-21T20:02:33.391775",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T19:48:24.671669",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 20,
-          "checks_failed": 0,
-          "checks_warned": 1,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "warn",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 20 checks passed, 1 warning"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 14.59,
+     "t": 14.7,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: getting started",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "run_history",
-       "title": "The latest nights",
+       "title": "De laatste nachten",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:03:44.120035",
+          "started": "2026-12-02T12:34:23.064200",
           "tables_built": 29,
           "tables_total": 29,
           "tables_not_run": 0,
@@ -1288,71 +424,11 @@
           "checks_not_run": 0,
           "retry": false,
           "state": "good",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 21 checks passed",
+          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd",
           "current": true
-         },
-         {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
-          "tables_total": 4,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 0,
-          "checks_passed": 3,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": true,
-          "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed"
-         },
-         {
-          "started": "2026-11-21T20:02:33.391775",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T19:48:24.671669",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 20,
-          "checks_failed": 0,
-          "checks_warned": 1,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "warn",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 20 checks passed, 1 warning"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
@@ -1361,20 +437,20 @@
      "t": 16.17,
      "actions": [
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: getting started",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "run_history",
-       "title": "The latest nights",
+       "title": "De laatste nachten",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:03:44.120035",
+          "started": "2026-12-02T12:34:23.064200",
           "tables_built": 29,
           "tables_total": 29,
           "tables_not_run": 0,
@@ -1386,93 +462,33 @@
           "checks_not_run": 0,
           "retry": false,
           "state": "good",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 21 checks passed",
+          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd",
           "current": true
-         },
-         {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
-          "tables_total": 4,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 0,
-          "checks_passed": 3,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": true,
-          "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed"
-         },
-         {
-          "started": "2026-11-21T20:02:33.391775",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T19:48:24.671669",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 20,
-          "checks_failed": 0,
-          "checks_warned": 1,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "warn",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 20 checks passed, 1 warning"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 17.61,
+     "t": 17.71,
      "actions": [
       {
-       "label": "Starting the nightly load",
-       "status": "done",
-       "summary": "The nightly load finished without problems in development.",
-       "details": "run studio__1795291420_e02782: success; tasks: audit_environment_drift=success, dbt_build=success, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=skipped"
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: opstarten",
+       "details": ""
       }
      ],
      "evidence": [
       {
        "type": "run_history",
-       "title": "The latest nights",
+       "title": "De laatste nachten",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:03:44.120035",
+          "started": "2026-12-02T12:34:23.064200",
           "tables_built": 29,
           "tables_total": 29,
           "tables_not_run": 0,
@@ -1484,93 +500,33 @@
           "checks_not_run": 0,
           "retry": false,
           "state": "good",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 21 checks passed",
+          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd",
           "current": true
-         },
-         {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
-          "tables_total": 4,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 0,
-          "checks_passed": 3,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": true,
-          "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed"
-         },
-         {
-          "started": "2026-11-21T20:02:33.391775",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T19:48:24.671669",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 20,
-          "checks_failed": 0,
-          "checks_warned": 1,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "warn",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 20 checks passed, 1 warning"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 17.62,
+     "t": 18.19,
      "actions": [
       {
-       "label": "Starting the nightly load",
-       "status": "done",
-       "summary": "The nightly load finished without problems in development.",
-       "details": "run studio__1795291420_e02782: success; tasks: audit_environment_drift=success, dbt_build=success, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=skipped"
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: opstarten",
+       "details": ""
       }
      ],
      "evidence": [
       {
        "type": "run_history",
-       "title": "The latest nights",
+       "title": "De laatste nachten",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:03:44.120035",
+          "started": "2026-12-02T12:34:23.064200",
           "tables_built": 29,
           "tables_total": 29,
           "tables_not_run": 0,
@@ -1582,93 +538,33 @@
           "checks_not_run": 0,
           "retry": false,
           "state": "good",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 21 checks passed",
+          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd",
           "current": true
-         },
-         {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
-          "tables_total": 4,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 0,
-          "checks_passed": 3,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": true,
-          "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed"
-         },
-         {
-          "started": "2026-11-21T20:02:33.391775",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T19:48:24.671669",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 20,
-          "checks_failed": 0,
-          "checks_warned": 1,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "warn",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 20 checks passed, 1 warning"
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     },
     {
-     "t": 17.62,
+     "t": 20.2,
      "actions": [
       {
-       "label": "Starting the nightly load",
-       "status": "done",
-       "summary": "The nightly load finished without problems in development.",
-       "details": "run studio__1795291420_e02782: success; tasks: audit_environment_drift=success, dbt_build=success, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=skipped"
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: opstarten",
+       "details": ""
       }
      ],
      "evidence": [
       {
        "type": "run_history",
-       "title": "The latest nights",
+       "title": "De laatste nachten",
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T20:03:44.120035",
+          "started": "2026-12-02T12:34:23.064200",
           "tables_built": 29,
           "tables_total": 29,
           "tables_not_run": 0,
@@ -1680,86 +576,140 @@
           "checks_not_run": 0,
           "retry": false,
           "state": "good",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 21 checks passed",
+          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd",
           "current": true
-         },
+         }
+        ],
+        "empty": "Er is nog geen run vastgelegd."
+       }
+      }
+     ]
+    },
+    {
+     "t": 20.72,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "done",
+       "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
+       "details": "run studio__1796214859_88c10c: success; tasks: audit_environment_drift=success, dbt_build=success, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=skipped"
+      }
+     ],
+     "evidence": [
+      {
+       "type": "run_history",
+       "title": "De laatste nachten",
+       "data": {
+        "runs": [
          {
-          "started": "2026-11-21T20:02:46.434212",
-          "tables_built": 4,
-          "tables_total": 4,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 0,
-          "checks_passed": 3,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": true,
-          "state": "good",
-          "summary": "Retry: 4 tables built, 3 checks passed"
-         },
-         {
-          "started": "2026-11-21T20:02:33.391775",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T20:02:00.656439",
-          "tables_built": 25,
-          "tables_total": 29,
-          "tables_not_run": 4,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 18,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 2,
-          "retry": false,
-          "state": "bad",
-          "summary": "25 of 30 tables built, 1 left out on purpose, 4 tables and 2 checks not run, 1 check failed"
-         },
-         {
-          "started": "2026-11-21T19:48:24.671669",
+          "started": "2026-12-02T12:34:23.064200",
           "tables_built": 29,
           "tables_total": 29,
           "tables_not_run": 0,
           "tables_failed": 0,
           "tables_left_out": 1,
-          "checks_passed": 20,
+          "checks_passed": 21,
           "checks_failed": 0,
-          "checks_warned": 1,
+          "checks_warned": 0,
           "checks_not_run": 0,
           "retry": false,
-          "state": "warn",
-          "summary": "29 of 30 tables built, 1 left out on purpose, 20 checks passed, 1 warning"
+          "state": "good",
+          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd",
+          "current": true
          }
         ],
-        "empty": "No run has been recorded yet."
+        "empty": "Er is nog geen run vastgelegd."
+       }
+      }
+     ]
+    },
+    {
+     "t": 20.74,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "done",
+       "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
+       "details": "run studio__1796214859_88c10c: success; tasks: audit_environment_drift=success, dbt_build=success, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=skipped"
+      }
+     ],
+     "evidence": [
+      {
+       "type": "run_history",
+       "title": "De laatste nachten",
+       "data": {
+        "runs": [
+         {
+          "started": "2026-12-02T12:34:23.064200",
+          "tables_built": 29,
+          "tables_total": 29,
+          "tables_not_run": 0,
+          "tables_failed": 0,
+          "tables_left_out": 1,
+          "checks_passed": 21,
+          "checks_failed": 0,
+          "checks_warned": 0,
+          "checks_not_run": 0,
+          "retry": false,
+          "state": "good",
+          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd",
+          "current": true
+         }
+        ],
+        "empty": "Er is nog geen run vastgelegd."
+       }
+      }
+     ]
+    },
+    {
+     "t": 20.74,
+     "actions": [
+      {
+       "label": "De nachtelijke load starten",
+       "status": "done",
+       "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
+       "details": "run studio__1796214859_88c10c: success; tasks: audit_environment_drift=success, dbt_build=success, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=skipped"
+      }
+     ],
+     "evidence": [
+      {
+       "type": "run_history",
+       "title": "De laatste nachten",
+       "data": {
+        "runs": [
+         {
+          "started": "2026-12-02T12:34:23.064200",
+          "tables_built": 29,
+          "tables_total": 29,
+          "tables_not_run": 0,
+          "tables_failed": 0,
+          "tables_left_out": 1,
+          "checks_passed": 21,
+          "checks_failed": 0,
+          "checks_warned": 0,
+          "checks_not_run": 0,
+          "retry": false,
+          "state": "good",
+          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd",
+          "current": true
+         }
+        ],
+        "empty": "Er is nog geen run vastgelegd."
        }
       }
      ]
     }
    ],
-   "summary": "The nightly load finished without problems in development.",
-   "outcome": "The night you just ran is at the top of the list with its result.",
+   "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
+   "outcome": "De nacht van net staat bovenaan.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T20:03:56+00:00",
+   "recorded_at": "2026-12-02T12:34:38+00:00",
    "durations": [
-    17.6,
-    29.9,
     23.8,
     17.6,
-    17.6
+    17.6,
+    14.9,
+    20.7
    ],
    "show": [
     "run_history"
@@ -1769,47 +719,47 @@
    "inputs": {},
    "frames": [
     {
-     "t": 0.04,
+     "t": 0.06,
      "actions": [],
      "evidence": [
       {
        "type": "table",
-       "title": "The slowest steps and checks of the last night",
+       "title": "Traagste stappen en checks van de nacht",
        "data": {
         "columns": [
          {
           "key": "name",
-          "label": "Name"
+          "label": "Naam"
          },
          {
           "key": "kind",
-          "label": "Table or check"
+          "label": "Tabel of check"
          },
          {
           "key": "result",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "seconds",
-          "label": "Time (seconds)"
+          "label": "Tijd (seconden)"
          }
         ],
         "rows": [
          {
           "cells": {
-           "name": "Calendar table",
+           "name": "Kalendertabel",
            "kind": "table",
-           "result": "Done",
-           "seconds": 5
+           "result": "Klaar",
+           "seconds": 5.1
           },
           "state": null,
           "details": "datum"
          },
          {
           "cells": {
-           "name": "Practice numbers table",
+           "name": "Oefentabel met getallen",
            "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0.9
           },
           "state": null,
@@ -1817,9 +767,9 @@
          },
          {
           "cells": {
-           "name": "Cleaned website visits table",
+           "name": "Opgekuiste websitebezoektabel",
            "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0.9
           },
           "state": null,
@@ -1827,49 +777,49 @@
          },
          {
           "cells": {
-           "name": "Website journeys table",
+           "name": "Opgekuiste pakketscantabel",
            "kind": "table",
-           "result": "Done",
-           "seconds": 0.9
-          },
-          "state": null,
-          "details": "mart_web_journeys"
-         },
-         {
-          "cells": {
-           "name": "Orders table",
-           "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0.8
           },
           "state": null,
-          "details": "fct_olist_orders"
+          "details": "stg_carrier_events"
          },
          {
           "cells": {
-           "name": "Column details",
+           "name": "Leveringstabel",
            "kind": "table",
-           "result": "Done",
-           "seconds": 0.7
+           "result": "Klaar",
+           "seconds": 0.8
           },
           "state": null,
-          "details": "singlestore_column_info"
+          "details": "fct_olist_deliveries"
          },
          {
           "cells": {
-           "name": "Access rights",
+           "name": "Toegangsrechten",
            "kind": "table",
-           "result": "Done",
-           "seconds": 0.7
+           "result": "Klaar",
+           "seconds": 0.8
           },
           "state": null,
           "details": "dbt_table_grants"
          },
          {
           "cells": {
-           "name": "Management report table",
+           "name": "Lijst van feeds",
            "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
+           "seconds": 0.7
+          },
+          "state": null,
+          "details": "dbt_sources"
+         },
+         {
+          "cells": {
+           "name": "Managementrapporttabel",
+           "kind": "table",
+           "result": "Klaar",
            "seconds": 0.7
           },
           "state": null,
@@ -1877,19 +827,19 @@
          },
          {
           "cells": {
-           "name": "Practice rebuild table (by key): each combination of record key appears only once",
+           "name": "Oefentabel voor herbouw (per sleutel): elke combinatie van recordsleutel komt maar één keer voor",
            "kind": "check",
-           "result": "Done",
-           "seconds": 0.1
+           "result": "Klaar",
+           "seconds": 0
           },
           "state": null,
           "details": "dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record"
          },
          {
           "cells": {
-           "name": "Practice rebuild table (with dependencies): each combination of history key appears only once",
+           "name": "Oefentabel voor herbouw (met afhankelijkheden): elke combinatie van historieksleutel komt maar één keer voor",
            "kind": "check",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0
           },
           "state": null,
@@ -1897,56 +847,56 @@
          },
          {
           "cells": {
-           "name": "Customers table: each combination of customer key appears only once",
+           "name": "Leveringstabel: elke combinatie van bestelsleutel komt maar één keer voor",
            "kind": "check",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0
           },
           "state": null,
-          "details": "dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey"
+          "details": "dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey"
          },
          {
           "cells": {
-           "name": "Orders feed: the customer number has the expected format",
+           "name": "Bestellingenfeed: het klantnummer heeft het verwachte formaat",
            "kind": "check",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0
           },
           "state": null,
           "details": "dbt_utils_source_expression_is_true_raw_olist_raw_olist_orders_customer_id__regexp_0_9a_f_32_"
          }
         ],
-        "empty": "Nothing is written down yet.",
+        "empty": "Er is nog niets vastgelegd.",
         "truncated": false,
         "footer": null
        }
       },
       {
        "type": "table",
-       "title": "The five slowest tables of the last night",
+       "title": "De vijf traagste tabellen van vannacht",
        "data": {
         "columns": [
          {
           "key": "name",
-          "label": "Table"
+          "label": "Tabel"
          },
          {
           "key": "seconds",
-          "label": "Time (seconds)"
+          "label": "Tijd (seconden)"
          }
         ],
         "rows": [
          {
           "cells": {
-           "name": "Calendar table",
-           "seconds": 5
+           "name": "Kalendertabel",
+           "seconds": 5.1
           },
           "state": null,
           "details": "datum"
          },
          {
           "cells": {
-           "name": "Practice numbers table",
+           "name": "Oefentabel met getallen",
            "seconds": 0.9
           },
           "state": null,
@@ -1954,7 +904,7 @@
          },
          {
           "cells": {
-           "name": "Cleaned website visits table",
+           "name": "Opgekuiste websitebezoektabel",
            "seconds": 0.9
           },
           "state": null,
@@ -1962,22 +912,22 @@
          },
          {
           "cells": {
-           "name": "Website journeys table",
-           "seconds": 0.9
-          },
-          "state": null,
-          "details": "mart_web_journeys"
-         },
-         {
-          "cells": {
-           "name": "Orders table",
+           "name": "Opgekuiste pakketscantabel",
            "seconds": 0.8
           },
           "state": null,
-          "details": "fct_olist_orders"
+          "details": "stg_carrier_events"
+         },
+         {
+          "cells": {
+           "name": "Leveringstabel",
+           "seconds": 0.8
+          },
+          "state": null,
+          "details": "fct_olist_deliveries"
          }
         ],
-        "empty": "No table was built in the last night.",
+        "empty": "In de laatste nacht werd geen tabel gebuild.",
         "truncated": false,
         "footer": null
        }
@@ -1985,10 +935,10 @@
      ]
     },
     {
-     "t": 0.04,
+     "t": 0.06,
      "actions": [
       {
-       "label": "The record was written when the night ended",
+       "label": "Logboek aangevuld toen de nacht eindigde",
        "status": "running",
        "summary": "",
        "details": ""
@@ -1997,42 +947,42 @@
      "evidence": [
       {
        "type": "table",
-       "title": "The slowest steps and checks of the last night",
+       "title": "Traagste stappen en checks van de nacht",
        "data": {
         "columns": [
          {
           "key": "name",
-          "label": "Name"
+          "label": "Naam"
          },
          {
           "key": "kind",
-          "label": "Table or check"
+          "label": "Tabel of check"
          },
          {
           "key": "result",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "seconds",
-          "label": "Time (seconds)"
+          "label": "Tijd (seconden)"
          }
         ],
         "rows": [
          {
           "cells": {
-           "name": "Calendar table",
+           "name": "Kalendertabel",
            "kind": "table",
-           "result": "Done",
-           "seconds": 5
+           "result": "Klaar",
+           "seconds": 5.1
           },
           "state": null,
           "details": "datum"
          },
          {
           "cells": {
-           "name": "Practice numbers table",
+           "name": "Oefentabel met getallen",
            "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0.9
           },
           "state": null,
@@ -2040,9 +990,9 @@
          },
          {
           "cells": {
-           "name": "Cleaned website visits table",
+           "name": "Opgekuiste websitebezoektabel",
            "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0.9
           },
           "state": null,
@@ -2050,49 +1000,49 @@
          },
          {
           "cells": {
-           "name": "Website journeys table",
+           "name": "Opgekuiste pakketscantabel",
            "kind": "table",
-           "result": "Done",
-           "seconds": 0.9
-          },
-          "state": null,
-          "details": "mart_web_journeys"
-         },
-         {
-          "cells": {
-           "name": "Orders table",
-           "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0.8
           },
           "state": null,
-          "details": "fct_olist_orders"
+          "details": "stg_carrier_events"
          },
          {
           "cells": {
-           "name": "Column details",
+           "name": "Leveringstabel",
            "kind": "table",
-           "result": "Done",
-           "seconds": 0.7
+           "result": "Klaar",
+           "seconds": 0.8
           },
           "state": null,
-          "details": "singlestore_column_info"
+          "details": "fct_olist_deliveries"
          },
          {
           "cells": {
-           "name": "Access rights",
+           "name": "Toegangsrechten",
            "kind": "table",
-           "result": "Done",
-           "seconds": 0.7
+           "result": "Klaar",
+           "seconds": 0.8
           },
           "state": null,
           "details": "dbt_table_grants"
          },
          {
           "cells": {
-           "name": "Management report table",
+           "name": "Lijst van feeds",
            "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
+           "seconds": 0.7
+          },
+          "state": null,
+          "details": "dbt_sources"
+         },
+         {
+          "cells": {
+           "name": "Managementrapporttabel",
+           "kind": "table",
+           "result": "Klaar",
            "seconds": 0.7
           },
           "state": null,
@@ -2100,19 +1050,19 @@
          },
          {
           "cells": {
-           "name": "Practice rebuild table (by key): each combination of record key appears only once",
+           "name": "Oefentabel voor herbouw (per sleutel): elke combinatie van recordsleutel komt maar één keer voor",
            "kind": "check",
-           "result": "Done",
-           "seconds": 0.1
+           "result": "Klaar",
+           "seconds": 0
           },
           "state": null,
           "details": "dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record"
          },
          {
           "cells": {
-           "name": "Practice rebuild table (with dependencies): each combination of history key appears only once",
+           "name": "Oefentabel voor herbouw (met afhankelijkheden): elke combinatie van historieksleutel komt maar één keer voor",
            "kind": "check",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0
           },
           "state": null,
@@ -2120,56 +1070,56 @@
          },
          {
           "cells": {
-           "name": "Customers table: each combination of customer key appears only once",
+           "name": "Leveringstabel: elke combinatie van bestelsleutel komt maar één keer voor",
            "kind": "check",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0
           },
           "state": null,
-          "details": "dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey"
+          "details": "dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey"
          },
          {
           "cells": {
-           "name": "Orders feed: the customer number has the expected format",
+           "name": "Bestellingenfeed: het klantnummer heeft het verwachte formaat",
            "kind": "check",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0
           },
           "state": null,
           "details": "dbt_utils_source_expression_is_true_raw_olist_raw_olist_orders_customer_id__regexp_0_9a_f_32_"
          }
         ],
-        "empty": "Nothing is written down yet.",
+        "empty": "Er is nog niets vastgelegd.",
         "truncated": false,
         "footer": null
        }
       },
       {
        "type": "table",
-       "title": "The five slowest tables of the last night",
+       "title": "De vijf traagste tabellen van vannacht",
        "data": {
         "columns": [
          {
           "key": "name",
-          "label": "Table"
+          "label": "Tabel"
          },
          {
           "key": "seconds",
-          "label": "Time (seconds)"
+          "label": "Tijd (seconden)"
          }
         ],
         "rows": [
          {
           "cells": {
-           "name": "Calendar table",
-           "seconds": 5
+           "name": "Kalendertabel",
+           "seconds": 5.1
           },
           "state": null,
           "details": "datum"
          },
          {
           "cells": {
-           "name": "Practice numbers table",
+           "name": "Oefentabel met getallen",
            "seconds": 0.9
           },
           "state": null,
@@ -2177,7 +1127,7 @@
          },
          {
           "cells": {
-           "name": "Cleaned website visits table",
+           "name": "Opgekuiste websitebezoektabel",
            "seconds": 0.9
           },
           "state": null,
@@ -2185,22 +1135,22 @@
          },
          {
           "cells": {
-           "name": "Website journeys table",
-           "seconds": 0.9
-          },
-          "state": null,
-          "details": "mart_web_journeys"
-         },
-         {
-          "cells": {
-           "name": "Orders table",
+           "name": "Opgekuiste pakketscantabel",
            "seconds": 0.8
           },
           "state": null,
-          "details": "fct_olist_orders"
+          "details": "stg_carrier_events"
+         },
+         {
+          "cells": {
+           "name": "Leveringstabel",
+           "seconds": 0.8
+          },
+          "state": null,
+          "details": "fct_olist_deliveries"
          }
         ],
-        "empty": "No table was built in the last night.",
+        "empty": "In de laatste nacht werd geen tabel gebuild.",
         "truncated": false,
         "footer": null
        }
@@ -2208,54 +1158,54 @@
      ]
     },
     {
-     "t": 0.04,
+     "t": 0.06,
      "actions": [
       {
-       "label": "The record was written when the night ended",
+       "label": "Logboek aangevuld toen de nacht eindigde",
        "status": "running",
-       "summary": "The record was written when the night ended",
+       "summary": "Logboek aangevuld toen de nacht eindigde",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "The slowest steps and checks of the last night",
+       "title": "Traagste stappen en checks van de nacht",
        "data": {
         "columns": [
          {
           "key": "name",
-          "label": "Name"
+          "label": "Naam"
          },
          {
           "key": "kind",
-          "label": "Table or check"
+          "label": "Tabel of check"
          },
          {
           "key": "result",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "seconds",
-          "label": "Time (seconds)"
+          "label": "Tijd (seconden)"
          }
         ],
         "rows": [
          {
           "cells": {
-           "name": "Calendar table",
+           "name": "Kalendertabel",
            "kind": "table",
-           "result": "Done",
-           "seconds": 5
+           "result": "Klaar",
+           "seconds": 5.1
           },
           "state": null,
           "details": "datum"
          },
          {
           "cells": {
-           "name": "Practice numbers table",
+           "name": "Oefentabel met getallen",
            "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0.9
           },
           "state": null,
@@ -2263,9 +1213,9 @@
          },
          {
           "cells": {
-           "name": "Cleaned website visits table",
+           "name": "Opgekuiste websitebezoektabel",
            "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0.9
           },
           "state": null,
@@ -2273,49 +1223,49 @@
          },
          {
           "cells": {
-           "name": "Website journeys table",
+           "name": "Opgekuiste pakketscantabel",
            "kind": "table",
-           "result": "Done",
-           "seconds": 0.9
-          },
-          "state": null,
-          "details": "mart_web_journeys"
-         },
-         {
-          "cells": {
-           "name": "Orders table",
-           "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0.8
           },
           "state": null,
-          "details": "fct_olist_orders"
+          "details": "stg_carrier_events"
          },
          {
           "cells": {
-           "name": "Column details",
+           "name": "Leveringstabel",
            "kind": "table",
-           "result": "Done",
-           "seconds": 0.7
+           "result": "Klaar",
+           "seconds": 0.8
           },
           "state": null,
-          "details": "singlestore_column_info"
+          "details": "fct_olist_deliveries"
          },
          {
           "cells": {
-           "name": "Access rights",
+           "name": "Toegangsrechten",
            "kind": "table",
-           "result": "Done",
-           "seconds": 0.7
+           "result": "Klaar",
+           "seconds": 0.8
           },
           "state": null,
           "details": "dbt_table_grants"
          },
          {
           "cells": {
-           "name": "Management report table",
+           "name": "Lijst van feeds",
            "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
+           "seconds": 0.7
+          },
+          "state": null,
+          "details": "dbt_sources"
+         },
+         {
+          "cells": {
+           "name": "Managementrapporttabel",
+           "kind": "table",
+           "result": "Klaar",
            "seconds": 0.7
           },
           "state": null,
@@ -2323,19 +1273,19 @@
          },
          {
           "cells": {
-           "name": "Practice rebuild table (by key): each combination of record key appears only once",
+           "name": "Oefentabel voor herbouw (per sleutel): elke combinatie van recordsleutel komt maar één keer voor",
            "kind": "check",
-           "result": "Done",
-           "seconds": 0.1
+           "result": "Klaar",
+           "seconds": 0
           },
           "state": null,
           "details": "dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record"
          },
          {
           "cells": {
-           "name": "Practice rebuild table (with dependencies): each combination of history key appears only once",
+           "name": "Oefentabel voor herbouw (met afhankelijkheden): elke combinatie van historieksleutel komt maar één keer voor",
            "kind": "check",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0
           },
           "state": null,
@@ -2343,56 +1293,56 @@
          },
          {
           "cells": {
-           "name": "Customers table: each combination of customer key appears only once",
+           "name": "Leveringstabel: elke combinatie van bestelsleutel komt maar één keer voor",
            "kind": "check",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0
           },
           "state": null,
-          "details": "dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey"
+          "details": "dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey"
          },
          {
           "cells": {
-           "name": "Orders feed: the customer number has the expected format",
+           "name": "Bestellingenfeed: het klantnummer heeft het verwachte formaat",
            "kind": "check",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0
           },
           "state": null,
           "details": "dbt_utils_source_expression_is_true_raw_olist_raw_olist_orders_customer_id__regexp_0_9a_f_32_"
          }
         ],
-        "empty": "Nothing is written down yet.",
+        "empty": "Er is nog niets vastgelegd.",
         "truncated": false,
         "footer": null
        }
       },
       {
        "type": "table",
-       "title": "The five slowest tables of the last night",
+       "title": "De vijf traagste tabellen van vannacht",
        "data": {
         "columns": [
          {
           "key": "name",
-          "label": "Table"
+          "label": "Tabel"
          },
          {
           "key": "seconds",
-          "label": "Time (seconds)"
+          "label": "Tijd (seconden)"
          }
         ],
         "rows": [
          {
           "cells": {
-           "name": "Calendar table",
-           "seconds": 5
+           "name": "Kalendertabel",
+           "seconds": 5.1
           },
           "state": null,
           "details": "datum"
          },
          {
           "cells": {
-           "name": "Practice numbers table",
+           "name": "Oefentabel met getallen",
            "seconds": 0.9
           },
           "state": null,
@@ -2400,7 +1350,7 @@
          },
          {
           "cells": {
-           "name": "Cleaned website visits table",
+           "name": "Opgekuiste websitebezoektabel",
            "seconds": 0.9
           },
           "state": null,
@@ -2408,22 +1358,22 @@
          },
          {
           "cells": {
-           "name": "Website journeys table",
-           "seconds": 0.9
-          },
-          "state": null,
-          "details": "mart_web_journeys"
-         },
-         {
-          "cells": {
-           "name": "Orders table",
+           "name": "Opgekuiste pakketscantabel",
            "seconds": 0.8
           },
           "state": null,
-          "details": "fct_olist_orders"
+          "details": "stg_carrier_events"
+         },
+         {
+          "cells": {
+           "name": "Leveringstabel",
+           "seconds": 0.8
+          },
+          "state": null,
+          "details": "fct_olist_deliveries"
          }
         ],
-        "empty": "No table was built in the last night.",
+        "empty": "In de laatste nacht werd geen tabel gebuild.",
         "truncated": false,
         "footer": null
        }
@@ -2431,54 +1381,54 @@
      ]
     },
     {
-     "t": 1.04,
+     "t": 1.06,
      "actions": [
       {
-       "label": "The record was written when the night ended",
+       "label": "Logboek aangevuld toen de nacht eindigde",
        "status": "done",
-       "summary": "The record was written when the night ended.",
+       "summary": "Logboek aangevuld toen de nacht eindigde.",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "The slowest steps and checks of the last night",
+       "title": "Traagste stappen en checks van de nacht",
        "data": {
         "columns": [
          {
           "key": "name",
-          "label": "Name"
+          "label": "Naam"
          },
          {
           "key": "kind",
-          "label": "Table or check"
+          "label": "Tabel of check"
          },
          {
           "key": "result",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "seconds",
-          "label": "Time (seconds)"
+          "label": "Tijd (seconden)"
          }
         ],
         "rows": [
          {
           "cells": {
-           "name": "Calendar table",
+           "name": "Kalendertabel",
            "kind": "table",
-           "result": "Done",
-           "seconds": 5
+           "result": "Klaar",
+           "seconds": 5.1
           },
           "state": null,
           "details": "datum"
          },
          {
           "cells": {
-           "name": "Practice numbers table",
+           "name": "Oefentabel met getallen",
            "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0.9
           },
           "state": null,
@@ -2486,9 +1436,9 @@
          },
          {
           "cells": {
-           "name": "Cleaned website visits table",
+           "name": "Opgekuiste websitebezoektabel",
            "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0.9
           },
           "state": null,
@@ -2496,49 +1446,49 @@
          },
          {
           "cells": {
-           "name": "Website journeys table",
+           "name": "Opgekuiste pakketscantabel",
            "kind": "table",
-           "result": "Done",
-           "seconds": 0.9
-          },
-          "state": null,
-          "details": "mart_web_journeys"
-         },
-         {
-          "cells": {
-           "name": "Orders table",
-           "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0.8
           },
           "state": null,
-          "details": "fct_olist_orders"
+          "details": "stg_carrier_events"
          },
          {
           "cells": {
-           "name": "Column details",
+           "name": "Leveringstabel",
            "kind": "table",
-           "result": "Done",
-           "seconds": 0.7
+           "result": "Klaar",
+           "seconds": 0.8
           },
           "state": null,
-          "details": "singlestore_column_info"
+          "details": "fct_olist_deliveries"
          },
          {
           "cells": {
-           "name": "Access rights",
+           "name": "Toegangsrechten",
            "kind": "table",
-           "result": "Done",
-           "seconds": 0.7
+           "result": "Klaar",
+           "seconds": 0.8
           },
           "state": null,
           "details": "dbt_table_grants"
          },
          {
           "cells": {
-           "name": "Management report table",
+           "name": "Lijst van feeds",
            "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
+           "seconds": 0.7
+          },
+          "state": null,
+          "details": "dbt_sources"
+         },
+         {
+          "cells": {
+           "name": "Managementrapporttabel",
+           "kind": "table",
+           "result": "Klaar",
            "seconds": 0.7
           },
           "state": null,
@@ -2546,19 +1496,19 @@
          },
          {
           "cells": {
-           "name": "Practice rebuild table (by key): each combination of record key appears only once",
+           "name": "Oefentabel voor herbouw (per sleutel): elke combinatie van recordsleutel komt maar één keer voor",
            "kind": "check",
-           "result": "Done",
-           "seconds": 0.1
+           "result": "Klaar",
+           "seconds": 0
           },
           "state": null,
           "details": "dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record"
          },
          {
           "cells": {
-           "name": "Practice rebuild table (with dependencies): each combination of history key appears only once",
+           "name": "Oefentabel voor herbouw (met afhankelijkheden): elke combinatie van historieksleutel komt maar één keer voor",
            "kind": "check",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0
           },
           "state": null,
@@ -2566,56 +1516,56 @@
          },
          {
           "cells": {
-           "name": "Customers table: each combination of customer key appears only once",
+           "name": "Leveringstabel: elke combinatie van bestelsleutel komt maar één keer voor",
            "kind": "check",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0
           },
           "state": null,
-          "details": "dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey"
+          "details": "dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey"
          },
          {
           "cells": {
-           "name": "Orders feed: the customer number has the expected format",
+           "name": "Bestellingenfeed: het klantnummer heeft het verwachte formaat",
            "kind": "check",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0
           },
           "state": null,
           "details": "dbt_utils_source_expression_is_true_raw_olist_raw_olist_orders_customer_id__regexp_0_9a_f_32_"
          }
         ],
-        "empty": "Nothing is written down yet.",
+        "empty": "Er is nog niets vastgelegd.",
         "truncated": false,
         "footer": null
        }
       },
       {
        "type": "table",
-       "title": "The five slowest tables of the last night",
+       "title": "De vijf traagste tabellen van vannacht",
        "data": {
         "columns": [
          {
           "key": "name",
-          "label": "Table"
+          "label": "Tabel"
          },
          {
           "key": "seconds",
-          "label": "Time (seconds)"
+          "label": "Tijd (seconden)"
          }
         ],
         "rows": [
          {
           "cells": {
-           "name": "Calendar table",
-           "seconds": 5
+           "name": "Kalendertabel",
+           "seconds": 5.1
           },
           "state": null,
           "details": "datum"
          },
          {
           "cells": {
-           "name": "Practice numbers table",
+           "name": "Oefentabel met getallen",
            "seconds": 0.9
           },
           "state": null,
@@ -2623,7 +1573,7 @@
          },
          {
           "cells": {
-           "name": "Cleaned website visits table",
+           "name": "Opgekuiste websitebezoektabel",
            "seconds": 0.9
           },
           "state": null,
@@ -2631,22 +1581,22 @@
          },
          {
           "cells": {
-           "name": "Website journeys table",
-           "seconds": 0.9
-          },
-          "state": null,
-          "details": "mart_web_journeys"
-         },
-         {
-          "cells": {
-           "name": "Orders table",
+           "name": "Opgekuiste pakketscantabel",
            "seconds": 0.8
           },
           "state": null,
-          "details": "fct_olist_orders"
+          "details": "stg_carrier_events"
+         },
+         {
+          "cells": {
+           "name": "Leveringstabel",
+           "seconds": 0.8
+          },
+          "state": null,
+          "details": "fct_olist_deliveries"
          }
         ],
-        "empty": "No table was built in the last night.",
+        "empty": "In de laatste nacht werd geen tabel gebuild.",
         "truncated": false,
         "footer": null
        }
@@ -2654,54 +1604,54 @@
      ]
     },
     {
-     "t": 1.05,
+     "t": 1.08,
      "actions": [
       {
-       "label": "The record was written when the night ended",
+       "label": "Logboek aangevuld toen de nacht eindigde",
        "status": "done",
-       "summary": "The record was written when the night ended.",
+       "summary": "Logboek aangevuld toen de nacht eindigde.",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "The slowest steps and checks of the last night",
+       "title": "Traagste stappen en checks van de nacht",
        "data": {
         "columns": [
          {
           "key": "name",
-          "label": "Name"
+          "label": "Naam"
          },
          {
           "key": "kind",
-          "label": "Table or check"
+          "label": "Tabel of check"
          },
          {
           "key": "result",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "seconds",
-          "label": "Time (seconds)"
+          "label": "Tijd (seconden)"
          }
         ],
         "rows": [
          {
           "cells": {
-           "name": "Calendar table",
+           "name": "Kalendertabel",
            "kind": "table",
-           "result": "Done",
-           "seconds": 5
+           "result": "Klaar",
+           "seconds": 5.1
           },
           "state": null,
           "details": "datum"
          },
          {
           "cells": {
-           "name": "Practice numbers table",
+           "name": "Oefentabel met getallen",
            "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0.9
           },
           "state": null,
@@ -2709,9 +1659,9 @@
          },
          {
           "cells": {
-           "name": "Cleaned website visits table",
+           "name": "Opgekuiste websitebezoektabel",
            "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0.9
           },
           "state": null,
@@ -2719,49 +1669,49 @@
          },
          {
           "cells": {
-           "name": "Website journeys table",
+           "name": "Opgekuiste pakketscantabel",
            "kind": "table",
-           "result": "Done",
-           "seconds": 0.9
-          },
-          "state": null,
-          "details": "mart_web_journeys"
-         },
-         {
-          "cells": {
-           "name": "Orders table",
-           "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0.8
           },
           "state": null,
-          "details": "fct_olist_orders"
+          "details": "stg_carrier_events"
          },
          {
           "cells": {
-           "name": "Column details",
+           "name": "Leveringstabel",
            "kind": "table",
-           "result": "Done",
-           "seconds": 0.7
+           "result": "Klaar",
+           "seconds": 0.8
           },
           "state": null,
-          "details": "singlestore_column_info"
+          "details": "fct_olist_deliveries"
          },
          {
           "cells": {
-           "name": "Access rights",
+           "name": "Toegangsrechten",
            "kind": "table",
-           "result": "Done",
-           "seconds": 0.7
+           "result": "Klaar",
+           "seconds": 0.8
           },
           "state": null,
           "details": "dbt_table_grants"
          },
          {
           "cells": {
-           "name": "Management report table",
+           "name": "Lijst van feeds",
            "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
+           "seconds": 0.7
+          },
+          "state": null,
+          "details": "dbt_sources"
+         },
+         {
+          "cells": {
+           "name": "Managementrapporttabel",
+           "kind": "table",
+           "result": "Klaar",
            "seconds": 0.7
           },
           "state": null,
@@ -2769,19 +1719,19 @@
          },
          {
           "cells": {
-           "name": "Practice rebuild table (by key): each combination of record key appears only once",
+           "name": "Oefentabel voor herbouw (per sleutel): elke combinatie van recordsleutel komt maar één keer voor",
            "kind": "check",
-           "result": "Done",
-           "seconds": 0.1
+           "result": "Klaar",
+           "seconds": 0
           },
           "state": null,
           "details": "dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record"
          },
          {
           "cells": {
-           "name": "Practice rebuild table (with dependencies): each combination of history key appears only once",
+           "name": "Oefentabel voor herbouw (met afhankelijkheden): elke combinatie van historieksleutel komt maar één keer voor",
            "kind": "check",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0
           },
           "state": null,
@@ -2789,56 +1739,56 @@
          },
          {
           "cells": {
-           "name": "Customers table: each combination of customer key appears only once",
+           "name": "Leveringstabel: elke combinatie van bestelsleutel komt maar één keer voor",
            "kind": "check",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0
           },
           "state": null,
-          "details": "dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey"
+          "details": "dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey"
          },
          {
           "cells": {
-           "name": "Orders feed: the customer number has the expected format",
+           "name": "Bestellingenfeed: het klantnummer heeft het verwachte formaat",
            "kind": "check",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0
           },
           "state": null,
           "details": "dbt_utils_source_expression_is_true_raw_olist_raw_olist_orders_customer_id__regexp_0_9a_f_32_"
          }
         ],
-        "empty": "Nothing is written down yet.",
+        "empty": "Er is nog niets vastgelegd.",
         "truncated": false,
         "footer": null
        }
       },
       {
        "type": "table",
-       "title": "The five slowest tables of the last night",
+       "title": "De vijf traagste tabellen van vannacht",
        "data": {
         "columns": [
          {
           "key": "name",
-          "label": "Table"
+          "label": "Tabel"
          },
          {
           "key": "seconds",
-          "label": "Time (seconds)"
+          "label": "Tijd (seconden)"
          }
         ],
         "rows": [
          {
           "cells": {
-           "name": "Calendar table",
-           "seconds": 5
+           "name": "Kalendertabel",
+           "seconds": 5.1
           },
           "state": null,
           "details": "datum"
          },
          {
           "cells": {
-           "name": "Practice numbers table",
+           "name": "Oefentabel met getallen",
            "seconds": 0.9
           },
           "state": null,
@@ -2846,7 +1796,7 @@
          },
          {
           "cells": {
-           "name": "Cleaned website visits table",
+           "name": "Opgekuiste websitebezoektabel",
            "seconds": 0.9
           },
           "state": null,
@@ -2854,22 +1804,22 @@
          },
          {
           "cells": {
-           "name": "Website journeys table",
-           "seconds": 0.9
-          },
-          "state": null,
-          "details": "mart_web_journeys"
-         },
-         {
-          "cells": {
-           "name": "Orders table",
+           "name": "Opgekuiste pakketscantabel",
            "seconds": 0.8
           },
           "state": null,
-          "details": "fct_olist_orders"
+          "details": "stg_carrier_events"
+         },
+         {
+          "cells": {
+           "name": "Leveringstabel",
+           "seconds": 0.8
+          },
+          "state": null,
+          "details": "fct_olist_deliveries"
          }
         ],
-        "empty": "No table was built in the last night.",
+        "empty": "In de laatste nacht werd geen tabel gebuild.",
         "truncated": false,
         "footer": null
        }
@@ -2877,54 +1827,54 @@
      ]
     },
     {
-     "t": 1.05,
+     "t": 1.08,
      "actions": [
       {
-       "label": "The record was written when the night ended",
+       "label": "Logboek aangevuld toen de nacht eindigde",
        "status": "done",
-       "summary": "The record was written when the night ended.",
+       "summary": "Logboek aangevuld toen de nacht eindigde.",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "The slowest steps and checks of the last night",
+       "title": "Traagste stappen en checks van de nacht",
        "data": {
         "columns": [
          {
           "key": "name",
-          "label": "Name"
+          "label": "Naam"
          },
          {
           "key": "kind",
-          "label": "Table or check"
+          "label": "Tabel of check"
          },
          {
           "key": "result",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "seconds",
-          "label": "Time (seconds)"
+          "label": "Tijd (seconden)"
          }
         ],
         "rows": [
          {
           "cells": {
-           "name": "Calendar table",
+           "name": "Kalendertabel",
            "kind": "table",
-           "result": "Done",
-           "seconds": 5
+           "result": "Klaar",
+           "seconds": 5.1
           },
           "state": null,
           "details": "datum"
          },
          {
           "cells": {
-           "name": "Practice numbers table",
+           "name": "Oefentabel met getallen",
            "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0.9
           },
           "state": null,
@@ -2932,9 +1882,9 @@
          },
          {
           "cells": {
-           "name": "Cleaned website visits table",
+           "name": "Opgekuiste websitebezoektabel",
            "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0.9
           },
           "state": null,
@@ -2942,49 +1892,49 @@
          },
          {
           "cells": {
-           "name": "Website journeys table",
+           "name": "Opgekuiste pakketscantabel",
            "kind": "table",
-           "result": "Done",
-           "seconds": 0.9
-          },
-          "state": null,
-          "details": "mart_web_journeys"
-         },
-         {
-          "cells": {
-           "name": "Orders table",
-           "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0.8
           },
           "state": null,
-          "details": "fct_olist_orders"
+          "details": "stg_carrier_events"
          },
          {
           "cells": {
-           "name": "Column details",
+           "name": "Leveringstabel",
            "kind": "table",
-           "result": "Done",
-           "seconds": 0.7
+           "result": "Klaar",
+           "seconds": 0.8
           },
           "state": null,
-          "details": "singlestore_column_info"
+          "details": "fct_olist_deliveries"
          },
          {
           "cells": {
-           "name": "Access rights",
+           "name": "Toegangsrechten",
            "kind": "table",
-           "result": "Done",
-           "seconds": 0.7
+           "result": "Klaar",
+           "seconds": 0.8
           },
           "state": null,
           "details": "dbt_table_grants"
          },
          {
           "cells": {
-           "name": "Management report table",
+           "name": "Lijst van feeds",
            "kind": "table",
-           "result": "Done",
+           "result": "Klaar",
+           "seconds": 0.7
+          },
+          "state": null,
+          "details": "dbt_sources"
+         },
+         {
+          "cells": {
+           "name": "Managementrapporttabel",
+           "kind": "table",
+           "result": "Klaar",
            "seconds": 0.7
           },
           "state": null,
@@ -2992,19 +1942,19 @@
          },
          {
           "cells": {
-           "name": "Practice rebuild table (by key): each combination of record key appears only once",
+           "name": "Oefentabel voor herbouw (per sleutel): elke combinatie van recordsleutel komt maar één keer voor",
            "kind": "check",
-           "result": "Done",
-           "seconds": 0.1
+           "result": "Klaar",
+           "seconds": 0
           },
           "state": null,
           "details": "dbt_utils_unique_combination_of_columns_dummy_reload_hkey_mod_hkey_record"
          },
          {
           "cells": {
-           "name": "Practice rebuild table (with dependencies): each combination of history key appears only once",
+           "name": "Oefentabel voor herbouw (met afhankelijkheden): elke combinatie van historieksleutel komt maar één keer voor",
            "kind": "check",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0
           },
           "state": null,
@@ -3012,56 +1962,56 @@
          },
          {
           "cells": {
-           "name": "Customers table: each combination of customer key appears only once",
+           "name": "Leveringstabel: elke combinatie van bestelsleutel komt maar één keer voor",
            "kind": "check",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0
           },
           "state": null,
-          "details": "dbt_utils_unique_combination_of_columns_dim_olist_customers_customer_hkey"
+          "details": "dbt_utils_unique_combination_of_columns_fct_olist_deliveries_order_hkey"
          },
          {
           "cells": {
-           "name": "Orders feed: the customer number has the expected format",
+           "name": "Bestellingenfeed: het klantnummer heeft het verwachte formaat",
            "kind": "check",
-           "result": "Done",
+           "result": "Klaar",
            "seconds": 0
           },
           "state": null,
           "details": "dbt_utils_source_expression_is_true_raw_olist_raw_olist_orders_customer_id__regexp_0_9a_f_32_"
          }
         ],
-        "empty": "Nothing is written down yet.",
+        "empty": "Er is nog niets vastgelegd.",
         "truncated": false,
         "footer": null
        }
       },
       {
        "type": "table",
-       "title": "The five slowest tables of the last night",
+       "title": "De vijf traagste tabellen van vannacht",
        "data": {
         "columns": [
          {
           "key": "name",
-          "label": "Table"
+          "label": "Tabel"
          },
          {
           "key": "seconds",
-          "label": "Time (seconds)"
+          "label": "Tijd (seconden)"
          }
         ],
         "rows": [
          {
           "cells": {
-           "name": "Calendar table",
-           "seconds": 5
+           "name": "Kalendertabel",
+           "seconds": 5.1
           },
           "state": null,
           "details": "datum"
          },
          {
           "cells": {
-           "name": "Practice numbers table",
+           "name": "Oefentabel met getallen",
            "seconds": 0.9
           },
           "state": null,
@@ -3069,7 +2019,7 @@
          },
          {
           "cells": {
-           "name": "Cleaned website visits table",
+           "name": "Opgekuiste websitebezoektabel",
            "seconds": 0.9
           },
           "state": null,
@@ -3077,22 +2027,22 @@
          },
          {
           "cells": {
-           "name": "Website journeys table",
-           "seconds": 0.9
-          },
-          "state": null,
-          "details": "mart_web_journeys"
-         },
-         {
-          "cells": {
-           "name": "Orders table",
+           "name": "Opgekuiste pakketscantabel",
            "seconds": 0.8
           },
           "state": null,
-          "details": "fct_olist_orders"
+          "details": "stg_carrier_events"
+         },
+         {
+          "cells": {
+           "name": "Leveringstabel",
+           "seconds": 0.8
+          },
+          "state": null,
+          "details": "fct_olist_deliveries"
          }
         ],
-        "empty": "No table was built in the last night.",
+        "empty": "In de laatste nacht werd geen tabel gebuild.",
         "truncated": false,
         "footer": null
        }
@@ -3100,14 +2050,14 @@
      ]
     }
    ],
-   "summary": "The record was written when the night ended.",
-   "outcome": "The record shows the slowest tables and checks of the last night with their result and seconds: what ran and how long it took is one look.",
+   "summary": "Logboek aangevuld toen de nacht eindigde.",
+   "outcome": "In één blik: wat liep, hoe lang.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T20:03:58+00:00",
+   "recorded_at": "2026-12-02T12:34:40+00:00",
    "durations": [
     1.0,
-    1.1,
     1.0,
+    1.1,
     1.0,
     1.1
    ],
@@ -3120,12 +2070,12 @@
    "inputs": {},
    "frames": [
     {
-     "t": 0.01,
+     "t": 0.02,
      "actions": [],
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -3134,15 +2084,15 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -3150,10 +2100,10 @@
      ]
     },
     {
-     "t": 0.01,
+     "t": 0.02,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "running",
        "summary": "",
        "details": ""
@@ -3162,7 +2112,7 @@
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -3171,15 +2121,15 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -3187,19 +2137,19 @@
      ]
     },
     {
-     "t": 0.01,
+     "t": 0.02,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 3 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 3}"
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -3208,15 +2158,15 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -3224,16 +2174,16 @@
      ]
     },
     {
-     "t": 0.01,
+     "t": 0.02,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 3 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 3}"
       },
       {
-       "label": "Sending the last 1 day of data again",
+       "label": "De data van vandaag opnieuw sturen",
        "status": "running",
        "summary": "",
        "details": ""
@@ -3242,7 +2192,7 @@
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -3251,15 +2201,15 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -3267,25 +2217,25 @@
      ]
     },
     {
-     "t": 0.01,
+     "t": 0.02,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 3 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 3}"
       },
       {
-       "label": "Sending the last 1 day of data again",
+       "label": "De data van vandaag opnieuw sturen",
        "status": "running",
-       "summary": "Sending the last 1 day of data again in development.",
+       "summary": "De data van vandaag wordt opnieuw gestuurd naar development.",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -3294,15 +2244,15 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -3310,25 +2260,25 @@
      ]
     },
     {
-     "t": 0.08,
+     "t": 0.09,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 3 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 3}"
       },
       {
-       "label": "Sending the last 1 day of data again",
+       "label": "De data van vandaag opnieuw sturen",
        "status": "done",
-       "summary": "Sent today of every data feed again in development with the current settings (620 rows arrived).",
-       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 25, 'raw_olist_orders': 97, 'raw_olist_order_payments': 30, 'raw_olist_order_reviews': 17, 'raw_carrier_tracking_events': 94, 'raw_web_events': 357}"
+       "summary": "Alle feeds van vandaag opnieuw verstuurd naar development met de huidige instellingen (313 rijen binnengekomen).",
+       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 8, 'raw_olist_orders': 64, 'raw_olist_order_payments': 12, 'raw_olist_order_reviews': 6, 'raw_carrier_tracking_events': 70, 'raw_web_events': 153}"
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -3337,15 +2287,15 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -3353,71 +2303,22 @@
      ]
     },
     {
-     "t": 0.08,
+     "t": 0.09,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 3 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 3}"
       },
       {
-       "label": "Sending the last 1 day of data again",
+       "label": "De data van vandaag opnieuw sturen",
        "status": "done",
-       "summary": "Sent today of every data feed again in development with the current settings (620 rows arrived).",
-       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 25, 'raw_olist_orders': 97, 'raw_olist_order_payments': 30, 'raw_olist_order_reviews': 17, 'raw_carrier_tracking_events': 94, 'raw_web_events': 357}"
+       "summary": "Alle feeds van vandaag opnieuw verstuurd naar development met de huidige instellingen (313 rijen binnengekomen).",
+       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 8, 'raw_olist_orders': 64, 'raw_olist_order_payments': 12, 'raw_olist_order_reviews': 6, 'raw_carrier_tracking_events': 70, 'raw_web_events': 153}"
       },
       {
-       "label": "Starting the nightly load",
-       "status": "running",
-       "summary": "",
-       "details": ""
-      }
-     ],
-     "evidence": [
-      {
-       "type": "table",
-       "title": "Checks that failed in the last night",
-       "data": {
-        "columns": [
-         {
-          "key": "name",
-          "label": "Check"
-         },
-         {
-          "key": "status",
-          "label": "Result"
-         },
-         {
-          "key": "failures",
-          "label": "Rows that broke the rule"
-         }
-        ],
-        "rows": [],
-        "empty": "No failed checks in the last night.",
-        "truncated": false,
-        "footer": null
-       }
-      }
-     ]
-    },
-    {
-     "t": 2.02,
-     "actions": [
-      {
-       "label": "Changing how orders are delivered",
-       "status": "done",
-       "summary": "Every day 3 orders now arrive without an order number.",
-       "details": "feed.condition dev orders {'bad_rows': 3}"
-      },
-      {
-       "label": "Sending the last 1 day of data again",
-       "status": "done",
-       "summary": "Sent today of every data feed again in development with the current settings (620 rows arrived).",
-       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 25, 'raw_olist_orders': 97, 'raw_olist_order_payments': 30, 'raw_olist_order_reviews': 17, 'raw_carrier_tracking_events': 94, 'raw_web_events': 357}"
-      },
-      {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
        "summary": "",
        "details": ""
@@ -3426,7 +2327,7 @@
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -3435,15 +2336,15 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -3451,31 +2352,31 @@
      ]
     },
     {
-     "t": 2.62,
+     "t": 2.03,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 3 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 3}"
       },
       {
-       "label": "Sending the last 1 day of data again",
+       "label": "De data van vandaag opnieuw sturen",
        "status": "done",
-       "summary": "Sent today of every data feed again in development with the current settings (620 rows arrived).",
-       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 25, 'raw_olist_orders': 97, 'raw_olist_order_payments': 30, 'raw_olist_order_reviews': 17, 'raw_carrier_tracking_events': 94, 'raw_web_events': 357}"
+       "summary": "Alle feeds van vandaag opnieuw verstuurd naar development met de huidige instellingen (313 rijen binnengekomen).",
+       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 8, 'raw_olist_orders': 64, 'raw_olist_order_payments': 12, 'raw_olist_order_reviews': 6, 'raw_carrier_tracking_events': 70, 'raw_web_events': 153}"
       },
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: getting started",
+       "summary": "",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -3484,15 +2385,15 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -3500,31 +2401,31 @@
      ]
     },
     {
-     "t": 4.03,
+     "t": 2.66,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 3 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 3}"
       },
       {
-       "label": "Sending the last 1 day of data again",
+       "label": "De data van vandaag opnieuw sturen",
        "status": "done",
-       "summary": "Sent today of every data feed again in development with the current settings (620 rows arrived).",
-       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 25, 'raw_olist_orders': 97, 'raw_olist_order_payments': 30, 'raw_olist_order_reviews': 17, 'raw_carrier_tracking_events': 94, 'raw_web_events': 357}"
+       "summary": "Alle feeds van vandaag opnieuw verstuurd naar development met de huidige instellingen (313 rijen binnengekomen).",
+       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 8, 'raw_olist_orders': 64, 'raw_olist_order_payments': 12, 'raw_olist_order_reviews': 6, 'raw_carrier_tracking_events': 70, 'raw_web_events': 153}"
       },
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: getting started",
+       "summary": "Bezig met de nachtelijke load: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -3533,15 +2434,15 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -3549,31 +2450,31 @@
      ]
     },
     {
-     "t": 5.64,
+     "t": 4.04,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 3 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 3}"
       },
       {
-       "label": "Sending the last 1 day of data again",
+       "label": "De data van vandaag opnieuw sturen",
        "status": "done",
-       "summary": "Sent today of every data feed again in development with the current settings (620 rows arrived).",
-       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 25, 'raw_olist_orders': 97, 'raw_olist_order_payments': 30, 'raw_olist_order_reviews': 17, 'raw_carrier_tracking_events': 94, 'raw_web_events': 357}"
+       "summary": "Alle feeds van vandaag opnieuw verstuurd naar development met de huidige instellingen (313 rijen binnengekomen).",
+       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 8, 'raw_olist_orders': 64, 'raw_olist_order_payments': 12, 'raw_olist_order_reviews': 6, 'raw_carrier_tracking_events': 70, 'raw_web_events': 153}"
       },
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
+       "summary": "Bezig met de nachtelijke load: opstarten",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -3582,15 +2483,15 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -3598,31 +2499,31 @@
      ]
     },
     {
-     "t": 6.04,
+     "t": 5.68,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 3 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 3}"
       },
       {
-       "label": "Sending the last 1 day of data again",
+       "label": "De data van vandaag opnieuw sturen",
        "status": "done",
-       "summary": "Sent today of every data feed again in development with the current settings (620 rows arrived).",
-       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 25, 'raw_olist_orders': 97, 'raw_olist_order_payments': 30, 'raw_olist_order_reviews': 17, 'raw_carrier_tracking_events': 94, 'raw_web_events': 357}"
+       "summary": "Alle feeds van vandaag opnieuw verstuurd naar development met de huidige instellingen (313 rijen binnengekomen).",
+       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 8, 'raw_olist_orders': 64, 'raw_olist_order_payments': 12, 'raw_olist_order_reviews': 6, 'raw_carrier_tracking_events': 70, 'raw_web_events': 153}"
       },
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -3631,15 +2532,15 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -3647,31 +2548,31 @@
      ]
     },
     {
-     "t": 8.04,
+     "t": 6.05,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 3 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 3}"
       },
       {
-       "label": "Sending the last 1 day of data again",
+       "label": "De data van vandaag opnieuw sturen",
        "status": "done",
-       "summary": "Sent today of every data feed again in development with the current settings (620 rows arrived).",
-       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 25, 'raw_olist_orders': 97, 'raw_olist_order_payments': 30, 'raw_olist_order_reviews': 17, 'raw_carrier_tracking_events': 94, 'raw_web_events': 357}"
+       "summary": "Alle feeds van vandaag opnieuw verstuurd naar development met de huidige instellingen (313 rijen binnengekomen).",
+       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 8, 'raw_olist_orders': 64, 'raw_olist_order_payments': 12, 'raw_olist_order_reviews': 6, 'raw_carrier_tracking_events': 70, 'raw_web_events': 153}"
       },
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -3680,15 +2581,15 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -3696,31 +2597,31 @@
      ]
     },
     {
-     "t": 8.65,
+     "t": 8.05,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 3 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 3}"
       },
       {
-       "label": "Sending the last 1 day of data again",
+       "label": "De data van vandaag opnieuw sturen",
        "status": "done",
-       "summary": "Sent today of every data feed again in development with the current settings (620 rows arrived).",
-       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 25, 'raw_olist_orders': 97, 'raw_olist_order_payments': 30, 'raw_olist_order_reviews': 17, 'raw_carrier_tracking_events': 94, 'raw_web_events': 357}"
+       "summary": "Alle feeds van vandaag opnieuw verstuurd naar development met de huidige instellingen (313 rijen binnengekomen).",
+       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 8, 'raw_olist_orders': 64, 'raw_olist_order_payments': 12, 'raw_olist_order_reviews': 6, 'raw_carrier_tracking_events': 70, 'raw_web_events': 153}"
       },
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -3729,15 +2630,15 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -3745,31 +2646,31 @@
      ]
     },
     {
-     "t": 10.05,
+     "t": 8.69,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 3 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 3}"
       },
       {
-       "label": "Sending the last 1 day of data again",
+       "label": "De data van vandaag opnieuw sturen",
        "status": "done",
-       "summary": "Sent today of every data feed again in development with the current settings (620 rows arrived).",
-       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 25, 'raw_olist_orders': 97, 'raw_olist_order_payments': 30, 'raw_olist_order_reviews': 17, 'raw_carrier_tracking_events': 94, 'raw_web_events': 357}"
+       "summary": "Alle feeds van vandaag opnieuw verstuurd naar development met de huidige instellingen (313 rijen binnengekomen).",
+       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 8, 'raw_olist_orders': 64, 'raw_olist_order_payments': 12, 'raw_olist_order_reviews': 6, 'raw_carrier_tracking_events': 70, 'raw_web_events': 153}"
       },
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -3778,15 +2679,15 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -3794,31 +2695,31 @@
      ]
     },
     {
-     "t": 11.67,
+     "t": 10.06,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 3 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 3}"
       },
       {
-       "label": "Sending the last 1 day of data again",
+       "label": "De data van vandaag opnieuw sturen",
        "status": "done",
-       "summary": "Sent today of every data feed again in development with the current settings (620 rows arrived).",
-       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 25, 'raw_olist_orders': 97, 'raw_olist_order_payments': 30, 'raw_olist_order_reviews': 17, 'raw_carrier_tracking_events': 94, 'raw_web_events': 357}"
+       "summary": "Alle feeds van vandaag opnieuw verstuurd naar development met de huidige instellingen (313 rijen binnengekomen).",
+       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 8, 'raw_olist_orders': 64, 'raw_olist_order_payments': 12, 'raw_olist_order_reviews': 6, 'raw_carrier_tracking_events': 70, 'raw_web_events': 153}"
       },
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -3827,15 +2728,15 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -3843,31 +2744,31 @@
      ]
     },
     {
-     "t": 12.06,
+     "t": 11.7,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 3 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 3}"
       },
       {
-       "label": "Sending the last 1 day of data again",
+       "label": "De data van vandaag opnieuw sturen",
        "status": "done",
-       "summary": "Sent today of every data feed again in development with the current settings (620 rows arrived).",
-       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 25, 'raw_olist_orders': 97, 'raw_olist_order_payments': 30, 'raw_olist_order_reviews': 17, 'raw_carrier_tracking_events': 94, 'raw_web_events': 357}"
+       "summary": "Alle feeds van vandaag opnieuw verstuurd naar development met de huidige instellingen (313 rijen binnengekomen).",
+       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 8, 'raw_olist_orders': 64, 'raw_olist_order_payments': 12, 'raw_olist_order_reviews': 6, 'raw_carrier_tracking_events': 70, 'raw_web_events': 153}"
       },
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -3876,25 +2777,74 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
+         }
+        ],
+        "rows": [],
+        "empty": "Geen mislukte checks in de laatste nacht.",
+        "truncated": false,
+        "footer": null
+       }
+      }
+     ]
+    },
+    {
+     "t": 12.07,
+     "actions": [
+      {
+       "label": "De levering van bestellingen aanpassen",
+       "status": "done",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
+       "details": "feed.condition dev orders {'bad_rows': 3}"
+      },
+      {
+       "label": "De data van vandaag opnieuw sturen",
+       "status": "done",
+       "summary": "Alle feeds van vandaag opnieuw verstuurd naar development met de huidige instellingen (313 rijen binnengekomen).",
+       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 8, 'raw_olist_orders': 64, 'raw_olist_order_payments': 12, 'raw_olist_order_reviews': 6, 'raw_carrier_tracking_events': 70, 'raw_web_events': 153}"
+      },
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "table",
+       "title": "Checks die mislukten in de laatste nacht",
+       "data": {
+        "columns": [
+         {
+          "key": "name",
+          "label": "Check"
+         },
+         {
+          "key": "status",
+          "label": "Resultaat"
+         },
+         {
+          "key": "failures",
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [
          {
           "cells": {
-           "name": "Orders feed: the order number is never empty",
-           "status": "failed",
+           "name": "Bestellingenfeed: het bestelnummer is nooit leeg",
+           "status": "Mislukt",
            "failures": "3"
           },
           "state": "bad",
           "details": "source_not_null_raw_olist_raw_olist_orders_order_id"
          }
         ],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -3905,28 +2855,28 @@
      "t": 14.07,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 3 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 3}"
       },
       {
-       "label": "Sending the last 1 day of data again",
+       "label": "De data van vandaag opnieuw sturen",
        "status": "done",
-       "summary": "Sent today of every data feed again in development with the current settings (620 rows arrived).",
-       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 25, 'raw_olist_orders': 97, 'raw_olist_order_payments': 30, 'raw_olist_order_reviews': 17, 'raw_carrier_tracking_events': 94, 'raw_web_events': 357}"
+       "summary": "Alle feeds van vandaag opnieuw verstuurd naar development met de huidige instellingen (313 rijen binnengekomen).",
+       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 8, 'raw_olist_orders': 64, 'raw_olist_order_payments': 12, 'raw_olist_order_reviews': 6, 'raw_carrier_tracking_events': 70, 'raw_web_events': 153}"
       },
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Working on the nightly load: Building all the reports",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
        "details": ""
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -3935,25 +2885,25 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [
          {
           "cells": {
-           "name": "Orders feed: the order number is never empty",
-           "status": "failed",
+           "name": "Bestellingenfeed: het bestelnummer is nooit leeg",
+           "status": "Mislukt",
            "failures": "3"
           },
           "state": "bad",
           "details": "source_not_null_raw_olist_raw_olist_orders_order_id"
          }
         ],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -3961,31 +2911,31 @@
      ]
     },
     {
-     "t": 14.68,
+     "t": 14.72,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 3 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 3}"
       },
       {
-       "label": "Sending the last 1 day of data again",
+       "label": "De data van vandaag opnieuw sturen",
        "status": "done",
-       "summary": "Sent today of every data feed again in development with the current settings (620 rows arrived).",
-       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 25, 'raw_olist_orders': 97, 'raw_olist_order_payments': 30, 'raw_olist_order_reviews': 17, 'raw_carrier_tracking_events': 94, 'raw_web_events': 357}"
+       "summary": "Alle feeds van vandaag opnieuw verstuurd naar development met de huidige instellingen (313 rijen binnengekomen).",
+       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 8, 'raw_olist_orders': 64, 'raw_olist_order_payments': 12, 'raw_olist_order_reviews': 6, 'raw_carrier_tracking_events': 70, 'raw_web_events': 153}"
       },
       {
-       "label": "Starting the nightly load",
-       "status": "done",
-       "summary": "The nightly load failed in development, as expected: it stopped at 'Building all the reports'.",
-       "details": "run studio__1795291440_027f5e: failed; tasks: audit_environment_drift=success, dbt_build=failed, send_failure_report=success, dbt_source_freshness=success, persist_artifacts_to_state=success"
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: De run bewaren zodat hij hervat kan worden",
+       "details": ""
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -3994,25 +2944,25 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [
          {
           "cells": {
-           "name": "Orders feed: the order number is never empty",
-           "status": "failed",
+           "name": "Bestellingenfeed: het bestelnummer is nooit leeg",
+           "status": "Mislukt",
            "failures": "3"
           },
           "state": "bad",
           "details": "source_not_null_raw_olist_raw_olist_orders_order_id"
          }
         ],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -4020,31 +2970,31 @@
      ]
     },
     {
-     "t": 14.69,
+     "t": 16.08,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 3 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 3}"
       },
       {
-       "label": "Sending the last 1 day of data again",
+       "label": "De data van vandaag opnieuw sturen",
        "status": "done",
-       "summary": "Sent today of every data feed again in development with the current settings (620 rows arrived).",
-       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 25, 'raw_olist_orders': 97, 'raw_olist_order_payments': 30, 'raw_olist_order_reviews': 17, 'raw_carrier_tracking_events': 94, 'raw_web_events': 357}"
+       "summary": "Alle feeds van vandaag opnieuw verstuurd naar development met de huidige instellingen (313 rijen binnengekomen).",
+       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 8, 'raw_olist_orders': 64, 'raw_olist_order_payments': 12, 'raw_olist_order_reviews': 6, 'raw_carrier_tracking_events': 70, 'raw_web_events': 153}"
       },
       {
-       "label": "Starting the nightly load",
-       "status": "done",
-       "summary": "The nightly load failed in development, as expected: it stopped at 'Building all the reports'.",
-       "details": "run studio__1795291440_027f5e: failed; tasks: audit_environment_drift=success, dbt_build=failed, send_failure_report=success, dbt_source_freshness=success, persist_artifacts_to_state=success"
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: De run bewaren zodat hij hervat kan worden",
+       "details": ""
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -4053,25 +3003,25 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [
          {
           "cells": {
-           "name": "Orders feed: the order number is never empty",
-           "status": "failed",
+           "name": "Bestellingenfeed: het bestelnummer is nooit leeg",
+           "status": "Mislukt",
            "failures": "3"
           },
           "state": "bad",
           "details": "source_not_null_raw_olist_raw_olist_orders_order_id"
          }
         ],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -4079,31 +3029,31 @@
      ]
     },
     {
-     "t": 14.7,
+     "t": 17.73,
      "actions": [
       {
-       "label": "Changing how orders are delivered",
+       "label": "De levering van bestellingen aanpassen",
        "status": "done",
-       "summary": "Every day 3 orders now arrive without an order number.",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
        "details": "feed.condition dev orders {'bad_rows': 3}"
       },
       {
-       "label": "Sending the last 1 day of data again",
+       "label": "De data van vandaag opnieuw sturen",
        "status": "done",
-       "summary": "Sent today of every data feed again in development with the current settings (620 rows arrived).",
-       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 25, 'raw_olist_orders': 97, 'raw_olist_order_payments': 30, 'raw_olist_order_reviews': 17, 'raw_carrier_tracking_events': 94, 'raw_web_events': 357}"
+       "summary": "Alle feeds van vandaag opnieuw verstuurd naar development met de huidige instellingen (313 rijen binnengekomen).",
+       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 8, 'raw_olist_orders': 64, 'raw_olist_order_payments': 12, 'raw_olist_order_reviews': 6, 'raw_carrier_tracking_events': 70, 'raw_web_events': 153}"
       },
       {
-       "label": "Starting the nightly load",
+       "label": "De nachtelijke load starten",
        "status": "done",
-       "summary": "The nightly load failed in development, as expected: it stopped at 'Building all the reports'.",
-       "details": "run studio__1795291440_027f5e: failed; tasks: audit_environment_drift=success, dbt_build=failed, send_failure_report=success, dbt_source_freshness=success, persist_artifacts_to_state=success"
+       "summary": "De nachtelijke load is mislukt in development, zoals verwacht, bij de stap 'Alle rapporten builden'.",
+       "details": "run studio__1796214881_cbedd6: failed; tasks: audit_environment_drift=success, dbt_build=failed, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=success"
       }
      ],
      "evidence": [
       {
        "type": "table",
-       "title": "Checks that failed in the last night",
+       "title": "Checks die mislukten in de laatste nacht",
        "data": {
         "columns": [
          {
@@ -4112,25 +3062,143 @@
          },
          {
           "key": "status",
-          "label": "Result"
+          "label": "Resultaat"
          },
          {
           "key": "failures",
-          "label": "Rows that broke the rule"
+          "label": "Rijen die de regel braken"
          }
         ],
         "rows": [
          {
           "cells": {
-           "name": "Orders feed: the order number is never empty",
-           "status": "failed",
+           "name": "Bestellingenfeed: het bestelnummer is nooit leeg",
+           "status": "Mislukt",
            "failures": "3"
           },
           "state": "bad",
           "details": "source_not_null_raw_olist_raw_olist_orders_order_id"
          }
         ],
-        "empty": "No failed checks in the last night.",
+        "empty": "Geen mislukte checks in de laatste nacht.",
+        "truncated": false,
+        "footer": null
+       }
+      }
+     ]
+    },
+    {
+     "t": 17.74,
+     "actions": [
+      {
+       "label": "De levering van bestellingen aanpassen",
+       "status": "done",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
+       "details": "feed.condition dev orders {'bad_rows': 3}"
+      },
+      {
+       "label": "De data van vandaag opnieuw sturen",
+       "status": "done",
+       "summary": "Alle feeds van vandaag opnieuw verstuurd naar development met de huidige instellingen (313 rijen binnengekomen).",
+       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 8, 'raw_olist_orders': 64, 'raw_olist_order_payments': 12, 'raw_olist_order_reviews': 6, 'raw_carrier_tracking_events': 70, 'raw_web_events': 153}"
+      },
+      {
+       "label": "De nachtelijke load starten",
+       "status": "done",
+       "summary": "De nachtelijke load is mislukt in development, zoals verwacht, bij de stap 'Alle rapporten builden'.",
+       "details": "run studio__1796214881_cbedd6: failed; tasks: audit_environment_drift=success, dbt_build=failed, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=success"
+      }
+     ],
+     "evidence": [
+      {
+       "type": "table",
+       "title": "Checks die mislukten in de laatste nacht",
+       "data": {
+        "columns": [
+         {
+          "key": "name",
+          "label": "Check"
+         },
+         {
+          "key": "status",
+          "label": "Resultaat"
+         },
+         {
+          "key": "failures",
+          "label": "Rijen die de regel braken"
+         }
+        ],
+        "rows": [
+         {
+          "cells": {
+           "name": "Bestellingenfeed: het bestelnummer is nooit leeg",
+           "status": "Mislukt",
+           "failures": "3"
+          },
+          "state": "bad",
+          "details": "source_not_null_raw_olist_raw_olist_orders_order_id"
+         }
+        ],
+        "empty": "Geen mislukte checks in de laatste nacht.",
+        "truncated": false,
+        "footer": null
+       }
+      }
+     ]
+    },
+    {
+     "t": 17.75,
+     "actions": [
+      {
+       "label": "De levering van bestellingen aanpassen",
+       "status": "done",
+       "summary": "Elke dag komen er nu 3 bestellingen binnen zonder bestelnummer.",
+       "details": "feed.condition dev orders {'bad_rows': 3}"
+      },
+      {
+       "label": "De data van vandaag opnieuw sturen",
+       "status": "done",
+       "summary": "Alle feeds van vandaag opnieuw verstuurd naar development met de huidige instellingen (313 rijen binnengekomen).",
+       "details": "feed.deliver dev days=1 feeds=all rows={'raw_olist_customers': 8, 'raw_olist_orders': 64, 'raw_olist_order_payments': 12, 'raw_olist_order_reviews': 6, 'raw_carrier_tracking_events': 70, 'raw_web_events': 153}"
+      },
+      {
+       "label": "De nachtelijke load starten",
+       "status": "done",
+       "summary": "De nachtelijke load is mislukt in development, zoals verwacht, bij de stap 'Alle rapporten builden'.",
+       "details": "run studio__1796214881_cbedd6: failed; tasks: audit_environment_drift=success, dbt_build=failed, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=success"
+      }
+     ],
+     "evidence": [
+      {
+       "type": "table",
+       "title": "Checks die mislukten in de laatste nacht",
+       "data": {
+        "columns": [
+         {
+          "key": "name",
+          "label": "Check"
+         },
+         {
+          "key": "status",
+          "label": "Resultaat"
+         },
+         {
+          "key": "failures",
+          "label": "Rijen die de regel braken"
+         }
+        ],
+        "rows": [
+         {
+          "cells": {
+           "name": "Bestellingenfeed: het bestelnummer is nooit leeg",
+           "status": "Mislukt",
+           "failures": "3"
+          },
+          "state": "bad",
+          "details": "source_not_null_raw_olist_raw_olist_orders_order_id"
+         }
+        ],
+        "empty": "Geen mislukte checks in de laatste nacht.",
         "truncated": false,
         "footer": null
        }
@@ -4138,30 +3206,31 @@
      ]
     }
    ],
-   "summary": "The nightly load failed in development, as expected: it stopped at 'Building all the reports'.",
-   "outcome": "The failed check is on file, with the number of rows that failed, long after the log is gone.",
+   "summary": "De nachtelijke load is mislukt in development, zoals verwacht, bij de stap 'Alle rapporten builden'.",
+   "outcome": "Mislukte check bewaard, met het aantal rijen.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T20:04:13+00:00",
+   "recorded_at": "2026-12-02T12:34:58+00:00",
    "durations": [
+    14.8,
+    14.8,
     14.7,
-    14.9,
-    14.8,
-    14.8,
-    14.7
+    15.0,
+    17.8
    ],
    "show": [
     "table"
-   ]
+   ],
+   "outcome_value": 1
   }
  },
- "recorded_at": "2026-11-21T20:04:13+00:00",
+ "recorded_at": "2026-12-02T12:34:58+00:00",
  "prepare": {
   "durations": [
-   11.1,
-   3.1,
    11.2,
    12.8,
-   11.0
+   11.0,
+   11.6,
+   2.0
   ]
  }
 }

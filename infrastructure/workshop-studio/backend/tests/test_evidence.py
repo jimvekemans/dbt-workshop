@@ -266,6 +266,18 @@ def test_run_history_summarises_each_run(tmp_path, monkeypatch):
     assert out["runs"][1]["summary"] == "12 van 12 tabellen gebuild, 40 checks geslaagd"
 
 
+def test_run_history_counts_a_nightly_load_that_still_runs_as_busy_not_left_out(tmp_path, monkeypatch):
+    # live rows of a running nightly load: 9 tables built and 3 busy of a project of 29; the night before failed
+    monkeypatch.setattr(clients, "read_rows", lambda *a, **k: ([], [
+        (datetime(2026, 3, 1, 4), 9, 0, 0, 0, 0, 0, 0, 3), (datetime(2026, 2, 28, 4), 20, 9, 0, 10, 0, 1, 0, 0)]))
+    monkeypatch.setattr(evidence, "tables_in_project", lambda settings: 29)
+    busy, failed = evidence.run_history(make_ctx(tmp_path), evidence.RunHistoryParams(limit=2))["runs"]
+    assert busy["summary"] == "Loopt nog: 9 tabellen gebuild, 3 bezig"
+    assert busy["tables_busy"] == 3 and busy["tables_total"] == 12 and busy["tables_left_out"] == 0
+    assert busy["retry"] is False and busy["state"] == "good"
+    assert "tables_busy" not in failed and failed["tables_left_out"] == 0 and failed["state"] == "bad"
+
+
 def test_stack_reports_each_service_and_never_raises(tmp_path, monkeypatch):
     monkeypatch.setattr(evidence, "check_gitlab", lambda ctx: ("starting", "De codeopslag is nog aan het opstarten"))
     monkeypatch.setattr(evidence, "check_singlestore", lambda ctx: (_ for _ in ()).throw(RuntimeError("refused")))

@@ -9,7 +9,7 @@
 import { ApiError } from '../api/types'
 import type { ActionResult, Backend, Catalog, DemoStep, InputValues, LiveEvidence, Mode, ProgressStatus, Scenario, ServerState, StepDef, Subscription } from '../api/types'
 import { CATALOG, RECORDINGS, SCENARIOS, fakeEvidence, genericActions, isRecorded, withIdeas } from './mockContent'
-import { MOCK_REALITY, withFlowAndRoadmap, withQuiz } from './mockFlow'
+import { MOCK_REALITY, withFlowAndRoadmap, withQuiz, withVdp, withVdpMarks } from './mockFlow'
 import type { Frame } from './mockContent'
 
 /** When the replayed frames were "recorded" (the mock invents a date; the real backend sends the real one). */
@@ -303,7 +303,7 @@ export function createMockBackend(params: URLSearchParams): Backend {
       if (rel) extra.forEach((x) => rel.scenarios.push({ id: x.id, title: x.title, promise: x.promise, minutes: x.minutes, environment: x.environment, related: x.related, recorded: false }))
       c.groups.forEach((g) => g.scenarios.forEach((s) => (s.recorded = isRecorded(s.id))))
       // the sample flow, a few status labels and the closing overview (see mockFlow.ts)
-      return withQuiz(withIdeas(withFlowAndRoadmap(c, isRecorded)))
+      return withVdp(withQuiz(withIdeas(withFlowAndRoadmap(c, isRecorded))))
     },
     async getScenario(id) {
       await sleep(200)
@@ -313,6 +313,7 @@ export function createMockBackend(params: URLSearchParams): Backend {
       // the sample "Bij ons gebeurd" lines, as the backend sends them: on the scenario and on a step
       if (MOCK_REALITY[id]) out.reality = MOCK_REALITY[id]
       for (const st of out.demo.steps) if (MOCK_REALITY[`${id}/${st.id}`]) st.reality = MOCK_REALITY[`${id}/${st.id}`]
+      withVdpMarks(out, out.demo.steps)
       return out
     },
     async getState() {
@@ -340,6 +341,28 @@ export function createMockBackend(params: URLSearchParams): Backend {
       S.feeder.running = running
       emit()
       return reply()
+    },
+    // no Claude in the mock: the words of the question against titles, promises and technical names
+    async ask(question: string) {
+      await sleep(900)
+      const catalog = await api.getCatalog()
+      const words = question.toLowerCase().split(/\W+/).filter((w) => w.length > 2)
+      const hits = catalog.groups
+        .flatMap((g) => g.scenarios)
+        .filter((sc) => words.some((w) => `${sc.title} ${sc.promise} ${(sc.tech ?? []).join(' ')}`.toLowerCase().includes(w)))
+        .slice(0, 4)
+      return {
+        source: 'keywords' as const,
+        answer: '',
+        note: 'Dit is de mock: zoeken op trefwoord, zonder Claude.',
+        suggestions: hits.flatMap((sc) => {
+          const stage = (sc.steps ?? []).find((st) => st.feature)
+          return [
+            { kind: 'scenario' as const, id: sc.id, step: '', why: 'Gevonden op een woord uit je vraag.', start: sc.quiz ? ('question' as const) : ('scenario' as const) },
+            ...(sc.kind === 'flow' && stage ? [{ kind: 'stage' as const, id: sc.id, step: stage.id, why: 'Een stap van deze flow.', start: 'demo' as const }] : []),
+          ]
+        }),
+      }
     },
     subscribe(sub) {
       listeners.add(sub)

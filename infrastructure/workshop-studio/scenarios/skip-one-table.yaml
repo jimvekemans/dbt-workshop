@@ -1,43 +1,44 @@
 id: skip-one-table
 group: sources
-title: Eén kapotte feed mag niet alle rapporten stilleggen
+title: Eén kapotte feed legt niets stil
 promise: Komt één feed kapot aan, dan slaat een operator hem vannacht over en blijven alle andere rapporten op tijd.
 minutes: 4
 feature: "Eén tabel een nacht overslaan"
 status: today
 tech: ["dbt_daily_load_dbtignore", ".dbtignore"]
+vdp: as_is
 environment: dev
 related:
   - id: switchover-date
     why: De lijst met overgeslagen tabellen is nog een instelling die een operator in een minuut kan wijzigen, zonder nieuwe release.
-reality: "De lijst om kapotte tabellen een nacht over te slaan bestaat al van de eerste nachtelijke load. Ze moest één keer hersteld worden: nadat de load verhuisd was, werkte de lijst niet meer zoals bedoeld."
+reality: "Bestaat al sinds de eerste nachtelijke load."
 
 quiz:
-  situation: Het is nacht. De feed van de pakjesdienst komt aan met 3 scans zonder scannummer, en de pakjesdienst heeft een dag nodig om dat te herstellen. Morgenvroeg opent het management zijn rapport.
+  situation: Het is nacht. Een feed bevat 3 foute scans. Herstel duurt een dag. Morgenvroeg opent iemand het rapport.
   question: Wat doe je vannacht met de load?
   options:
-    - label: Alles laten wachten tot de feed hersteld is
-      impact: Geen enkel fout cijfer, maar elk rapport blijft een dag oud. Ook de rapporten die niets met de pakjesdienst te maken hebben.
+    - label: Alles laten wachten tot herstel
+      impact: Elk rapport blijft een dag oud.
       tone: bad
     - label: De check uitzetten en alles laten doorlopen
-      impact: Elk rapport is op tijd, maar de 3 foute scans zitten erin. Niemand weet nog welke cijfers te vertrouwen zijn.
+      impact: Op tijd, maar de fouten zitten erin.
       tone: bad
-    - label: Enkel de pakjesdienst en wat ervan afhangt een nacht overslaan
-      impact: Alle andere rapporten zijn op tijd en gecheckt. Wat van de pakjesdienst afhangt, wacht een nacht, zonder nieuwe release.
+    - label: De kapotte feed en afhankelijke rapporten overslaan
+      impact: De rest is op tijd en gecheckt.
       tone: good
       platform: true
-  takeaway: Sla het kapotte deel over, niet de hele nacht.
+  takeaway: Sla het kapotte deel over.
   minutes: 2
 
 problem:
-  headline: Eén kapotte feed laat het management met de cijfers van gisteren zitten
+  headline: Eén kapotte feed, rapporten van gisteren
   story: |
     In de nacht komt de feed van de pakjesdienst aan met 3 scans zonder scannummer. De automatische checks stoppen de
     build van alles wat van de pakjesdienst afhangt en de [[nachtelijke load]] eindigt in het rood. Het
     managementrapport, dat bestellingen en leveringen combineert, wordt niet gebuild. 's Morgens opent het management
     het rapport en leest het de cijfers van gisteren. Het team van de pakjesdienst heeft een dag nodig om zijn feed te
     herstellen.
-  cost: Het management werkt met een rapport van een dag oud, door 3 foute scans van één pakjesdienst.
+  cost: Rapport een dag oud door 3 scans.
   visual:
     type: flow
     nodes:
@@ -46,14 +47,14 @@ problem:
       - {id: mgmt, label: Managementrapport, state: bad, note: "Niet gebuild"}
       - {id: night, label: De hele nacht, state: bad, note: "Eindigt in het rood"}
     links: [[carrier, deliveries], [deliveries, mgmt], [mgmt, night]]
-    caption: Alles wat van de pakjesdienst afhangt, ligt stil tot de feed hersteld is.
+    caption: Alles wat afhangt ligt stil tot herstel.
 
 idea:
-  headline: Laat de kapotte feed en zijn rapporten vannacht weg
+  headline: Laat vannacht de kapotte feed weg
   points:
-    - Een [[operator]] schrijft een korte lijst met over te slaan delen in een [[instelling]], zonder nieuwe [[release]].
-    - De overgeslagen delen verdwijnen uit de nachtelijke load van vannacht, en elk ander rapport wordt zoals gewoonlijk gebuild en gecheckt.
-    - Haal de lijst weg en alles komt de volgende nacht terug, zonder restanten.
+    - Een [[operator]] past een [[instelling]] aan.
+    - Overgeslagen delen verdwijnen, de rest buildt normaal.
+    - Haal de lijst weg, alles komt terug.
   visual:
     type: flow
     nodes:
@@ -63,10 +64,10 @@ idea:
       - {id: rest, label: Alle andere rapporten, state: ok, note: "Gebuild en gecheckt"}
       - {id: night, label: De nacht, state: ok, note: "Eindigt groen zonder de weggelaten delen"}
     links: [[list, load], [load, left], [load, rest], [left, night], [rest, night]]
-    caption: Sla het kapotte deel over, niet de hele nacht.
+    caption: Sla het kapotte deel over.
 
 code:
-  - title: De feed van de pakjesdienst en wat ervan afhangt
+  - title: De kapotte feed en wat afhangt
     file: models/edw_dv_bdv/carrier/sources_carrier.yml
     file_label: Notities in de code
     from: "# The carrier feed lives in its own folders"
@@ -74,35 +75,35 @@ code:
     max_lines: 6
     notes:
       - line: "the Airflow Variable `dbt_daily_load_dbtignore`"
-        says: De lijst met overgeslagen delen zit in één instelling die een operator kan invullen.
+        says: De lijst zit in één instelling.
       - line: "has to be ignored too"
-        says: Alles wat op de pakjesdienst steunt, moet ook op de lijst staan, anders loopt de nachtelijke load vast.
-  - title: De nachtelijke load leest eerst de lijst met overgeslagen delen
+        says: Afhankelijke delen horen ook op de lijst.
+  - title: De load leest eerst de lijst
     file: airflow/dags/dbt_daily_load.py
-    file_label: De lijst met stappen van de nachtelijke load
+    file_label: De stappen van de nachtelijke load
     from: "# Files left out of the project until the next deploy window"
     to: "cmd = apply_overrides(cmd, dbtignore=ignored)"
     max_lines: 6
     notes:
       - line: "# Files left out of the project"
-        says: De bestanden blijven in het project en zijn terug met de volgende release.
+        says: Bestanden blijven in het project.
       - line: "read_dbtignore(get_variable)"
-        says: Vlak voor het werk begint, leest de nachtelijke load de lijst.
+        says: Voor de start leest hij de lijst.
       - line: "apply_overrides"
-        says: De bestanden op de lijst worden enkel voor deze run verborgen.
+        says: Enkel voor deze run verborgen.
   - title: Wat de lijst met overgeslagen delen doet
     file: airflow/utils/dbt_runtime_overrides.py
-    file_label: De code die instellingen aan de nachtelijke load doorgeeft
+    file_label: De code die instellingen doorgeeft
     from: "if dbtignore:"
     to: ">> .dbtignore"
     max_lines: 8
     notes:
       - line: "validate_ignore_entries(dbtignore)"
-        says: Enkel bestanden binnen het project mogen op de lijst staan.
+        says: Enkel bestanden uit het project.
       - line: "trap 'if [ -f"
-        says: Als de run eindigt, wordt de oorspronkelijke lijst teruggezet, zodat er niets achterblijft.
+        says: Na de run staat alles weer terug.
       - line: "printf '%s"
-        says: De bestanden op de lijst worden enkel voor deze run verborgen.
+        says: Enkel voor deze run verborgen.
 
 demo:
   intro: De pakjesdienst levert foute scans. We runnen de nachtelijke load eerst zoals hij is, daarna opnieuw met de pakjesdienst weggelaten.
@@ -120,7 +121,7 @@ demo:
       show:
         - {type: tasks, dag: dbt_daily_load, title: De nachtelijke load, caption: '1 stap mislukt: "Alle rapporten builden".'}
         - {type: result, title: Wat er gebeurd is}
-      outcome: 'De nacht eindigt in het rood: 1 stap mislukt, "Alle rapporten builden".'
+      outcome: 'De nacht eindigt in het rood.'
     - id: skip
       title: Nu de pakjesdienst vannacht weglaten
       say: "De operator vult de lijst met overgeslagen delen in: de feed van de pakjesdienst en het managementrapport dat hem nodig heeft."
@@ -142,9 +143,9 @@ demo:
           query: "select count(*) from {{ db('im_dimensional') }}.fct_olist_orders"
           unit: bestellingen
           caption: De bestellingentabel is nog altijd gevuld.
-        - {type: run_history, limit: 2, title: De laatste twee nachten, caption: "De regel van vannacht telt de gebuilde tabellen en de bewust overgeslagen tabellen; de feed van de pakjesdienst en de rapporten die hem nodig hebben, horen bij de overgeslagen tabellen. De regel eronder is de mislukte nacht."}
+        - {type: run_history, limit: 2, title: De laatste twee nachten, caption: "Bewust overgeslagen tabellen staan apart geteld."}
       outcome:
         check: "select count(*) from {{ db('im_dimensional') }}.fct_olist_orders"
         good_when: positive
-        good: De nacht is groen. De regel erboven telt de tabellen die gebuild zijn en de tabellen die bewust overgeslagen zijn, en de bestellingentabel bevat nog {{ value }} bestellingen.
-        not_quite: De nacht is groen, maar de bestellingentabel is leeg.
+        good: Groen, de bestellingentabel heeft {{ value }} bestellingen.
+        not_quite: Groen, maar de bestellingentabel is leeg.

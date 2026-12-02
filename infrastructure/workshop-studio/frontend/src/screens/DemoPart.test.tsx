@@ -20,7 +20,7 @@ function setup(initial: ServerState) {
     getScenario: () => Promise.resolve(scenario),
     getState: () => Promise.resolve(initial),
     prepare: vi.fn(() => Promise.resolve({ ...initial, job: { kind: 'prepare', scenario: scenario.id, step: null, label: 'Getting ready', started: 1, cancellable: true }, demo: { scenario: scenario.id, status: 'preparing', message: '', steps: [] } } as ServerState)),
-    runStep: vi.fn(), cleanup: vi.fn(), cancel: vi.fn(), setMode: vi.fn(), setFeeder: vi.fn(),
+    runStep: vi.fn(), cleanup: vi.fn(), cancel: vi.fn(), setMode: vi.fn(), setFeeder: vi.fn(), ask: vi.fn(),
     subscribe: (s) => { sub = s; return () => undefined },
   }
   render(

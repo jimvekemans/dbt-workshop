@@ -464,7 +464,9 @@ def run_history(ctx: Ctx, p: RunHistoryParams) -> dict[str, Any]:
         f"SUM({is_check} AND status IN ('pass', 'success')), "
         f"SUM({is_check} AND status = 'skipped'), "
         f"SUM({is_check} AND status IN ('error', 'fail')), "
-        f"SUM({is_check} AND status = 'warn') FROM {ctx.env}_vdp_mgmt.dbt_run_results "
+        f"SUM({is_check} AND status = 'warn'), "
+        # tables a nightly load that still runs has started but not finished (its live rows, `running`)
+        f"SUM(status = 'running') FROM {ctx.env}_vdp_mgmt.dbt_run_results "
         f"GROUP BY invocation_id ORDER BY 1 DESC LIMIT {p.limit + 1}"   # one more: the run before the oldest decides "retry"
     )
     _, rows = rows_of(ctx, query)
@@ -474,22 +476,30 @@ def run_history(ctx: Ctx, p: RunHistoryParams) -> dict[str, Any]:
     except AttributeError:   # no settings: the project's size is unknown, so nothing counts as left out
         project_total = None
     runs = []
-    for started, built, tables_skipped, tables_failed, passed, checks_skipped, checks_failed, warned in rows:
+    for row in rows:
+        started, built, tables_skipped, tables_failed, passed, checks_skipped, checks_failed, warned = row[:8]
+        busy = int(row[8] or 0) if len(row) > 8 else 0
         built, tables_skipped, tables_failed = int(built or 0), int(tables_skipped or 0), int(tables_failed or 0)
-        total = built + tables_skipped + tables_failed
+        total = built + tables_skipped + tables_failed + busy
         runs.append({
             "started": started,
             "tables_built": built, "tables_total": total, "tables_not_run": tables_skipped,
-            "tables_failed": tables_failed, "tables_left_out": max(0, project_total - total) if project_total else 0,
+            "tables_failed": tables_failed,
+            # a run that still runs has not left anything out: what it has not started yet is still to come
+            "tables_left_out": max(0, project_total - total) if project_total and not busy else 0,
             "checks_passed": int(passed or 0), "checks_failed": int(checks_failed or 0),
             "checks_warned": int(warned or 0), "checks_not_run": int(checks_skipped or 0), "retry": False,
+            **({"tables_busy": busy} if busy else {}),
         })
     for run, older in zip(runs, runs[1:] + [None]):
-        run["retry"] = is_retry(run, older)
+        run["retry"] = not run.get("tables_busy") and is_retry(run, older)
         if run["retry"]:
             run["tables_left_out"] = 0   # a retry redoes part of a night; the rest is not "left out"
         run["state"] = run_state(run)
         run["summary"] = run_summary(run)
+        if run.get("tables_busy"):   # the nightly load writes live rows: its numbers so far, not a verdict
+            run["summary"] = (f"Loopt nog: {plural(run['tables_built'], 'tabel', 'tabellen')} gebuild, "
+                              f"{format_number(run['tables_busy'])} bezig")
     return {"runs": runs[:p.limit], "empty": "Er is nog geen run vastgelegd."}
 
 

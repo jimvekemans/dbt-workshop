@@ -6,7 +6,7 @@
 
 /* the three columns of a comparison, named before the first row */
 .columns { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
-.columnCard { padding: 1.3rem 1.4rem; border-radius: 1.1rem; border: 0.12rem solid var(--line-strong); background: var(--surface); font-size: 1.5rem; font-weight: 700; line-height: 1.2; text-wrap: balance; }
+.columnCard { display: grid; align-content: end; min-height: 11rem; padding: 1.8rem 1.8rem; border-radius: 1.2rem; border: 0.12rem solid var(--line-strong); background: var(--surface); font-size: 2.2rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; }
 
 /* one row of the comparison: the topic, the three cells one press at a time, and the list so far under them */
 .row { grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 1rem; padding-top: 0.4rem; }
@@ -44,9 +44,9 @@
 .scenarios li::before { content: counter(sc); color: var(--ink-2); font-weight: 800; font-variant-numeric: tabular-nums; }
 
 /* one scenario as a topic of the talk: what goes wrong, the idea, its picture */
-.topicFrame { grid-template-rows: auto auto auto minmax(0, 1fr); gap: 1rem; padding-top: 0.4rem; }
+.topicFrame { grid-template-rows: auto auto auto minmax(0, 1fr) auto; gap: 1rem; padding-top: 0.4rem; }
 .pain, .idea { display: grid; gap: 0.3rem; }
 .painLabel { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
 .painText { font-size: 3rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; max-width: 26ch; text-wrap: balance; }
 .pain[data-small] .painText { font-size: 1.6rem; max-width: 50ch; letter-spacing: -0.015em; color: var(--ink-2); }
-.ideaText { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.12; max-width: 34ch; text-wrap: balance; }
+.ideaText { font-size: 1.95rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.12; max-width: 40ch; text-wrap: balance; }

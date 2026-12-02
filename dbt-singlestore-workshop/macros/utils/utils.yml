@@ -180,14 +180,65 @@ macros:
 
   - name: log_dbt_results
     description: |
-      On-run-end hook (see `dbt_project.yml`): adds one row per model, seed, snapshot and test of the run to the run logbook
+      On-run-end hook (see `dbt_project.yml`): writes one row per model, seed, snapshot and test of the run to the run logbook
       `<env>_vdp_mgmt.dbt_run_results` (name, status, failures, times, rows affected, compiled code).
 
       The hook calls it only when the environment variable `LOG_RUN_RESULTS` is `TRUE`, the target is `run` AND
       `should_log_results()` is true: a real `build`, `run`, `test`, `seed` or `snapshot` (a `dbt retry` counts as the command
       it repeats). An `--empty` build, `dbt compile` and other dry commands write no rows, so the logbook never claims that
       tables were built when no data was loaded.
+
+      It writes with `replace into` on the key (invocation_id, name): the live rows that `log_model_started` and
+      `log_model_finished` wrote during the run become the complete rows in one statement, and the checks and the failed
+      and skipped models are added. A reader sees the live rows or the final rows of a run, never a gap or a mix. Two
+      results with the same name (a singular test named like a model) stop the hook with an error before anything is
+      written, as the plain `insert` used to do by failing on the primary key.
+
+      Not written at all (the live rows stay, with `running` for the models that were busy): a run that is killed, a run
+      stopped with Ctrl-C, and a `--fail-fast` run that stops on an error (dbt Fusion skips the on-run-end hook then).
     arguments:
       - name: results
         type: list
         description: The `results` of the run, as dbt hands them to an on-run-end hook.
+
+  - name: should_log_progress
+    description: |
+      True when the models of this run write live rows to the run logbook (`log_model_started`, `log_model_finished`):
+      the environment variable `LOG_RUN_PROGRESS` is `TRUE` (only `dbt_build` of the Airflow DAG `dbt_daily_load` sets it),
+      `LOG_RUN_RESULTS` is `TRUE`, the target is `run` and `should_execute()` is true (a real build or run, not `--empty`,
+      `compile`, `ls` or `parse`).
+
+      These are the switches of the on-run-end hook, and `should_execute()` is stricter than `should_log_results()`, so a
+      run that writes live rows always ends with `log_dbt_results` replacing them. Off without a deploy: Airflow Variable
+      `dbt_env_vars` = `{"LOG_RUN_PROGRESS": "FALSE"}`.
+
+  - name: log_model_started
+    description: |
+      Project-wide pre-hook (`+pre-hook` in `dbt_project.yml`, on top of a model's own hooks): when `should_log_progress()`
+      is true, writes a row with status `running` for the model to `<env>_vdp_mgmt.dbt_run_results`, with the same
+      invocation_id, run_started_at, name, relation and database as the final row of `log_dbt_results`, and
+      `started_at` = the database clock in UTC. A model that starts twice in one invocation gets a fresh row (`replace`).
+      Otherwise it renders to nothing and sends nothing to the database.
+
+      A live row has no `rows_affected` (NULL) and no `compiled_code` (NULL), so it stays out of the averages of
+      `dbt_table_performance`. Checks, failed models and skipped models have no live row: they appear when the run ends.
+      A failed model never reaches its post-hook, so its row says `running` until the end of the run, then `error`.
+
+      Watching the newest run of an environment (here dev), the busy models first:
+        select name, status, started_at, completed_at, execution_time,
+               timestampdiff(second, started_at, utc_timestamp()) as seconds_since_start
+        from dev_vdp_mgmt.dbt_run_results
+        where invocation_id = (
+            select invocation_id from dev_vdp_mgmt.dbt_run_results order by run_started_at desc limit 1
+        )
+        order by status = 'running' desc, started_at;
+
+      `rows_affected is null` marks a live row: the run is still busy, or it was stopped before its end (killed, Ctrl-C,
+      `--fail-fast`), and then the `running` rows are the models that were busy at that moment.
+
+  - name: log_model_finished
+    description: |
+      Project-wide post-hook, the counterpart of `log_model_started`: when `should_log_progress()` is true, sets the model's
+      live row to `success` with `completed_at` (database clock, UTC) and `execution_time` (seconds since `started_at`).
+      Only a row that is still `running` changes, so it can never overwrite a final row. `rows_affected` stays NULL until
+      `log_dbt_results` replaces the row at the end of the run.

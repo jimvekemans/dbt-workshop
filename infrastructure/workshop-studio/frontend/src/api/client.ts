@@ -1,5 +1,5 @@
 import { ApiError } from './types'
-import type { Backend, Catalog, InputValues, Mode, Scenario, ServerState, Subscription } from './types'
+import type { AskReply, Backend, Catalog, InputValues, Mode, Scenario, ServerState, Subscription } from './types'
 
 const HEADERS = { 'X-Studio': '1' }
 
@@ -81,6 +81,7 @@ export const httpBackend: Backend = {
   cancel: () => call<ServerState>('POST', '/cancel', {}),
   setMode: (mode: Mode) => call<ServerState>('POST', '/mode', { mode }),
   setFeeder: (running: boolean) => call<ServerState>('POST', '/feeder', { running }),
+  ask: (question, here) => call<AskReply>('POST', '/ask', { question, ...(here ? { here } : {}) }),
   subscribe: (sub) => subscribeEvents(sub),
 }
 

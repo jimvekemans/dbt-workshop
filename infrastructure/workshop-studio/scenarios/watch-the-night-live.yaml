@@ -1,0 +1,149 @@
+id: watch-the-night-live
+group: daily
+title: Hoe ver is de nacht?
+promise: "Loopt de nacht nog, dan toont het logboek wat klaar is, wat nog bezig is en of het rapport er al bij is."
+minutes: 4
+feature: "Een logboek dat meeloopt met de nacht"
+status: next
+why: "Zolang de nacht loopt, weet niemand hoe ver ze is, en of het rapport op tijd klaar raakt."
+tech: ["log_model_started", "log_model_finished", "pre-hook", "post-hook", "LOG_RUN_PROGRESS", "dbt_run_results"]
+vdp: missing
+vdp_note: "Rijen komen pas na de nacht."
+environment: dev
+related:
+  - id: every-run-on-record
+    why: Hetzelfde logboek bewaart elke nacht. Daar lees je achteraf wat liep, hoe lang het duurde en wat mislukte.
+
+quiz:
+  situation: "Zes uur 's morgens: load loopt nog. Acht uur: de manager wil het rapport. De persoon van wacht ziet niets."
+  question: "Hoe ver is de nacht?"
+  options:
+    - label: "Schatten op basis van vorige nachten"
+      impact: "Klopt gewoonlijk, maar niet bij vastlopen."
+      tone: warn
+    - label: "Een collega 's nachts laten meetellen"
+      impact: "Werkt tot die collega ziek is."
+      tone: bad
+    - label: "Elke tabel zelf laten noteren"
+      impact: "Je ziet het meteen; checks komen achteraf."
+      tone: good
+      platform: true
+  takeaway: "Een schatting gist; het logboek weet het."
+  minutes: 2
+
+problem:
+  headline: "Niemand weet of het rapport komt"
+  story: |
+    Het is zes uur 's morgens en de [[nachtelijke load]] loopt nog. Om acht uur opent de manager het
+    managementrapport voor het weekoverleg, en ze vraagt of het op tijd klaar is. De persoon van wacht ziet enkel dat
+    de load bezig is. Welke tabellen al klaar zijn, welke nog moeten en of het rapport er al bij is, komt pas in het
+    [[logboek]] als de nacht eindigt. Tot dan blijft het gissen.
+  cost: Te laat verwittigd, of nodeloos ongerust.
+  visual:
+    type: flow
+    nodes:
+      - {id: start, label: De nacht begint, state: ok, note: "Tabel na tabel"}
+      - {id: six, label: "Zes uur: nog bezig", state: warn, note: "Hoe ver? Onbekend"}
+      - {id: ask, label: "Komt het rapport op tijd?", state: bad, note: "Niemand kan het zeggen"}
+      - {id: end, label: De nacht eindigt, state: idle, note: "Pas dan komt alles in het logboek"}
+    links: [[start, six], [six, ask], [ask, end]]
+    caption: Het logboek zwijgt tot de nacht eindigt.
+
+idea:
+  headline: Elke tabel noteert begin en einde
+  points:
+    - "Bij de start: bezig. Daarna: klaar."
+    - Zo zie je onderweg de voortgang.
+    - "Checks en fouten komen pas achteraf."
+  visual:
+    type: flow
+    nodes:
+      - {id: night, label: De nacht loopt, state: ok, note: "Tabel na tabel"}
+      - {id: note, label: Elke tabel noteert zich, state: fix, note: "Bezig bij de start, daarna klaar"}
+      - {id: answer, label: "Zes uur: hoe ver?", state: ok, note: "Het logboek toont de voortgang"}
+      - {id: end, label: De nacht eindigt, state: idle, note: "Dan komen checks en fouten"}
+    links: [[night, note], [note, answer], [answer, end]]
+    caption: Het logboek vult zich onderweg.
+
+code:
+  - title: Een stap voor en na elke tabel
+    file: dbt_project.yml
+    file_label: De instellingen van het hele project
+    from: '+pre-hook: "{{ log_model_started() }}"'
+    to: '+post-hook: "{{ log_model_finished() }}"'
+    max_lines: 2
+    notes:
+      - line: "+pre-hook"
+        says: "Een [[hook]] noteert vooraf: bezig."
+      - line: "+post-hook"
+        says: Daarna wordt de rij klaar.
+  - title: "Bij de start: rij bezig"
+    file: macros/utils/log_run_progress.sql
+    file_label: De code die het logboek onderweg bijhoudt
+    from: "'{{ invocation_id }}',"
+    to: "utc_timestamp(6)"
+    max_lines: 12
+    notes:
+      - line: "'{{ invocation_id }}',"
+        says: De rij hoort bij deze nacht.
+      - line: "'running',"
+        says: De tabel staat op bezig.
+      - line: "utc_timestamp(6)"
+        says: Met het moment waarop de tabel begon.
+  - title: "Gebuild: van bezig naar klaar"
+    file: macros/utils/log_run_progress.sql
+    file_label: De code die het logboek onderweg bijhoudt
+    from: "update {{ table }}"
+    to: "and status = 'running'"
+    max_lines: 10
+    notes:
+      - line: "status = 'success',"
+        says: De rij gaat van bezig naar klaar.
+      - line: "= timestampdiff("
+        says: Ze krijgt ook de duur.
+      - line: "and status = 'running'"
+        says: Enkel rijen op bezig veranderen.
+
+demo:
+  intro: We starten de nachtelijke load en lezen het logboek terwijl ze loopt, en nog één keer nadat ze geëindigd is.
+  setup: []
+  steps:
+    - id: watch
+      title: Nacht starten, logboek meelezen
+      say: Zolang de load loopt, wordt het logboek ongeveer elke seconde gelezen. Na het einde lezen we het nog één keer.
+      button: De nacht starten en meekijken
+      inputs: []
+      do:
+        - {action: airflow.run_dag, dag: dbt_daily_load, expect: success, watch_logbook: true, report: mart_olist_management_kpi}
+      show:
+        - type: result
+          title: Logboek tijdens de nacht
+          caption: "Eerst onderweg gelezen, checks pas achteraf."
+      outcome:
+        check: "select count(*) from {{ db('vdp_mgmt') }}.dbt_run_results where resource_type in ('test', 'unit_test') and invocation_id = (select invocation_id from {{ db('vdp_mgmt') }}.dbt_run_results order by run_started_at desc limit 1)"
+        good_when: positive
+        good: Tabellen stonden onderweg al in het logboek.
+        not_quite: "Na het einde: nog geen enkele check."
+    - id: after
+      title: Het logboek na de nacht
+      say: Als de nacht eindigt, vervangt het volledige resultaat de rijen van onderweg, en komen de checks erbij.
+      button: Het logboek tonen
+      inputs: []
+      do:
+        - {action: wait, seconds: 1, because: "Logboek aangevuld toen de nacht eindigde"}
+      show:
+        - type: table
+          title: De laatste nacht in het logboek
+          caption: "Checks erbij; 'Bezig' betekent gestopt."
+          query: "select case when resource_type = 'model' then 'Tabel' else 'Check' end as kind, case when status = 'running' then 'Bezig' when status in ('success', 'pass') and resource_type = 'model' then 'Klaar' when status in ('success', 'pass') then 'Geslaagd' when status in ('error', 'fail') then 'Mislukt' when status = 'warn' then 'Waarschuwing' else 'Niet gerund' end as result, count(*) as n from {{ db('vdp_mgmt') }}.dbt_run_results where invocation_id = (select invocation_id from {{ db('vdp_mgmt') }}.dbt_run_results order by run_started_at desc limit 1) group by 1, 2 order by 1 desc, 3 desc"
+          columns:
+            - {key: kind, label: Tabel of check}
+            - {key: result, label: Resultaat}
+            - {key: n, label: Aantal}
+          highlight: {column: result, equals: Bezig, as: bad}
+          empty: Er staat nog geen nacht in het logboek.
+      outcome:
+        check: "select count(*) from {{ db('vdp_mgmt') }}.dbt_run_results where status = 'running' and invocation_id = (select invocation_id from {{ db('vdp_mgmt') }}.dbt_run_results order by run_started_at desc limit 1)"
+        good_when: zero
+        good: Geen tabel meer bezig; checks staan erbij.
+        not_quite: "Nog {{ value }} rijen bezig: nacht gestopt."

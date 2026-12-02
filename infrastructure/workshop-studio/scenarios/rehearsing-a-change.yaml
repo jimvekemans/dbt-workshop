@@ -1,7 +1,7 @@
 id: rehearsing-a-change
 kind: flow
 group: changes
-title: De testrun van een voorstel, vangnet per vangnet
+title: Een testrun, vangnet per vangnet
 promise: Zes testruns missen elk één vangnet en tonen de schade; de zevende heeft elk vangnet.
 minutes: 12
 tech: ["vdp_ci", "svc_ci_dbt", "state:modified+", "--empty", "drop_nodes", "CI verify"]
@@ -19,33 +19,33 @@ problem:
     voor iemand het goedkeurt. Een slordige testrun kan op meerdere manieren misgaan. Ze werkt in de tabellen die iedereen
     leest, waardoor collega's de wijziging zien voor ze goedgekeurd is. Ze buildt de hele webshop opnieuw voor één kleine
     wijziging. Ze laat haar kopieën achter. Of ze meldt dat alles in orde is terwijl een cijfer fout zit.
-  cost: Collega's lezen cijfers die niemand goedkeurde, mensen wachten of kuisen op na elke wijziging, of een fout cijfer wordt vertrouwd omdat de testrun groen was.
+  cost: Niet-goedgekeurde cijfers, verloren tijd, vertrouwde fouten
   visual:
     type: compare
     left:
       title: Een slordige testrun
       state: bad
       items:
-        - Ze werkt in de tabellen die iedereen leest
-        - Ze buildt elke keer de hele webshop opnieuw
+        - Werkt in gedeelde tabellen
+        - Buildt telkens alles opnieuw
         - Ze laat haar kopieën achter
-        - Ze meldt dat alles in orde is bij een fout cijfer
+        - Meldt groen bij fout cijfer
     right:
       title: Een zorgvuldige testrun
       state: ok
       items:
         - Ze werkt in een eigen testdatabase
         - Ze buildt enkel opnieuw wat veranderd is
-        - Ze kuist haar kopieën op, ook na een mislukking
-        - Ze kijkt naar echte data en voert elke check uit
-    caption: Elk vangnet rechts is het antwoord op één schade links.
+        - Kuist kopieën op, ook na mislukking
+        - Kijkt naar echte data en checks
+    caption: Elk vangnet lost één schade op.
 
 idea:
-  headline: Een zorgvuldige testrun is privé, klein, netjes en grondig
+  headline: Privé, klein, netjes en grondig
   points:
-    - De testrun werkt in een eigen [[database]] en buildt enkel de tabellen die de wijziging raakt, plus elke [[tabel]] die erop steunt.
-    - De eerste ronde is leeg, zonder gekopieerde rijen, zodat een wijziging die niet eens gebuild raakt vroeg stopt, voor er data aangeraakt wordt.
-    - Een tweede ronde voegt echte data en elke [[check]] toe, en beide rondes kuisen hun kopieën nadien op, ook als ze mislukken.
+    - Eigen [[database]], enkel gewijzigde en afhankelijke tabellen
+    - Lege eerste ronde stopt kapotte wijzigingen vroeg
+    - Tweede ronde met echte data, elke [[check]]
   visual:
     type: flow
     nodes:
@@ -54,10 +54,10 @@ idea:
       - {id: real, label: Echte data en elke check, state: fix, note: "Klopt elk cijfer?"}
       - {id: shared, label: Gedeelde tabellen, state: ok, note: "Nooit aangeraakt door een testrun"}
     links: [[change, empty], [empty, real], [real, shared]]
-    caption: Elke ronde moet slagen voordat de volgende start, en er blijft niets achter.
+    caption: Elke ronde moet slagen, niets blijft achter.
 
 code:
-  - title: Een eigen testdatabase, met de naam van het voorstel
+  - title: Eigen testdatabase per voorstel
     status: today
     file: .gitlab-ci.yml
     file_label: De instructies voor de automatische testrun
@@ -66,10 +66,10 @@ code:
     max_lines: 12
     notes:
       - line: "VERIFY_SCHEMA: $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"
-        says: Elke tabel van deze testrun draagt de naam van het voorstel.
+        says: Tabellen dragen de naam van het voorstel.
       - line: "--target=ci"
-        says: De testrun buildt in een eigen database, met een eigen login, nooit in gedeelde tabellen.
-  - title: Enkel wat veranderd is, komt in de testrun
+        says: Eigen database, nooit gedeelde tabellen.
+  - title: Enkel wat veranderd is
     status: today
     file: .gitlab-ci.yml
     file_label: De instructies voor de automatische testrun
@@ -78,7 +78,7 @@ code:
     max_lines: 12
     notes:
       - line: "state:modified+"
-        says: Enkel gewijzigde tabellen en wat erop steunt, wordt opnieuw gebuild; de rest wordt enkel gelezen.
+        says: Enkel gewijzigde en afhankelijke tabellen builden.
   - title: De eerste ronde kopieert geen data
     status: today
     file: .gitlab-ci.yml
@@ -88,7 +88,7 @@ code:
     max_lines: 12
     notes:
       - line: "--empty"
-        says: De tabellen worden zonder één rij gebuild, dus er wordt geen data gekopieerd.
+        says: Tabellen gebuild zonder één rij.
   - title: De kopieën worden op het einde opgekuist
     status: today
     file: .gitlab-ci.yml
@@ -98,9 +98,9 @@ code:
     max_lines: 12
     notes:
       - line: "drop_nodes"
-        says: Na een goede testrun wordt elke tabel die ze gebuild heeft weggegooid.
-  - title: De kopieën worden ook na een mislukking opgekuist
-    status: next
+        says: Gebuilde tabellen worden weggegooid.
+  - title: Ook na een mislukking opkuisen
+    status: today
     file: .gitlab-ci.yml
     file_label: De instructies voor de automatische testrun
     from: "after_script:"
@@ -108,10 +108,10 @@ code:
     max_lines: 12
     notes:
       - line: "after_script:"
-        says: Dit deel loopt helemaal op het einde, ook als de testrun halverwege stopte.
+        says: Loopt altijd op het einde.
       - line: "drop_nodes"
-        says: Het gooit weg wat de mislukte testrun al gebuild had.
-  - title: De tweede ronde gebruikt echte data en elke check
+        says: Gooit weg wat al gebuild was.
+  - title: Tweede ronde met echte data en checks
     status: next
     file: .gitlab-ci.yml
     file_label: De instructies voor de automatische testrun
@@ -120,9 +120,9 @@ code:
     max_lines: 12
     notes:
       - line: "needs: [verify_structure]"
-        says: Deze ronde start pas als de lege eerste ronde geslaagd is.
+        says: Start pas na de lege ronde.
       - line: "dbt build --select state:modified+"
-        says: De gewijzigde tabellen en alles wat erop steunt, worden met echte rijen gebuild en gecheckt.
+        says: Gewijzigde tabellen krijgen echte rijen en checks.
 
 demo:
   intro: >-
@@ -162,22 +162,24 @@ demo:
       feature: Een eigen testdatabase
       status: today
       tech: "vdp_ci + svc_ci_dbt (--target ci)"
-      reality: "Sinds de eerste zomer buildt de testrun op een eigen plek per voorstel, los van wat collega's lezen."
+      reality: "Sinds het begin buildt elk voorstel apart."
+      vdp: partial
+      vdp_note: "Eigen testdatabase, maar login van development load"
       quiz:
-        situation: Een developer doet een voorstel om het managementrapport te wijzigen. Voor iemand het goedkeurt, probeert een machine het uit met een testrun. Collega's lezen dat rapport de hele dag.
-        question: Waar laat je de testrun haar tabellen builden?
+        situation: Een voorstel wijzigt het managementrapport. Eerst probeert een testrun het uit. Collega's lezen dat rapport voortdurend.
+        question: Waar buildt de testrun?
         options:
-          - label: In de tabellen die iedereen leest builden, want daar staat de echte data
-            impact: De testrun ziet de echte data, maar collega's lezen de wijziging al voor iemand ze goedkeurde.
+          - label: In de gedeelde tabellen builden
+            impact: Collega's lezen wijzigingen voor de goedkeuring.
             tone: bad
-          - label: In een eigen testdatabase builden, los van de tabellen die iedereen leest
-            impact: Collega's zien niets voor de goedkeuring. De testrun werkt met een eigen login en haar eigen kopieën.
+          - label: In een eigen testdatabase builden
+            impact: Collega's zien niets voor de goedkeuring.
             tone: good
             platform: true
-          - label: In de tabellen die iedereen leest builden en collega's op voorhand verwittigen
-            impact: Wie de verwittiging mist, leest toch een cijfer dat niemand goedkeurde. Dat kan bij elke testrun opnieuw gebeuren.
+          - label: In gedeelde tabellen builden, collega's verwittigen
+            impact: Wie niets merkt, leest toch ongekeurde cijfers.
             tone: warn
-        takeaway: Een testrun hoort nooit te werken waar collega's lezen.
+        takeaway: Test nooit waar collega's lezen.
         minutes: 2
       say: Deze testrun heeft geen eigen database en buildt rechtstreeks in de gedeelde tabellen, die elke collega leest. Het voorstel toont enkel het percentage op tijd met twee cijfers na de komma.
       button: Toon deze testrun
@@ -185,10 +187,10 @@ demo:
       do:
         - {action: gitlab.wait_pipeline, for: "mr:demo/in-shared-tables", expect: success, timeout: 900, report_rehearsed: true}
       show:
-        - {type: pipeline, rehearsed: true, for: "mr:demo/in-shared-tables", title: "De automatische testrun", caption: "Groen: niets in de testrun ziet er fout uit."}
+        - {type: pipeline, rehearsed: true, for: "mr:demo/in-shared-tables", title: "De automatische testrun", caption: "Groen: de testrun ziet niets fout."}
         - type: table
           title: Het managementrapport dat collega's lezen
-          caption: "Kijk naar de laatste kolom: twee cijfers na de komma, terwijl het rapport er eerder één toonde. De wijziging is nooit goedgekeurd, en toch toont het rapport dat collega's lezen ze al."
+          caption: "Nooit goedgekeurd, maar al zichtbaar."
           query: "select bestel_jaar_maand as month, aantal_orders as orders, pct_op_tijd as pct from {{ db('im_dimensional') }}.mart_olist_management_kpi order by bestel_jaar_maand desc limit 4"
           columns:
             - {key: month, label: Bestelmaand}
@@ -197,29 +199,30 @@ demo:
       outcome:
         check: "select count(*) from {{ db('im_dimensional') }}.mart_olist_management_kpi where pct_op_tijd * 10 <> floor(pct_op_tijd * 10)"
         good_when: positive
-        good: "Bij {{ value }} van de maanden toont het gedeelde rapport al een cijfer dat niemand goedkeurde. Een eigen testdatabase houdt niet-goedgekeurde wijzigingen weg uit het rapport dat collega's lezen."
-        not_quite: Het gedeelde rapport toont nog één cijfer na de komma, dus deze demo toonde de schade niet.
+        good: "{{ value }} maanden tonen al ongekeurde cijfers."
+        not_quite: Geen schade zichtbaar in het gedeelde rapport.
     - id: everything
       title: Een testrun die alles opnieuw buildt
       feature: Enkel opnieuw builden wat veranderd is
       status: today
       tech: "state:modified+ --defer"
-      reality: "De allereerste testrun keek al enkel naar wat gewijzigd was."
+      reality: "Vanaf het begin enkel gewijzigde tabellen."
+      vdp: as_is
       quiz:
-        situation: Een voorstel verandert één klein rapport van de webshop. De testrun moet het uitproberen, en de developer wacht op het antwoord voor het voorstel verder kan.
+        situation: Een voorstel wijzigt één klein rapport. De developer wacht op het antwoord.
         question: Wat laat je de testrun builden?
         options:
-          - label: De hele webshop opnieuw builden, zo is zeker niets vergeten
-            impact: Veilig, maar het meeste werk was niet nodig. Wie op het antwoord wacht, wacht op alles.
+          - label: De hele webshop opnieuw builden
+            impact: Veilig, maar het meeste werk is onnodig.
             tone: warn
-          - label: Enkel het gewijzigde rapport builden, zonder wat erop steunt
-            impact: Sneller klaar, maar een tabel die op het rapport steunt, kan stuk gaan zonder dat de testrun het merkt.
+          - label: Enkel het gewijzigde rapport builden
+            impact: Sneller, maar afhankelijke tabellen kunnen ongemerkt stukgaan.
             tone: warn
-          - label: Het gewijzigde rapport en alles wat erop steunt builden
-            impact: Enkel wat de wijziging raakt wordt gebuild, de rest wordt enkel gelezen. Het antwoord komt sneller en niets wat erop steunt wordt overgeslagen.
+          - label: Het rapport en wat erop steunt builden
+            impact: Sneller antwoord, niets afhankelijks wordt overgeslagen.
             tone: good
             platform: true
-        takeaway: Probeer enkel uit wat de wijziging raakt, niet de hele webshop.
+        takeaway: Test enkel wat de wijziging raakt.
         minutes: 2
       say: Deze testrun heeft een eigen testdatabase, maar buildt bijna elke tabel van de webshop opnieuw. Het voorstel is dezelfde kleine wijziging aan één rapport.
       button: Toon deze testrun
@@ -228,26 +231,27 @@ demo:
         - {action: gitlab.wait_pipeline, for: "mr:demo/rebuild-all", expect: success, timeout: 900, report_rehearsed: true}
       show:
         - {type: pipeline, rehearsed: true, for: "mr:demo/rebuild-all", title: "De automatische testrun", caption: "Opnieuw groen."}
-        - {type: result, from_action: gitlab.wait_pipeline, title: "Hoeveel er getest werd", caption: "Kijk naar de zin die begint met 'De testrun heeft': ze telt hoeveel tabellen van de webshop opnieuw gebuild werden, en hoeveel checks liepen, om één wijziging aan één rapport uit te proberen. De laatste zin telt enkel de eerste ronde."}
-      outcome: De testrun buildde bijna elke tabel van de webshop opnieuw, zoals hierboven geteld, om één wijziging aan één rapport uit te proberen. Dat is veilig, maar het meeste werk was niet nodig, en wie op het antwoord wacht, wacht op alles.
+        - {type: result, from_action: gitlab.wait_pipeline, title: "Hoeveel er getest werd", caption: "Bijna alles opnieuw gebuild voor één wijziging."}
+      outcome: Bijna alles opnieuw gebuild, meestal onnodig werk.
     - id: alldata
       title: Een testrun die alle data kopieert
       feature: Een lege eerste ronde, zonder data
       status: today
       tech: "--empty · state:modified+,+state:modified state:modified+1"
-      reality: "De lege eerste ronde werd in drie weken tijd uitgezet, weer aangezet en opnieuw uitgezet, telkens door een fout in een tool. Vandaag staat ze weer aan."
+      reality: "In drie weken twee keer uitgezet."
+      vdp: as_is
       quiz:
-        situation: Een voorstel schrijft de steden van de klanten in kleine letters. De testrun begint met een eerste ronde, en een wijziging kan zo stuk zijn dat ze niet eens gebuild raakt.
+        situation: Een voorstel zet steden in kleine letters. De testrun begint met een eerste ronde. Soms raakt een wijziging niet eens gebuild.
         question: Hoe begint de testrun haar eerste ronde?
         options:
-          - label: Builden zonder één rij te kopiëren, om te zien of alles in elkaar past
-            impact: Een wijziging die niet gebuild raakt, stopt vroeg, voor er data aangeraakt wordt. Of de cijfers kloppen, komt pas in een volgende ronde.
+          - label: Builden zonder één rij te kopiëren
+            impact: Kapotte wijziging stopt vroeg, nog zonder data.
             tone: good
             platform: true
-          - label: Builden met alle rijen, zodat de testrun meteen met echte data werkt
-            impact: Eén ronde doet alles, maar een wijziging die niet gebuild raakt, wordt pas gevonden nadat al die data gekopieerd is. Wie wacht, wacht daarop.
+          - label: Builden en alle rijen meteen kopiëren
+            impact: Fout pas gevonden na al dat kopiëren.
             tone: warn
-        takeaway: Kijk eerst of het past, voor je data verplaatst.
+        takeaway: Eerst kijken of het past.
         minutes: 2
       say: Deze testrun kijkt enkel naar wat veranderd is, maar haar eerste ronde kopieert alle rijen in plaats van geen enkele. Het voorstel schrijft de steden van de klanten in kleine letters.
       button: Toon deze testrun
@@ -255,34 +259,35 @@ demo:
       do:
         - {action: gitlab.wait_pipeline, for: "mr:demo/all-the-data", expect: success, timeout: 900, report_rehearsed: true}
       show:
-        - {type: pipeline, rehearsed: true, for: "mr:demo/all-the-data", title: "De automatische testrun", caption: "Groen, en de eerste ronde deed al het volle werk."}
-        - {type: result, from_action: gitlab.wait_pipeline, title: "Wat de eerste ronde gebuild heeft", caption: "Kijk naar de laatste zin: de eerste ronde buildde evenveel tabellen als de hele testrun, omdat ze alle data kopieerde."}
+        - {type: pipeline, rehearsed: true, for: "mr:demo/all-the-data", title: "De automatische testrun", caption: "Groen, maar de eerste ronde deed alles."}
+        - {type: result, from_action: gitlab.wait_pipeline, title: "Wat de eerste ronde gebuild heeft", caption: "Eerste ronde buildde evenveel als de testrun."}
         - type: table
-          title: Rijen van deze tabellen in de gedeelde tabellen
-          caption: "Zoveel rijen hebben vier van die tabellen nu in de gedeelde tabellen; de vijfde, de klantencohortentabel, wordt enkel op aanvraag gebuild. Een eerste ronde met alle data kopieert elke rij; een lege eerste ronde kopieert er geen."
+          title: Rijen in de gedeelde tabellen
+          caption: "Leeg kopieert niets, alle data elke rij."
           query: "select 'Klantentabel' as tbl, count(*) as n from {{ db('im_dimensional') }}.dim_olist_customers union all select 'Bestellingentabel', count(*) from {{ db('im_dimensional') }}.fct_olist_orders union all select 'Websiteconversietabel', count(*) from {{ db('im_dimensional') }}.mart_web_conversion union all select 'Managementrapporttabel', count(*) from {{ db('im_dimensional') }}.mart_olist_management_kpi"
           columns:
             - {key: tbl, label: Tabel}
             - {key: n, label: Rijen}
-      outcome: De eerste ronde buildde elke tabel van de wijziging met al haar rijen, niet leeg. Een wijziging die niet gebuild kan worden, zou pas gevonden worden nadat al die data gekopieerd was, en wie op het antwoord wacht, wacht daarop.
+      outcome: Eerste ronde kopieerde alle rijen, niet leeg.
     - id: nocleanup
       title: Een testrun die nooit opkuist
       feature: Kopieën van de testrun nadien opgekuist
       status: today
       tech: "run-operation drop_nodes"
+      vdp: as_is
       quiz:
-        situation: Een testrun bouwt voor elk voorstel kopieën van de tabellen die het raakt, in haar eigen testdatabase. Deze testrun slaagde. Elk nieuw voorstel krijgt zijn eigen testrun.
-        question: Wat gebeurt er met die kopieën na een geslaagde testrun?
+        situation: Elke testrun buildt kopieën in een testdatabase. Deze testrun slaagde. Elk voorstel krijgt zijn eigen testrun.
+        question: Wat met de kopieën nadien?
         options:
-          - label: Laten staan en af en toe met de hand opkuisen
-            impact: De testdatabase groeit met elk voorstel, met kopieën die niemand nog gebruikt. Iemand moet ze opkuisen.
+          - label: Laten staan, af en toe opkuisen
+            impact: De testdatabase groeit, iemand moet opkuisen.
             tone: warn
-          - label: Meteen weggooien, op het einde van de testrun
-            impact: De testdatabase is leeg zodra de testrun voorbij is en niemand moet opkuisen. Bij een mislukte testrun is dat nog niet gedekt.
+          - label: Meteen weggooien op het einde
+            impact: Testdatabase leeg, niemand moet opkuisen.
             tone: good
             platform: true
-          - label: Bewaren tot het voorstel goedgekeurd is en ze dan weggooien
-            impact: Zolang een voorstel openstaat, blijven zijn kopieën staan. Iemand moet eraan denken ze daarna op te kuisen.
+          - label: Bewaren tot goedkeuring, dan weggooien
+            impact: Kopieën blijven staan zolang het voorstel openstaat.
             tone: warn
         takeaway: Wie iets bouwt, kuist het ook op.
         minutes: 2
@@ -295,33 +300,34 @@ demo:
         - {type: pipeline, rehearsed: true, for: "mr:demo/no-cleanup", title: "De automatische testrun", caption: "Groen, en toch blijft er iets achter."}
         - type: number
           title: Kopieën die in de testdatabase achterbleven
-          caption: "De testdatabase hoort leeg te zijn als de testrun voorbij is. Deze tabellen horen bij dit ene voorstel en niemand gebruikt ze nog."
+          caption: "De testdatabase hoort leeg te zijn."
           query: "select count(*) from information_schema.tables where table_schema = 'vdp_ci' and locate('demo_no_cleanup_', table_name) = 1"
           unit: tabellen
       outcome:
         check: "select count(*) from information_schema.tables where table_schema = 'vdp_ci' and locate('demo_no_cleanup_', table_name) = 1"
         good_when: positive
-        good: "{{ value }} kopieën van dit ene voorstel staan nog in de testdatabase. Elk voorstel zou er meer toevoegen, en iemand moet ze opkuisen."
-        not_quite: De testdatabase is leeg, dus deze demo toonde de schade niet.
+        good: "{{ value }} kopieën staan nog in de testdatabase."
+        not_quite: Testdatabase leeg, geen schade zichtbaar.
     - id: failed
       title: Een kapotte wijziging en geen opkuis erna
       feature: Kopieën ook na een mislukking opgekuist
-      status: next
+      status: today
       why: "Een wijziging die de testrun laat mislukken, laat half gebuilde kopieën achter, en iemand moet ze met de hand opkuisen."
       tech: "drop_nodes in after_script"
+      vdp: as_is
       quiz:
-        situation: "Een voorstel hernoemt de kolom met de stad in de klantentabel en vergeet de bestellingentabel die ze gebruikt. De testrun stopt halverwege, en de klantentabel was dan al gebuild."
-        question: "Wat gebeurt er met de kopieën van een mislukte testrun?"
+        situation: "Een voorstel hernoemt een kolom. De testrun mislukt halverwege. Een deel was al gebuild."
+        question: "Wat met kopieën na een mislukking?"
         options:
-          - label: "Ze blijven staan tot iemand ze met de hand opkuist"
-            impact: "Zo gaat het vandaag: de testrun stopt de wijziging terecht, maar haar half gebuilde kopieën blijven in de testdatabase staan."
+          - label: "Laten staan tot iemand opkuist"
+            impact: "Iemand vergeet het, half gebuilde kopieën blijven."
             tone: bad
-          - label: "Ze worden ook na een mislukking opgekuist, helemaal op het einde"
-            impact: "Ook als de testrun halverwege stopt, gooit een laatste stap weg wat al gebuild was. Niemand moet iets opkuisen."
+          - label: "Altijd opkuisen, ook na een mislukking"
+            impact: "Een laatste stap gooit alles weg."
             tone: good
             platform: true
-          - label: "Ze worden elke nacht weggegooid, samen met de rest van de testdatabase"
-            impact: "Restanten blijven hoogstens een dag staan. Maar een testrun die op dat moment loopt, verliest haar kopieën midden in haar werk."
+          - label: "Elke nacht de testdatabase weggooien"
+            impact: "Een lopende testrun verliest haar kopieën."
             tone: warn
         takeaway: "Opkuisen moet ook gebeuren als het misloopt."
         minutes: 2
@@ -331,39 +337,40 @@ demo:
       do:
         - {action: gitlab.wait_pipeline, for: "mr:demo/failed-no-cleanup", expect: failed, timeout: 900, report_rehearsed: true}
       show:
-        - {type: pipeline, rehearsed: true, for: "mr:demo/failed-no-cleanup", title: "De automatische testrun", caption: "De testrun stopt, en dat is terecht. De regel eronder zegt wat er stuk ging."}
+        - {type: pipeline, rehearsed: true, for: "mr:demo/failed-no-cleanup", title: "De automatische testrun", caption: "Terecht gestopt. De regel eronder zegt waarom."}
         - type: number
           title: Kopieën die in de testdatabase achterbleven
-          caption: "De klantentabel was al gebuild toen de bestellingentabel de testrun deed mislukken, en niemand kuiste ze op."
+          caption: "Kopieën van de gebuilde tabellen bleven achter."
           query: "select count(*) from information_schema.tables where table_schema = 'vdp_ci' and locate('demo_failed_no_cleanup_', table_name) = 1"
           unit: tabellen
       outcome:
         check: "select count(*) from information_schema.tables where table_schema = 'vdp_ci' and locate('demo_failed_no_cleanup_', table_name) = 1"
         good_when: positive
-        good: "De testrun stopte de wijziging terecht, maar haar kopieën werden niet opgekuist: er staan er nog {{ value }} in de testdatabase. Ook na een mislukking opkuisen is de volgende stap."
-        not_quite: De testdatabase is leeg, dus deze demo toonde de schade niet.
+        good: "Gestopt, maar {{ value }} kopieën bleven achter."
+        not_quite: Testdatabase leeg, geen schade zichtbaar.
     - id: wrong
-      title: Een fout cijfer slaagt voor een lege testrun
-      feature: Een tweede ronde met echte data en checks
+      title: Fout cijfer slaagt voor lege testrun
+      feature: Tweede ronde met data en checks
       status: next
       why: "Zonder tweede ronde met echte data blijft de testrun groen bij een fout cijfer, zoals elke bestelling drie keer geteld."
       tech: "verify_feature_to_dev (data + tests)"
-      reality: "De testrun buildt de gewijzigde tabellen, maar de datachecks draaien er niet in mee. In één najaar moesten dubbele rijen hersteld worden in drie tabellen die andere teams lezen."
+      reality: "Dubbele rijen in drie tabellen hersteld."
+      vdp: missing
       quiz:
-        situation: Een voorstel voegt een leveringskalender toe aan de bestellingentabel. De testrun is groen en een developer wil het voorstel goedkeuren.
-        question: Wat moet de testrun doen voor je het voorstel goedkeurt?
+        situation: Een voorstel voegt een leveringskalender toe. De testrun is groen. Een developer wil goedkeuren.
+        question: Wat moet de testrun doen?
         options:
-          - label: Enkel de lege ronde laten slagen, zonder data of checks
-            impact: "Zo gaat het vandaag: een fout cijfer glipt door, bijvoorbeeld elke bestelling drie keer geteld. Elk aantal in de rapporten verdrievoudigt en niets merkt het."
+          - label: Enkel de lege ronde laten slagen
+            impact: "Vandaag: een fout cijfer glipt door."
             tone: bad
-          - label: Na de lege ronde ook builden met echte data en elke check uitvoeren
-            impact: De fout wordt gestopt voor het voorstel goedgekeurd wordt, en de gedeelde tabellen blijven ongewijzigd.
+          - label: Ook builden met data en checks
+            impact: Fout gestopt voor de goedkeuring.
             tone: good
             platform: true
-          - label: Na de lege ronde de cijfers door een developer laten nakijken
-            impact: Het werk blijft bij mensen liggen, bij elke wijziging opnieuw. Een fout die niemand ziet, glipt toch door.
+          - label: Cijfers door een developer laten nakijken
+            impact: Werk blijft bij mensen, fouten glippen door.
             tone: warn
-        takeaway: Een groene testrun zegt enkel iets over wat ze effectief bekeken heeft.
+        takeaway: Groen geldt enkel voor het bekeken deel.
         minutes: 2
       say: Deze testrun heeft enkel de lege eerste ronde. Het voorstel voegt een leveringskalender toe aan de bestellingentabel en toont per vergissing elke bestelling drie keer.
       button: Toon deze testrun
@@ -372,21 +379,21 @@ demo:
         - {action: gitlab.wait_pipeline, for: "mr:demo/empty-only", expect: success, timeout: 900, report_rehearsed: true}
       show:
         - {type: pipeline, rehearsed: true, for: "mr:demo/empty-only", title: "De automatische testrun", caption: "Groen, dus deze wijziging mag goedgekeurd worden."}
-        - {type: result, from_action: gitlab.wait_pipeline, title: "Wat de testrun afdekte", caption: "De testrun buildde lege tabellen, dus ze keek nooit naar één bestelling en er liep geen enkele check. Deze wijziging toont elke bestelling drie keer; de laatste stap van deze flow toont hoe ze gevangen wordt."}
-      outcome: De testrun liet een wijziging door die elke bestelling drie keer toont, waardoor elk aantal bestellingen in de rapporten verdrievoudigt, omdat niets in de testrun dat kon merken zonder data en checks. De laatste stap toont hoe ze gestopt wordt.
+        - {type: result, from_action: gitlab.wait_pipeline, title: "Wat de testrun afdekte", caption: "Geen bestelling bekeken, geen enkele check."}
+      outcome: Elke bestelling drie keer, toch groen.
     - id: all
       title: Alle vangnetten aan
       tech: "verify_structure + verify_feature_to_dev"
-      say: "Hetzelfde voorstel krijgt nu de volledige testrun, met elk vangnet aan. De twee stappen van daarnet die 'Volgende stap' waren, zitten erbij: kopieën ook na een mislukking opkuisen, en een tweede ronde met echte data en elke check."
+      say: "Hetzelfde voorstel krijgt nu de volledige testrun, met elk vangnet aan: ook het opkuisen na een mislukking, en de stap van daarnet die 'Volgende stap' was, een tweede ronde met echte data en elke check."
       button: Toon de volledige testrun
       inputs: []
       do:
         - {action: gitlab.wait_pipeline, for: "mr:demo/everything-on", expect: failed, timeout: 900, report_rehearsed: true}
       show:
-        - {type: pipeline, rehearsed: true, for: "mr:demo/everything-on", title: "De automatische testrun", caption: "De lege eerste ronde slaagt, de ronde met echte data stopt de wijziging. De regel eronder zegt waarom."}
+        - {type: pipeline, rehearsed: true, for: "mr:demo/everything-on", title: "De automatische testrun", caption: "Lege ronde slaagt, ronde met data stopt."}
         - type: number
           title: Bestellingen in de gedeelde tabel
-          caption: "De gedeelde tabel werd nooit aangeraakt: haar aantal bestellingen is gelijk aan haar aantal verschillende bestelnummers, dus elke bestelling staat er één keer in."
+          caption: "Gedeelde tabel onaangeroerd, elke bestelling één keer."
           query: "select count(*) from {{ db('im_dimensional') }}.fct_olist_orders"
           unit: bestellingen
           compare_to:
@@ -394,11 +401,11 @@ demo:
             label: Daarvan verschillende bestelnummers
         - type: number
           title: Kopieën die in de testdatabase achterbleven
-          caption: "Er blijft niets achter, ook al mislukte de testrun."
+          caption: "Niets blijft achter, ook na mislukking."
           query: "select count(*) from information_schema.tables where table_schema = 'vdp_ci' and locate('demo_everything_on_', table_name) = 1"
           unit: tabellen
       outcome:
         check: "select count(*) from information_schema.tables where table_schema = 'vdp_ci' and locate('demo_everything_on_', table_name) = 1"
         good_when: zero
-        good: De foute wijziging werd gestopt door de ronde met echte data, de gedeelde tabellen zijn ongewijzigd en er blijft niets achter.
-        not_quite: "De wijziging werd gestopt, maar er staan nog {{ value }} kopieën in de testdatabase."
+        good: Gestopt, gedeelde tabellen intact, niets blijft achter.
+        not_quite: "Gestopt, maar {{ value }} kopieën bleven achter."

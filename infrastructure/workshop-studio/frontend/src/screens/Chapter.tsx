@@ -8,6 +8,8 @@ import { plainText } from '../lib/glossary'
 import { afterChapter, chapterHref, chapterRows, chapters } from '../lib/story'
 import { useStudio } from '../lib/studio'
 import { TopicLinks } from '../components/TopicLinks'
+import { VdpLine } from '../components/VdpBadge'
+import { vdpNote } from '../lib/vdp'
 import { CompareRowCard, Say } from './Intro'
 import styles from './Intro.module.css'
 
@@ -144,6 +146,7 @@ export function Chapter({ id }: { id: string }) {
                   <RichText text={s.idea.headline} />
                 </p>
               )}
+              <VdpLine mark={s.vdp} note={vdpNote(s)} size="sm" />
               <TopicLinks scenario={s} />
             </BeatBlock>
           ))}

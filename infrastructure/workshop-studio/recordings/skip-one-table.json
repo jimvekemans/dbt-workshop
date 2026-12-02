@@ -5,7 +5,7 @@
    "inputs": {},
    "frames": [
     {
-     "t": 0.02,
+     "t": 0.01,
      "actions": [],
      "evidence": [
       {
@@ -14,10 +14,10 @@
        "data": {
         "title": "de nachtelijke load",
         "run": {
-         "state": "done",
-         "state_text": "Klaar",
-         "started": "2026-11-21T22:10:18.031627+00:00",
-         "finished": "2026-11-21T22:10:33.114831+00:00"
+         "state": "failed",
+         "state_text": "Mislukt",
+         "started": "2026-12-02T09:37:46.373453+00:00",
+         "finished": "2026-12-02T09:37:56.434173+00:00"
         },
         "tasks": [
          {
@@ -27,13 +27,8 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "Nakijken of elke feed recente data heeft",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          },
          {
           "label": "De run bewaren zodat hij hervat kan worden",
@@ -42,9 +37,13 @@
          },
          {
           "label": "De foutmail versturen",
-          "state": "skipped",
-          "state_text": "Overgeslagen",
-          "not_needed": true
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Nakijken of elke feed recente data heeft",
+          "state": "done",
+          "state_text": "Klaar"
          }
         ]
        }
@@ -61,7 +60,7 @@
      ]
     },
     {
-     "t": 0.02,
+     "t": 0.01,
      "actions": [
       {
        "label": "De nachtelijke load starten",
@@ -77,10 +76,10 @@
        "data": {
         "title": "de nachtelijke load",
         "run": {
-         "state": "done",
-         "state_text": "Klaar",
-         "started": "2026-11-21T22:10:18.031627+00:00",
-         "finished": "2026-11-21T22:10:33.114831+00:00"
+         "state": "failed",
+         "state_text": "Mislukt",
+         "started": "2026-12-02T09:37:46.373453+00:00",
+         "finished": "2026-12-02T09:37:56.434173+00:00"
         },
         "tasks": [
          {
@@ -90,13 +89,8 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "Nakijken of elke feed recente data heeft",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          },
          {
           "label": "De run bewaren zodat hij hervat kan worden",
@@ -105,9 +99,13 @@
          },
          {
           "label": "De foutmail versturen",
-          "state": "skipped",
-          "state_text": "Overgeslagen",
-          "not_needed": true
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Nakijken of elke feed recente data heeft",
+          "state": "done",
+          "state_text": "Klaar"
          }
         ]
        }
@@ -124,7 +122,7 @@
      ]
     },
     {
-     "t": 2.03,
+     "t": 2.02,
      "actions": [
       {
        "label": "De nachtelijke load starten",
@@ -140,10 +138,10 @@
        "data": {
         "title": "de nachtelijke load",
         "run": {
-         "state": "done",
-         "state_text": "Klaar",
-         "started": "2026-11-21T22:10:18.031627+00:00",
-         "finished": "2026-11-21T22:10:33.114831+00:00"
+         "state": "failed",
+         "state_text": "Mislukt",
+         "started": "2026-12-02T09:37:46.373453+00:00",
+         "finished": "2026-12-02T09:37:56.434173+00:00"
         },
         "tasks": [
          {
@@ -153,13 +151,8 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "Nakijken of elke feed recente data heeft",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          },
          {
           "label": "De run bewaren zodat hij hervat kan worden",
@@ -168,9 +161,13 @@
          },
          {
           "label": "De foutmail versturen",
-          "state": "skipped",
-          "state_text": "Overgeslagen",
-          "not_needed": true
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Nakijken of elke feed recente data heeft",
+          "state": "done",
+          "state_text": "Klaar"
          }
         ]
        }
@@ -187,7 +184,7 @@
      ]
     },
     {
-     "t": 2.61,
+     "t": 2.81,
      "actions": [
       {
        "label": "De nachtelijke load starten",
@@ -203,10 +200,10 @@
        "data": {
         "title": "de nachtelijke load",
         "run": {
-         "state": "done",
-         "state_text": "Klaar",
-         "started": "2026-11-21T22:10:18.031627+00:00",
-         "finished": "2026-11-21T22:10:33.114831+00:00"
+         "state": "failed",
+         "state_text": "Mislukt",
+         "started": "2026-12-02T09:37:46.373453+00:00",
+         "finished": "2026-12-02T09:37:56.434173+00:00"
         },
         "tasks": [
          {
@@ -216,13 +213,8 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "Nakijken of elke feed recente data heeft",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          },
          {
           "label": "De run bewaren zodat hij hervat kan worden",
@@ -231,9 +223,13 @@
          },
          {
           "label": "De foutmail versturen",
-          "state": "skipped",
-          "state_text": "Overgeslagen",
-          "not_needed": true
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Nakijken of elke feed recente data heeft",
+          "state": "done",
+          "state_text": "Klaar"
          }
         ]
        }
@@ -268,7 +264,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:10:51.398904+00:00",
+         "started": "2026-12-02T09:39:36.789500+00:00",
          "finished": null
         },
         "tasks": [
@@ -279,8 +275,8 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "running",
-          "state_text": "Bezig"
+          "state": "todo",
+          "state_text": "Wacht"
          },
          {
           "label": "De run bewaren zodat hij hervat kan worden",
@@ -312,7 +308,7 @@
      ]
     },
     {
-     "t": 5.62,
+     "t": 5.83,
      "actions": [
       {
        "label": "De nachtelijke load starten",
@@ -330,7 +326,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:10:51.398904+00:00",
+         "started": "2026-12-02T09:39:36.789500+00:00",
          "finished": null
         },
         "tasks": [
@@ -341,8 +337,8 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "running",
-          "state_text": "Bezig"
+          "state": "todo",
+          "state_text": "Wacht"
          },
          {
           "label": "De run bewaren zodat hij hervat kan worden",
@@ -392,7 +388,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:10:51.398904+00:00",
+         "started": "2026-12-02T09:39:36.789500+00:00",
          "finished": null
         },
         "tasks": [
@@ -454,7 +450,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:10:51.398904+00:00",
+         "started": "2026-12-02T09:39:36.789500+00:00",
          "finished": null
         },
         "tasks": [
@@ -498,7 +494,7 @@
      ]
     },
     {
-     "t": 8.63,
+     "t": 8.84,
      "actions": [
       {
        "label": "De nachtelijke load starten",
@@ -516,7 +512,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:10:51.398904+00:00",
+         "started": "2026-12-02T09:39:36.789500+00:00",
          "finished": null
         },
         "tasks": [
@@ -578,7 +574,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:10:51.398904+00:00",
+         "started": "2026-12-02T09:39:36.789500+00:00",
          "finished": null
         },
         "tasks": [
@@ -622,7 +618,7 @@
      ]
     },
     {
-     "t": 11.65,
+     "t": 11.86,
      "actions": [
       {
        "label": "De nachtelijke load starten",
@@ -640,7 +636,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:10:51.398904+00:00",
+         "started": "2026-12-02T09:39:36.789500+00:00",
          "finished": null
         },
         "tasks": [
@@ -684,7 +680,7 @@
      ]
     },
     {
-     "t": 12.09,
+     "t": 12.1,
      "actions": [
       {
        "label": "De nachtelijke load starten",
@@ -702,7 +698,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:10:51.398904+00:00",
+         "started": "2026-12-02T09:39:36.789500+00:00",
          "finished": null
         },
         "tasks": [
@@ -762,10 +758,10 @@
        "data": {
         "title": "de nachtelijke load",
         "run": {
-         "state": "failed",
-         "state_text": "Mislukt",
-         "started": "2026-11-21T22:10:51.398904+00:00",
-         "finished": "2026-11-21T22:11:02.214566+00:00"
+         "state": "running",
+         "state_text": "Bezig",
+         "started": "2026-12-02T09:39:36.789500+00:00",
+         "finished": null
         },
         "tasks": [
          {
@@ -779,17 +775,17 @@
           "state_text": "Mislukt"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
           "label": "De foutmail versturen",
           "state": "done",
           "state_text": "Klaar"
          },
          {
           "label": "Nakijken of elke feed recente data heeft",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
           "state_text": "Klaar"
          }
@@ -808,13 +804,13 @@
      ]
     },
     {
-     "t": 14.66,
+     "t": 14.87,
      "actions": [
       {
        "label": "De nachtelijke load starten",
        "status": "done",
        "summary": "De nachtelijke load is mislukt in development, zoals verwacht, bij de stap 'Alle rapporten builden'.",
-       "details": "run studio__1795299049_19f105: failed; tasks: audit_environment_drift=success, dbt_build=failed, persist_artifacts_to_state=success, send_failure_report=success, dbt_source_freshness=success"
+       "details": "run studio__1796204374_7cf8f5: failed; tasks: audit_environment_drift=success, dbt_build=failed, send_failure_report=success, dbt_source_freshness=success, persist_artifacts_to_state=success"
       }
      ],
      "evidence": [
@@ -824,10 +820,10 @@
        "data": {
         "title": "de nachtelijke load",
         "run": {
-         "state": "failed",
-         "state_text": "Mislukt",
-         "started": "2026-11-21T22:10:51.398904+00:00",
-         "finished": "2026-11-21T22:11:02.214566+00:00"
+         "state": "running",
+         "state_text": "Bezig",
+         "started": "2026-12-02T09:39:36.789500+00:00",
+         "finished": null
         },
         "tasks": [
          {
@@ -841,17 +837,17 @@
           "state_text": "Mislukt"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
           "label": "De foutmail versturen",
           "state": "done",
           "state_text": "Klaar"
          },
          {
           "label": "Nakijken of elke feed recente data heeft",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
           "state_text": "Klaar"
          }
@@ -870,13 +866,13 @@
      ]
     },
     {
-     "t": 14.68,
+     "t": 14.88,
      "actions": [
       {
        "label": "De nachtelijke load starten",
        "status": "done",
        "summary": "De nachtelijke load is mislukt in development, zoals verwacht, bij de stap 'Alle rapporten builden'.",
-       "details": "run studio__1795299049_19f105: failed; tasks: audit_environment_drift=success, dbt_build=failed, persist_artifacts_to_state=success, send_failure_report=success, dbt_source_freshness=success"
+       "details": "run studio__1796204374_7cf8f5: failed; tasks: audit_environment_drift=success, dbt_build=failed, send_failure_report=success, dbt_source_freshness=success, persist_artifacts_to_state=success"
       }
      ],
      "evidence": [
@@ -888,8 +884,8 @@
         "run": {
          "state": "failed",
          "state_text": "Mislukt",
-         "started": "2026-11-21T22:10:51.398904+00:00",
-         "finished": "2026-11-21T22:11:02.214566+00:00"
+         "started": "2026-12-02T09:39:36.789500+00:00",
+         "finished": "2026-12-02T09:39:47.881214+00:00"
         },
         "tasks": [
          {
@@ -903,17 +899,17 @@
           "state_text": "Mislukt"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
           "label": "De foutmail versturen",
           "state": "done",
           "state_text": "Klaar"
          },
          {
           "label": "Nakijken of elke feed recente data heeft",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
           "state_text": "Klaar"
          }
@@ -925,7 +921,7 @@
        "title": "Wat er gebeurd is",
        "data": {
         "summary": "De nachtelijke load is mislukt in development, zoals verwacht, bij de stap 'Alle rapporten builden'.",
-        "details": "run studio__1795299049_19f105: failed; tasks: audit_environment_drift=success, dbt_build=failed, persist_artifacts_to_state=success, send_failure_report=success, dbt_source_freshness=success",
+        "details": "run studio__1796204374_7cf8f5: failed; tasks: audit_environment_drift=success, dbt_build=failed, send_failure_report=success, dbt_source_freshness=success, persist_artifacts_to_state=success",
         "data": {
          "state": "failed"
         }
@@ -934,13 +930,13 @@
      ]
     },
     {
-     "t": 14.68,
+     "t": 14.88,
      "actions": [
       {
        "label": "De nachtelijke load starten",
        "status": "done",
        "summary": "De nachtelijke load is mislukt in development, zoals verwacht, bij de stap 'Alle rapporten builden'.",
-       "details": "run studio__1795299049_19f105: failed; tasks: audit_environment_drift=success, dbt_build=failed, persist_artifacts_to_state=success, send_failure_report=success, dbt_source_freshness=success"
+       "details": "run studio__1796204374_7cf8f5: failed; tasks: audit_environment_drift=success, dbt_build=failed, send_failure_report=success, dbt_source_freshness=success, persist_artifacts_to_state=success"
       }
      ],
      "evidence": [
@@ -952,8 +948,8 @@
         "run": {
          "state": "failed",
          "state_text": "Mislukt",
-         "started": "2026-11-21T22:10:51.398904+00:00",
-         "finished": "2026-11-21T22:11:02.214566+00:00"
+         "started": "2026-12-02T09:39:36.789500+00:00",
+         "finished": "2026-12-02T09:39:47.881214+00:00"
         },
         "tasks": [
          {
@@ -967,17 +963,17 @@
           "state_text": "Mislukt"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
           "label": "De foutmail versturen",
           "state": "done",
           "state_text": "Klaar"
          },
          {
           "label": "Nakijken of elke feed recente data heeft",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
           "state_text": "Klaar"
          }
@@ -989,7 +985,7 @@
        "title": "Wat er gebeurd is",
        "data": {
         "summary": "De nachtelijke load is mislukt in development, zoals verwacht, bij de stap 'Alle rapporten builden'.",
-        "details": "run studio__1795299049_19f105: failed; tasks: audit_environment_drift=success, dbt_build=failed, persist_artifacts_to_state=success, send_failure_report=success, dbt_source_freshness=success",
+        "details": "run studio__1796204374_7cf8f5: failed; tasks: audit_environment_drift=success, dbt_build=failed, send_failure_report=success, dbt_source_freshness=success, persist_artifacts_to_state=success",
         "data": {
          "state": "failed"
         }
@@ -1001,13 +997,13 @@
    "summary": "De nachtelijke load is mislukt in development, zoals verwacht, bij de stap 'Alle rapporten builden'.",
    "outcome": "De nacht eindigt in het rood: 1 stap mislukt, \"Alle rapporten builden\".",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T22:11:03+00:00",
+   "recorded_at": "2026-12-02T09:39:48+00:00",
    "durations": [
-    14.8,
     17.6,
     14.6,
     14.8,
-    14.7
+    14.7,
+    14.9
    ],
    "show": [
     "tasks",
@@ -1029,8 +1025,8 @@
         "run": {
          "state": "failed",
          "state_text": "Mislukt",
-         "started": "2026-11-21T22:10:51.398904+00:00",
-         "finished": "2026-11-21T22:11:02.214566+00:00"
+         "started": "2026-12-02T09:39:36.789500+00:00",
+         "finished": "2026-12-02T09:39:47.881214+00:00"
         },
         "tasks": [
          {
@@ -1044,17 +1040,17 @@
           "state_text": "Mislukt"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
           "label": "De foutmail versturen",
           "state": "done",
           "state_text": "Klaar"
          },
          {
           "label": "Nakijken of elke feed recente data heeft",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
           "state_text": "Klaar"
          }
@@ -1065,7 +1061,7 @@
        "type": "number",
        "title": "Bestellingen in de bestellingentabel",
        "data": {
-        "value": 3448,
+        "value": 3412,
         "unit": "bestellingen",
         "compare": null
        }
@@ -1076,7 +1072,7 @@
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T22:10:52.496566",
+          "started": "2026-12-02T09:39:38.167084",
           "tables_built": 26,
           "tables_total": 29,
           "tables_not_run": 3,
@@ -1091,19 +1087,19 @@
           "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
          },
          {
-          "started": "2026-11-21T22:10:19.686659",
-          "tables_built": 29,
+          "started": "2026-12-02T09:37:47.752826",
+          "tables_built": 25,
           "tables_total": 29,
-          "tables_not_run": 0,
+          "tables_not_run": 4,
           "tables_failed": 0,
           "tables_left_out": 1,
-          "checks_passed": 21,
-          "checks_failed": 0,
+          "checks_passed": 18,
+          "checks_failed": 1,
           "checks_warned": 0,
-          "checks_not_run": 0,
+          "checks_not_run": 2,
           "retry": false,
-          "state": "good",
-          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
+          "state": "bad",
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt"
          }
         ],
         "empty": "Er is nog geen run vastgelegd."
@@ -1130,8 +1126,8 @@
         "run": {
          "state": "failed",
          "state_text": "Mislukt",
-         "started": "2026-11-21T22:10:51.398904+00:00",
-         "finished": "2026-11-21T22:11:02.214566+00:00"
+         "started": "2026-12-02T09:39:36.789500+00:00",
+         "finished": "2026-12-02T09:39:47.881214+00:00"
         },
         "tasks": [
          {
@@ -1145,17 +1141,17 @@
           "state_text": "Mislukt"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
           "label": "De foutmail versturen",
           "state": "done",
           "state_text": "Klaar"
          },
          {
           "label": "Nakijken of elke feed recente data heeft",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
           "state_text": "Klaar"
          }
@@ -1166,7 +1162,7 @@
        "type": "number",
        "title": "Bestellingen in de bestellingentabel",
        "data": {
-        "value": 3448,
+        "value": 3412,
         "unit": "bestellingen",
         "compare": null
        }
@@ -1177,7 +1173,7 @@
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T22:10:52.496566",
+          "started": "2026-12-02T09:39:38.167084",
           "tables_built": 26,
           "tables_total": 29,
           "tables_not_run": 3,
@@ -1192,19 +1188,19 @@
           "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
          },
          {
-          "started": "2026-11-21T22:10:19.686659",
-          "tables_built": 29,
+          "started": "2026-12-02T09:37:47.752826",
+          "tables_built": 25,
           "tables_total": 29,
-          "tables_not_run": 0,
+          "tables_not_run": 4,
           "tables_failed": 0,
           "tables_left_out": 1,
-          "checks_passed": 21,
-          "checks_failed": 0,
+          "checks_passed": 18,
+          "checks_failed": 1,
           "checks_warned": 0,
-          "checks_not_run": 0,
+          "checks_not_run": 2,
           "retry": false,
-          "state": "good",
-          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
+          "state": "bad",
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt"
          }
         ],
         "empty": "Er is nog geen run vastgelegd."
@@ -1213,7 +1209,7 @@
      ]
     },
     {
-     "t": 1.34,
+     "t": 1.41,
      "actions": [
       {
        "label": "De lijst met overgeslagen bestanden aanpassen",
@@ -1231,8 +1227,8 @@
         "run": {
          "state": "failed",
          "state_text": "Mislukt",
-         "started": "2026-11-21T22:10:51.398904+00:00",
-         "finished": "2026-11-21T22:11:02.214566+00:00"
+         "started": "2026-12-02T09:39:36.789500+00:00",
+         "finished": "2026-12-02T09:39:47.881214+00:00"
         },
         "tasks": [
          {
@@ -1246,17 +1242,17 @@
           "state_text": "Mislukt"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
           "label": "De foutmail versturen",
           "state": "done",
           "state_text": "Klaar"
          },
          {
           "label": "Nakijken of elke feed recente data heeft",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
           "state_text": "Klaar"
          }
@@ -1267,7 +1263,7 @@
        "type": "number",
        "title": "Bestellingen in de bestellingentabel",
        "data": {
-        "value": 3448,
+        "value": 3412,
         "unit": "bestellingen",
         "compare": null
        }
@@ -1278,7 +1274,7 @@
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T22:10:52.496566",
+          "started": "2026-12-02T09:39:38.167084",
           "tables_built": 26,
           "tables_total": 29,
           "tables_not_run": 3,
@@ -1293,126 +1289,19 @@
           "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
          },
          {
-          "started": "2026-11-21T22:10:19.686659",
-          "tables_built": 29,
+          "started": "2026-12-02T09:37:47.752826",
+          "tables_built": 25,
           "tables_total": 29,
-          "tables_not_run": 0,
+          "tables_not_run": 4,
           "tables_failed": 0,
           "tables_left_out": 1,
-          "checks_passed": 21,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
-         }
-        ],
-        "empty": "Er is nog geen run vastgelegd."
-       }
-      }
-     ]
-    },
-    {
-     "t": 1.34,
-     "actions": [
-      {
-       "label": "De lijst met overgeslagen bestanden aanpassen",
-       "status": "done",
-       "summary": "De lijst met overgeslagen bestanden is aangepast in development.",
-       "details": "airflow variables set dbt_daily_load_dbtignore [\"models/*/carrier/\", \"tests/carrier/\", \"models/im_dimensional/mart_olist_management_kpi.sql\", \"models/im_dimensional/olist_management.yml\"]"
-      },
-      {
-       "label": "De nachtelijke load starten",
-       "status": "running",
-       "summary": "",
-       "details": ""
-      }
-     ],
-     "evidence": [
-      {
-       "type": "tasks",
-       "title": "De nachtelijke load",
-       "data": {
-        "title": "de nachtelijke load",
-        "run": {
-         "state": "failed",
-         "state_text": "Mislukt",
-         "started": "2026-11-21T22:10:51.398904+00:00",
-         "finished": "2026-11-21T22:11:02.214566+00:00"
-        },
-        "tasks": [
-         {
-          "label": "Nakijken op manuele wijzigingen",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "Alle rapporten builden",
-          "state": "failed",
-          "state_text": "Mislukt"
-         },
-         {
-          "label": "De run bewaren zodat hij hervat kan worden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "De foutmail versturen",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "Nakijken of elke feed recente data heeft",
-          "state": "done",
-          "state_text": "Klaar"
-         }
-        ]
-       }
-      },
-      {
-       "type": "number",
-       "title": "Bestellingen in de bestellingentabel",
-       "data": {
-        "value": 3448,
-        "unit": "bestellingen",
-        "compare": null
-       }
-      },
-      {
-       "type": "run_history",
-       "title": "De laatste twee nachten",
-       "data": {
-        "runs": [
-         {
-          "started": "2026-11-21T22:10:52.496566",
-          "tables_built": 26,
-          "tables_total": 29,
-          "tables_not_run": 3,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 15,
+          "checks_passed": 18,
           "checks_failed": 1,
           "checks_warned": 0,
-          "checks_not_run": 5,
+          "checks_not_run": 2,
           "retry": false,
           "state": "bad",
-          "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
-         },
-         {
-          "started": "2026-11-21T22:10:19.686659",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 21,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt"
          }
         ],
         "empty": "Er is nog geen run vastgelegd."
@@ -1421,7 +1310,7 @@
      ]
     },
     {
-     "t": 2.09,
+     "t": 1.41,
      "actions": [
       {
        "label": "De lijst met overgeslagen bestanden aanpassen",
@@ -1445,8 +1334,8 @@
         "run": {
          "state": "failed",
          "state_text": "Mislukt",
-         "started": "2026-11-21T22:10:51.398904+00:00",
-         "finished": "2026-11-21T22:11:02.214566+00:00"
+         "started": "2026-12-02T09:39:36.789500+00:00",
+         "finished": "2026-12-02T09:39:47.881214+00:00"
         },
         "tasks": [
          {
@@ -1460,17 +1349,17 @@
           "state_text": "Mislukt"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
           "label": "De foutmail versturen",
           "state": "done",
           "state_text": "Klaar"
          },
          {
           "label": "Nakijken of elke feed recente data heeft",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
           "state_text": "Klaar"
          }
@@ -1481,7 +1370,7 @@
        "type": "number",
        "title": "Bestellingen in de bestellingentabel",
        "data": {
-        "value": 3448,
+        "value": 3412,
         "unit": "bestellingen",
         "compare": null
        }
@@ -1492,7 +1381,7 @@
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T22:10:52.496566",
+          "started": "2026-12-02T09:39:38.167084",
           "tables_built": 26,
           "tables_total": 29,
           "tables_not_run": 3,
@@ -1507,19 +1396,19 @@
           "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
          },
          {
-          "started": "2026-11-21T22:10:19.686659",
-          "tables_built": 29,
+          "started": "2026-12-02T09:37:47.752826",
+          "tables_built": 25,
           "tables_total": 29,
-          "tables_not_run": 0,
+          "tables_not_run": 4,
           "tables_failed": 0,
           "tables_left_out": 1,
-          "checks_passed": 21,
-          "checks_failed": 0,
+          "checks_passed": 18,
+          "checks_failed": 1,
           "checks_warned": 0,
-          "checks_not_run": 0,
+          "checks_not_run": 2,
           "retry": false,
-          "state": "good",
-          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
+          "state": "bad",
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt"
          }
         ],
         "empty": "Er is nog geen run vastgelegd."
@@ -1528,7 +1417,7 @@
      ]
     },
     {
-     "t": 3.95,
+     "t": 2.08,
      "actions": [
       {
        "label": "De lijst met overgeslagen bestanden aanpassen",
@@ -1539,7 +1428,7 @@
       {
        "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Bezig met de nachtelijke load: opstarten",
+       "summary": "",
        "details": ""
       }
      ],
@@ -1552,8 +1441,8 @@
         "run": {
          "state": "failed",
          "state_text": "Mislukt",
-         "started": "2026-11-21T22:10:51.398904+00:00",
-         "finished": "2026-11-21T22:11:02.214566+00:00"
+         "started": "2026-12-02T09:39:36.789500+00:00",
+         "finished": "2026-12-02T09:39:47.881214+00:00"
         },
         "tasks": [
          {
@@ -1567,17 +1456,17 @@
           "state_text": "Mislukt"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
           "label": "De foutmail versturen",
           "state": "done",
           "state_text": "Klaar"
          },
          {
           "label": "Nakijken of elke feed recente data heeft",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
           "state_text": "Klaar"
          }
@@ -1588,7 +1477,7 @@
        "type": "number",
        "title": "Bestellingen in de bestellingentabel",
        "data": {
-        "value": 3448,
+        "value": 3412,
         "unit": "bestellingen",
         "compare": null
        }
@@ -1599,7 +1488,7 @@
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T22:10:52.496566",
+          "started": "2026-12-02T09:39:38.167084",
           "tables_built": 26,
           "tables_total": 29,
           "tables_not_run": 3,
@@ -1614,19 +1503,19 @@
           "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
          },
          {
-          "started": "2026-11-21T22:10:19.686659",
-          "tables_built": 29,
+          "started": "2026-12-02T09:37:47.752826",
+          "tables_built": 25,
           "tables_total": 29,
-          "tables_not_run": 0,
+          "tables_not_run": 4,
           "tables_failed": 0,
           "tables_left_out": 1,
-          "checks_passed": 21,
-          "checks_failed": 0,
+          "checks_passed": 18,
+          "checks_failed": 1,
           "checks_warned": 0,
-          "checks_not_run": 0,
+          "checks_not_run": 2,
           "retry": false,
-          "state": "good",
-          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
+          "state": "bad",
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt"
          }
         ],
         "empty": "Er is nog geen run vastgelegd."
@@ -1636,6 +1525,113 @@
     },
     {
      "t": 4.12,
+     "actions": [
+      {
+       "label": "De lijst met overgeslagen bestanden aanpassen",
+       "status": "done",
+       "summary": "De lijst met overgeslagen bestanden is aangepast in development.",
+       "details": "airflow variables set dbt_daily_load_dbtignore [\"models/*/carrier/\", \"tests/carrier/\", \"models/im_dimensional/mart_olist_management_kpi.sql\", \"models/im_dimensional/olist_management.yml\"]"
+      },
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "tasks",
+       "title": "De nachtelijke load",
+       "data": {
+        "title": "de nachtelijke load",
+        "run": {
+         "state": "todo",
+         "state_text": "Wacht",
+         "started": null,
+         "finished": null
+        },
+        "tasks": [
+         {
+          "label": "Nakijken op manuele wijzigingen",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "Alle rapporten builden",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "Nakijken of elke feed recente data heeft",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "todo",
+          "state_text": "Wacht"
+         }
+        ]
+       }
+      },
+      {
+       "type": "number",
+       "title": "Bestellingen in de bestellingentabel",
+       "data": {
+        "value": 3412,
+        "unit": "bestellingen",
+        "compare": null
+       }
+      },
+      {
+       "type": "run_history",
+       "title": "De laatste twee nachten",
+       "data": {
+        "runs": [
+         {
+          "started": "2026-12-02T09:39:38.167084",
+          "tables_built": 26,
+          "tables_total": 29,
+          "tables_not_run": 3,
+          "tables_failed": 0,
+          "tables_left_out": 1,
+          "checks_passed": 15,
+          "checks_failed": 1,
+          "checks_warned": 0,
+          "checks_not_run": 5,
+          "retry": false,
+          "state": "bad",
+          "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
+         },
+         {
+          "started": "2026-12-02T09:37:47.752826",
+          "tables_built": 25,
+          "tables_total": 29,
+          "tables_not_run": 4,
+          "tables_failed": 0,
+          "tables_left_out": 1,
+          "checks_passed": 18,
+          "checks_failed": 1,
+          "checks_warned": 0,
+          "checks_not_run": 2,
+          "retry": false,
+          "state": "bad",
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt"
+         }
+        ],
+        "empty": "Er is nog geen run vastgelegd."
+       }
+      }
+     ]
+    },
+    {
+     "t": 4.24,
      "actions": [
       {
        "label": "De lijst met overgeslagen bestanden aanpassen",
@@ -1695,7 +1691,7 @@
        "type": "number",
        "title": "Bestellingen in de bestellingentabel",
        "data": {
-        "value": 3448,
+        "value": 3412,
         "unit": "bestellingen",
         "compare": null
        }
@@ -1706,7 +1702,7 @@
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T22:10:52.496566",
+          "started": "2026-12-02T09:39:38.167084",
           "tables_built": 26,
           "tables_total": 29,
           "tables_not_run": 3,
@@ -1721,19 +1717,19 @@
           "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
          },
          {
-          "started": "2026-11-21T22:10:19.686659",
-          "tables_built": 29,
+          "started": "2026-12-02T09:37:47.752826",
+          "tables_built": 25,
           "tables_total": 29,
-          "tables_not_run": 0,
+          "tables_not_run": 4,
           "tables_failed": 0,
           "tables_left_out": 1,
-          "checks_passed": 21,
-          "checks_failed": 0,
+          "checks_passed": 18,
+          "checks_failed": 1,
           "checks_warned": 0,
-          "checks_not_run": 0,
+          "checks_not_run": 2,
           "retry": false,
-          "state": "good",
-          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
+          "state": "bad",
+          "summary": "25 van 30 tabellen gebuild, 1 bewust overgeslagen, 4 tabellen en 2 checks niet gerund, 1 check mislukt"
          }
         ],
         "empty": "Er is nog geen run vastgelegd."
@@ -1742,7 +1738,7 @@
      ]
     },
     {
-     "t": 6.16,
+     "t": 6.15,
      "actions": [
       {
        "label": "De lijst met overgeslagen bestanden aanpassen",
@@ -1766,7 +1762,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:11:08.254894+00:00",
+         "started": "2026-12-02T09:39:53.148931+00:00",
          "finished": null
         },
         "tasks": [
@@ -1802,7 +1798,7 @@
        "type": "number",
        "title": "Bestellingen in de bestellingentabel",
        "data": {
-        "value": 3448,
+        "value": 3412,
         "unit": "bestellingen",
         "compare": null
        }
@@ -1813,7 +1809,24 @@
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T22:10:52.496566",
+          "started": "2026-12-02T09:39:54.499832",
+          "tables_built": 0,
+          "tables_total": 3,
+          "tables_not_run": 0,
+          "tables_failed": 0,
+          "tables_left_out": 0,
+          "checks_passed": 0,
+          "checks_failed": 0,
+          "checks_warned": 0,
+          "checks_not_run": 0,
+          "retry": false,
+          "tables_busy": 3,
+          "state": "good",
+          "summary": "Loopt nog: 0 tabellen gebuild, 3 bezig",
+          "current": true
+         },
+         {
+          "started": "2026-12-02T09:39:38.167084",
           "tables_built": 26,
           "tables_total": 29,
           "tables_not_run": 3,
@@ -1826,21 +1839,6 @@
           "retry": false,
           "state": "bad",
           "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
-         },
-         {
-          "started": "2026-11-21T22:10:19.686659",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 21,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
          }
         ],
         "empty": "Er is nog geen run vastgelegd."
@@ -1849,7 +1847,7 @@
      ]
     },
     {
-     "t": 6.96,
+     "t": 7.25,
      "actions": [
       {
        "label": "De lijst met overgeslagen bestanden aanpassen",
@@ -1873,7 +1871,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:11:08.254894+00:00",
+         "started": "2026-12-02T09:39:53.148931+00:00",
          "finished": null
         },
         "tasks": [
@@ -1909,7 +1907,7 @@
        "type": "number",
        "title": "Bestellingen in de bestellingentabel",
        "data": {
-        "value": 3448,
+        "value": 3412,
         "unit": "bestellingen",
         "compare": null
        }
@@ -1920,7 +1918,24 @@
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T22:10:52.496566",
+          "started": "2026-12-02T09:39:54.499832",
+          "tables_built": 0,
+          "tables_total": 3,
+          "tables_not_run": 0,
+          "tables_failed": 0,
+          "tables_left_out": 0,
+          "checks_passed": 0,
+          "checks_failed": 0,
+          "checks_warned": 0,
+          "checks_not_run": 0,
+          "retry": false,
+          "tables_busy": 3,
+          "state": "good",
+          "summary": "Loopt nog: 0 tabellen gebuild, 3 bezig",
+          "current": true
+         },
+         {
+          "started": "2026-12-02T09:39:38.167084",
           "tables_built": 26,
           "tables_total": 29,
           "tables_not_run": 3,
@@ -1933,21 +1948,6 @@
           "retry": false,
           "state": "bad",
           "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
-         },
-         {
-          "started": "2026-11-21T22:10:19.686659",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 21,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
          }
         ],
         "empty": "Er is nog geen run vastgelegd."
@@ -1980,7 +1980,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:11:08.254894+00:00",
+         "started": "2026-12-02T09:39:53.148931+00:00",
          "finished": null
         },
         "tasks": [
@@ -2016,7 +2016,7 @@
        "type": "number",
        "title": "Bestellingen in de bestellingentabel",
        "data": {
-        "value": 3448,
+        "value": 3412,
         "unit": "bestellingen",
         "compare": null
        }
@@ -2027,7 +2027,24 @@
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T22:10:52.496566",
+          "started": "2026-12-02T09:39:54.499832",
+          "tables_built": 12,
+          "tables_total": 15,
+          "tables_not_run": 0,
+          "tables_failed": 0,
+          "tables_left_out": 0,
+          "checks_passed": 0,
+          "checks_failed": 0,
+          "checks_warned": 0,
+          "checks_not_run": 0,
+          "retry": false,
+          "tables_busy": 3,
+          "state": "good",
+          "summary": "Loopt nog: 12 tabellen gebuild, 3 bezig",
+          "current": true
+         },
+         {
+          "started": "2026-12-02T09:39:38.167084",
           "tables_built": 26,
           "tables_total": 29,
           "tables_not_run": 3,
@@ -2040,128 +2057,6 @@
           "retry": false,
           "state": "bad",
           "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
-         },
-         {
-          "started": "2026-11-21T22:10:19.686659",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 21,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
-         }
-        ],
-        "empty": "Er is nog geen run vastgelegd."
-       }
-      }
-     ]
-    },
-    {
-     "t": 9.97,
-     "actions": [
-      {
-       "label": "De lijst met overgeslagen bestanden aanpassen",
-       "status": "done",
-       "summary": "De lijst met overgeslagen bestanden is aangepast in development.",
-       "details": "airflow variables set dbt_daily_load_dbtignore [\"models/*/carrier/\", \"tests/carrier/\", \"models/im_dimensional/mart_olist_management_kpi.sql\", \"models/im_dimensional/olist_management.yml\"]"
-      },
-      {
-       "label": "De nachtelijke load starten",
-       "status": "running",
-       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
-       "details": ""
-      }
-     ],
-     "evidence": [
-      {
-       "type": "tasks",
-       "title": "De nachtelijke load",
-       "data": {
-        "title": "de nachtelijke load",
-        "run": {
-         "state": "running",
-         "state_text": "Bezig",
-         "started": "2026-11-21T22:11:08.254894+00:00",
-         "finished": null
-        },
-        "tasks": [
-         {
-          "label": "Nakijken op manuele wijzigingen",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "Alle rapporten builden",
-          "state": "running",
-          "state_text": "Bezig"
-         },
-         {
-          "label": "De run bewaren zodat hij hervat kan worden",
-          "state": "todo",
-          "state_text": "Wacht"
-         },
-         {
-          "label": "Nakijken of elke feed recente data heeft",
-          "state": "todo",
-          "state_text": "Wacht"
-         },
-         {
-          "label": "De foutmail versturen",
-          "state": "todo",
-          "state_text": "Wacht"
-         }
-        ]
-       }
-      },
-      {
-       "type": "number",
-       "title": "Bestellingen in de bestellingentabel",
-       "data": {
-        "value": 3448,
-        "unit": "bestellingen",
-        "compare": null
-       }
-      },
-      {
-       "type": "run_history",
-       "title": "De laatste twee nachten",
-       "data": {
-        "runs": [
-         {
-          "started": "2026-11-21T22:10:52.496566",
-          "tables_built": 26,
-          "tables_total": 29,
-          "tables_not_run": 3,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 15,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 5,
-          "retry": false,
-          "state": "bad",
-          "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
-         },
-         {
-          "started": "2026-11-21T22:10:19.686659",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 21,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
          }
         ],
         "empty": "Er is nog geen run vastgelegd."
@@ -2194,7 +2089,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:11:08.254894+00:00",
+         "started": "2026-12-02T09:39:53.148931+00:00",
          "finished": null
         },
         "tasks": [
@@ -2230,7 +2125,7 @@
        "type": "number",
        "title": "Bestellingen in de bestellingentabel",
        "data": {
-        "value": 3448,
+        "value": 3412,
         "unit": "bestellingen",
         "compare": null
        }
@@ -2241,7 +2136,24 @@
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T22:10:52.496566",
+          "started": "2026-12-02T09:39:54.499832",
+          "tables_built": 22,
+          "tables_total": 23,
+          "tables_not_run": 0,
+          "tables_failed": 0,
+          "tables_left_out": 0,
+          "checks_passed": 0,
+          "checks_failed": 0,
+          "checks_warned": 0,
+          "checks_not_run": 0,
+          "retry": false,
+          "tables_busy": 1,
+          "state": "good",
+          "summary": "Loopt nog: 22 tabellen gebuild, 1 bezig",
+          "current": true
+         },
+         {
+          "started": "2026-12-02T09:39:38.167084",
           "tables_built": 26,
           "tables_total": 29,
           "tables_not_run": 3,
@@ -2254,21 +2166,6 @@
           "retry": false,
           "state": "bad",
           "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
-         },
-         {
-          "started": "2026-11-21T22:10:19.686659",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 21,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
          }
         ],
         "empty": "Er is nog geen run vastgelegd."
@@ -2277,7 +2174,7 @@
      ]
     },
     {
-     "t": 12.27,
+     "t": 10.26,
      "actions": [
       {
        "label": "De lijst met overgeslagen bestanden aanpassen",
@@ -2301,7 +2198,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:11:08.254894+00:00",
+         "started": "2026-12-02T09:39:53.148931+00:00",
          "finished": null
         },
         "tasks": [
@@ -2337,7 +2234,7 @@
        "type": "number",
        "title": "Bestellingen in de bestellingentabel",
        "data": {
-        "value": 3448,
+        "value": 3412,
         "unit": "bestellingen",
         "compare": null
        }
@@ -2348,7 +2245,24 @@
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T22:10:52.496566",
+          "started": "2026-12-02T09:39:54.499832",
+          "tables_built": 22,
+          "tables_total": 23,
+          "tables_not_run": 0,
+          "tables_failed": 0,
+          "tables_left_out": 0,
+          "checks_passed": 0,
+          "checks_failed": 0,
+          "checks_warned": 0,
+          "checks_not_run": 0,
+          "retry": false,
+          "tables_busy": 1,
+          "state": "good",
+          "summary": "Loopt nog: 22 tabellen gebuild, 1 bezig",
+          "current": true
+         },
+         {
+          "started": "2026-12-02T09:39:38.167084",
           "tables_built": 26,
           "tables_total": 29,
           "tables_not_run": 3,
@@ -2361,21 +2275,6 @@
           "retry": false,
           "state": "bad",
           "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
-         },
-         {
-          "started": "2026-11-21T22:10:19.686659",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 21,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
          }
         ],
         "empty": "Er is nog geen run vastgelegd."
@@ -2384,7 +2283,7 @@
      ]
     },
     {
-     "t": 12.99,
+     "t": 12.26,
      "actions": [
       {
        "label": "De lijst met overgeslagen bestanden aanpassen",
@@ -2408,7 +2307,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:11:08.254894+00:00",
+         "started": "2026-12-02T09:39:53.148931+00:00",
          "finished": null
         },
         "tasks": [
@@ -2444,7 +2343,7 @@
        "type": "number",
        "title": "Bestellingen in de bestellingentabel",
        "data": {
-        "value": 3448,
+        "value": 3412,
         "unit": "bestellingen",
         "compare": null
        }
@@ -2455,7 +2354,24 @@
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T22:10:52.496566",
+          "started": "2026-12-02T09:39:54.499832",
+          "tables_built": 22,
+          "tables_total": 23,
+          "tables_not_run": 0,
+          "tables_failed": 0,
+          "tables_left_out": 0,
+          "checks_passed": 0,
+          "checks_failed": 0,
+          "checks_warned": 0,
+          "checks_not_run": 0,
+          "retry": false,
+          "tables_busy": 1,
+          "state": "good",
+          "summary": "Loopt nog: 22 tabellen gebuild, 1 bezig",
+          "current": true
+         },
+         {
+          "started": "2026-12-02T09:39:38.167084",
           "tables_built": 26,
           "tables_total": 29,
           "tables_not_run": 3,
@@ -2468,21 +2384,115 @@
           "retry": false,
           "state": "bad",
           "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
+         }
+        ],
+        "empty": "Er is nog geen run vastgelegd."
+       }
+      }
+     ]
+    },
+    {
+     "t": 13.28,
+     "actions": [
+      {
+       "label": "De lijst met overgeslagen bestanden aanpassen",
+       "status": "done",
+       "summary": "De lijst met overgeslagen bestanden is aangepast in development.",
+       "details": "airflow variables set dbt_daily_load_dbtignore [\"models/*/carrier/\", \"tests/carrier/\", \"models/im_dimensional/mart_olist_management_kpi.sql\", \"models/im_dimensional/olist_management.yml\"]"
+      },
+      {
+       "label": "De nachtelijke load starten",
+       "status": "running",
+       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "tasks",
+       "title": "De nachtelijke load",
+       "data": {
+        "title": "de nachtelijke load",
+        "run": {
+         "state": "running",
+         "state_text": "Bezig",
+         "started": "2026-12-02T09:39:53.148931+00:00",
+         "finished": null
+        },
+        "tasks": [
+         {
+          "label": "Nakijken op manuele wijzigingen",
+          "state": "done",
+          "state_text": "Klaar"
          },
          {
-          "started": "2026-11-21T22:10:19.686659",
-          "tables_built": 29,
-          "tables_total": 29,
+          "label": "Alle rapporten builden",
+          "state": "running",
+          "state_text": "Bezig"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "Nakijken of elke feed recente data heeft",
+          "state": "todo",
+          "state_text": "Wacht"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "todo",
+          "state_text": "Wacht"
+         }
+        ]
+       }
+      },
+      {
+       "type": "number",
+       "title": "Bestellingen in de bestellingentabel",
+       "data": {
+        "value": 3412,
+        "unit": "bestellingen",
+        "compare": null
+       }
+      },
+      {
+       "type": "run_history",
+       "title": "De laatste twee nachten",
+       "data": {
+        "runs": [
+         {
+          "started": "2026-12-02T09:39:54.499832",
+          "tables_built": 22,
+          "tables_total": 23,
           "tables_not_run": 0,
           "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 21,
+          "tables_left_out": 0,
+          "checks_passed": 0,
           "checks_failed": 0,
           "checks_warned": 0,
           "checks_not_run": 0,
           "retry": false,
+          "tables_busy": 1,
           "state": "good",
-          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
+          "summary": "Loopt nog: 22 tabellen gebuild, 1 bezig",
+          "current": true
+         },
+         {
+          "started": "2026-12-02T09:39:38.167084",
+          "tables_built": 26,
+          "tables_total": 29,
+          "tables_not_run": 3,
+          "tables_failed": 0,
+          "tables_left_out": 1,
+          "checks_passed": 15,
+          "checks_failed": 1,
+          "checks_warned": 0,
+          "checks_not_run": 5,
+          "retry": false,
+          "state": "bad",
+          "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
          }
         ],
         "empty": "Er is nog geen run vastgelegd."
@@ -2515,7 +2525,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:11:08.254894+00:00",
+         "started": "2026-12-02T09:39:53.148931+00:00",
          "finished": null
         },
         "tasks": [
@@ -2551,7 +2561,7 @@
        "type": "number",
        "title": "Bestellingen in de bestellingentabel",
        "data": {
-        "value": 3448,
+        "value": 3412,
         "unit": "bestellingen",
         "compare": null
        }
@@ -2562,7 +2572,23 @@
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T22:10:52.496566",
+          "started": "2026-12-02T09:39:54.499832",
+          "tables_built": 26,
+          "tables_total": 26,
+          "tables_not_run": 0,
+          "tables_failed": 0,
+          "tables_left_out": 4,
+          "checks_passed": 14,
+          "checks_failed": 0,
+          "checks_warned": 0,
+          "checks_not_run": 0,
+          "retry": false,
+          "state": "good",
+          "summary": "26 van 30 tabellen gebuild, 4 bewust overgeslagen, 14 checks geslaagd",
+          "current": true
+         },
+         {
+          "started": "2026-12-02T09:39:38.167084",
           "tables_built": 26,
           "tables_total": 29,
           "tables_not_run": 3,
@@ -2575,21 +2601,6 @@
           "retry": false,
           "state": "bad",
           "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
-         },
-         {
-          "started": "2026-11-21T22:10:19.686659",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 21,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
          }
         ],
         "empty": "Er is nog geen run vastgelegd."
@@ -2598,7 +2609,7 @@
      ]
     },
     {
-     "t": 16.01,
+     "t": 16.29,
      "actions": [
       {
        "label": "De lijst met overgeslagen bestanden aanpassen",
@@ -2609,7 +2620,7 @@
       {
        "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
+       "summary": "Bezig met de nachtelijke load: opstarten",
        "details": ""
       }
      ],
@@ -2622,7 +2633,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:11:08.254894+00:00",
+         "started": "2026-12-02T09:39:53.148931+00:00",
          "finished": null
         },
         "tasks": [
@@ -2658,7 +2669,7 @@
        "type": "number",
        "title": "Bestellingen in de bestellingentabel",
        "data": {
-        "value": 3448,
+        "value": 3412,
         "unit": "bestellingen",
         "compare": null
        }
@@ -2669,7 +2680,23 @@
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T22:10:52.496566",
+          "started": "2026-12-02T09:39:54.499832",
+          "tables_built": 26,
+          "tables_total": 26,
+          "tables_not_run": 0,
+          "tables_failed": 0,
+          "tables_left_out": 4,
+          "checks_passed": 14,
+          "checks_failed": 0,
+          "checks_warned": 0,
+          "checks_not_run": 0,
+          "retry": false,
+          "state": "good",
+          "summary": "26 van 30 tabellen gebuild, 4 bewust overgeslagen, 14 checks geslaagd",
+          "current": true
+         },
+         {
+          "started": "2026-12-02T09:39:38.167084",
           "tables_built": 26,
           "tables_total": 29,
           "tables_not_run": 3,
@@ -2682,21 +2709,6 @@
           "retry": false,
           "state": "bad",
           "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
-         },
-         {
-          "started": "2026-11-21T22:10:19.686659",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 21,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
          }
         ],
         "empty": "Er is nog geen run vastgelegd."
@@ -2716,7 +2728,7 @@
       {
        "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
+       "summary": "Bezig met de nachtelijke load: opstarten",
        "details": ""
       }
      ],
@@ -2729,7 +2741,7 @@
         "run": {
          "state": "running",
          "state_text": "Bezig",
-         "started": "2026-11-21T22:11:08.254894+00:00",
+         "started": "2026-12-02T09:39:53.148931+00:00",
          "finished": null
         },
         "tasks": [
@@ -2740,18 +2752,18 @@
          },
          {
           "label": "Alle rapporten builden",
-          "state": "running",
-          "state_text": "Bezig"
+          "state": "done",
+          "state_text": "Klaar"
          },
          {
           "label": "De run bewaren zodat hij hervat kan worden",
-          "state": "todo",
-          "state_text": "Wacht"
+          "state": "done",
+          "state_text": "Klaar"
          },
          {
           "label": "Nakijken of elke feed recente data heeft",
-          "state": "todo",
-          "state_text": "Wacht"
+          "state": "done",
+          "state_text": "Klaar"
          },
          {
           "label": "De foutmail versturen",
@@ -2765,7 +2777,7 @@
        "type": "number",
        "title": "Bestellingen in de bestellingentabel",
        "data": {
-        "value": 3448,
+        "value": 3412,
         "unit": "bestellingen",
         "compare": null
        }
@@ -2776,7 +2788,23 @@
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T22:10:52.496566",
+          "started": "2026-12-02T09:39:54.499832",
+          "tables_built": 26,
+          "tables_total": 26,
+          "tables_not_run": 0,
+          "tables_failed": 0,
+          "tables_left_out": 4,
+          "checks_passed": 14,
+          "checks_failed": 0,
+          "checks_warned": 0,
+          "checks_not_run": 0,
+          "retry": false,
+          "state": "good",
+          "summary": "26 van 30 tabellen gebuild, 4 bewust overgeslagen, 14 checks geslaagd",
+          "current": true
+         },
+         {
+          "started": "2026-12-02T09:39:38.167084",
           "tables_built": 26,
           "tables_total": 29,
           "tables_not_run": 3,
@@ -2789,21 +2817,6 @@
           "retry": false,
           "state": "bad",
           "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
-         },
-         {
-          "started": "2026-11-21T22:10:19.686659",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 21,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
          }
         ],
         "empty": "Er is nog geen run vastgelegd."
@@ -2823,438 +2836,8 @@
       {
        "label": "De nachtelijke load starten",
        "status": "running",
-       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
+       "summary": "Bezig met de nachtelijke load: opstarten",
        "details": ""
-      }
-     ],
-     "evidence": [
-      {
-       "type": "tasks",
-       "title": "De nachtelijke load",
-       "data": {
-        "title": "de nachtelijke load",
-        "run": {
-         "state": "running",
-         "state_text": "Bezig",
-         "started": "2026-11-21T22:11:08.254894+00:00",
-         "finished": null
-        },
-        "tasks": [
-         {
-          "label": "Nakijken op manuele wijzigingen",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "Alle rapporten builden",
-          "state": "running",
-          "state_text": "Bezig"
-         },
-         {
-          "label": "De run bewaren zodat hij hervat kan worden",
-          "state": "todo",
-          "state_text": "Wacht"
-         },
-         {
-          "label": "Nakijken of elke feed recente data heeft",
-          "state": "todo",
-          "state_text": "Wacht"
-         },
-         {
-          "label": "De foutmail versturen",
-          "state": "todo",
-          "state_text": "Wacht"
-         }
-        ]
-       }
-      },
-      {
-       "type": "number",
-       "title": "Bestellingen in de bestellingentabel",
-       "data": {
-        "value": 3448,
-        "unit": "bestellingen",
-        "compare": null
-       }
-      },
-      {
-       "type": "run_history",
-       "title": "De laatste twee nachten",
-       "data": {
-        "runs": [
-         {
-          "started": "2026-11-21T22:10:52.496566",
-          "tables_built": 26,
-          "tables_total": 29,
-          "tables_not_run": 3,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 15,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 5,
-          "retry": false,
-          "state": "bad",
-          "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
-         },
-         {
-          "started": "2026-11-21T22:10:19.686659",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 21,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
-         }
-        ],
-        "empty": "Er is nog geen run vastgelegd."
-       }
-      }
-     ]
-    },
-    {
-     "t": 19.02,
-     "actions": [
-      {
-       "label": "De lijst met overgeslagen bestanden aanpassen",
-       "status": "done",
-       "summary": "De lijst met overgeslagen bestanden is aangepast in development.",
-       "details": "airflow variables set dbt_daily_load_dbtignore [\"models/*/carrier/\", \"tests/carrier/\", \"models/im_dimensional/mart_olist_management_kpi.sql\", \"models/im_dimensional/olist_management.yml\"]"
-      },
-      {
-       "label": "De nachtelijke load starten",
-       "status": "running",
-       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
-       "details": ""
-      }
-     ],
-     "evidence": [
-      {
-       "type": "tasks",
-       "title": "De nachtelijke load",
-       "data": {
-        "title": "de nachtelijke load",
-        "run": {
-         "state": "running",
-         "state_text": "Bezig",
-         "started": "2026-11-21T22:11:08.254894+00:00",
-         "finished": null
-        },
-        "tasks": [
-         {
-          "label": "Nakijken op manuele wijzigingen",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "Alle rapporten builden",
-          "state": "running",
-          "state_text": "Bezig"
-         },
-         {
-          "label": "De run bewaren zodat hij hervat kan worden",
-          "state": "todo",
-          "state_text": "Wacht"
-         },
-         {
-          "label": "Nakijken of elke feed recente data heeft",
-          "state": "todo",
-          "state_text": "Wacht"
-         },
-         {
-          "label": "De foutmail versturen",
-          "state": "todo",
-          "state_text": "Wacht"
-         }
-        ]
-       }
-      },
-      {
-       "type": "number",
-       "title": "Bestellingen in de bestellingentabel",
-       "data": {
-        "value": 3448,
-        "unit": "bestellingen",
-        "compare": null
-       }
-      },
-      {
-       "type": "run_history",
-       "title": "De laatste twee nachten",
-       "data": {
-        "runs": [
-         {
-          "started": "2026-11-21T22:10:52.496566",
-          "tables_built": 26,
-          "tables_total": 29,
-          "tables_not_run": 3,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 15,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 5,
-          "retry": false,
-          "state": "bad",
-          "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
-         },
-         {
-          "started": "2026-11-21T22:10:19.686659",
-          "tables_built": 29,
-          "tables_total": 29,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 21,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "29 van 30 tabellen gebuild, 1 bewust overgeslagen, 21 checks geslaagd"
-         }
-        ],
-        "empty": "Er is nog geen run vastgelegd."
-       }
-      }
-     ]
-    },
-    {
-     "t": 20.41,
-     "actions": [
-      {
-       "label": "De lijst met overgeslagen bestanden aanpassen",
-       "status": "done",
-       "summary": "De lijst met overgeslagen bestanden is aangepast in development.",
-       "details": "airflow variables set dbt_daily_load_dbtignore [\"models/*/carrier/\", \"tests/carrier/\", \"models/im_dimensional/mart_olist_management_kpi.sql\", \"models/im_dimensional/olist_management.yml\"]"
-      },
-      {
-       "label": "De nachtelijke load starten",
-       "status": "running",
-       "summary": "Bezig met de nachtelijke load: Alle rapporten builden",
-       "details": ""
-      }
-     ],
-     "evidence": [
-      {
-       "type": "tasks",
-       "title": "De nachtelijke load",
-       "data": {
-        "title": "de nachtelijke load",
-        "run": {
-         "state": "running",
-         "state_text": "Bezig",
-         "started": "2026-11-21T22:11:08.254894+00:00",
-         "finished": null
-        },
-        "tasks": [
-         {
-          "label": "Nakijken op manuele wijzigingen",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "Alle rapporten builden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "Nakijken of elke feed recente data heeft",
-          "state": "running",
-          "state_text": "Bezig"
-         },
-         {
-          "label": "De run bewaren zodat hij hervat kan worden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "De foutmail versturen",
-          "state": "todo",
-          "state_text": "Wacht"
-         }
-        ]
-       }
-      },
-      {
-       "type": "number",
-       "title": "Bestellingen in de bestellingentabel",
-       "data": {
-        "value": 3448,
-        "unit": "bestellingen",
-        "compare": null
-       }
-      },
-      {
-       "type": "run_history",
-       "title": "De laatste twee nachten",
-       "data": {
-        "runs": [
-         {
-          "started": "2026-11-21T22:11:09.769834",
-          "tables_built": 26,
-          "tables_total": 26,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 4,
-          "checks_passed": 14,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "26 van 30 tabellen gebuild, 4 bewust overgeslagen, 14 checks geslaagd",
-          "current": true
-         },
-         {
-          "started": "2026-11-21T22:10:52.496566",
-          "tables_built": 26,
-          "tables_total": 29,
-          "tables_not_run": 3,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 15,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 5,
-          "retry": false,
-          "state": "bad",
-          "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
-         }
-        ],
-        "empty": "Er is nog geen run vastgelegd."
-       }
-      }
-     ]
-    },
-    {
-     "t": 22.04,
-     "actions": [
-      {
-       "label": "De lijst met overgeslagen bestanden aanpassen",
-       "status": "done",
-       "summary": "De lijst met overgeslagen bestanden is aangepast in development.",
-       "details": "airflow variables set dbt_daily_load_dbtignore [\"models/*/carrier/\", \"tests/carrier/\", \"models/im_dimensional/mart_olist_management_kpi.sql\", \"models/im_dimensional/olist_management.yml\"]"
-      },
-      {
-       "label": "De nachtelijke load starten",
-       "status": "done",
-       "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
-       "details": "run studio__1795299066_29e280: success; tasks: audit_environment_drift=success, dbt_build=success, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=skipped"
-      }
-     ],
-     "evidence": [
-      {
-       "type": "tasks",
-       "title": "De nachtelijke load",
-       "data": {
-        "title": "de nachtelijke load",
-        "run": {
-         "state": "running",
-         "state_text": "Bezig",
-         "started": "2026-11-21T22:11:08.254894+00:00",
-         "finished": null
-        },
-        "tasks": [
-         {
-          "label": "Nakijken op manuele wijzigingen",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "Alle rapporten builden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "Nakijken of elke feed recente data heeft",
-          "state": "running",
-          "state_text": "Bezig"
-         },
-         {
-          "label": "De run bewaren zodat hij hervat kan worden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "De foutmail versturen",
-          "state": "todo",
-          "state_text": "Wacht"
-         }
-        ]
-       }
-      },
-      {
-       "type": "number",
-       "title": "Bestellingen in de bestellingentabel",
-       "data": {
-        "value": 3448,
-        "unit": "bestellingen",
-        "compare": null
-       }
-      },
-      {
-       "type": "run_history",
-       "title": "De laatste twee nachten",
-       "data": {
-        "runs": [
-         {
-          "started": "2026-11-21T22:11:09.769834",
-          "tables_built": 26,
-          "tables_total": 26,
-          "tables_not_run": 0,
-          "tables_failed": 0,
-          "tables_left_out": 4,
-          "checks_passed": 14,
-          "checks_failed": 0,
-          "checks_warned": 0,
-          "checks_not_run": 0,
-          "retry": false,
-          "state": "good",
-          "summary": "26 van 30 tabellen gebuild, 4 bewust overgeslagen, 14 checks geslaagd",
-          "current": true
-         },
-         {
-          "started": "2026-11-21T22:10:52.496566",
-          "tables_built": 26,
-          "tables_total": 29,
-          "tables_not_run": 3,
-          "tables_failed": 0,
-          "tables_left_out": 1,
-          "checks_passed": 15,
-          "checks_failed": 1,
-          "checks_warned": 0,
-          "checks_not_run": 5,
-          "retry": false,
-          "state": "bad",
-          "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
-         }
-        ],
-        "empty": "Er is nog geen run vastgelegd."
-       }
-      }
-     ]
-    },
-    {
-     "t": 22.07,
-     "actions": [
-      {
-       "label": "De lijst met overgeslagen bestanden aanpassen",
-       "status": "done",
-       "summary": "De lijst met overgeslagen bestanden is aangepast in development.",
-       "details": "airflow variables set dbt_daily_load_dbtignore [\"models/*/carrier/\", \"tests/carrier/\", \"models/im_dimensional/mart_olist_management_kpi.sql\", \"models/im_dimensional/olist_management.yml\"]"
-      },
-      {
-       "label": "De nachtelijke load starten",
-       "status": "done",
-       "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
-       "details": "run studio__1795299066_29e280: success; tasks: audit_environment_drift=success, dbt_build=success, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=skipped"
       }
      ],
      "evidence": [
@@ -3266,8 +2849,8 @@
         "run": {
          "state": "done",
          "state_text": "Klaar",
-         "started": "2026-11-21T22:11:08.254894+00:00",
-         "finished": "2026-11-21T22:11:25.391698+00:00"
+         "started": "2026-12-02T09:39:53.148931+00:00",
+         "finished": "2026-12-02T09:40:05.472869+00:00"
         },
         "tasks": [
          {
@@ -3281,12 +2864,12 @@
           "state_text": "Klaar"
          },
          {
-          "label": "Nakijken of elke feed recente data heeft",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
           "state_text": "Klaar"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "done",
           "state_text": "Klaar"
          },
@@ -3303,7 +2886,7 @@
        "type": "number",
        "title": "Bestellingen in de bestellingentabel",
        "data": {
-        "value": 3448,
+        "value": 3412,
         "unit": "bestellingen",
         "compare": null
        }
@@ -3314,7 +2897,7 @@
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T22:11:09.769834",
+          "started": "2026-12-02T09:39:54.499832",
           "tables_built": 26,
           "tables_total": 26,
           "tables_not_run": 0,
@@ -3330,7 +2913,7 @@
           "current": true
          },
          {
-          "started": "2026-11-21T22:10:52.496566",
+          "started": "2026-12-02T09:39:38.167084",
           "tables_built": 26,
           "tables_total": 29,
           "tables_not_run": 3,
@@ -3351,7 +2934,7 @@
      ]
     },
     {
-     "t": 22.08,
+     "t": 19.3,
      "actions": [
       {
        "label": "De lijst met overgeslagen bestanden aanpassen",
@@ -3363,7 +2946,7 @@
        "label": "De nachtelijke load starten",
        "status": "done",
        "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
-       "details": "run studio__1795299066_29e280: success; tasks: audit_environment_drift=success, dbt_build=success, dbt_source_freshness=success, persist_artifacts_to_state=success, send_failure_report=skipped"
+       "details": "run studio__1796204391_77ca63: success; tasks: audit_environment_drift=success, dbt_build=success, persist_artifacts_to_state=success, dbt_source_freshness=success, send_failure_report=skipped"
       }
      ],
      "evidence": [
@@ -3375,8 +2958,8 @@
         "run": {
          "state": "done",
          "state_text": "Klaar",
-         "started": "2026-11-21T22:11:08.254894+00:00",
-         "finished": "2026-11-21T22:11:25.391698+00:00"
+         "started": "2026-12-02T09:39:53.148931+00:00",
+         "finished": "2026-12-02T09:40:05.472869+00:00"
         },
         "tasks": [
          {
@@ -3390,12 +2973,12 @@
           "state_text": "Klaar"
          },
          {
-          "label": "Nakijken of elke feed recente data heeft",
+          "label": "De run bewaren zodat hij hervat kan worden",
           "state": "done",
           "state_text": "Klaar"
          },
          {
-          "label": "De run bewaren zodat hij hervat kan worden",
+          "label": "Nakijken of elke feed recente data heeft",
           "state": "done",
           "state_text": "Klaar"
          },
@@ -3412,7 +2995,7 @@
        "type": "number",
        "title": "Bestellingen in de bestellingentabel",
        "data": {
-        "value": 3448,
+        "value": 3412,
         "unit": "bestellingen",
         "compare": null
        }
@@ -3423,7 +3006,7 @@
        "data": {
         "runs": [
          {
-          "started": "2026-11-21T22:11:09.769834",
+          "started": "2026-12-02T09:39:54.499832",
           "tables_built": 26,
           "tables_total": 26,
           "tables_not_run": 0,
@@ -3439,7 +3022,225 @@
           "current": true
          },
          {
-          "started": "2026-11-21T22:10:52.496566",
+          "started": "2026-12-02T09:39:38.167084",
+          "tables_built": 26,
+          "tables_total": 29,
+          "tables_not_run": 3,
+          "tables_failed": 0,
+          "tables_left_out": 1,
+          "checks_passed": 15,
+          "checks_failed": 1,
+          "checks_warned": 0,
+          "checks_not_run": 5,
+          "retry": false,
+          "state": "bad",
+          "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
+         }
+        ],
+        "empty": "Er is nog geen run vastgelegd."
+       }
+      }
+     ]
+    },
+    {
+     "t": 19.33,
+     "actions": [
+      {
+       "label": "De lijst met overgeslagen bestanden aanpassen",
+       "status": "done",
+       "summary": "De lijst met overgeslagen bestanden is aangepast in development.",
+       "details": "airflow variables set dbt_daily_load_dbtignore [\"models/*/carrier/\", \"tests/carrier/\", \"models/im_dimensional/mart_olist_management_kpi.sql\", \"models/im_dimensional/olist_management.yml\"]"
+      },
+      {
+       "label": "De nachtelijke load starten",
+       "status": "done",
+       "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
+       "details": "run studio__1796204391_77ca63: success; tasks: audit_environment_drift=success, dbt_build=success, persist_artifacts_to_state=success, dbt_source_freshness=success, send_failure_report=skipped"
+      }
+     ],
+     "evidence": [
+      {
+       "type": "tasks",
+       "title": "De nachtelijke load",
+       "data": {
+        "title": "de nachtelijke load",
+        "run": {
+         "state": "done",
+         "state_text": "Klaar",
+         "started": "2026-12-02T09:39:53.148931+00:00",
+         "finished": "2026-12-02T09:40:05.472869+00:00"
+        },
+        "tasks": [
+         {
+          "label": "Nakijken op manuele wijzigingen",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Alle rapporten builden",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Nakijken of elke feed recente data heeft",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "skipped",
+          "state_text": "Overgeslagen",
+          "not_needed": true
+         }
+        ]
+       }
+      },
+      {
+       "type": "number",
+       "title": "Bestellingen in de bestellingentabel",
+       "data": {
+        "value": 3412,
+        "unit": "bestellingen",
+        "compare": null
+       }
+      },
+      {
+       "type": "run_history",
+       "title": "De laatste twee nachten",
+       "data": {
+        "runs": [
+         {
+          "started": "2026-12-02T09:39:54.499832",
+          "tables_built": 26,
+          "tables_total": 26,
+          "tables_not_run": 0,
+          "tables_failed": 0,
+          "tables_left_out": 4,
+          "checks_passed": 14,
+          "checks_failed": 0,
+          "checks_warned": 0,
+          "checks_not_run": 0,
+          "retry": false,
+          "state": "good",
+          "summary": "26 van 30 tabellen gebuild, 4 bewust overgeslagen, 14 checks geslaagd",
+          "current": true
+         },
+         {
+          "started": "2026-12-02T09:39:38.167084",
+          "tables_built": 26,
+          "tables_total": 29,
+          "tables_not_run": 3,
+          "tables_failed": 0,
+          "tables_left_out": 1,
+          "checks_passed": 15,
+          "checks_failed": 1,
+          "checks_warned": 0,
+          "checks_not_run": 5,
+          "retry": false,
+          "state": "bad",
+          "summary": "26 van 30 tabellen gebuild, 1 bewust overgeslagen, 3 tabellen en 5 checks niet gerund, 1 check mislukt"
+         }
+        ],
+        "empty": "Er is nog geen run vastgelegd."
+       }
+      }
+     ]
+    },
+    {
+     "t": 19.34,
+     "actions": [
+      {
+       "label": "De lijst met overgeslagen bestanden aanpassen",
+       "status": "done",
+       "summary": "De lijst met overgeslagen bestanden is aangepast in development.",
+       "details": "airflow variables set dbt_daily_load_dbtignore [\"models/*/carrier/\", \"tests/carrier/\", \"models/im_dimensional/mart_olist_management_kpi.sql\", \"models/im_dimensional/olist_management.yml\"]"
+      },
+      {
+       "label": "De nachtelijke load starten",
+       "status": "done",
+       "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
+       "details": "run studio__1796204391_77ca63: success; tasks: audit_environment_drift=success, dbt_build=success, persist_artifacts_to_state=success, dbt_source_freshness=success, send_failure_report=skipped"
+      }
+     ],
+     "evidence": [
+      {
+       "type": "tasks",
+       "title": "De nachtelijke load",
+       "data": {
+        "title": "de nachtelijke load",
+        "run": {
+         "state": "done",
+         "state_text": "Klaar",
+         "started": "2026-12-02T09:39:53.148931+00:00",
+         "finished": "2026-12-02T09:40:05.472869+00:00"
+        },
+        "tasks": [
+         {
+          "label": "Nakijken op manuele wijzigingen",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Alle rapporten builden",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De run bewaren zodat hij hervat kan worden",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "Nakijken of elke feed recente data heeft",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De foutmail versturen",
+          "state": "skipped",
+          "state_text": "Overgeslagen",
+          "not_needed": true
+         }
+        ]
+       }
+      },
+      {
+       "type": "number",
+       "title": "Bestellingen in de bestellingentabel",
+       "data": {
+        "value": 3412,
+        "unit": "bestellingen",
+        "compare": null
+       }
+      },
+      {
+       "type": "run_history",
+       "title": "De laatste twee nachten",
+       "data": {
+        "runs": [
+         {
+          "started": "2026-12-02T09:39:54.499832",
+          "tables_built": 26,
+          "tables_total": 26,
+          "tables_not_run": 0,
+          "tables_failed": 0,
+          "tables_left_out": 4,
+          "checks_passed": 14,
+          "checks_failed": 0,
+          "checks_warned": 0,
+          "checks_not_run": 0,
+          "retry": false,
+          "state": "good",
+          "summary": "26 van 30 tabellen gebuild, 4 bewust overgeslagen, 14 checks geslaagd",
+          "current": true
+         },
+         {
+          "started": "2026-12-02T09:39:38.167084",
           "tables_built": 26,
           "tables_total": 29,
           "tables_not_run": 3,
@@ -3461,15 +3262,15 @@
     }
    ],
    "summary": "De nachtelijke load is zonder problemen afgelopen in development.",
-   "outcome": "De nacht is groen. De regel erboven telt de tabellen die gebuild zijn en de tabellen die bewust overgeslagen zijn, en de bestellingentabel bevat nog 3.448 bestellingen.",
+   "outcome": "De nacht is groen. De regel erboven telt de tabellen die gebuild zijn en de tabellen die bewust overgeslagen zijn, en de bestellingentabel bevat nog 3.412 bestellingen.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T22:11:25+00:00",
+   "recorded_at": "2026-12-02T09:40:07+00:00",
    "durations": [
-    15.9,
     19.0,
     18.9,
     19.1,
-    22.1
+    22.1,
+    19.3
    ],
    "show": [
     "tasks",
@@ -3478,14 +3279,14 @@
    ]
   }
  },
- "recorded_at": "2026-11-21T22:11:25+00:00",
+ "recorded_at": "2026-12-02T09:40:07+00:00",
  "prepare": {
   "durations": [
-   14.2,
    1.5,
    14.4,
    1.7,
-   14.3
+   14.3,
+   3.3
   ]
  }
 }

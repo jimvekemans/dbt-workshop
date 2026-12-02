@@ -1,42 +1,44 @@
 id: back-in-seconds
 group: releases
-title: Een foute versie draai je in seconden terug
+title: "Foute versie in seconden terugdraaien"
 promise: "Terug naar de versie van gisteren: je wijzigt één nummer, je herstelt niets."
 minutes: 3
 feature: "Teruggaan door één nummer te wijzigen"
 status: next
 why: "Een foute versie blijft live terwijl developers onder druk de code herstellen, en sales werkt uren met foute totalen."
 tech: ["image tag rollback", "dbt_image_tag"]
+vdp: missing
+vdp_note: "Enkel terug via terugdraaien en nieuwe build."
 environment: dev
 related:
   - id: numbered-versions
     why: Daar worden genummerde versies uitgelegd. Hier komt er een tweede versie bij, zodat er iets is om naar terug te gaan.
-reality: "Van de 18 releases kregen er 12 achteraf nog minstens één herstelling, samen 16. Toen één tabel er in productie acht uur over deed, kwam de herstelling vijf dagen na de release."
+reality: "12 van 18 releases kregen een herstelling."
 
 quiz:
-  situation: Om 8:00 gaat een nieuwe versie live. Om 9:00 ziet het salesteam foute totalen en niemand weet al waar de fout zit.
-  question: Wat doe je om 9:00 met de foute versie?
+  situation: Om 8:00 gaat een nieuwe versie live. Om 9:00 ziet sales foute totalen. Niemand weet nog waar de fout zit.
+  question: "Wat doe je om 9:00?"
   options:
-    - label: De oorzaak zoeken en de nieuwe code herstellen terwijl ze live blijft
-      impact: "Zo gaat het vandaag: sales werkt tot de haastige reparatie live gaat met foute totalen, in dit verhaal 6 uur. Die reparatie kan nieuwe fouten veroorzaken."
+    - label: "De fout live zoeken en herstellen"
+      impact: "Vandaag: zes uur foute totalen, riskante reparatie."
       tone: bad
-    - label: De toestand van gisteren met de hand uit de oude bestanden terugzetten
-      impact: Dat kost tijd en kan misgaan, want de toestand van gisteren bestaat nergens als één geheel. Sales wacht intussen op juiste totalen.
+    - label: "Gisteren met de hand terugzetten"
+      impact: "Traag en foutgevoelig, sales blijft wachten."
       tone: warn
-    - label: De omgeving weer de vorige genummerde versie laten draaien, en dan zoeken
-      impact: Sales ziet weer juiste totalen. De oorzaak zoek je zonder tijdsdruk, en de herstelde versie gaat opnieuw live onder een nieuw nummer.
+    - label: "Naar de vorige versie terugschakelen"
+      impact: "Sales weer juist, oorzaak zoek je rustig."
       tone: good
       platform: true
-  takeaway: Eerst weer in orde brengen, dan pas uitzoeken wat er misliep.
+  takeaway: "Eerst herstellen, dan pas uitzoeken."
   minutes: 2
 
 problem:
-  headline: Een foute versie die om 8:00 live gaat, geeft foute totalen tot 14:00
+  headline: "Foute versie live: zes uur foute totalen"
   story: |
     Om 8:00 gaat een nieuwe [[versie]] live. Om 9:00 ziet het salesteam foute totalen. De developers kunnen de
     toestand van gisteren niet zomaar terugzetten, want die bestaat nergens als één geheel. Ze herstellen de nieuwe code
     onder druk, en de foute totalen blijven tot in de namiddag op het scherm.
-  cost: Sales werkt 6 uur met foute cijfers, en een haastige reparatie kan nieuwe fouten veroorzaken.
+  cost: "Zes uur foute cijfers, riskante haastreparatie."
   visual:
     type: timeline
     days:
@@ -46,14 +48,14 @@ problem:
       - {label: "12:30", state: warn, note: "Een haastige reparatie gaat live"}
       - {label: "14:00", state: ok, note: "Totalen weer correct na 6 uur"}
     marker: {after: 1, label: "Het probleem wordt opgemerkt"}
-    caption: Zes uur foute totalen, voor iets wat één instelling in seconden had kunnen terugdraaien.
+    caption: "Zes uur fout, terwijl één instelling volstond."
 
 idea:
-  headline: Teruggaan komt neer op de omgeving het vorige nummer laten draaien
+  headline: "Teruggaan: de omgeving draait het vorige nummer"
   points:
-    - Elke versie wordt bewaard als verzegeld package, dus de versie van gisteren bestaat nog precies zoals ze was.
-    - "Teruggaan is één [[instelling]] wijzigen: het nummer dat de omgeving moet draaien."
-    - Daarna zoek je de oorzaak zonder tijdsdruk, en de herstelde versie gaat opnieuw live onder een nieuw nummer.
+    - "Elke versie blijft bewaard als verzegeld package."
+    - "Teruggaan: één [[instelling]] wijzigen, het nummer."
+    - "Daarna zoek je de oorzaak zonder tijdsdruk."
   visual:
     type: flow
     nodes:
@@ -62,10 +64,10 @@ idea:
       - {id: previous, label: Vorige versie, state: ok, note: "Bewaard precies zoals ze was"}
       - {id: env, label: De omgeving, state: ok, note: "Draait wat de instelling zegt"}
     links: [[setting, newest], [setting, previous], [newest, env], [previous, env]]
-    caption: Eerst weer in orde brengen. Dan uitzoeken wat er misliep.
+    caption: "Eerst herstellen. Dan uitzoeken."
 
 code:
-  - title: De omgeving draait het nummer dat ze krijgt
+  - title: "De omgeving draait het ingestelde nummer"
     file: airflow/utils/dbt_pod_utils.py
     file_label: Hoe elke omgeving haar versie kiest
     from: "def resolve_image() -> str:"
@@ -73,22 +75,22 @@ code:
     max_lines: 12
     notes:
       - line: "tag = str(get_variable"
-        says: Bij elke start van een job wordt het nummer uit één instelling gelezen.
+        says: "Bij elke job wordt het nummer gelezen."
       - line: "if not tag:"
-        says: Is er geen nummer ingesteld, dan draait er niets. Er wordt nooit geraden.
+        says: "Geen nummer, dan draait er niets."
       - line: 'return f"{DBT_IMAGE_REPOSITORY}:{tag}"'
-        says: Het verzegelde package met dat nummer wordt gebruikt. De oudere staan er nog.
-  - title: Een versie live zetten is datzelfde nummer wegschrijven
+        says: "Het verzegelde package met dat nummer."
+  - title: "Live zetten is hetzelfde nummer wegschrijven"
     file: .gitlab-ci.yml
-    file_label: De instructies om een versie live te zetten
+    file_label: "Instructies om een versie live te zetten"
     from: 'docker run --rm -u root --network workshop_net -v "workshop_${DEPLOY_ENV}:/state"'
     to: "airflow variables set dbt_image_tag"
     max_lines: 8
     notes:
       - line: "dbt docs generate --target run"
-        says: Eerst wordt de documentatie van exact die versie geschreven, als deel van het live zetten.
+        says: "Eerst de documentatie van exact die versie."
       - line: "airflow variables set dbt_image_tag"
-        says: Eén regel zet een versie live, en met een ouder nummer gaat ze terug.
+        says: "Eén regel: ouder nummer is teruggaan."
 
 demo:
   intro: >-
@@ -118,9 +120,9 @@ demo:
       do:
         - {action: deploy.set_version, tag: previous}
       show:
-        - {type: versions, before_of: before, title: "Versie in elke omgeving", caption: "Kijk naar development: dat is de enige omgeving die wijzigt."}
-        - {type: result, title: "Wat er gebeurd is", caption: "Enkel het nummer dat development moet draaien werd gewijzigd. Het is hetzelfde verzegelde package v1.0.0: er werd niets opnieuw gebuild."}
-      outcome: Development draait weer v1.0.0. Enkel het versienummer werd gewijzigd.
+        - {type: versions, before_of: before, title: "Versie in elke omgeving", caption: "Enkel development wijzigt."}
+        - {type: result, title: "Wat er gebeurd is", caption: "Enkel het nummer wijzigde, niets opnieuw gebuild."}
+      outcome: "Development draait weer v1.0.0."
     - id: forward
       title: Weer vooruitgaan
       say: "Stel dat de oorzaak opgelost is: met dezelfde soort stap zet je de nieuwste versie opnieuw live. In deze demo is niets hersteld."
@@ -129,5 +131,5 @@ demo:
       do:
         - {action: deploy.set_version, tag: latest}
       show:
-        - {type: versions, before_of: back, title: "Versie in elke omgeving", caption: "Kijk naar development: dat is de enige omgeving die wijzigt."}
-      outcome: Development draait weer v1.0.1. Teruggaan en vooruitgaan zijn dezelfde soort stap.
+        - {type: versions, before_of: back, title: "Versie in elke omgeving", caption: "Enkel development wijzigt."}
+      outcome: "Development draait weer v1.0.1."

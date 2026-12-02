@@ -60,8 +60,8 @@ def test_each_site_is_shown_with_its_version_and_whether_it_matches_the_package(
     ctx = make_ctx(tmp_path)
     FakeSites(monkeypatch, ctx, {"dev": ("v1.0.1", NEW), "val": ("v1.0.0", OLD)}, {"v1.0.1": NEW, "v1.0.0": OLD})
     out = docs.read_description(ctx, docs.ReadDescriptionParams(model="report", expect="different"))
-    assert out.data["reasons"] == ["Development: versie v1.0.1, documentatiepagina geschreven op 15 november, 18:14", NEW,
-                                   "Validatie: versie v1.0.0, documentatiepagina geschreven op 15 november, 18:14", OLD]
+    assert out.data["reasons"] == ["Development: versie v1.0.1, geschreven 15 november, 18:14", NEW,
+                                   "Validatie: versie v1.0.0, geschreven 15 november, 18:14", OLD]
     assert out.data["same"] is False and all(s["matches_package"] for s in out.data["sites"])
     assert out.data["sites"][0]["written_at"] == "2026-11-15T17:14:54Z"
 
@@ -70,7 +70,7 @@ def test_a_site_that_does_not_match_its_package_says_so(tmp_path, monkeypatch):
     ctx = make_ctx(tmp_path)
     FakeSites(monkeypatch, ctx, {"dev": ("v1.0.1", OLD), "val": ("v1.0.0", OLD)}, {"v1.0.1": NEW, "v1.0.0": OLD})
     out = docs.read_description(ctx, docs.ReadDescriptionParams(model="report"))
-    assert out.data["reasons"][2] == "Dit is niet de tekst van die versie."
+    assert out.data["reasons"][2] == "Niet de tekst van die versie."
     assert out.data["same"] is True
 
 

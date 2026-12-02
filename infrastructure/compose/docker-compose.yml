@@ -433,6 +433,10 @@ services:
       STUDIO_TIME_ZONE: ${TZ:-Europe/Brussels}
       # pinned for the docker CLI in the image (volume subpath mounts need >= 1.45; Docker 29 rejects < 1.44)
       DOCKER_API_VERSION: "1.47"
+      # "Vraag het aan Claude" in the presenter's window. Optional: put ANTHROPIC_API_KEY in the .env next to this
+      # file (or export it before `make up`); without it the ask box answers with a keyword search.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      STUDIO_ASK_MODEL: ${STUDIO_ASK_MODEL:-}
     depends_on:
       workshop-state-init:
         condition: service_completed_successfully

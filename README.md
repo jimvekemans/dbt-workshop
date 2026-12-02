@@ -14,7 +14,7 @@ The stack ships **without data**: the landing tables are empty until the Worksho
 (`infrastructure/workshop-studio/`, http://localhost:8085) fills them with a small made-up web shop, keeps new data
 arriving, and presents the workshop to a mostly non-technical audience as one talk of about 140 minutes that follows
 the growth of a project: an introduction, six chapters and a closing page that sorts what is in place today from the
-next steps. Every chapter gives each of its scenarios (26, five of them longer flows) one slide; the scenario itself
+next steps. Every chapter gives each of its scenarios (27, five of them longer flows) one slide; the scenario itself
 (what goes wrong, the idea, the code and a live demo on this stack), its question for the room and a technical
 deep-dive are side trips the presenter takes on request. A second window, the audience screen, shows the room one
 thing per press while the presenter keeps the full page. The Studio cleans up after each demo by itself. See its

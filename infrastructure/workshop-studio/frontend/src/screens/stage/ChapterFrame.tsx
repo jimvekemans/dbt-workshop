@@ -1,11 +1,13 @@
 import type { Catalog } from '../../api/types'
 import { RichText } from '../../components/Term'
+import { VdpLine } from '../../components/VdpBadge'
 import { VisualView } from '../../components/VisualView'
 import { cx } from '../../lib/cx'
 import { plainText } from '../../lib/glossary'
 import { pictureStart } from '../../lib/stage/beats'
 import type { StageView } from '../../lib/stage/beats'
 import { chapterRows, chapters } from '../../lib/story'
+import { vdpNote } from '../../lib/vdp'
 import { CompareRowFrame } from './CompareRowFrame'
 import { Fit } from './Fit'
 import f from './frames.module.css'
@@ -35,6 +37,7 @@ export function ChapterFrame({ catalog, groupId, view }: { catalog: Catalog; gro
     if (!sc) return null
     const pieces = view.count(`${frame}:v:`)
     const idea = view.has(`${frame}:idea`)
+    const atVdab = view.has(`${frame}:vdp`)
     return (
       <section className={cx(f.frame, f.top, s.topicFrame)} data-frame={frame}>
         <p className={f.kicker}>
@@ -61,6 +64,7 @@ export function ChapterFrame({ catalog, groupId, view }: { catalog: Catalog; gro
         ) : (
           <span />
         )}
+        {atVdab ? <VdpLine mark={sc.vdp} note={vdpNote(sc)} size="stage" className={cx(view.now(`${frame}:vdp`) && f.enter)} /> : <span />}
       </section>
     )
   }
@@ -72,7 +76,7 @@ export function ChapterFrame({ catalog, groupId, view }: { catalog: Catalog; gro
         <h1 className={f.headline} data-small="">
           <RichText text={chapter.title} />
         </h1>
-        <Fit align="start" start={1.3} fitKey={`${groupId}:list`}>
+        <Fit align="start" start={1.7} fitKey={`${groupId}:list`}>
           <ol className={s.scenarios}>
             {chapter.scenarios.map((sc) => (
               <li key={sc.id}>{plainText(sc.title)}</li>

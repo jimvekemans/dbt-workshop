@@ -5,6 +5,7 @@ import { useStudio } from '../lib/studio'
 import { demoFor, demoIsOpen, stepBlockedReason, stepState } from '../lib/store'
 import { defaultsFor } from '../lib/inputs'
 import { inputsStore } from '../lib/stage/cursor'
+import { setDemoControl } from '../lib/stage/demoControl'
 import { Prose } from '../components/Term'
 import { Button } from '../components/Button'
 import { Callout } from '../components/Callout'
@@ -33,6 +34,28 @@ export function DemoPart({ scenario, focusStep }: { scenario: Scenario; focusSte
     setValues((all) => ({ ...all, [stepId]: { ...(all[stepId] ?? {}), [id]: v } }))
 
   const steps = scenario.demo.steps
+  const runStep = (stepId: string) => {
+    const def = steps.find((s) => s.id === stepId)
+    if (!def) return
+    const chosen = replay ? defaultsFor(def.inputs) : (values[def.id] ?? {})
+    // the audience screen tells what was chosen
+    inputsStore.write({ key: `${scenario.id}/${def.id}`, values: chosen })
+    void actions.runStep(scenario.id, def.id, chosen)
+  }
+
+  // "next" on the audience screen can set this demo up and start its steps (lib/stage/demoControl.ts), so the
+  // presenter keeps the clicker and never has to switch windows. The latest page state is read through a ref.
+  const latest = useRef({ prepare, runStep })
+  latest.current = { prepare, runStep }
+  useEffect(
+    () =>
+      setDemoControl({
+        scenario: scenario.id,
+        prepare: () => latest.current.prepare(),
+        run: (stepId) => latest.current.runStep(stepId),
+      }),
+    [scenario.id],
+  )
   const allDone = open && steps.every((s) => stepState(d, s.id)?.status === 'done')
   const tryStep = [...steps].reverse().find((s) => s.inputs.length > 0)
   const left = server?.leftovers ?? []
@@ -109,12 +132,7 @@ export function DemoPart({ scenario, focusStep }: { scenario: Scenario; focusSte
                 blocked={stepBlockedReason(server, scenario, entry, i)}
                 values={replay ? defaultsFor(def.inputs) : (values[def.id] ?? {})}
                 onValue={(id, v) => setValue(def.id, id, v)}
-                onRun={() => {
-                  const chosen = replay ? defaultsFor(def.inputs) : (values[def.id] ?? {})
-                  // the audience screen tells what was chosen
-                  inputsStore.write({ key: `${scenario.id}/${def.id}`, values: chosen })
-                  void actions.runStep(scenario.id, def.id, chosen)
-                }}
+                onRun={() => runStep(def.id)}
                 replay={replay}
                 beforeFor={(stepId, type) => finalEvidence(stepState(d, stepId), type)}
               />

@@ -243,6 +243,15 @@ Release flow and job list (its §2 repeats this deploy): `.agents/skills/dbt-rel
   every dbt task; `SINGLESTORE_*`, `DBT_DEPLOY_TARGET`, `IKL_HASH_SALT`, `DBT_PROFILES_DIR`, `DBT_TARGET_PATH`, `PATH` and
   `HOME` are refused), `dbt_daily_load_dbtignore` (JSON list appended to
   `.dbtignore` for the build and the freshness task), `disabled_dbt_models` (appended to `--exclude`).
+- **Live run logbook**: `dbt_build` of `dbt_daily_load` sets `LOG_RUN_PROGRESS=TRUE` (`extra_env_vars` of `dbt_task`;
+  every dbt task already gets `LOG_RUN_RESULTS=TRUE`). The project-wide hooks `log_model_started` / `log_model_finished`
+  (`macros/utils/log_run_progress.sql`, on top of a model's own hooks) then write a `running` row per model in
+  `<env>_vdp_mgmt.dbt_run_results` when it starts and set it to `success` when it is built; the on-run-end hook
+  `log_dbt_results` replaces them (`replace into`, key `(invocation_id, name)`) with the complete rows and adds the checks
+  and the failed and skipped models, so readers of the table see no difference once a run has ended. Release, on-demand
+  and reload runs do not set it. Off without a deploy: `dbt_env_vars` = `{"LOG_RUN_PROGRESS": "FALSE"}`. A killed or
+  aborted run (`docker kill`, Ctrl-C, `--fail-fast`) never reaches on-run-end: its live rows stay, `running` = busy at that
+  moment. The watch query is in `macros/utils/utils.yml` (`log_model_started`).
 - **Failure e-mail** (`utils/dbt_failure_report.py`, task `send_failure_report` with `trigger_rule="one_failed"` in
   `dbt_daily_load` and `dbt_release`): one HTML mail per DAG run with the errors and warnings parsed from the task logs,
   `run_results.json` when it exists, and the log tail. The Airflow containers send it to `mailpit:1025`
@@ -294,7 +303,9 @@ Release flow and job list (its §2 repeats this deploy): `.agents/skills/dbt-rel
   `mart_olist_management_kpi`.
 - **Guards in the macros** (documented in `macros/core/core.yml` and `macros/utils/utils.yml`): `should_execute()` (real
   build, run, run-operation or snapshot, not `--empty`) wraps every hook that writes; `should_log_results()` (the same, plus
-  a real `test` or `seed`) decides whether the on-run-end hook writes the run logbook; `should_full_refresh()` overrides
+  a real `test` or `seed`) decides whether the on-run-end hook writes the run logbook; `should_log_progress()`
+  (`LOG_RUN_PROGRESS` and `LOG_RUN_RESULTS` both `TRUE`, target `run`, `should_execute()`) decides whether the models write
+  live rows to it, and is never true in a run whose on-run-end hook would not log; `should_full_refresh()` overrides
   dbt's built-in: `--vars '{full_refresh_models: [...]}'` refreshes exactly the listed models, and
   `meta.full_refresh_only_when_listed` protects a table from a bare `--full-refresh`. The model `dummy_load_cycles` is the
   loading history that `open_load_cycle` / `close_load_cycle` fill around `dummy_reload_pit_with_deps`. The report

@@ -66,6 +66,25 @@ models:
         data_tests:
           - not_null
 
+  - name: dummy_swap_chunks
+    description: "Oefentabel voor de herbouw in delen door dbt zelf: een full refresh laadt ze in 4 delen in een schaduwtabel, checkt die en wisselt pas dan in (full_refresh_strategy swap, chunks 4). Dezelfde 100.000 rijen als dummy_reload_hkey_mod, dat de weg via Airflow toont."
+    config:
+      unique_key: id
+      full_refresh_strategy: swap
+      chunks: 4
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - id
+    columns:
+      - name: id
+        data_tests:
+          - not_null
+      - name: hkey_record
+        data_tests:
+          - not_null
+
   - name: dummy_reload_pit_with_deps
     description: "Dummy PIT incremental model voor het valideren van generate_alias_name ref() isolatie en {{ this }} batching."
     # Loading history: every build opens a load cycle in dummy_load_cycles and closes it when the model is built. Both

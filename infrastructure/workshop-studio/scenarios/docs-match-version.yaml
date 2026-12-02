@@ -1,60 +1,62 @@
 id: docs-match-version
 group: releases
-title: De documentatie beschrijft altijd de versie die draait
+title: Documentatie beschrijft altijd de draaiende versie
 promise: Development, validatie en productie krijgen elk documentatie die uit het package komt dat daar live gaat.
 minutes: 3
 feature: "Documentatie die bij de live versie past"
-status: next
+status: today
 why: "Een met de hand geschreven beschrijving veroudert, dus een nieuwe analiste toont managers de foute betekenis van een rapport."
 tech: ["dbt docs generate at deploy"]
+vdp: as_is
+vdp_note: "Elke deploy synchroniseert de documentatie."
 environment: dev
 related:
   - id: numbered-versions
     why: Elke omgeving draait één genummerde versie. Hier volgt de documentatie dat nummer.
 
 quiz:
-  situation: "De beschrijving van het managementrapport werd met de hand geschreven en bleef staan toen het rapport twee keer wijzigde. Nu keurt het team een duidelijkere beschrijving goed. Development draait die versie al, validatie en productie draaien nog de vorige."
-  question: "Hoe blijft de beschrijving juist voor wie ze leest?"
+  situation: "Een rapportbeschrijving werd met de hand geschreven. Nu komt er een duidelijkere. Development draait die al. Validatie nog niet."
+  question: "Hoe blijft de beschrijving juist?"
   options:
-    - label: "Afspreken dat developers de pagina aanpassen bij elke wijziging"
-      impact: "Zo gaat het vandaag: het gaat goed tot iemand het vergeet. De pagina zegt dan iets anders dan het rapport, en dat blijkt pas in een meeting."
+    - label: "Afspreken dat developers ze aanpassen"
+      impact: "Tot iemand het vergeet."
       tone: warn
-    - label: "Eén pagina voor iedereen laten schrijven uit de nieuwste versie"
-      impact: "Niemand kan het nog vergeten. Maar wie het rapport van productie leest, krijgt de uitleg van een versie die daar nog niet draait."
+    - label: "Eén pagina uit de nieuwste versie"
+      impact: "Productie krijgt uitleg van een andere versie."
       tone: warn
-    - label: "Per omgeving een pagina laten schrijven uit de versie die daar live gaat"
-      impact: "Elke omgeving toont de beschrijving van haar eigen versie: validatie nog de oude tekst, development al de nieuwe, en beide kloppen. Wie leest, moet wel weten welke omgeving er openstaat."
+    - label: "Per omgeving een pagina schrijven"
+      impact: "Elke omgeving toont haar eigen versie."
       tone: good
       platform: true
-  takeaway: "Een beschrijving die bij het live gaan geschreven wordt, kan niet uit de pas lopen met de versie."
+  takeaway: "Bij het live gaan geschreven blijft juist."
   minutes: 2
 
 problem:
-  headline: Mensen lezen een beschrijving die niet meer zegt wat het rapport doet
+  headline: Een beschrijving die niet meer klopt
   story: |
     De beschrijving van het managementrapport werd in het voorjaar met de hand geschreven. Sindsdien is het rapport
     twee keer gewijzigd, maar niemand paste de pagina aan. Er stond ook nooit vermeld in welke maand een bestelling
     meetelt. Een nieuwe analiste gaat uit van de maand van levering, bouwt haar presentatie daarop en merkt pas in de
     meeting dat bestellingen meetellen in de maand waarin ze geplaatst werden. De developers leggen de hele
     namiddag uit welke tekst nog klopt.
-  cost: Een nieuwe analiste toont de managers de foute betekenis van het rapport, en de developers verliezen een namiddag aan uitleg.
+  cost: Een foute lezing en een verloren namiddag.
   visual:
     type: timeline
     days:
-      - {label: "Voorjaar", state: ok, note: "De pagina wordt met de hand geschreven"}
-      - {label: "Zomer", state: warn, note: "Het rapport verandert, de pagina niet"}
+      - {label: "Voorjaar", state: ok, note: "Pagina met de hand geschreven"}
+      - {label: "Zomer", state: warn, note: "Rapport verandert, pagina niet"}
       - {label: "Herfst", state: warn, note: "Het rapport verandert opnieuw"}
-      - {label: "Maandag", state: bad, note: "Een nieuwe analiste vertrouwt de pagina"}
-      - {label: "Dinsdag", state: bad, note: "Een foute lezing wordt in een meeting getoond"}
+      - {label: "Maandag", state: bad, note: "Een nieuweling vertrouwt de pagina"}
+      - {label: "Dinsdag", state: bad, note: "Foute lezing in een meeting"}
     marker: {after: 1, label: "De pagina is nu fout"}
-    caption: "Niemand vergat het met opzet: de pagina maakte gewoon nooit deel uit van het live gaan."
+    caption: "Niemand vergat het met opzet."
 
 idea:
-  headline: De documentatiepagina van elke omgeving wordt geschreven uit het package dat live gaat
+  headline: Elke omgeving schrijft haar eigen pagina
   points:
-    - Bij het live gaan wordt de documentatiepagina van die [[omgeving]] uit datzelfde package geschreven, in dezelfde stap.
-    - Elke omgeving heeft haar eigen documentatiepagina, dus validatie kan de oude tekst tonen terwijl development de nieuwe toont.
-    - De oude pagina's worden eerst verwijderd, zodat geen enkele pagina een eerdere versie kan beschrijven.
+    - Geschreven uit het package bij live gaan
+    - Elke [[omgeving]] heeft haar eigen pagina
+    - Oude pagina's eerst verwijderd
   visual:
     type: flow
     nodes:
@@ -63,22 +65,22 @@ idea:
       - {id: page, label: Documentatiepagina, state: ok, note: "Geschreven uit dat package"}
       - {id: reader, label: De lezer, state: ok, note: "Leest wat daar draait"}
     links: [[package, golive], [golive, page], [page, reader]]
-    caption: De beschrijving en de versie kunnen nooit uit elkaar lopen.
+    caption: Beschrijving en versie lopen nooit uiteen.
 
 code:
-  - title: De documentatie wordt geschreven bij het live gaan
+  - title: Documentatie geschreven bij live gaan
     file: .gitlab-ci.yml
-    file_label: De instructies om een versie live te zetten
+    file_label: Instructies om live te zetten
     from: "mkdir -p /state/docs"
     to: "airflow variables set dbt_image_tag"
     max_lines: 12
     notes:
       - line: "mkdir -p /state/docs"
-        says: De oude pagina's van deze omgeving worden eerst verwijderd.
+        says: Eerst de oude pagina's verwijderen.
       - line: "dbt docs generate"
-        says: Nieuwe pagina's worden geschreven uit het package dat live gaat, en leesbaar gemaakt voor iedereen.
+        says: Nieuwe pagina's uit het package.
       - line: "airflow variables set dbt_image_tag"
-        says: Pas daarna hoort de omgeving welke versie ze draait.
+        says: Pas daarna krijgt de omgeving haar versie.
 
 demo:
   intro: >-
@@ -94,9 +96,9 @@ demo:
       do:
         - {action: docs.read_description, envs: [dev, val], expect: same}
       show:
-        - {type: result, from_action: docs.read_description, title: "Wat elke documentatiepagina zegt", caption: "Twee regels per omgeving: de versie die ze draait en wanneer haar pagina geschreven werd, dan de beschrijving die de pagina toont. Die beschrijving komt uit de stack zelf en blijft Engels."}
-        - {type: versions, title: "Versie in elke omgeving", caption: "Alle drie de omgevingen draaien dezelfde versie, dus hun pagina's zeggen hetzelfde."}
-      outcome: Beide pagina's beschrijven het rapport met dezelfde zin, voor dezelfde versie.
+        - {type: result, from_action: docs.read_description, title: "Wat elke documentatiepagina zegt", caption: "Per omgeving: versie, moment, beschrijving."}
+        - {type: versions, title: "Versie in elke omgeving", caption: "Zelfde versie, zelfde pagina's."}
+      outcome: Beide pagina's zeggen hetzelfde.
     - id: accept
       title: Een duidelijkere beschrijving goedkeuren
       say: Een developer vult de beschrijving aan met in welke maand een bestelling meetelt. Goedkeuren geeft de wijziging een nieuw versienummer en zet ze live in development, met haar eigen documentatie.
@@ -110,6 +112,6 @@ demo:
         - {action: gitlab.wait_pipeline, for: "tag:^v", expect: success, timeout: 900}
         - {action: docs.read_description, envs: [dev, val], expect: different}
       show:
-        - {type: result, before_of: read, from_action: docs.read_description, title: "Wat elke documentatiepagina zegt", caption: "Development toont de nieuwe zin onder haar nieuwe versie. Validatie draait nog de oude versie, dus haar pagina toont terecht de oude zin. Elke pagina past bij de versie die daar draait."}
-        - {type: versions, before_of: read, title: "Versie in elke omgeving", caption: "Enkel development ging naar een nieuwe versie."}
-      outcome: De pagina van development zegt nu in welke maand een bestelling meetelt, onder de nieuwe versie. De pagina van validatie toont nog de oude zin, voor de versie die daar draait.
+        - {type: result, before_of: read, from_action: docs.read_description, title: "Wat elke documentatiepagina zegt", caption: "Elke pagina past bij haar versie."}
+        - {type: versions, before_of: read, title: "Versie in elke omgeving", caption: "Enkel development kreeg een nieuwe versie."}
+      outcome: Development toont nieuwe tekst, validatie de oude.

@@ -14,13 +14,16 @@ interface Props {
   after: ReactNode
   /** Draw only the "Voor" side: the audience sees the old picture before the new one comes. */
   onlyBefore?: boolean
+  /** Always "Voor | Na" side by side, whatever the type (the audience screen: a wall is wider than it is high). */
+  side?: boolean
   className?: string
 }
 
 /** "Voor | Na" for an evidence item that has a `before_of`. The caller is (or sits in) a size container. */
-export function EvidencePair({ before, after, onlyBefore = false, className }: Props) {
+export function EvidencePair({ before, after, onlyBefore = false, side = false, className }: Props) {
+  const layout = onlyBefore ? 'stack' : side ? 'wide' : PAIRED.has(before.type) ? 'side' : 'stack'
   return (
-    <div className={cx(styles.pair, className)} data-layout={PAIRED.has(before.type) && !onlyBefore ? 'side' : 'stack'}>
+    <div className={cx(styles.pair, className)} data-layout={layout}>
       <div className={styles.beforeSide} role="group" aria-label="Voor">
         <p className={styles.sideLabel}>Voor</p>
         <div className={styles.old} inert>

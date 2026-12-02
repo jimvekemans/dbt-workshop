@@ -6,6 +6,7 @@ import { TopBar } from './components/TopBar'
 import { NoticeBar } from './components/NoticeBar'
 import { ConnectionBanner } from './components/ConnectionBanner'
 import { Switcher } from './components/Switcher'
+import { AskClaude } from './components/AskClaude'
 import { ModeDialog } from './components/ModeDialog'
 import { JobIndicator } from './components/JobIndicator'
 import { Callout } from './components/Callout'
@@ -37,7 +38,18 @@ export function App() {
   const [switcher, setSwitcher] = useState(false)
   const [modeOpen, setModeOpen] = useState(false)
   const [lostPage, setLostPage] = useState(false)
-  const ui = useMemo(() => ({ openMode: () => setModeOpen(true), openSwitcher: () => setSwitcher(true) }), [])
+  const [ask, setAsk] = useState<{ open: boolean; question?: string }>({ open: false })
+  const ui = useMemo(
+    () => ({
+      openMode: () => setModeOpen(true),
+      openSwitcher: () => setSwitcher(true),
+      openAsk: (question?: string) => {
+        setSwitcher(false)
+        setAsk({ open: true, question })
+      },
+    }),
+    [],
+  )
   const stage = useStageDriverState(route)
 
   // a link that is no page of this app: go to the start page and say so; a scenario link with a missing or wrong part: use part 1
@@ -63,6 +75,11 @@ export function App() {
       if (e.key === '/') {
         e.preventDefault()
         setSwitcher(true)
+        return
+      }
+      if (e.key === '?') {
+        e.preventDefault()
+        setAsk({ open: true })
         return
       }
       // while this window drives the audience screen, the clicker keys and the arrows move the room one beat
@@ -137,6 +154,12 @@ export function App() {
       <StoryRail route={route} />
       <JobIndicator />
       <Switcher open={switcher} onClose={() => setSwitcher(false)} currentId={route.name === 'scenario' ? route.id : null} />
+      <AskClaude
+        open={ask.open}
+        initial={ask.question}
+        onClose={() => setAsk({ open: false })}
+        here={route.name === 'scenario' || route.name === 'question' ? route.id : null}
+      />
       <ModeDialog open={modeOpen} onClose={() => setModeOpen(false)} />
     </TermProvider>
     </UiContext.Provider>

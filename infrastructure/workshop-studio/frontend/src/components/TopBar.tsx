@@ -16,7 +16,7 @@ import styles from './TopBar.module.css'
 /** One row that never changes height: whatever the studio is doing, nothing in here appears, wraps or moves. */
 export function TopBar({ route }: { route: Route }) {
   const { catalog } = useStudio()
-  const { openSwitcher } = useUi()
+  const { openSwitcher, openAsk } = useUi()
   const stage = useStageDriver()
   const nb = route.name === 'scenario' ? neighbours(catalog, route.id) : null
   const here = nb && nb.index >= 0 ? nb : null
@@ -38,6 +38,18 @@ export function TopBar({ route }: { route: Route }) {
             <span className={styles.long}>Ga naar een scenario</span>
             <span className={styles.short}>Scenario's</span>
             <kbd className="hint-key" aria-hidden="true">/</kbd>
+          </button>
+          <button
+            type="button"
+            className={styles.ask}
+            onClick={() => openAsk()}
+            aria-haspopup="dialog"
+            aria-keyshortcuts="?"
+            title="Typ waar het over gaat; je krijgt de scenario’s, vragen en demo’s die erbij horen. Enkel in dit venster, nooit op het publieksscherm."
+          >
+            <span className={styles.long}>Vraag het aan Claude</span>
+            <span className={styles.short}>Vraag Claude</span>
+            <kbd className="hint-key" aria-hidden="true">?</kbd>
           </button>
           {hasQuiz && (
             <a className={styles.quiz} href="#/quiz" aria-current={inQuiz ? 'page' : undefined} title="De quiz: alle vragen aan de zaal">

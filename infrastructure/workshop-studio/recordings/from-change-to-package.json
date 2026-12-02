@@ -2326,7 +2326,7 @@
     }
    ],
    "summary": "De startpagina van de documentatie van development gelezen.",
-   "outcome": "Eén goedgekeurde wijziging werd genummerd, verpakt, opgeslagen en gedeployd zonder dat iemand iets met de hand deed. De startpagina schreef zich hier ook vanzelf, maar die schakel is, net als de notitie naast de kopie, een volgende stap.",
+   "outcome": "Eén goedgekeurde wijziging werd genummerd, verpakt, opgeslagen en gedeployd zonder dat iemand iets met de hand deed. Ook de startpagina schreef zich vanzelf; enkel de notitie naast de kopie is nog een volgende stap.",
    "outcome_kind": "good",
    "recorded_at": "2026-11-21T22:04:31+00:00",
    "durations": [

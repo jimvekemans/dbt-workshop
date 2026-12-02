@@ -4,7 +4,7 @@ import { cx } from '../../lib/cx'
 import styles from './Fit.module.css'
 
 /** The sizes tried, largest first: the content is drawn at the first one at which it fits its box. */
-const ZOOMS = [1.8, 1.6, 1.45, 1.3, 1.15, 1, 0.92, 0.84, 0.76, 0.68, 0.6, 0.52, 0.45, 0.38] as const
+const ZOOMS = [2.4, 2.2, 2, 1.8, 1.6, 1.45, 1.3, 1.15, 1, 0.92, 0.84, 0.76, 0.68, 0.6, 0.52, 0.45, 0.38] as const
 
 /**
  * Draws what is inside as large as fits the box it is given, so a frame of the audience screen never scrolls and

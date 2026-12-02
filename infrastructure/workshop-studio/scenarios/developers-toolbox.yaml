@@ -1,7 +1,7 @@
 id: developers-toolbox
 kind: flow
 group: team
-title: "De toolbox van de developer: een vangnet per vergissing"
+title: "De toolbox: een vangnet per vergissing"
 promise: Elke developer werkt in één toolbox die veelgemaakte vergissingen stopt op het moment dat ze gebeuren.
 minutes: 14
 tech: ["dbt wrapper (vdp)", "select guard", "profiles.yml env_var", "Vault AppRole", "vdp sources", ".vscode/tasks.json", "dbt-bouncer"]
@@ -13,13 +13,13 @@ related:
     why: Dat scenario toont de robot die verboden gewoontes weigert. Eén stap hier test of zo'n regel echt werkt.
 
 problem:
-  headline: Kleine, bekende vergissingen kosten het team tijd en vertrouwen
+  headline: Kleine vergissingen kosten tijd en vertrouwen
   story: |
     Sam heeft haast. Hij vraagt om een build, vergeet te zeggen welke [[tabel]], en alles wordt opnieuw gebuild terwijl hij
     wacht. Later bewaart hij zijn wachtwoord in een instellingenbestand, en dat bestand zwerft rond op zijn laptop. Er komt
     een nieuwe [[feed]] binnen en hij beschrijft ze met de hand; één kolomnaam bevat een typefout, waardoor midden in de
     ochtend een [[check]] mislukt. Elke vergissing is klein, bekend en duur, en niets in zijn manier van werken houdt ze tegen.
-  cost: "Elke vergissing kost iemand tijd of vertrouwen: een lange wachttijd, een wachtwoord dat iedereen kan lezen, of een mislukte check op het slechtste moment."
+  cost: "Wachttijd, lekken en mislukte checks."
   visual:
     type: flow
     nodes:
@@ -28,14 +28,14 @@ problem:
       - {id: harm, label: "Wachttijd, lek of mislukking", state: bad, note: "Later gevonden, door iemand anders"}
       - {id: team, label: Het team, state: bad, note: "Verliest tijd of vertrouwen"}
     links: [[dev, slip], [slip, harm], [harm, team]]
-    caption: Elke vergissing is snel gemaakt, en de schade zie je pas ver van de plek waar ze ontstond.
+    caption: Snel gemaakt, pas laat zichtbaar.
 
 idea:
-  headline: Elke veelgemaakte vergissing heeft haar eigen vangnet in de toolbox
+  headline: Elke vergissing krijgt een eigen vangnet
   points:
-    - De toolbox is één verpakte set tools, zodat elke developer dezelfde vangnetten krijgt zonder iets te installeren.
-    - Elk vangnet stopt één bepaalde vergissing op het moment dat ze gebeurt, en zegt in gewone woorden wat er misging.
-    - De vangnetten staan los van elkaar, zodat een team ze één voor één kan invoeren en het voordeel van elk afzonderlijk ziet.
+    - Dezelfde vangnetten voor iedereen
+    - Stopt de vergissing, zegt wat misging
+    - Los van elkaar in te voeren
   visual:
     type: flow
     nodes:
@@ -44,21 +44,21 @@ idea:
       - {id: stop, label: De vergissing wordt gestopt, state: ok, note: "Met een duidelijke boodschap"}
       - {id: work, label: Het werk gaat veilig voort, state: ok, note: "Het team verliest geen tijd"}
     links: [[dev, toolbox], [toolbox, stop], [stop, work]]
-    caption: Het vangnet staat waar de vergissing gebeurt, niet in een nazicht achteraf.
+    caption: Het vangnet staat waar de vergissing gebeurt.
 
 code:
-  - title: De toolbox zet een guard voor de echte engine
+  - title: Een guard vóór de echte engine
     status: today
     file: dev-image/Dockerfile
-    file_label: Het recept van de toolbox van de developer
+    file_label: Het recept van de toolbox
     from: "mv /usr/local/bin/dbt /usr/local/libexec/dbt/dbt;"
     to: "ln -s vdp /usr/local/bin/dbt; fi; \\"
     max_lines: 12
     notes:
       - line: "mv /usr/local/bin/dbt"
-        says: De echte engine wordt aan de kant gezet.
+        says: De echte engine verhuist.
       - line: "ln -s vdp /usr/local/bin/dbt"
-        says: De naam die iedereen typt, leidt nu naar de guard, die het commando eerst nakijkt.
+        says: Elk commando passeert eerst de guard.
   - title: Het verbindingsbestand noemt geen enkele developer
     status: today
     file: profiles.yml
@@ -68,10 +68,10 @@ code:
     max_lines: 6
     notes:
       - line: "host:"
-        says: Naar welke server er verbonden wordt, komt uit de instellingen van wie het commando runt.
+        says: De server komt uit de instellingen.
       - line: "user:"
-        says: Wie er verbindt, komt ook uit die instellingen, dus één bestand dient elke developer en [[robot]].
-  - title: Het wachtwoord komt uit een afgesloten kast, niet uit een bestand
+        says: Eén bestand voor elke developer en [[robot]].
+  - title: Het wachtwoord komt uit de vault
     status: next
     file: vdp.toml
     file_label: De toolbox-instellingen van het project
@@ -80,10 +80,10 @@ code:
     max_lines: 6
     notes:
       - line: "vault_mount"
-        says: Dit is de plek in de [[vault]] waar de wachtwoorden bewaard worden.
+        says: De plek in de [[vault]] voor wachtwoorden.
       - line: "precedence ="
-        says: De toolbox vraagt het eerst aan de vault, en kijkt pas daarna in bestanden.
-  - title: Waar de beschrijving van een nieuwe feed geschreven wordt
+        says: Eerst de vault, daarna pas bestanden.
+  - title: Waar feedbeschrijvingen vandaan komen
     status: today
     file: vdp.toml
     file_label: De toolbox-instellingen van het project
@@ -92,9 +92,9 @@ code:
     max_lines: 6
     notes:
       - line: "[sources]"
-        says: Deze sectie vertelt de toolbox welke delen van de [[database]] feeds bevatten.
+        says: Welke delen van de [[database]] feeds bevatten.
       - line: "databases ="
-        says: Het commando leest daar de echte tabellen en schrijft de beschrijving daaruit.
+        says: Het commando leest de echte tabellen.
   - title: De editorknop die feedbeschrijvingen bijwerkt
     status: today
     file: .vscode/tasks.json
@@ -104,10 +104,10 @@ code:
     max_lines: 6
     notes:
       - line: '"label": "vdp: update source files"'
-        says: Dit is de naam van de knop waarop een developer in de editor klikt.
+        says: De naam van de editorknop.
       - line: '"command": "vdp sources rewrite"'
-        says: De knop runt één commando, hetzelfde dat een developer ook zelf kan typen.
-  - title: De editorknop die enkel buildt wat veranderd is
+        says: De knop runt één commando.
+  - title: Knop die enkel het veranderde buildt
     status: today
     file: .vscode/tasks.json
     file_label: De knoppen van de editor
@@ -116,48 +116,50 @@ code:
     max_lines: 6
     notes:
       - line: '"label": "Build modified"'
-        says: Een tweede knop, met een naam die zegt wat hij doet.
+        says: Een tweede knop met sprekende naam.
       - line: "state:modified"
-        says: Hij buildt enkel de tabellen die afwijken van de gedeelde kopie, en leent de rest.
-  - title: De regel van het team tegen één verboden datumfunctie
+        says: Buildt enkel wat afwijkt, leent de rest.
+  - title: Een teamregel tegen een verboden datumfunctie
     status: next
     file: dbt-bouncer.yml
-    file_label: De regels van het team, één keer opgeschreven
+    file_label: De regels van het team
     from: "name: check_model_hard_coded_references"
     to: 'description: "Model uses str_to_date'
     max_lines: 12
     notes:
       - line: '\bstr_to_date'
-        says: De regel is een tekstpatroon dat de verboden functie en haar openingshaakje vindt.
+        says: De regel zoekt de verboden functie.
       - line: 'description: "Model uses str_to_date'
-        says: De boodschap vertelt de developer welke regel overtreden werd.
+        says: De boodschap noemt de overtreden regel.
 
 demo:
   intro: >-
-    Zeven vangnetten van de toolbox komen na elkaar aan bod, elk tegen de vergissing die het moet stoppen. Zes zijn
-    vandaag al in gebruik. Het laatste, een test van de regels zelf, is een volgende stap: het liep hier al, maar het platform heeft het nog niet.
+    Zeven vangnetten van de toolbox komen na elkaar aan bod, elk tegen de vergissing die het moet stoppen. Vijf zijn
+    vandaag al in gebruik. Het wachtwoord in een vault en een test van de regels zelf zijn volgende stappen: ze liepen hier al, maar het platform heeft ze nog niet.
   setup: []
   steps:
     - id: guard
       title: Per vergissing alles laten builden
-      feature: Een guard die een build zonder keuze weigert
+      feature: Guard weigert een build zonder keuze
       status: today
       tech: "dbt wrapper: select enforcement"
+      vdp: as_is
+      vdp_note: "Enkel in de oudere hulptool."
       quiz:
-        situation: "Een developer heeft haast en vraagt om een build, maar vergeet te zeggen welke tabel. Het project telt een hele reeks tabellen, en de developer zit te wachten op het resultaat."
-        question: "Wat doe je met een build zonder gekozen tabel?"
+        situation: "Een developer heeft haast. Hij vergeet te zeggen welke tabel. Het project telt veel tabellen."
+        question: "Wat met een build zonder tabel?"
         options:
-          - label: "Alles builden, want dat is wat er gevraagd werd"
-            impact: "De build slaagt, maar de developer wacht op een hele reeks tabellen die niemand wilde."
+          - label: "Alles builden, want dat werd gevraagd"
+            impact: "Alles wordt gebuild, niemand wilde dat."
             tone: bad
-          - label: "Eerst om bevestiging vragen en dan alles builden"
-            impact: "Wie haast heeft, bevestigt zonder te lezen. De developer wacht daarna toch op de hele reeks tabellen."
+          - label: "Eerst bevestiging vragen, dan alles builden"
+            impact: "Wie haast heeft, bevestigt blind."
             tone: warn
-          - label: "De build weigeren tot de developer een tabel kiest"
-            impact: "Het commando stopt meteen en er wordt niets gebuild. De developer typt het opnieuw, nu met een tabel."
+          - label: "De build weigeren tot er gekozen is"
+            impact: "Het commando stopt, niets wordt gebuild."
             tone: good
             platform: true
-        takeaway: "Een vergeten keuze mag niets kosten: het vangnet stopt het commando voor het begint."
+        takeaway: "Een vergeten keuze mag niets kosten."
         minutes: 2
       say: Developer één vraagt om een build en vergeet een tabel te kiezen. Hetzelfde commando loopt eerst zonder guard, en dan via de toolbox.
       button: Run het commando op beide manieren
@@ -175,36 +177,37 @@ demo:
           commands:
             - run: dbt build
               expect: refused
-              say: Met de guard werd het commando meteen geweigerd en werd niets gebuild.
+              say: Met de guard meteen geweigerd, niets gebuild.
       show:
-        - {type: result, from_action: unguarded, title: "Zonder de guard", caption: "Kijk naar de eerste regel: alles werd gebuild, hoewel niemand een tabel koos."}
+        - {type: result, from_action: unguarded, title: "Zonder de guard", caption: "Alles werd gebuild, niemand koos een tabel."}
         - type: number
-          title: "Tabellen in de eigen kopieën van developer één"
-          caption: "Die bleven achter door het eerste commando. Het tweede commando voegde er geen toe."
+          title: "Tabellen in eigen kopieën"
+          caption: "Het tweede commando voegde er niets toe."
           query: "select count(*) from information_schema.tables where table_name like 'pu\\_dev1\\_%'"
           unit: tabellen
-        - {type: result, from_action: guarded, title: "Met de guard", caption: "Kijk naar de eerste regel: het commando werd geweigerd en er werd niets gebuild."}
-      outcome: Hetzelfde vergeetachtige commando buildde zonder de guard een hele reeks tabellen opnieuw, en de developer moest op allemaal wachten. Met de guard werd het meteen geweigerd en werd niets gebuild.
+        - {type: result, from_action: guarded, title: "Met de guard", caption: "Geweigerd, er werd niets gebuild."}
+      outcome: Zonder guard alles gebuild, met guard geweigerd.
     - id: settings
       title: Twee developers, één verbindingsbestand
       feature: Eén gedeeld verbindingsbestand voor elke developer
       status: today
       tech: "profiles.yml env_var()"
+      vdp: as_is
       quiz:
-        situation: "Twee developers werken in hetzelfde project en verbinden met dezelfde database. Elk heeft een eigen login, en de database moet kunnen zien wie van de twee bezig is."
+        situation: "Twee developers delen één project. Elk heeft een eigen login. De database moet zien wie bezig is."
         question: "Hoe krijgt elke developer zijn verbinding?"
         options:
-          - label: "Eén gedeeld bestand dat de login pas bij de developer zelf ophaalt"
-            impact: "Eén bestand volstaat voor iedereen, niemand houdt een kopie met wachtwoord bij, en de database weet toch wie verbonden is."
+          - label: "Eén gedeeld bestand, login bij de developer"
+            impact: "Eén bestand volstaat, de database weet wie."
             tone: good
             platform: true
-          - label: "Elke developer houdt een eigen kopie van het bestand bij"
-            impact: "Het werkt, maar elke kopie bevat een wachtwoord en moet bijgehouden worden. Zo kan de login van een collega lekken."
+          - label: "Elke developer houdt een eigen kopie bij"
+            impact: "Elke kopie bevat een wachtwoord."
             tone: warn
-          - label: "Eén gedeeld bestand met één gezamenlijke login voor het team"
-            impact: "Niemand houdt een kopie bij, maar de database ziet enkel nog de gezamenlijke login en niet meer wie ervan bezig is."
+          - label: "Eén gedeeld bestand met gezamenlijke login"
+            impact: "De database ziet niet meer wie."
             tone: warn
-        takeaway: "Eén bestand voor iedereen kan, zolang de login van elke developer apart blijft."
+        takeaway: "Eén bestand, een eigen login per developer."
         minutes: 2
       say: Developer één en developer twee runnen dezelfde twee commando's in hetzelfde project. Het verbindingsbestand noemt geen developer en bevat geen wachtwoord. Zo lekt de login van een collega niet, en hoeft niemand een persoonlijke kopie bij te houden.
       button: Run de commando's als beide developers
@@ -215,7 +218,7 @@ demo:
           as: "developer:pu_dev1"
           commands: &who
             - run: grep -c -E 'pu_dev|Workshop[P]wd' profiles.yml || true
-              say: "Regels in het verbindingsbestand die een developer noemen of het wachtwoord van een developer bevatten: {last}."
+              say: "Regels met developer of wachtwoord: {last}."
             - run: |
                 printf 'select current_user() as account;\n' > /tmp/who.sql
                 vdp sql run /tmp/who.sql
@@ -226,31 +229,33 @@ demo:
           as: "developer:pu_dev2"
           commands: *who
       show:
-        - {type: result, from_action: first, title: "Developer één", caption: "Kijk naar de tweede regel: de database zag developer één."}
-        - {type: result, from_action: second, title: "Developer twee", caption: "Kijk naar de tweede regel: hetzelfde bestand, en de database zag developer twee."}
-      outcome: Eén gedeeld bestand volstond voor beide developers, zonder persoonlijke kopie met een wachtwoord, en de database wist toch wie van hen verbonden was.
+        - {type: result, from_action: first, title: "Developer één", caption: "De database zag developer één."}
+        - {type: result, from_action: second, title: "Developer twee", caption: "Zelfde bestand, de database zag developer twee."}
+      outcome: Eén bestand volstond, de database kende beide.
     - id: vault
       title: Hou het wachtwoord uit elk bestand
       feature: Wachtwoorden in een vault, niet in bestanden
       status: next
       why: "Zonder vault staat het wachtwoord van elke developer als leesbare tekst in een bestand op zijn laptop."
       tech: "Vault AppRole (KEYVAULT_ROLE_ID, KEYVAULT_SECRET_ID)"
-      reality: "Vandaag typt elke developer zijn wachtwoord één keer in bij het opstarten van de toolbox. Het wordt bewaard in een bestand op de eigen laptop, dat niet bij de gedeelde code terechtkomt."
+      reality: "Het wachtwoord staat in een laptopbestand."
+      vdp: partial
+      vdp_note: "Robots al, developers nog niet."
       quiz:
-        situation: "Een developer verbindt met de database en heeft daarvoor een wachtwoord nodig. Het bestand met de verbindingsinstellingen staat op zijn laptop, en dat bestand zwerft rond."
-        question: "Waar bewaar je het wachtwoord van de developer?"
+        situation: "Verbinden vraagt een wachtwoord. Het bestand zwerft rond op laptops."
+        question: "Waar bewaar je het wachtwoord?"
         options:
-          - label: "In het instellingenbestand zelf, zodat verbinden altijd werkt"
-            impact: "Verbinden werkt, maar het wachtwoord staat leesbaar in een bestand dat iedereen kan lezen die het krijgt."
+          - label: "In het instellingenbestand zelf"
+            impact: "Leesbaar voor wie het bestand krijgt."
             tone: bad
-          - label: "In de vault, met enkel een verwijzing in het bestand"
-            impact: "Het bestand bevat geen wachtwoord meer en blijft veilig rondzwerven. Het wachtwoord wordt opgehaald op het moment van verbinden. Dit heeft het platform nog niet."
+          - label: "In de vault, met een verwijzing"
+            impact: "Veilig, maar nog niet in het platform."
             tone: good
             platform: true
-          - label: "In het bestand, maar enkel leesbaar voor de developer zelf"
-            impact: "Zo gaat het vandaag: het wachtwoord gaat niet mee de code in, maar blijft leesbare tekst op de laptop, en elke kopie van het bestand neemt het mee."
+          - label: "In een bestand met beperkte leesrechten"
+            impact: "Vandaag: leesbare tekst op de laptop."
             tone: warn
-        takeaway: "Een wachtwoord hoort in een afgesloten kast, niet in een bestand dat kan rondzwerven."
+        takeaway: "Een wachtwoord hoort niet in bestanden."
         minutes: 2
       say: Developer één verbindt twee keer. Eerst met het wachtwoord in een instellingenbestand, dat leesbaar is voor iedereen die het bestand krijgt, daarna met enkel een verwijzing naar de [[vault]].
       button: Verbind op beide manieren
@@ -262,10 +267,10 @@ demo:
           auth: file
           commands:
             - run: grep -c '^SINGLESTORE_PASS=.' .devcontainer/.env || true
-              say: "Regels in het instellingenbestand die het wachtwoord in leesbare tekst bevatten: {last}."
+              say: "Regels met een leesbaar wachtwoord: {last}."
             - run: vdp env show 2>&1 | grep SINGLESTORE_PASS
               must_contain: [".devcontainer/.env"]
-              say: De toolbox las het wachtwoord uit dat bestand.
+              say: Het wachtwoord kwam uit dat bestand.
             - run: |
                 printf 'select current_user() as account;\n' > /tmp/who.sql
                 vdp sql run /tmp/who.sql
@@ -277,40 +282,42 @@ demo:
           auth: vault
           commands:
             - run: grep -c '^SINGLESTORE_PASS=.' .devcontainer/.env || true
-              say: "Regels in het instellingenbestand die het wachtwoord in leesbare tekst bevatten: {last}."
+              say: "Regels met een leesbaar wachtwoord: {last}."
             - run: vdp env show 2>&1 | grep SINGLESTORE_PASS
               must_contain: ["from vault"]
-              say: De toolbox haalde het wachtwoord uit de vault op toen het commando startte.
+              say: Het wachtwoord kwam uit de vault.
             - run: |
                 printf 'select current_user() as account;\n' > /tmp/who.sql
                 vdp sql run /tmp/who.sql
               must_contain: ["{account}"]
               say: De database aanvaardde de login.
       show:
-        - {type: result, from_action: infile, title: "Wachtwoord in een instellingenbestand", caption: "Kijk naar de eerste regel: het wachtwoord staat in leesbare tekst, in een bestand op de laptop."}
-        - {type: result, from_action: invault, title: "Wachtwoord in de vault", caption: "Kijk naar de eerste regel: het bestand bevat geen wachtwoord. De tweede regel zegt waar het vandaan kwam."}
-      outcome: Beide manieren verbonden, maar slechts één liet een leesbaar wachtwoord achter op de laptop.
+        - {type: result, from_action: infile, title: "Wachtwoord in een instellingenbestand", caption: "Het wachtwoord staat leesbaar in een bestand."}
+        - {type: result, from_action: invault, title: "Wachtwoord in de vault", caption: "Het bestand bevat geen wachtwoord."}
+      outcome: Eén manier liet een leesbaar wachtwoord achter.
     - id: feed
       title: Een nieuwe feed registreren met één commando
       feature: Nieuwe feeds automatisch beschreven
       status: today
       tech: "vdp sources add"
-      reality: "Het bestand dat de feeds beschrijft, is de plek waar het vaakst iets hersteld moest worden: 26 keer. Eén vergeten regel is genoeg om een run te laten mislukken."
+      reality: "Feedbeschrijvingen moesten 26 keer hersteld worden."
+      vdp: as_is
+      vdp_note: "Via een script uit de oudere tool."
       quiz:
-        situation: "Er komt een nieuwe feed binnen. Haar kolommen staan nergens in het project, dus er kan geen enkele check op draaien zolang niemand ze beschrijft."
-        question: "Hoe komt de beschrijving van de kolommen in het project?"
+        situation: "Er komt een nieuwe feed binnen. Haar kolommen staan nergens beschreven."
+        question: "Hoe komen de kolommen in het project?"
         options:
-          - label: "De lijst laten overtypen van een screenshot van de tabel"
-            impact: "Het lukt bijna. Een hoofdletter I en een kleine l lijken op elkaar, en één verkeerd gespelde kolomnaam stopt later een check, midden in de ochtend."
+          - label: "De lijst overtypen van een screenshot"
+            impact: "Eén verspelde kolomnaam stopt later een check."
             tone: bad
-          - label: "De lijst laten schrijven door een commando dat de tabel zelf uitleest"
-            impact: "De kolommen komen uit de tabel zelf, dus er kan er geen verkeerd gespeld zijn."
+          - label: "De lijst laten schrijven door een commando"
+            impact: "De kolommen komen uit de tabel zelf."
             tone: good
             platform: true
-          - label: "De afzender de kolomnamen laten voorlezen aan de telefoon"
-            impact: "'De d van Dirk of de t van Theo?' Na een kwartier spellen staat er toch één kolomnaam fout, en dat merkt het team pas wanneer een check erop stopt."
+          - label: "De kolomnamen laten voorlezen aan de telefoon"
+            impact: "Toch staat er één kolomnaam fout."
             tone: bad
-        takeaway: "Laat de tabel haar eigen kolommen opsommen: een machine typt geen spelfouten."
+        takeaway: "Laat de tabel haar kolommen opsommen."
         minutes: 1
       say: Er komt een nieuwe feed binnen, maar haar kolommen staan nergens in het project, dus er kan geen enkele check op draaien. Een developer schrijft die lijst eerst met de hand, en laat ze daarna door de toolbox schrijven.
       button: Beschrijf de feed op beide manieren
@@ -346,41 +353,43 @@ demo:
                 dbt test -s source:returns
               expect: failed
               say:
-                - "Met de hand geschreven stopte de check met {errors}."
-                - Een kolomnaam in de beschrijving is verkeerd gespeld, dus de check erop kan niet draaien.
+                - "Handgeschreven: de check stopte met {errors}."
+                - "Eén kolomnaam verkeerd gespeld: check draait niet."
         - id: bycommand
           action: toolbox.run
           as: "developer:pu_dev1"
           commands:
             - run: vdp sources add dev_landing.raw_olist_returns
               changes: true
-              say: Het commando beschreef {new_feeds} met {columns_added}, gelezen uit de tabel zelf.
+              say: Beschreef {new_feeds} met {columns_added}, uit de tabel.
             - run: dbt parse
-              say: Het project leest de nieuwe beschrijving zonder problemen.
+              say: Het project leest de beschrijving probleemloos.
       show:
-        - {type: result, from_action: byhand, title: "Met de hand beschreven", caption: "Kijk naar de tweede regel: één verkeerd gespelde kolomnaam, en de check stopte."}
-        - {type: result, from_action: bycommand, title: "Beschreven door het commando", caption: "Kijk naar de regels onder de eerste: de kolommen komen uit de tabel zelf, dus er kan er geen verkeerd gespeld zijn."}
-      outcome: De met de hand geschreven beschrijving stopte een check door één verkeerd gespelde naam, en dat kan op het slechtste moment gebeuren. Die van het commando klopte met de tabel.
+        - {type: result, from_action: byhand, title: "Met de hand beschreven", caption: "Eén verkeerd gespelde kolomnaam stopte de check."}
+        - {type: result, from_action: bycommand, title: "Beschreven door het commando", caption: "De kolommen komen uit de tabel zelf."}
+      outcome: Handwerk stopte een check, het commando niet.
     - id: update
-      title: Er komt een kolom bij in een feed
+      title: Een feed krijgt een nieuwe kolom
       feature: Feedbeschrijvingen volgen wijzigingen aan de bron
       status: today
       tech: "vdp sources rewrite"
+      vdp: as_is
+      vdp_note: "Via een script uit de oudere tool."
       quiz:
-        situation: "Het team dat de retourenfeed stuurt, voegt een kolom toe. De beschrijving van die feed in het project kent de nieuwe kolom nog niet."
-        question: "Wat doe je met de beschrijving van de feed?"
+        situation: "De afzender voegt een kolom toe. Het project kent ze nog niet."
+        question: "Wat doe je met de beschrijving?"
         options:
-          - label: "Ze laten bijwerken door een commando dat de bron nakijkt"
-            impact: "Eén commando brengt ze op punt: ze noemt elke kolom van de tabel, dus de checks kunnen de nieuwe kolom afdekken. Iemand moet dat commando wel starten."
+          - label: "Ze laten bijwerken door een commando"
+            impact: "Eén commando, maar iemand moet het starten."
             tone: good
             platform: true
-          - label: "Ze laten zoals ze is tot iemand de nieuwe kolom nodig heeft"
-            impact: "Vandaag geen werk. Maar zolang weet het project niet dat de kolom bestaat, dus geen enkele check dekt ze af."
+          - label: "Ze laten staan tot iemand klaagt"
+            impact: "Geen werk, maar niets controleert de kolom."
             tone: warn
-          - label: "De feed weigeren tot de afzender de nieuwe kolom aankondigt"
-            impact: "Geen verrassingen meer, maar de retouren van vandaag blijven liggen voor een kolom die niemand kwaad doet."
+          - label: "De feed weigeren tot de afzender waarschuwt"
+            impact: "Geen verrassingen, maar retouren blijven liggen."
             tone: warn
-        takeaway: "Een beschrijving die de bron niet volgt, laat nieuwe kolommen ongecontroleerd."
+        takeaway: "Zonder bijwerken blijven nieuwe kolommen ongecontroleerd."
         minutes: 2
       say: Het team dat de retourenfeed stuurt, voegt een kolom toe, en de beschrijving in het project kent ze nog niet. Eén commando werkt ze bij.
       button: Voeg de kolom toe en werk bij
@@ -418,37 +427,38 @@ demo:
                 printf 'select return_id, order_id from \x7b\x7b source("landing", "raw_olist_returns") \x7d\x7d\n' > models/edw_dv_bdv/stg_olist_returns.sql
             - run: vdp sources rewrite
               changes: true
-              say: Voor de update noemde de beschrijving {columns_before}; nu noemt ze {columns_after}.
+              say: Eerst {columns_before}, nu {columns_after}.
       show:
         - type: table
           title: "De kolommen die de tabel nu heeft"
-          caption: "De nieuwe kolom van de afzender staat als laatste in de lijst."
+          caption: "De nieuwe kolom staat laatst."
           query: "select ordinal_position as position, case column_name when 'return_id' then 'Retournummer' when 'order_id' then 'Bestelnummer' when 'return_reason' then 'Retourreden' when 'returned_at' then 'Retourtijd' when '_ingested_at' then 'Aankomsttijd' when 'return_channel' then 'Retourkanaal' else column_name end as name from information_schema.columns where table_schema = '{{ db('landing') }}' and table_name = 'raw_olist_returns' order by ordinal_position"
           columns: [{key: position, label: Positie}, {key: name, label: Kolom}]
           empty: De tabel bestaat nog niet.
-        - {type: result, title: "Wat de update in de beschrijving veranderd heeft", caption: "Kijk naar de eerste regel: de beschrijving noemt nu evenveel kolommen als de tabel heeft."}
-      outcome: "Eén commando bracht de beschrijving op punt: ze noemt elke kolom van de tabel. Zonder dat wist het project niet dat de nieuwe kolom bestond, en kon geen enkele check ze afdekken."
+        - {type: result, title: "Wat de update veranderde", caption: "Evenveel kolommen als de tabel."}
+      outcome: "De beschrijving noemt nu elke kolom."
     - id: buttons
-      title: Met één klik enkel testen wat veranderd is
-      feature: Enkel testen wat veranderd is, met één klik
+      title: Eén klik test enkel het veranderde
+      feature: Eén klik test enkel het veranderde
       status: today
       tech: "VS Code task: Build modified"
-      reality: "Elke developer heeft knoppen om te zien wat gewijzigd is, om dat te builden en om de testrun op de eigen laptop na te spelen."
+      reality: "Elke developer heeft knoppen in de editor."
+      vdp: as_is
       quiz:
-        situation: "Een developer wijzigt één tabel en wil enkel die wijziging testen. Een vergissing in een getypt commando kan alles opnieuw laten builden."
+        situation: "Een developer wijzigt één tabel. Een typfout kan alles laten builden."
         question: "Hoe test de developer enkel zijn wijziging?"
         options:
-          - label: "Het commando overtypen van de post-it op het scherm van een collega"
-            impact: "Het werkt tot de post-it loskomt. Eén vergissing bij het overtypen, en alles wordt opnieuw gebuild terwijl de developer wacht."
+          - label: "Het commando overtypen van een post-it"
+            impact: "Eén fout bij overtypen, alles wordt gebuild."
             tone: bad
-          - label: "Alles builden en erop rekenen dat de wijziging ertussen zit"
-            impact: "Ze zit ertussen, dat staat vast. De developer wacht wel op alle tabellen om er één te testen."
+          - label: "Alles builden, de wijziging zit erbij"
+            impact: "Ze zit erbij, maar de wachttijd groeit."
             tone: bad
-          - label: "Op twee knoppen in de editor klikken, die enkel testen wat veranderd is"
-            impact: "Twee klikken volstaan: enkel de gewijzigde tabel wordt gebuild, en de tabellen die ze leest worden geleend van de gedeelde kopie."
+          - label: "Op twee knoppen in de editor klikken"
+            impact: "Enkel de gewijzigde tabel wordt gebuild."
             tone: good
             platform: true
-        takeaway: "Wat veranderd is, kan een knop opsommen: niemand moet het commando uit het hoofd typen."
+        takeaway: "Wat veranderd is, kan een knop opsommen."
         minutes: 1
       say: Een developer wijzigt één tabel en klikt op twee knoppen van de editor; de toolbox runt de commando's erachter. Zonder die knoppen kan een vergissing in een getypt commando alles opnieuw laten builden.
       button: Klik op de twee knoppen
@@ -461,39 +471,41 @@ demo:
                 dbt compile --no-partial-parse --target run --target-path artifacts
                 printf 'select date_format(order_purchase_timestamp, "%%Y-%%m") as order_month, count(*) as orders from \x7b\x7b ref("fct_olist_orders") \x7d\x7d group by 1\n' > models/im_dimensional/mart_orders_per_month.sql
             - run: DBT_DEPLOY_TARGET=dev dbt ls -s state:modified --state artifacts --output json --output-keys database name resource_type
-              say: De eerste knop lijstte op wat veranderd was, en vond {listed}.
+              say: Eerste knop vond {listed}.
             - run: DBT_DEPLOY_TARGET=dev dbt build -s state:modified --defer --state artifacts
-              say: De tweede knop buildde {tables} in de eigen kopieën van developer twee.
+              say: Tweede knop buildde {tables}.
       show:
-        - {type: result, title: "De twee knoppen", caption: "Kijk naar de twee regels: enkel wat veranderd was, werd opgelijst en gebuild, zoals de automatische [[testrun]] doet."}
+        - {type: result, title: "De twee knoppen", caption: "Enkel wat veranderd was, werd gebuild."}
         - type: number
-          title: "Tabellen in de eigen kopieën van developer twee"
-          caption: "Vergelijk met de eerste stap: enkel de gewijzigde tabel werd gebuild."
+          title: "Tabellen in eigen kopieën"
+          caption: "Enkel de gewijzigde tabel werd gebuild."
           query: "select count(*) from information_schema.tables where table_name like 'pu\\_dev2\\_%'"
           unit: tabellen
-      outcome: Twee klikken volstonden om enkel de gewijzigde tabel te testen; de tabellen die ze leest, werden geleend van de gedeelde kopie.
+      outcome: Twee klikken testen enkel de gewijzigde tabel.
     - id: rule
       title: Test of een huisregel echt weigert
       feature: Bewijs dat elke huisregel echt weigert
       status: next
       why: "Een regel met een spelfout beschermt niemand, dus een verboden gewoonte kan ongemerkt in de rapporten belanden."
       tech: "check_model_code_does_not_contain_regexp_pattern"
-      reality: "Het verbod op één datumfunctie stond 97 dagen met een tikfout in de huisregels, dus het weigerde niets. Toen de fout hersteld werd, gebruikten drie tabellen die functie nog."
+      reality: "Eén regel had 97 dagen een tikfout."
+      vdp: missing
+      vdp_note: "Niets test of een huisregel echt weigert."
       quiz:
-        situation: "De stijlgids van het team verbiedt één manier om datums te schrijven, en een automatische check moet code met die gewoonte weigeren. Iemand schrijft die regel met een spelfout."
-        question: "Hoe weet het team dat een huisregel echt weigert?"
+        situation: "Een huisregel verbiedt één datumfunctie. Een check moet die weigeren. De regel bevat een spelfout."
+        question: "Hoe weet je dat een regel weigert?"
         options:
-          - label: "Erop vertrouwen dat de regel er goed uitziet"
-            impact: "Zo gaat het vandaag: een regel met een spelfout ziet er goed uit maar beschermt niemand, dus de verboden gewoonte kan in de rapporten belanden."
+          - label: "Vertrouwen dat de regel goed uitziet"
+            impact: "Vandaag: een spelfout beschermt niemand."
             tone: bad
-          - label: "Een collega laten nalezen bij elke wijziging aan de regels"
-            impact: "Een nalezer kan een spelfout zien, maar niemand bewijst dat de regel echt weigert, en het blijft werk van mensen."
+          - label: "Een collega elke wijziging laten nalezen"
+            impact: "Een nalezer ziet het misschien, bewijs ontbreekt."
             tone: warn
-          - label: "Een test die mislukt zodra een regel de code niet weigert"
-            impact: "Een regel met een spelfout laat de test mislukken, dus elke regel beschermt echt. Dit heeft het platform nog niet: het is de volgende stap."
+          - label: "Een test die mislukt zonder weigering"
+            impact: "Elke regel is bewezen, volgende stap."
             tone: good
             platform: true
-        takeaway: "Een regel die nooit weigert, voelt veilig en beschermt niemand: bewijs dat ze werkt."
+        takeaway: "Bewijs dat een regel echt weigert."
         minutes: 3
       say: "De stijlgids van het team verbiedt één manier om datums te schrijven. Dezelfde code, die dat toch doet, wordt twee keer bewaard: eerst met een spelfout in de regel, dan met de regel correct geschreven."
       button: Bewaar de code met beide regels
@@ -508,6 +520,6 @@ demo:
           patch: toolbox-rule-works
           expect: refused
       show:
-        - {type: result, from_action: typo, title: "De regel met een spelfout", caption: "Kijk naar de zin: de automatische check laat de code door, hoewel de verboden manier om datums te schrijven gebruikt wordt."}
-        - {type: result, from_action: right, title: "De regel zoals ze hoort", caption: "Kijk naar de regel onder de zin: dezelfde code wordt nu geweigerd, en de regel wordt genoemd."}
-      outcome: Een regel met een spelfout ziet er goed uit maar beschermt niemand, en een verboden gewoonte kan dus nog in de rapporten belanden. De volgende stap is een test die mislukt zodra een regel de code niet weigert die ze moet stoppen.
+        - {type: result, from_action: typo, title: "De regel met een spelfout", caption: "De check liet de verboden code door."}
+        - {type: result, from_action: right, title: "De regel zoals ze hoort", caption: "Dezelfde code wordt nu geweigerd."}
+      outcome: Een spelfout in de regel beschermt niemand.

@@ -12,8 +12,8 @@
        "type": "pipeline",
        "title": "De automatische testrun",
        "data": {
-        "state": "done",
-        "state_text": "Klaar",
+        "state": "failed",
+        "state_text": "Mislukt",
         "jobs": [
          {
           "label": "Lege kopieën van de gewijzigde tabellen builden",
@@ -22,22 +22,29 @@
          },
          {
           "label": "De wijziging uitproberen met echte data en checks",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          }
         ],
-        "failures": []
+        "failures": [
+         {
+          "kind": "table",
+          "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
+          "rows": null,
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\nsection_end:1796150997:step_script"
+         }
+        ]
        }
       },
       {
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
@@ -58,8 +65,8 @@
        "type": "pipeline",
        "title": "De automatische testrun",
        "data": {
-        "state": "done",
-        "state_text": "Klaar",
+        "state": "failed",
+        "state_text": "Mislukt",
         "jobs": [
          {
           "label": "Lege kopieën van de gewijzigde tabellen builden",
@@ -68,29 +75,36 @@
          },
          {
           "label": "De wijziging uitproberen met echte data en checks",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          }
         ],
-        "failures": []
+        "failures": [
+         {
+          "kind": "table",
+          "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
+          "rows": null,
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\nsection_end:1796150997:step_script"
+         }
+        ]
        }
       },
       {
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 0.54,
+     "t": 0.98,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -104,8 +118,8 @@
        "type": "pipeline",
        "title": "De automatische testrun",
        "data": {
-        "state": "done",
-        "state_text": "Klaar",
+        "state": "failed",
+        "state_text": "Mislukt",
         "jobs": [
          {
           "label": "Lege kopieën van de gewijzigde tabellen builden",
@@ -114,29 +128,36 @@
          },
          {
           "label": "De wijziging uitproberen met echte data en checks",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          }
         ],
-        "failures": []
+        "failures": [
+         {
+          "kind": "table",
+          "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
+          "rows": null,
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\nsection_end:1796150997:step_script"
+         }
+        ]
        }
       },
       {
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 0.54,
+     "t": 0.98,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -156,8 +177,8 @@
        "type": "pipeline",
        "title": "De automatische testrun",
        "data": {
-        "state": "done",
-        "state_text": "Klaar",
+        "state": "failed",
+        "state_text": "Mislukt",
         "jobs": [
          {
           "label": "Lege kopieën van de gewijzigde tabellen builden",
@@ -166,29 +187,36 @@
          },
          {
           "label": "De wijziging uitproberen met echte data en checks",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          }
         ],
-        "failures": []
+        "failures": [
+         {
+          "kind": "table",
+          "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
+          "rows": null,
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\nsection_end:1796150997:step_script"
+         }
+        ]
        }
       },
       {
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 0.95,
+     "t": 1.39,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -200,7 +228,7 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       }
      ],
      "evidence": [
@@ -208,8 +236,8 @@
        "type": "pipeline",
        "title": "De automatische testrun",
        "data": {
-        "state": "done",
-        "state_text": "Klaar",
+        "state": "failed",
+        "state_text": "Mislukt",
         "jobs": [
          {
           "label": "Lege kopieën van de gewijzigde tabellen builden",
@@ -218,29 +246,36 @@
          },
          {
           "label": "De wijziging uitproberen met echte data en checks",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          }
         ],
-        "failures": []
+        "failures": [
+         {
+          "kind": "table",
+          "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
+          "rows": null,
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\nsection_end:1796150997:step_script"
+         }
+        ]
        }
       },
       {
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 0.95,
+     "t": 1.39,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -252,7 +287,7 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
@@ -266,8 +301,8 @@
        "type": "pipeline",
        "title": "De automatische testrun",
        "data": {
-        "state": "done",
-        "state_text": "Klaar",
+        "state": "failed",
+        "state_text": "Mislukt",
         "jobs": [
          {
           "label": "Lege kopieën van de gewijzigde tabellen builden",
@@ -276,29 +311,36 @@
          },
          {
           "label": "De wijziging uitproberen met echte data en checks",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          }
         ],
-        "failures": []
+        "failures": [
+         {
+          "kind": "table",
+          "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
+          "rows": null,
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\nsection_end:1796150997:step_script"
+         }
+        ]
        }
       },
       {
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 1.18,
+     "t": 1.62,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -310,13 +352,13 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       }
      ],
      "evidence": [
@@ -324,8 +366,8 @@
        "type": "pipeline",
        "title": "De automatische testrun",
        "data": {
-        "state": "done",
-        "state_text": "Klaar",
+        "state": "failed",
+        "state_text": "Mislukt",
         "jobs": [
          {
           "label": "Lege kopieën van de gewijzigde tabellen builden",
@@ -334,29 +376,36 @@
          },
          {
           "label": "De wijziging uitproberen met echte data en checks",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          }
         ],
-        "failures": []
+        "failures": [
+         {
+          "kind": "table",
+          "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
+          "rows": null,
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\nsection_end:1796150997:step_script"
+         }
+        ]
        }
       },
       {
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 1.18,
+     "t": 1.62,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -368,13 +417,13 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -388,8 +437,8 @@
        "type": "pipeline",
        "title": "De automatische testrun",
        "data": {
-        "state": "done",
-        "state_text": "Klaar",
+        "state": "failed",
+        "state_text": "Mislukt",
         "jobs": [
          {
           "label": "Lege kopieën van de gewijzigde tabellen builden",
@@ -398,29 +447,36 @@
          },
          {
           "label": "De wijziging uitproberen met echte data en checks",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          }
         ],
-        "failures": []
+        "failures": [
+         {
+          "kind": "table",
+          "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
+          "rows": null,
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\nsection_end:1796150997:step_script"
+         }
+        ]
        }
       },
       {
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 1.48,
+     "t": 1.86,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -432,13 +488,13 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -452,8 +508,8 @@
        "type": "pipeline",
        "title": "De automatische testrun",
        "data": {
-        "state": "done",
-        "state_text": "Klaar",
+        "state": "failed",
+        "state_text": "Mislukt",
         "jobs": [
          {
           "label": "Lege kopieën van de gewijzigde tabellen builden",
@@ -462,29 +518,36 @@
          },
          {
           "label": "De wijziging uitproberen met echte data en checks",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "failed",
+          "state_text": "Mislukt"
          }
         ],
-        "failures": []
+        "failures": [
+         {
+          "kind": "table",
+          "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
+          "rows": null,
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\nsection_end:1796150997:step_script"
+         }
+        ]
        }
       },
       {
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 2.64,
+     "t": 2.56,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -496,13 +559,13 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -537,18 +600,18 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 4.88,
+     "t": 4.83,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -560,13 +623,13 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -601,18 +664,18 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 7.12,
+     "t": 7.07,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -624,13 +687,13 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -665,18 +728,18 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 9.42,
+     "t": 9.32,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -688,13 +751,13 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -729,18 +792,18 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 9.69,
+     "t": 10.06,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -752,13 +815,13 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -793,18 +856,18 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 11.64,
+     "t": 11.58,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -816,13 +879,13 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -857,18 +920,18 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 13.87,
+     "t": 13.84,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -880,13 +943,13 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -921,18 +984,18 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 16.13,
+     "t": 16.07,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -944,13 +1007,13 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -985,18 +1048,18 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 17.88,
+     "t": 18.38,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -1008,13 +1071,13 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -1049,18 +1112,18 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 18.39,
+     "t": 18.45,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -1072,13 +1135,13 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -1113,18 +1176,18 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 20.64,
+     "t": 20.71,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -1136,13 +1199,77 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
+      },
+      {
+       "label": "Wachten op de automatische checks",
+       "status": "running",
+       "summary": "Automatische checks: lege kopieën van de gewijzigde tabellen builden",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "pipeline",
+       "title": "De automatische testrun",
+       "data": {
+        "state": "running",
+        "state_text": "Bezig",
+        "jobs": [
+         {
+          "label": "Lege kopieën van de gewijzigde tabellen builden",
+          "state": "running",
+          "state_text": "Bezig"
+         },
+         {
+          "label": "De wijziging uitproberen met echte data en checks",
+          "state": "todo",
+          "state_text": "Wacht"
+         }
+        ],
+        "failures": []
+       }
+      },
+      {
+       "type": "number",
+       "title": "Bestellingen in de gedeelde tabel",
+       "data": {
+        "value": 3415,
+        "unit": "bestellingen",
+        "compare": {
+         "label": "Daarvan verschillende bestelnummers",
+         "value": 3415
+        }
+       }
+      }
+     ]
+    },
+    {
+     "t": 22.95,
+     "actions": [
+      {
+       "label": "Een kopie maken van het gedeelde werk in opbouw",
+       "status": "done",
+       "summary": "Kopie gemaakt van het gedeelde werk in opbouw, om aan te werken.",
+       "details": "branch demo/orders-calendar created from dev"
+      },
+      {
+       "label": "De voorbereide codewijziging bewaren",
+       "status": "done",
+       "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+      },
+      {
+       "label": "De wijziging als voorstel indienen",
+       "status": "done",
+       "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -1177,75 +1304,11 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
-        }
-       }
-      }
-     ]
-    },
-    {
-     "t": 22.9,
-     "actions": [
-      {
-       "label": "Een kopie maken van het gedeelde werk in opbouw",
-       "status": "done",
-       "summary": "Kopie gemaakt van het gedeelde werk in opbouw, om aan te werken.",
-       "details": "branch demo/orders-calendar created from dev"
-      },
-      {
-       "label": "De voorbereide codewijziging bewaren",
-       "status": "done",
-       "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
-      },
-      {
-       "label": "De wijziging als voorstel indienen",
-       "status": "done",
-       "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
-      },
-      {
-       "label": "Wachten op de automatische checks",
-       "status": "running",
-       "summary": "Automatische checks: lege kopieën van de gewijzigde tabellen builden",
-       "details": ""
-      }
-     ],
-     "evidence": [
-      {
-       "type": "pipeline",
-       "title": "De automatische testrun",
-       "data": {
-        "state": "running",
-        "state_text": "Bezig",
-        "jobs": [
-         {
-          "label": "Lege kopieën van de gewijzigde tabellen builden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "De wijziging uitproberen met echte data en checks",
-          "state": "todo",
-          "state_text": "Wacht"
-         }
-        ],
-        "failures": []
-       }
-      },
-      {
-       "type": "number",
-       "title": "Bestellingen in de gedeelde tabel",
-       "data": {
-        "value": 3448,
-        "unit": "bestellingen",
-        "compare": {
-         "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
@@ -1264,13 +1327,13 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -1294,8 +1357,8 @@
          },
          {
           "label": "De wijziging uitproberen met echte data en checks",
-          "state": "running",
-          "state_text": "Bezig"
+          "state": "todo",
+          "state_text": "Wacht"
          }
         ],
         "failures": []
@@ -1305,18 +1368,18 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 26.12,
+     "t": 26.54,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -1328,13 +1391,77 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
+      },
+      {
+       "label": "Wachten op de automatische checks",
+       "status": "running",
+       "summary": "Automatische checks: de wijziging uitproberen met echte data en checks",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "pipeline",
+       "title": "De automatische testrun",
+       "data": {
+        "state": "running",
+        "state_text": "Bezig",
+        "jobs": [
+         {
+          "label": "Lege kopieën van de gewijzigde tabellen builden",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De wijziging uitproberen met echte data en checks",
+          "state": "todo",
+          "state_text": "Wacht"
+         }
+        ],
+        "failures": []
+       }
+      },
+      {
+       "type": "number",
+       "title": "Bestellingen in de gedeelde tabel",
+       "data": {
+        "value": 3415,
+        "unit": "bestellingen",
+        "compare": {
+         "label": "Daarvan verschillende bestelnummers",
+         "value": 3415
+        }
+       }
+      }
+     ]
+    },
+    {
+     "t": 27.44,
+     "actions": [
+      {
+       "label": "Een kopie maken van het gedeelde werk in opbouw",
+       "status": "done",
+       "summary": "Kopie gemaakt van het gedeelde werk in opbouw, om aan te werken.",
+       "details": "branch demo/orders-calendar created from dev"
+      },
+      {
+       "label": "De voorbereide codewijziging bewaren",
+       "status": "done",
+       "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+      },
+      {
+       "label": "De wijziging als voorstel indienen",
+       "status": "done",
+       "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -1369,18 +1496,18 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 27.41,
+     "t": 29.68,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -1392,13 +1519,13 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -1433,18 +1560,18 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 29.67,
+     "t": 31.96,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -1456,13 +1583,13 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -1495,7 +1622,7 @@
           "kind": "table",
           "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
           "rows": null,
-          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry '7d99f6ca5bd404c6236c9deb81f0c665' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
          }
         ]
        }
@@ -1504,18 +1631,18 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 31.92,
+     "t": 34.22,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -1527,13 +1654,13 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -1566,7 +1693,7 @@
           "kind": "table",
           "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
           "rows": null,
-          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry '7d99f6ca5bd404c6236c9deb81f0c665' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
          }
         ]
        }
@@ -1575,18 +1702,18 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 34.25,
+     "t": 34.72,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -1598,84 +1725,13 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
-      },
-      {
-       "label": "Wachten op de automatische checks",
-       "status": "running",
-       "summary": "Automatische checks: de wijziging uitproberen met echte data en checks",
-       "details": ""
-      }
-     ],
-     "evidence": [
-      {
-       "type": "pipeline",
-       "title": "De automatische testrun",
-       "data": {
-        "state": "failed",
-        "state_text": "Mislukt",
-        "jobs": [
-         {
-          "label": "Lege kopieën van de gewijzigde tabellen builden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "De wijziging uitproberen met echte data en checks",
-          "state": "failed",
-          "state_text": "Mislukt"
-         }
-        ],
-        "failures": [
-         {
-          "kind": "table",
-          "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
-          "rows": null,
-          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
-         }
-        ]
-       }
-      },
-      {
-       "type": "number",
-       "title": "Bestellingen in de gedeelde tabel",
-       "data": {
-        "value": 3448,
-        "unit": "bestellingen",
-        "compare": {
-         "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
-        }
-       }
-      }
-     ]
-    },
-    {
-     "t": 34.4,
-     "actions": [
-      {
-       "label": "Een kopie maken van het gedeelde werk in opbouw",
-       "status": "done",
-       "summary": "Kopie gemaakt van het gedeelde werk in opbouw, om aan te werken.",
-       "details": "branch demo/orders-calendar created from dev"
-      },
-      {
-       "label": "De voorbereide codewijziging bewaren",
-       "status": "done",
-       "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
-      },
-      {
-       "label": "De wijziging als voorstel indienen",
-       "status": "done",
-       "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -1708,7 +1764,7 @@
           "kind": "table",
           "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
           "rows": null,
-          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry '7d99f6ca5bd404c6236c9deb81f0c665' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
          }
         ]
        }
@@ -1717,18 +1773,18 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 34.64,
+     "t": 34.93,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -1740,19 +1796,19 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
        "status": "done",
        "summary": "De automatische testrun is mislukt, zoals verwacht: de wijziging uitproberen met echte data en checks.",
-       "details": "pipeline 243 on refs/merge-requests/126/head: failed\n--- verify_feature_to_dev (failed) ---\n2026-11-21T22:13:33.041270Z 01O Processed: 1 hook | 4 models | 6 tests\n2026-11-21T22:13:33.041270Z 01O Summary: 11 total | 1 success | 1 error | 9 skipped\n2026-11-21T22:13:33.135776Z 00O section_end:1795299213:step_script\n\u001b[0K\n2026-11-21T22:13:33.135937Z 00O+section_start:1795299213:after_script\n\u001b[0K\n2026-11-21T22:13:33.135940Z 00O+\u001b[0K\u001b[36;1mRunning after_script\u001b[0;m\u001b[0;m\n2026-11-21T22:13:33.234575Z 01O \u001b[32;1mRunning after script...\u001b[0;m\n2026-11-21T22:13:33.234589Z 01O \u001b[32;1m$ dbt run-operation drop_nodes --vars \"SCHEMA: ${VERIFY_SCHEMA//[\\/-]/_}\" --target ci || true\u001b[0;m\n2026-11-21T22:13:33.242076Z 01O    dbt-oss 2.0.11\n2026-11-21T22:13:33.242763Z 01O    Loading profiles.yml\n2026-11-21T22:13:33.243666Z 01O    Started resolving packages from packages.yml\n2026-11-21T22:13:33.377755Z 01O   Finished [  0.13s] resolving packages from packages.yml (1 items)\n2026-11-21T22:13:33.381430Z 01O      Using 2 threads (target: ci)\n2026-11-21T22:13:33.533602Z 01O \n2026-11-21T22:13:33.533607Z 01O ==================== Execution Summary =====================\n2026-11-21T22:13:33.533608Z 01O Finished 'run-operation' successfully for target 'ci' [291ms]\n2026-11-21T22:13:33.605846Z 00O section_end:1795299213:after_script\n\u001b[0K\n2026-11-21T22:13:33.606212Z 00O+section_start:1795299213:cleanup_file_variables\n\u001b[0K\n2026-11-21T22:13:33.606215Z 00O+\u001b[0K\u001b[36;1mCleaning up project directory and file based variables\u001b[0;m\u001b[0;m\n2026-11-21T22:13:33.789479Z 00O section_end:1795299213:cleanup_file_variables\n\u001b[0K\n2026-11-21T22:13:33.826141Z 00O \u001b[31;1mERROR: Job failed: exit code 1\u001b[0;m\n--- the last lines of the rehearsal ---\nSkipped model demo_orders_calendar.demo_orders_calendar_mart_web_conversion (table) [5 of 10]\nSkipped test  assert_web_checkouts_attributed (tests/web/assert_web_checkouts_attributed.sql) [6 of 10]\nSkipped model demo_orders_calendar.demo_orders_calendar_mart_olist_customer_cohorts (table) [7 of 10]\nSkipped test  not_null_mart_olist_customer_cohorts_cohort_maand (models/im_dimensional/on_demand/on_demand.yml:19:13) [8 of 10]\nSkipped test  dbt_utils_unique_combination_of_columns_mart_olist_customer_cohorts_cohort_maand__maanden_sinds_eerste_order (models/im_dimensional/on_demand/on_demand.yml:10:9) [9 of 10]\nSkipped test  not_null_mart_olist_customer_cohorts_maanden_sinds_eerste_order (models/im_dimensional/on_demand/on_demand.yml:23:13) [10 of 10]\nFinished [  0.00s] hook  dbt_swf-on-run-end-0\n\n=================== Errors and Warnings ====================\n[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n\n==================== Execution Summary =====================\nFinished 'build' with 1 error for target 'ci' [2.5s]\nProcessed: 1 hook | 4 models | 6 tests\nSummary: 11 total | 1 success | 1 error | 9 skipped\nsection_end:1795299213:step_script\n\nsection_start:1795299213:after_script\n\nRunning after_script\nRunning after script...\n$ dbt run-operation drop_nodes --vars \"SCHEMA: ${VERIFY_SCHEMA//[\\/-]/_}\" --target ci || true\ndbt-oss 2.0.11\nLoading profiles.yml\nStarted resolving packages from packages.yml\nFinished [  0.13s] resolving packages from packages.yml (1 items)\nUsing 2 threads (target: ci)\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'ci' [291ms]\nsection_end:1795299213:after_script\n\nsection_start:1795299213:cleanup_file_variables\n\nCleaning up project directory and file based variables\nsection_end:1795299213:cleanup_file_variables\n\nERROR: Job failed: exit code 1"
+       "details": "pipeline 76 on refs/merge-requests/31/head: failed\n--- verify_feature_to_dev (failed) ---\n2026-12-02T12:33:52.767906Z 01O Processed: 1 hook | 4 models | 6 tests\n2026-12-02T12:33:52.767906Z 01O Summary: 11 total | 1 success | 1 error | 9 skipped\n2026-12-02T12:33:52.870809Z 00O section_end:1796214832:step_script\n\u001b[0K\n2026-12-02T12:33:52.870943Z 00O+section_start:1796214832:after_script\n\u001b[0K\n2026-12-02T12:33:52.870945Z 00O+\u001b[0K\u001b[36;1mRunning after_script\u001b[0;m\u001b[0;m\n2026-12-02T12:33:52.947962Z 01O \u001b[32;1mRunning after script...\u001b[0;m\n2026-12-02T12:33:52.947977Z 01O \u001b[32;1m$ dbt run-operation drop_nodes --vars \"SCHEMA: ${VERIFY_SCHEMA//[\\/-]/_}\" --target ci || true\u001b[0;m\n2026-12-02T12:33:52.955205Z 01O    dbt-oss 2.0.11\n2026-12-02T12:33:52.955915Z 01O    Loading profiles.yml\n2026-12-02T12:33:52.957085Z 01O    Started resolving packages from packages.yml\n2026-12-02T12:33:53.074400Z 01O   Finished [  0.12s] resolving packages from packages.yml (1 items)\n2026-12-02T12:33:53.078068Z 01O      Using 2 threads (target: ci)\n2026-12-02T12:33:53.237734Z 01O \n2026-12-02T12:33:53.237739Z 01O ==================== Execution Summary =====================\n2026-12-02T12:33:53.237741Z 01O Finished 'run-operation' successfully for target 'ci' [282ms]\n2026-12-02T12:33:53.317679Z 00O section_end:1796214833:after_script\n\u001b[0K\n2026-12-02T12:33:53.318094Z 00O+section_start:1796214833:cleanup_file_variables\n\u001b[0K\n2026-12-02T12:33:53.318097Z 00O+\u001b[0K\u001b[36;1mCleaning up project directory and file based variables\u001b[0;m\u001b[0;m\n2026-12-02T12:33:53.480528Z 00O section_end:1796214833:cleanup_file_variables\n\u001b[0K\n2026-12-02T12:33:53.517451Z 00O \u001b[31;1mERROR: Job failed: exit code 1\u001b[0;m\n--- the last lines of the rehearsal ---\nSkipped model demo_orders_calendar.demo_orders_calendar_mart_web_conversion (table) [3 of 10]\nSkipped test  assert_web_checkouts_attributed (tests/web/assert_web_checkouts_attributed.sql) [6 of 10]\nSkipped model demo_orders_calendar.demo_orders_calendar_mart_olist_customer_cohorts (table) [7 of 10]\nSkipped test  dbt_utils_unique_combination_of_columns_mart_olist_customer_cohorts_cohort_maand__maanden_sinds_eerste_order (models/im_dimensional/on_demand/on_demand.yml:10:9) [8 of 10]\nSkipped test  not_null_mart_olist_customer_cohorts_maanden_sinds_eerste_order (models/im_dimensional/on_demand/on_demand.yml:23:13) [9 of 10]\nSkipped test  not_null_mart_olist_customer_cohorts_cohort_maand (models/im_dimensional/on_demand/on_demand.yml:19:13) [10 of 10]\nFinished [  0.00s] hook  dbt_swf-on-run-end-0\n\n=================== Errors and Warnings ====================\n[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry '7d99f6ca5bd404c6236c9deb81f0c665' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n\n==================== Execution Summary =====================\nFinished 'build' with 1 error for target 'ci' [3.3s]\nProcessed: 1 hook | 4 models | 6 tests\nSummary: 11 total | 1 success | 1 error | 9 skipped\nsection_end:1796214832:step_script\n\nsection_start:1796214832:after_script\n\nRunning after_script\nRunning after script...\n$ dbt run-operation drop_nodes --vars \"SCHEMA: ${VERIFY_SCHEMA//[\\/-]/_}\" --target ci || true\ndbt-oss 2.0.11\nLoading profiles.yml\nStarted resolving packages from packages.yml\nFinished [  0.12s] resolving packages from packages.yml (1 items)\nUsing 2 threads (target: ci)\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'ci' [282ms]\nsection_end:1796214833:after_script\n\nsection_start:1796214833:cleanup_file_variables\n\nCleaning up project directory and file based variables\nsection_end:1796214833:cleanup_file_variables\n\nERROR: Job failed: exit code 1"
       }
      ],
      "evidence": [
@@ -1779,7 +1835,7 @@
           "kind": "table",
           "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
           "rows": null,
-          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry '7d99f6ca5bd404c6236c9deb81f0c665' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
          }
         ]
        }
@@ -1788,18 +1844,18 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 35.13,
+     "t": 35.17,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -1811,19 +1867,19 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
        "status": "done",
        "summary": "De automatische testrun is mislukt, zoals verwacht: de wijziging uitproberen met echte data en checks.",
-       "details": "pipeline 243 on refs/merge-requests/126/head: failed\n--- verify_feature_to_dev (failed) ---\n2026-11-21T22:13:33.041270Z 01O Processed: 1 hook | 4 models | 6 tests\n2026-11-21T22:13:33.041270Z 01O Summary: 11 total | 1 success | 1 error | 9 skipped\n2026-11-21T22:13:33.135776Z 00O section_end:1795299213:step_script\n\u001b[0K\n2026-11-21T22:13:33.135937Z 00O+section_start:1795299213:after_script\n\u001b[0K\n2026-11-21T22:13:33.135940Z 00O+\u001b[0K\u001b[36;1mRunning after_script\u001b[0;m\u001b[0;m\n2026-11-21T22:13:33.234575Z 01O \u001b[32;1mRunning after script...\u001b[0;m\n2026-11-21T22:13:33.234589Z 01O \u001b[32;1m$ dbt run-operation drop_nodes --vars \"SCHEMA: ${VERIFY_SCHEMA//[\\/-]/_}\" --target ci || true\u001b[0;m\n2026-11-21T22:13:33.242076Z 01O    dbt-oss 2.0.11\n2026-11-21T22:13:33.242763Z 01O    Loading profiles.yml\n2026-11-21T22:13:33.243666Z 01O    Started resolving packages from packages.yml\n2026-11-21T22:13:33.377755Z 01O   Finished [  0.13s] resolving packages from packages.yml (1 items)\n2026-11-21T22:13:33.381430Z 01O      Using 2 threads (target: ci)\n2026-11-21T22:13:33.533602Z 01O \n2026-11-21T22:13:33.533607Z 01O ==================== Execution Summary =====================\n2026-11-21T22:13:33.533608Z 01O Finished 'run-operation' successfully for target 'ci' [291ms]\n2026-11-21T22:13:33.605846Z 00O section_end:1795299213:after_script\n\u001b[0K\n2026-11-21T22:13:33.606212Z 00O+section_start:1795299213:cleanup_file_variables\n\u001b[0K\n2026-11-21T22:13:33.606215Z 00O+\u001b[0K\u001b[36;1mCleaning up project directory and file based variables\u001b[0;m\u001b[0;m\n2026-11-21T22:13:33.789479Z 00O section_end:1795299213:cleanup_file_variables\n\u001b[0K\n2026-11-21T22:13:33.826141Z 00O \u001b[31;1mERROR: Job failed: exit code 1\u001b[0;m\n--- the last lines of the rehearsal ---\nSkipped model demo_orders_calendar.demo_orders_calendar_mart_web_conversion (table) [5 of 10]\nSkipped test  assert_web_checkouts_attributed (tests/web/assert_web_checkouts_attributed.sql) [6 of 10]\nSkipped model demo_orders_calendar.demo_orders_calendar_mart_olist_customer_cohorts (table) [7 of 10]\nSkipped test  not_null_mart_olist_customer_cohorts_cohort_maand (models/im_dimensional/on_demand/on_demand.yml:19:13) [8 of 10]\nSkipped test  dbt_utils_unique_combination_of_columns_mart_olist_customer_cohorts_cohort_maand__maanden_sinds_eerste_order (models/im_dimensional/on_demand/on_demand.yml:10:9) [9 of 10]\nSkipped test  not_null_mart_olist_customer_cohorts_maanden_sinds_eerste_order (models/im_dimensional/on_demand/on_demand.yml:23:13) [10 of 10]\nFinished [  0.00s] hook  dbt_swf-on-run-end-0\n\n=================== Errors and Warnings ====================\n[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n\n==================== Execution Summary =====================\nFinished 'build' with 1 error for target 'ci' [2.5s]\nProcessed: 1 hook | 4 models | 6 tests\nSummary: 11 total | 1 success | 1 error | 9 skipped\nsection_end:1795299213:step_script\n\nsection_start:1795299213:after_script\n\nRunning after_script\nRunning after script...\n$ dbt run-operation drop_nodes --vars \"SCHEMA: ${VERIFY_SCHEMA//[\\/-]/_}\" --target ci || true\ndbt-oss 2.0.11\nLoading profiles.yml\nStarted resolving packages from packages.yml\nFinished [  0.13s] resolving packages from packages.yml (1 items)\nUsing 2 threads (target: ci)\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'ci' [291ms]\nsection_end:1795299213:after_script\n\nsection_start:1795299213:cleanup_file_variables\n\nCleaning up project directory and file based variables\nsection_end:1795299213:cleanup_file_variables\n\nERROR: Job failed: exit code 1"
+       "details": "pipeline 76 on refs/merge-requests/31/head: failed\n--- verify_feature_to_dev (failed) ---\n2026-12-02T12:33:52.767906Z 01O Processed: 1 hook | 4 models | 6 tests\n2026-12-02T12:33:52.767906Z 01O Summary: 11 total | 1 success | 1 error | 9 skipped\n2026-12-02T12:33:52.870809Z 00O section_end:1796214832:step_script\n\u001b[0K\n2026-12-02T12:33:52.870943Z 00O+section_start:1796214832:after_script\n\u001b[0K\n2026-12-02T12:33:52.870945Z 00O+\u001b[0K\u001b[36;1mRunning after_script\u001b[0;m\u001b[0;m\n2026-12-02T12:33:52.947962Z 01O \u001b[32;1mRunning after script...\u001b[0;m\n2026-12-02T12:33:52.947977Z 01O \u001b[32;1m$ dbt run-operation drop_nodes --vars \"SCHEMA: ${VERIFY_SCHEMA//[\\/-]/_}\" --target ci || true\u001b[0;m\n2026-12-02T12:33:52.955205Z 01O    dbt-oss 2.0.11\n2026-12-02T12:33:52.955915Z 01O    Loading profiles.yml\n2026-12-02T12:33:52.957085Z 01O    Started resolving packages from packages.yml\n2026-12-02T12:33:53.074400Z 01O   Finished [  0.12s] resolving packages from packages.yml (1 items)\n2026-12-02T12:33:53.078068Z 01O      Using 2 threads (target: ci)\n2026-12-02T12:33:53.237734Z 01O \n2026-12-02T12:33:53.237739Z 01O ==================== Execution Summary =====================\n2026-12-02T12:33:53.237741Z 01O Finished 'run-operation' successfully for target 'ci' [282ms]\n2026-12-02T12:33:53.317679Z 00O section_end:1796214833:after_script\n\u001b[0K\n2026-12-02T12:33:53.318094Z 00O+section_start:1796214833:cleanup_file_variables\n\u001b[0K\n2026-12-02T12:33:53.318097Z 00O+\u001b[0K\u001b[36;1mCleaning up project directory and file based variables\u001b[0;m\u001b[0;m\n2026-12-02T12:33:53.480528Z 00O section_end:1796214833:cleanup_file_variables\n\u001b[0K\n2026-12-02T12:33:53.517451Z 00O \u001b[31;1mERROR: Job failed: exit code 1\u001b[0;m\n--- the last lines of the rehearsal ---\nSkipped model demo_orders_calendar.demo_orders_calendar_mart_web_conversion (table) [3 of 10]\nSkipped test  assert_web_checkouts_attributed (tests/web/assert_web_checkouts_attributed.sql) [6 of 10]\nSkipped model demo_orders_calendar.demo_orders_calendar_mart_olist_customer_cohorts (table) [7 of 10]\nSkipped test  dbt_utils_unique_combination_of_columns_mart_olist_customer_cohorts_cohort_maand__maanden_sinds_eerste_order (models/im_dimensional/on_demand/on_demand.yml:10:9) [8 of 10]\nSkipped test  not_null_mart_olist_customer_cohorts_maanden_sinds_eerste_order (models/im_dimensional/on_demand/on_demand.yml:23:13) [9 of 10]\nSkipped test  not_null_mart_olist_customer_cohorts_cohort_maand (models/im_dimensional/on_demand/on_demand.yml:19:13) [10 of 10]\nFinished [  0.00s] hook  dbt_swf-on-run-end-0\n\n=================== Errors and Warnings ====================\n[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry '7d99f6ca5bd404c6236c9deb81f0c665' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n\n==================== Execution Summary =====================\nFinished 'build' with 1 error for target 'ci' [3.3s]\nProcessed: 1 hook | 4 models | 6 tests\nSummary: 11 total | 1 success | 1 error | 9 skipped\nsection_end:1796214832:step_script\n\nsection_start:1796214832:after_script\n\nRunning after_script\nRunning after script...\n$ dbt run-operation drop_nodes --vars \"SCHEMA: ${VERIFY_SCHEMA//[\\/-]/_}\" --target ci || true\ndbt-oss 2.0.11\nLoading profiles.yml\nStarted resolving packages from packages.yml\nFinished [  0.12s] resolving packages from packages.yml (1 items)\nUsing 2 threads (target: ci)\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'ci' [282ms]\nsection_end:1796214833:after_script\n\nsection_start:1796214833:cleanup_file_variables\n\nCleaning up project directory and file based variables\nsection_end:1796214833:cleanup_file_variables\n\nERROR: Job failed: exit code 1"
       }
      ],
      "evidence": [
@@ -1850,7 +1906,7 @@
           "kind": "table",
           "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
           "rows": null,
-          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry '7d99f6ca5bd404c6236c9deb81f0c665' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
          }
         ]
        }
@@ -1859,18 +1915,18 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 35.13,
+     "t": 35.17,
      "actions": [
       {
        "label": "Een kopie maken van het gedeelde werk in opbouw",
@@ -1882,19 +1938,19 @@
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De leveringskalender toevoegen aan de bestellingentabel (foute koppeling: elke bestelling komt drie keer voor).",
-       "details": "2bd77677 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "383972a6 fix: attach the next days of the calendar to every order\ntests/assert_orders_one_row_each.sql\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "De wijziging als voorstel indienen",
        "status": "done",
        "summary": "Voorstel ingediend: 'Leveringskalender toevoegen aan de bestellingentabel'.",
-       "details": "merge request !126: demo/orders-calendar -> dev"
+       "details": "merge request !31: demo/orders-calendar -> dev"
       },
       {
        "label": "Wachten op de automatische checks",
        "status": "done",
        "summary": "De automatische testrun is mislukt, zoals verwacht: de wijziging uitproberen met echte data en checks.",
-       "details": "pipeline 243 on refs/merge-requests/126/head: failed\n--- verify_feature_to_dev (failed) ---\n2026-11-21T22:13:33.041270Z 01O Processed: 1 hook | 4 models | 6 tests\n2026-11-21T22:13:33.041270Z 01O Summary: 11 total | 1 success | 1 error | 9 skipped\n2026-11-21T22:13:33.135776Z 00O section_end:1795299213:step_script\n\u001b[0K\n2026-11-21T22:13:33.135937Z 00O+section_start:1795299213:after_script\n\u001b[0K\n2026-11-21T22:13:33.135940Z 00O+\u001b[0K\u001b[36;1mRunning after_script\u001b[0;m\u001b[0;m\n2026-11-21T22:13:33.234575Z 01O \u001b[32;1mRunning after script...\u001b[0;m\n2026-11-21T22:13:33.234589Z 01O \u001b[32;1m$ dbt run-operation drop_nodes --vars \"SCHEMA: ${VERIFY_SCHEMA//[\\/-]/_}\" --target ci || true\u001b[0;m\n2026-11-21T22:13:33.242076Z 01O    dbt-oss 2.0.11\n2026-11-21T22:13:33.242763Z 01O    Loading profiles.yml\n2026-11-21T22:13:33.243666Z 01O    Started resolving packages from packages.yml\n2026-11-21T22:13:33.377755Z 01O   Finished [  0.13s] resolving packages from packages.yml (1 items)\n2026-11-21T22:13:33.381430Z 01O      Using 2 threads (target: ci)\n2026-11-21T22:13:33.533602Z 01O \n2026-11-21T22:13:33.533607Z 01O ==================== Execution Summary =====================\n2026-11-21T22:13:33.533608Z 01O Finished 'run-operation' successfully for target 'ci' [291ms]\n2026-11-21T22:13:33.605846Z 00O section_end:1795299213:after_script\n\u001b[0K\n2026-11-21T22:13:33.606212Z 00O+section_start:1795299213:cleanup_file_variables\n\u001b[0K\n2026-11-21T22:13:33.606215Z 00O+\u001b[0K\u001b[36;1mCleaning up project directory and file based variables\u001b[0;m\u001b[0;m\n2026-11-21T22:13:33.789479Z 00O section_end:1795299213:cleanup_file_variables\n\u001b[0K\n2026-11-21T22:13:33.826141Z 00O \u001b[31;1mERROR: Job failed: exit code 1\u001b[0;m\n--- the last lines of the rehearsal ---\nSkipped model demo_orders_calendar.demo_orders_calendar_mart_web_conversion (table) [5 of 10]\nSkipped test  assert_web_checkouts_attributed (tests/web/assert_web_checkouts_attributed.sql) [6 of 10]\nSkipped model demo_orders_calendar.demo_orders_calendar_mart_olist_customer_cohorts (table) [7 of 10]\nSkipped test  not_null_mart_olist_customer_cohorts_cohort_maand (models/im_dimensional/on_demand/on_demand.yml:19:13) [8 of 10]\nSkipped test  dbt_utils_unique_combination_of_columns_mart_olist_customer_cohorts_cohort_maand__maanden_sinds_eerste_order (models/im_dimensional/on_demand/on_demand.yml:10:9) [9 of 10]\nSkipped test  not_null_mart_olist_customer_cohorts_maanden_sinds_eerste_order (models/im_dimensional/on_demand/on_demand.yml:23:13) [10 of 10]\nFinished [  0.00s] hook  dbt_swf-on-run-end-0\n\n=================== Errors and Warnings ====================\n[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n\n==================== Execution Summary =====================\nFinished 'build' with 1 error for target 'ci' [2.5s]\nProcessed: 1 hook | 4 models | 6 tests\nSummary: 11 total | 1 success | 1 error | 9 skipped\nsection_end:1795299213:step_script\n\nsection_start:1795299213:after_script\n\nRunning after_script\nRunning after script...\n$ dbt run-operation drop_nodes --vars \"SCHEMA: ${VERIFY_SCHEMA//[\\/-]/_}\" --target ci || true\ndbt-oss 2.0.11\nLoading profiles.yml\nStarted resolving packages from packages.yml\nFinished [  0.13s] resolving packages from packages.yml (1 items)\nUsing 2 threads (target: ci)\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'ci' [291ms]\nsection_end:1795299213:after_script\n\nsection_start:1795299213:cleanup_file_variables\n\nCleaning up project directory and file based variables\nsection_end:1795299213:cleanup_file_variables\n\nERROR: Job failed: exit code 1"
+       "details": "pipeline 76 on refs/merge-requests/31/head: failed\n--- verify_feature_to_dev (failed) ---\n2026-12-02T12:33:52.767906Z 01O Processed: 1 hook | 4 models | 6 tests\n2026-12-02T12:33:52.767906Z 01O Summary: 11 total | 1 success | 1 error | 9 skipped\n2026-12-02T12:33:52.870809Z 00O section_end:1796214832:step_script\n\u001b[0K\n2026-12-02T12:33:52.870943Z 00O+section_start:1796214832:after_script\n\u001b[0K\n2026-12-02T12:33:52.870945Z 00O+\u001b[0K\u001b[36;1mRunning after_script\u001b[0;m\u001b[0;m\n2026-12-02T12:33:52.947962Z 01O \u001b[32;1mRunning after script...\u001b[0;m\n2026-12-02T12:33:52.947977Z 01O \u001b[32;1m$ dbt run-operation drop_nodes --vars \"SCHEMA: ${VERIFY_SCHEMA//[\\/-]/_}\" --target ci || true\u001b[0;m\n2026-12-02T12:33:52.955205Z 01O    dbt-oss 2.0.11\n2026-12-02T12:33:52.955915Z 01O    Loading profiles.yml\n2026-12-02T12:33:52.957085Z 01O    Started resolving packages from packages.yml\n2026-12-02T12:33:53.074400Z 01O   Finished [  0.12s] resolving packages from packages.yml (1 items)\n2026-12-02T12:33:53.078068Z 01O      Using 2 threads (target: ci)\n2026-12-02T12:33:53.237734Z 01O \n2026-12-02T12:33:53.237739Z 01O ==================== Execution Summary =====================\n2026-12-02T12:33:53.237741Z 01O Finished 'run-operation' successfully for target 'ci' [282ms]\n2026-12-02T12:33:53.317679Z 00O section_end:1796214833:after_script\n\u001b[0K\n2026-12-02T12:33:53.318094Z 00O+section_start:1796214833:cleanup_file_variables\n\u001b[0K\n2026-12-02T12:33:53.318097Z 00O+\u001b[0K\u001b[36;1mCleaning up project directory and file based variables\u001b[0;m\u001b[0;m\n2026-12-02T12:33:53.480528Z 00O section_end:1796214833:cleanup_file_variables\n\u001b[0K\n2026-12-02T12:33:53.517451Z 00O \u001b[31;1mERROR: Job failed: exit code 1\u001b[0;m\n--- the last lines of the rehearsal ---\nSkipped model demo_orders_calendar.demo_orders_calendar_mart_web_conversion (table) [3 of 10]\nSkipped test  assert_web_checkouts_attributed (tests/web/assert_web_checkouts_attributed.sql) [6 of 10]\nSkipped model demo_orders_calendar.demo_orders_calendar_mart_olist_customer_cohorts (table) [7 of 10]\nSkipped test  dbt_utils_unique_combination_of_columns_mart_olist_customer_cohorts_cohort_maand__maanden_sinds_eerste_order (models/im_dimensional/on_demand/on_demand.yml:10:9) [8 of 10]\nSkipped test  not_null_mart_olist_customer_cohorts_maanden_sinds_eerste_order (models/im_dimensional/on_demand/on_demand.yml:23:13) [9 of 10]\nSkipped test  not_null_mart_olist_customer_cohorts_cohort_maand (models/im_dimensional/on_demand/on_demand.yml:19:13) [10 of 10]\nFinished [  0.00s] hook  dbt_swf-on-run-end-0\n\n=================== Errors and Warnings ====================\n[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry '7d99f6ca5bd404c6236c9deb81f0c665' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n\n==================== Execution Summary =====================\nFinished 'build' with 1 error for target 'ci' [3.3s]\nProcessed: 1 hook | 4 models | 6 tests\nSummary: 11 total | 1 success | 1 error | 9 skipped\nsection_end:1796214832:step_script\n\nsection_start:1796214832:after_script\n\nRunning after_script\nRunning after script...\n$ dbt run-operation drop_nodes --vars \"SCHEMA: ${VERIFY_SCHEMA//[\\/-]/_}\" --target ci || true\ndbt-oss 2.0.11\nLoading profiles.yml\nStarted resolving packages from packages.yml\nFinished [  0.12s] resolving packages from packages.yml (1 items)\nUsing 2 threads (target: ci)\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'ci' [282ms]\nsection_end:1796214833:after_script\n\nsection_start:1796214833:cleanup_file_variables\n\nCleaning up project directory and file based variables\nsection_end:1796214833:cleanup_file_variables\n\nERROR: Job failed: exit code 1"
       }
      ],
      "evidence": [
@@ -1921,7 +1977,7 @@
           "kind": "table",
           "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
           "rows": null,
-          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry '7d99f6ca5bd404c6236c9deb81f0c665' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
          }
         ]
        }
@@ -1930,11 +1986,11 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
@@ -1942,15 +1998,15 @@
     }
    ],
    "summary": "De automatische testrun is mislukt, zoals verwacht: de wijziging uitproberen met echte data en checks.",
-   "outcome": "De testrun is mislukt omdat eenzelfde bestelnummer meer dan één keer opgeslagen zou worden. Deze wijziging kan niet goedgekeurd worden, en de gedeelde tabel is ongewijzigd.",
+   "outcome": "Dubbel bestelnummer gevonden, wijziging geblokkeerd.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T22:13:40+00:00",
+   "recorded_at": "2026-12-02T12:33:57+00:00",
    "durations": [
-    9.6,
-    35.3,
     34.7,
     34.7,
-    35.1
+    35.1,
+    34.8,
+    35.2
    ],
    "show": [
     "pipeline",
@@ -1961,7 +2017,7 @@
    "inputs": {},
    "frames": [
     {
-     "t": 0.41,
+     "t": 0.25,
      "actions": [],
      "evidence": [
       {
@@ -1987,7 +2043,7 @@
           "kind": "table",
           "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
           "rows": null,
-          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry '7d99f6ca5bd404c6236c9deb81f0c665' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
          }
         ]
        }
@@ -1996,18 +2052,18 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 0.41,
+     "t": 0.25,
      "actions": [
       {
        "label": "De voorbereide codewijziging bewaren",
@@ -2040,7 +2096,7 @@
           "kind": "table",
           "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
           "rows": null,
-          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry '7d99f6ca5bd404c6236c9deb81f0c665' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
          }
         ]
        }
@@ -2049,24 +2105,24 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 0.73,
+     "t": 0.57,
      "actions": [
       {
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De kalenderkoppeling herstellen (elke bestelling komt weer één keer voor).",
-       "details": "f80477da fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "9f3322c2 fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
       }
      ],
      "evidence": [
@@ -2093,7 +2149,7 @@
           "kind": "table",
           "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
           "rows": null,
-          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry '7d99f6ca5bd404c6236c9deb81f0c665' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
          }
         ]
        }
@@ -2102,24 +2158,24 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 0.73,
+     "t": 0.57,
      "actions": [
       {
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De kalenderkoppeling herstellen (elke bestelling komt weer één keer voor).",
-       "details": "f80477da fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "9f3322c2 fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -2152,7 +2208,7 @@
           "kind": "table",
           "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
           "rows": null,
-          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry '7d99f6ca5bd404c6236c9deb81f0c665' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
          }
         ]
        }
@@ -2161,24 +2217,24 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 1.01,
+     "t": 0.79,
      "actions": [
       {
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De kalenderkoppeling herstellen (elke bestelling komt weer één keer voor).",
-       "details": "f80477da fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "9f3322c2 fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -2211,7 +2267,7 @@
           "kind": "table",
           "text": "De bestellingentabel kon niet gebuild worden, want eenzelfde bestelnummer zou meer dan één keer opgeslagen worden.",
           "rows": null,
-          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry 'b83661f8f0599d03ec25f667a5fc4982' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
+          "details": "[error] [DbDriverFailed (dbt1308)]: Database Error in model demo_orders_calendar_fct_olist_orders (target/run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)\n[singlestore] [SingleStore] failed to create record reader: failed to execute query: Error 1062 (23000): Leaf Error (127.0.0.1:3307): Duplicate entry '7d99f6ca5bd404c6236c9deb81f0c665' for key 'PRIMARY'\n(in run/dbt_swf/models/im_dimensional/demo_orders_calendar_fct_olist_orders.sql)"
          }
         ]
        }
@@ -2220,24 +2276,24 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 2.66,
+     "t": 2.5,
      "actions": [
       {
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De kalenderkoppeling herstellen (elke bestelling komt weer één keer voor).",
-       "details": "f80477da fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "9f3322c2 fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -2272,24 +2328,24 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 4.91,
+     "t": 4.75,
      "actions": [
       {
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De kalenderkoppeling herstellen (elke bestelling komt weer één keer voor).",
-       "details": "f80477da fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "9f3322c2 fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -2324,24 +2380,24 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 7.16,
+     "t": 7.05,
      "actions": [
       {
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De kalenderkoppeling herstellen (elke bestelling komt weer één keer voor).",
-       "details": "f80477da fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "9f3322c2 fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -2360,8 +2416,8 @@
         "jobs": [
          {
           "label": "Lege kopieën van de gewijzigde tabellen builden",
-          "state": "done",
-          "state_text": "Klaar"
+          "state": "running",
+          "state_text": "Bezig"
          },
          {
           "label": "De wijziging uitproberen met echte data en checks",
@@ -2376,29 +2432,81 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 9.23,
+     "t": 8.99,
      "actions": [
       {
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De kalenderkoppeling herstellen (elke bestelling komt weer één keer voor).",
-       "details": "f80477da fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "9f3322c2 fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Automatische checks: de wijziging uitproberen met echte data en checks",
+       "summary": "Automatische checks: wachten op de volgende stap",
+       "details": ""
+      }
+     ],
+     "evidence": [
+      {
+       "type": "pipeline",
+       "title": "De automatische testrun",
+       "data": {
+        "state": "running",
+        "state_text": "Bezig",
+        "jobs": [
+         {
+          "label": "Lege kopieën van de gewijzigde tabellen builden",
+          "state": "running",
+          "state_text": "Bezig"
+         },
+         {
+          "label": "De wijziging uitproberen met echte data en checks",
+          "state": "todo",
+          "state_text": "Wacht"
+         }
+        ],
+        "failures": []
+       }
+      },
+      {
+       "type": "number",
+       "title": "Bestellingen in de gedeelde tabel",
+       "data": {
+        "value": 3415,
+        "unit": "bestellingen",
+        "compare": {
+         "label": "Daarvan verschillende bestelnummers",
+         "value": 3415
+        }
+       }
+      }
+     ]
+    },
+    {
+     "t": 9.29,
+     "actions": [
+      {
+       "label": "De voorbereide codewijziging bewaren",
+       "status": "done",
+       "summary": "Wijziging bewaard: De kalenderkoppeling herstellen (elke bestelling komt weer één keer voor).",
+       "details": "9f3322c2 fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
+      },
+      {
+       "label": "Wachten op de automatische checks",
+       "status": "running",
+       "summary": "Automatische checks: wachten op de volgende stap",
        "details": ""
       }
      ],
@@ -2428,29 +2536,29 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 9.45,
+     "t": 11.55,
      "actions": [
       {
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De kalenderkoppeling herstellen (elke bestelling komt weer één keer voor).",
-       "details": "f80477da fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "9f3322c2 fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Automatische checks: de wijziging uitproberen met echte data en checks",
+       "summary": "Automatische checks: wachten op de volgende stap",
        "details": ""
       }
      ],
@@ -2480,29 +2588,29 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 11.71,
+     "t": 13.82,
      "actions": [
       {
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De kalenderkoppeling herstellen (elke bestelling komt weer één keer voor).",
-       "details": "f80477da fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "9f3322c2 fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "Wachten op de automatische checks",
        "status": "running",
-       "summary": "Automatische checks: de wijziging uitproberen met echte data en checks",
+       "summary": "Automatische checks: wachten op de volgende stap",
        "details": ""
       }
      ],
@@ -2532,128 +2640,24 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 13.95,
+     "t": 16.08,
      "actions": [
       {
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De kalenderkoppeling herstellen (elke bestelling komt weer één keer voor).",
-       "details": "f80477da fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
-      },
-      {
-       "label": "Wachten op de automatische checks",
-       "status": "running",
-       "summary": "Automatische checks: de wijziging uitproberen met echte data en checks",
-       "details": ""
-      }
-     ],
-     "evidence": [
-      {
-       "type": "pipeline",
-       "title": "De automatische testrun",
-       "data": {
-        "state": "done",
-        "state_text": "Klaar",
-        "jobs": [
-         {
-          "label": "Lege kopieën van de gewijzigde tabellen builden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "De wijziging uitproberen met echte data en checks",
-          "state": "done",
-          "state_text": "Klaar"
-         }
-        ],
-        "failures": []
-       }
-      },
-      {
-       "type": "number",
-       "title": "Bestellingen in de gedeelde tabel",
-       "data": {
-        "value": 3448,
-        "unit": "bestellingen",
-        "compare": {
-         "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
-        }
-       }
-      }
-     ]
-    },
-    {
-     "t": 16.18,
-     "actions": [
-      {
-       "label": "De voorbereide codewijziging bewaren",
-       "status": "done",
-       "summary": "Wijziging bewaard: De kalenderkoppeling herstellen (elke bestelling komt weer één keer voor).",
-       "details": "f80477da fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
-      },
-      {
-       "label": "Wachten op de automatische checks",
-       "status": "running",
-       "summary": "Automatische checks: de wijziging uitproberen met echte data en checks",
-       "details": ""
-      }
-     ],
-     "evidence": [
-      {
-       "type": "pipeline",
-       "title": "De automatische testrun",
-       "data": {
-        "state": "done",
-        "state_text": "Klaar",
-        "jobs": [
-         {
-          "label": "Lege kopieën van de gewijzigde tabellen builden",
-          "state": "done",
-          "state_text": "Klaar"
-         },
-         {
-          "label": "De wijziging uitproberen met echte data en checks",
-          "state": "done",
-          "state_text": "Klaar"
-         }
-        ],
-        "failures": []
-       }
-      },
-      {
-       "type": "number",
-       "title": "Bestellingen in de gedeelde tabel",
-       "data": {
-        "value": 3448,
-        "unit": "bestellingen",
-        "compare": {
-         "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
-        }
-       }
-      }
-     ]
-    },
-    {
-     "t": 17.42,
-     "actions": [
-      {
-       "label": "De voorbereide codewijziging bewaren",
-       "status": "done",
-       "summary": "Wijziging bewaard: De kalenderkoppeling herstellen (elke bestelling komt weer één keer voor).",
-       "details": "f80477da fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "9f3322c2 fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "Wachten op de automatische checks",
@@ -2688,30 +2692,30 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 17.56,
+     "t": 17.18,
      "actions": [
       {
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De kalenderkoppeling herstellen (elke bestelling komt weer één keer voor).",
-       "details": "f80477da fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "9f3322c2 fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "Wachten op de automatische checks",
-       "status": "done",
-       "summary": "De automatische testrun is geslaagd.",
-       "details": "pipeline 244 on refs/merge-requests/126/head: success\n--- the last lines of the rehearsal ---\nLoading profiles.yml\nStarted resolving packages from packages.yml\nFinished [  0.11s] resolving packages from packages.yml (1 items)\nUsing 2 threads (target: ci)\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'ci' [282ms]\nsection_end:1795299232:step_script\n\nsection_start:1795299232:after_script\n\nRunning after_script\nRunning after script...\n$ dbt run-operation drop_nodes --vars \"SCHEMA: ${VERIFY_SCHEMA//[\\/-]/_}\" --target ci || true\ndbt-oss 2.0.11\nLoading profiles.yml\nStarted resolving packages from packages.yml\nFinished [  0.10s] resolving packages from packages.yml (1 items)\nUsing 2 threads (target: ci)\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'ci' [266ms]\nsection_end:1795299232:after_script\n\nsection_start:1795299232:archive_cache\n\nSaving cache for successful job\nCreating cache 0_packages-a066071c5682df91b6a3152fcddb9b60f65b698c-protected...\ndbt_packages/: found 268 matching artifact files and directories\nPrimary cache does not exist remotely, uploading existing archive\nNo URL provided, cache will not be uploaded to shared cache server. Cache will be stored only locally.\nCreated cache\nsection_end:1795299232:archive_cache\n\nsection_start:1795299232:cleanup_file_variables\n\nCleaning up project directory and file based variables\nsection_end:1795299233:cleanup_file_variables\n\nJob succeeded"
+       "status": "running",
+       "summary": "Automatische checks: wachten op de volgende stap",
+       "details": ""
       }
      ],
      "evidence": [
@@ -2740,30 +2744,30 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 17.8,
+     "t": 17.31,
      "actions": [
       {
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De kalenderkoppeling herstellen (elke bestelling komt weer één keer voor).",
-       "details": "f80477da fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "9f3322c2 fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "Wachten op de automatische checks",
        "status": "done",
        "summary": "De automatische testrun is geslaagd.",
-       "details": "pipeline 244 on refs/merge-requests/126/head: success\n--- the last lines of the rehearsal ---\nLoading profiles.yml\nStarted resolving packages from packages.yml\nFinished [  0.11s] resolving packages from packages.yml (1 items)\nUsing 2 threads (target: ci)\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'ci' [282ms]\nsection_end:1795299232:step_script\n\nsection_start:1795299232:after_script\n\nRunning after_script\nRunning after script...\n$ dbt run-operation drop_nodes --vars \"SCHEMA: ${VERIFY_SCHEMA//[\\/-]/_}\" --target ci || true\ndbt-oss 2.0.11\nLoading profiles.yml\nStarted resolving packages from packages.yml\nFinished [  0.10s] resolving packages from packages.yml (1 items)\nUsing 2 threads (target: ci)\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'ci' [266ms]\nsection_end:1795299232:after_script\n\nsection_start:1795299232:archive_cache\n\nSaving cache for successful job\nCreating cache 0_packages-a066071c5682df91b6a3152fcddb9b60f65b698c-protected...\ndbt_packages/: found 268 matching artifact files and directories\nPrimary cache does not exist remotely, uploading existing archive\nNo URL provided, cache will not be uploaded to shared cache server. Cache will be stored only locally.\nCreated cache\nsection_end:1795299232:archive_cache\n\nsection_start:1795299232:cleanup_file_variables\n\nCleaning up project directory and file based variables\nsection_end:1795299233:cleanup_file_variables\n\nJob succeeded"
+       "details": "pipeline 77 on refs/merge-requests/31/head: success\n--- the last lines of the rehearsal ---\nLoading profiles.yml\nStarted resolving packages from packages.yml\nFinished [  0.12s] resolving packages from packages.yml (1 items)\nUsing 2 threads (target: ci)\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'ci' [290ms]\nsection_end:1796214852:step_script\n\nsection_start:1796214852:after_script\n\nRunning after_script\nRunning after script...\n$ dbt run-operation drop_nodes --vars \"SCHEMA: ${VERIFY_SCHEMA//[\\/-]/_}\" --target ci || true\ndbt-oss 2.0.11\nLoading profiles.yml\nStarted resolving packages from packages.yml\nFinished [  0.13s] resolving packages from packages.yml (1 items)\nUsing 2 threads (target: ci)\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'ci' [290ms]\nsection_end:1796214852:after_script\n\nsection_start:1796214852:archive_cache\n\nSaving cache for successful job\nCreating cache 0_packages-a066071c5682df91b6a3152fcddb9b60f65b698c-protected...\ndbt_packages/: found 268 matching artifact files and directories\nPrimary cache does not exist remotely, uploading existing archive\nNo URL provided, cache will not be uploaded to shared cache server. Cache will be stored only locally.\nCreated cache\nsection_end:1796214852:archive_cache\n\nsection_start:1796214852:cleanup_file_variables\n\nCleaning up project directory and file based variables\nsection_end:1796214853:cleanup_file_variables\n\nJob succeeded"
       }
      ],
      "evidence": [
@@ -2792,30 +2796,30 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
         }
        }
       }
      ]
     },
     {
-     "t": 17.8,
+     "t": 17.55,
      "actions": [
       {
        "label": "De voorbereide codewijziging bewaren",
        "status": "done",
        "summary": "Wijziging bewaard: De kalenderkoppeling herstellen (elke bestelling komt weer één keer voor).",
-       "details": "f80477da fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
+       "details": "9f3322c2 fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
       },
       {
        "label": "Wachten op de automatische checks",
        "status": "done",
        "summary": "De automatische testrun is geslaagd.",
-       "details": "pipeline 244 on refs/merge-requests/126/head: success\n--- the last lines of the rehearsal ---\nLoading profiles.yml\nStarted resolving packages from packages.yml\nFinished [  0.11s] resolving packages from packages.yml (1 items)\nUsing 2 threads (target: ci)\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'ci' [282ms]\nsection_end:1795299232:step_script\n\nsection_start:1795299232:after_script\n\nRunning after_script\nRunning after script...\n$ dbt run-operation drop_nodes --vars \"SCHEMA: ${VERIFY_SCHEMA//[\\/-]/_}\" --target ci || true\ndbt-oss 2.0.11\nLoading profiles.yml\nStarted resolving packages from packages.yml\nFinished [  0.10s] resolving packages from packages.yml (1 items)\nUsing 2 threads (target: ci)\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'ci' [266ms]\nsection_end:1795299232:after_script\n\nsection_start:1795299232:archive_cache\n\nSaving cache for successful job\nCreating cache 0_packages-a066071c5682df91b6a3152fcddb9b60f65b698c-protected...\ndbt_packages/: found 268 matching artifact files and directories\nPrimary cache does not exist remotely, uploading existing archive\nNo URL provided, cache will not be uploaded to shared cache server. Cache will be stored only locally.\nCreated cache\nsection_end:1795299232:archive_cache\n\nsection_start:1795299232:cleanup_file_variables\n\nCleaning up project directory and file based variables\nsection_end:1795299233:cleanup_file_variables\n\nJob succeeded"
+       "details": "pipeline 77 on refs/merge-requests/31/head: success\n--- the last lines of the rehearsal ---\nLoading profiles.yml\nStarted resolving packages from packages.yml\nFinished [  0.12s] resolving packages from packages.yml (1 items)\nUsing 2 threads (target: ci)\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'ci' [290ms]\nsection_end:1796214852:step_script\n\nsection_start:1796214852:after_script\n\nRunning after_script\nRunning after script...\n$ dbt run-operation drop_nodes --vars \"SCHEMA: ${VERIFY_SCHEMA//[\\/-]/_}\" --target ci || true\ndbt-oss 2.0.11\nLoading profiles.yml\nStarted resolving packages from packages.yml\nFinished [  0.13s] resolving packages from packages.yml (1 items)\nUsing 2 threads (target: ci)\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'ci' [290ms]\nsection_end:1796214852:after_script\n\nsection_start:1796214852:archive_cache\n\nSaving cache for successful job\nCreating cache 0_packages-a066071c5682df91b6a3152fcddb9b60f65b698c-protected...\ndbt_packages/: found 268 matching artifact files and directories\nPrimary cache does not exist remotely, uploading existing archive\nNo URL provided, cache will not be uploaded to shared cache server. Cache will be stored only locally.\nCreated cache\nsection_end:1796214852:archive_cache\n\nsection_start:1796214852:cleanup_file_variables\n\nCleaning up project directory and file based variables\nsection_end:1796214853:cleanup_file_variables\n\nJob succeeded"
       }
      ],
      "evidence": [
@@ -2844,11 +2848,63 @@
        "type": "number",
        "title": "Bestellingen in de gedeelde tabel",
        "data": {
-        "value": 3448,
+        "value": 3415,
         "unit": "bestellingen",
         "compare": {
          "label": "Daarvan verschillende bestelnummers",
-         "value": 3448
+         "value": 3415
+        }
+       }
+      }
+     ]
+    },
+    {
+     "t": 17.55,
+     "actions": [
+      {
+       "label": "De voorbereide codewijziging bewaren",
+       "status": "done",
+       "summary": "Wijziging bewaard: De kalenderkoppeling herstellen (elke bestelling komt weer één keer voor).",
+       "details": "9f3322c2 fix: join the calendar on the order day only\nmodels/im_dimensional/fct_olist_orders.sql"
+      },
+      {
+       "label": "Wachten op de automatische checks",
+       "status": "done",
+       "summary": "De automatische testrun is geslaagd.",
+       "details": "pipeline 77 on refs/merge-requests/31/head: success\n--- the last lines of the rehearsal ---\nLoading profiles.yml\nStarted resolving packages from packages.yml\nFinished [  0.12s] resolving packages from packages.yml (1 items)\nUsing 2 threads (target: ci)\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'ci' [290ms]\nsection_end:1796214852:step_script\n\nsection_start:1796214852:after_script\n\nRunning after_script\nRunning after script...\n$ dbt run-operation drop_nodes --vars \"SCHEMA: ${VERIFY_SCHEMA//[\\/-]/_}\" --target ci || true\ndbt-oss 2.0.11\nLoading profiles.yml\nStarted resolving packages from packages.yml\nFinished [  0.13s] resolving packages from packages.yml (1 items)\nUsing 2 threads (target: ci)\n\n==================== Execution Summary =====================\nFinished 'run-operation' successfully for target 'ci' [290ms]\nsection_end:1796214852:after_script\n\nsection_start:1796214852:archive_cache\n\nSaving cache for successful job\nCreating cache 0_packages-a066071c5682df91b6a3152fcddb9b60f65b698c-protected...\ndbt_packages/: found 268 matching artifact files and directories\nPrimary cache does not exist remotely, uploading existing archive\nNo URL provided, cache will not be uploaded to shared cache server. Cache will be stored only locally.\nCreated cache\nsection_end:1796214852:archive_cache\n\nsection_start:1796214852:cleanup_file_variables\n\nCleaning up project directory and file based variables\nsection_end:1796214853:cleanup_file_variables\n\nJob succeeded"
+      }
+     ],
+     "evidence": [
+      {
+       "type": "pipeline",
+       "title": "De automatische testrun",
+       "data": {
+        "state": "done",
+        "state_text": "Klaar",
+        "jobs": [
+         {
+          "label": "Lege kopieën van de gewijzigde tabellen builden",
+          "state": "done",
+          "state_text": "Klaar"
+         },
+         {
+          "label": "De wijziging uitproberen met echte data en checks",
+          "state": "done",
+          "state_text": "Klaar"
+         }
+        ],
+        "failures": []
+       }
+      },
+      {
+       "type": "number",
+       "title": "Bestellingen in de gedeelde tabel",
+       "data": {
+        "value": 3415,
+        "unit": "bestellingen",
+        "compare": {
+         "label": "Daarvan verschillende bestelnummers",
+         "value": 3415
         }
        }
       }
@@ -2856,15 +2912,15 @@
     }
    ],
    "summary": "De automatische testrun is geslaagd.",
-   "outcome": "De herstelde wijziging komt door de testrun. Goedkeuren is de volgende stap, maar die zit niet in deze demo.",
+   "outcome": "De herstelde wijziging komt door de testrun.",
    "outcome_kind": "good",
-   "recorded_at": "2026-11-21T22:13:58+00:00",
+   "recorded_at": "2026-12-02T12:34:15+00:00",
    "durations": [
-    9.5,
     17.6,
     18.4,
     17.7,
-    17.8
+    17.8,
+    17.5
    ],
    "show": [
     "pipeline",
@@ -2874,12 +2930,12 @@
  },
  "prepare": {
   "durations": [
-   1.3,
-   1.4,
    5.3,
    1.4,
-   1.5
+   1.5,
+   1.5,
+   1.4
   ]
  },
- "recorded_at": "2026-11-21T22:13:58+00:00"
+ "recorded_at": "2026-12-02T12:34:15+00:00"
 }

@@ -1,4 +1,4 @@
-import type { Catalog, FeatureStatus, Roadmap } from '../api/types'
+import type { Catalog, FeatureStatus, Roadmap, VdpMark } from '../api/types'
 import { isFeatureStatus } from '../components/StatusBadge'
 
 export interface RoadmapRow {
@@ -14,6 +14,9 @@ export interface RoadmapRow {
   why?: string | null
   /** For the presenter: the technical line of a flow stage, or the keywords of an ordinary scenario. */
   tech?: string | string[] | null
+  /** In the client's real platform today, and what differs there (a row that is only partly there says so). */
+  vdp?: VdpMark | null
+  vdpNote?: string | null
 }
 /** A flow (with its title) or a run of ordinary scenarios (no title) inside one group. */
 export interface RoadmapBlock {
@@ -59,12 +62,12 @@ function sectionFor(status: FeatureStatus, catalog: Catalog | null, roadmap: Roa
     for (const s of g.scenarios) {
       if (s.kind === 'flow') {
         const rows = (s.steps ?? []).flatMap((st) => {
-          const row = rowOf(`${s.id}/${st.id}`, st.feature, st.status, st.why, { scenarioId: s.id, part: 'demo', tech: st.tech })
+          const row = rowOf(`${s.id}/${st.id}`, st.feature, st.status, st.why, { scenarioId: s.id, part: 'demo', tech: st.tech, vdp: st.vdp, vdpNote: st.vdp_note })
           return row && row.status === status ? [row] : []
         })
         if (rows.length > 0) blocks.push({ key: s.id, title: s.title, scenarioId: s.id, rows })
       } else {
-        const row = rowOf(s.id, s.feature, s.status, s.why, { scenarioId: s.id, part: 'problem', tech: s.tech })
+        const row = rowOf(s.id, s.feature, s.status, s.why, { scenarioId: s.id, part: 'problem', tech: s.tech, vdp: s.vdp, vdpNote: s.vdp_note })
         if (!row || row.status !== status) continue
         const last = blocks[blocks.length - 1]
         if (last && last.title === null) last.rows.push(row)

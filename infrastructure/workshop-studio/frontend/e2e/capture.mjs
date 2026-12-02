@@ -800,15 +800,8 @@ async function stageWalk(id) {
           assert(`audience screen fits its window: ${id}/${part} @ ${d.beat ?? 'title'}`, f.ok)
           assert(`audience screen has nothing for the presenter: ${id}/${part} @ ${d.beat ?? 'title'}`, !/Voor de presentator|Technische details|Wat er gebeurt|Overslaan|Meestal ongeveer/.test(f.text))
         }
-        if (/^Start eerst de stap|^De stap is niet afgeraakt/.test(d.then)) {
-          // a demo step is always started by the presenter, never by "next"
-          await A.page.bringToFront()
-          const run = A.page.locator('article[data-status]:not([data-status="done"]) button[class*="primary"]:not([aria-disabled="true"])').first()
-          if (!(await run.count())) break
-          await run.click()
-          continue
-        }
-        if (/^Wacht tot de stap klaar is/.test(d.then)) {
+        // "next" sets a demo up and starts its steps (the clicker never leaves the audience window): only wait while it runs
+        if (/^Wacht tot|^De demo wordt klaargezet/.test(d.then)) {
           await A.page.waitForTimeout(1000)
           continue
         }

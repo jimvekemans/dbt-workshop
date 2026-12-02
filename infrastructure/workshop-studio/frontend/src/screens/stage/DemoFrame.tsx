@@ -7,6 +7,7 @@ import { EvidenceView } from '../../components/EvidenceView'
 import { Reality } from '../../components/Reality'
 import { Status, StatusMark } from '../../components/Status'
 import { StatusBadge } from '../../components/StatusBadge'
+import { VdpBadge } from '../../components/VdpBadge'
 import { RichText } from '../../components/Term'
 import { cx } from '../../lib/cx'
 import { valueWords } from '../../lib/inputs'
@@ -14,7 +15,7 @@ import { inputsStore } from '../../lib/stage/cursor'
 import { useShared } from '../../lib/stage/shared'
 import type { StageView } from '../../lib/stage/beats'
 import { demoFor, stepState } from '../../lib/store'
-import { ACTION_STATE, STEP_WORDS, actionSummary, stepView } from '../../lib/stepView'
+import { ACTION_STATE, STEP_WORDS, stepView } from '../../lib/stepView'
 import { finalEvidence } from '../StepCard'
 import { Fit } from './Fit'
 import f from './frames.module.css'
@@ -95,9 +96,9 @@ export function DemoFrame({ scenario, view, server, versionBaselines, numberTrai
     return (
       <section className={cx(f.frame, s.evidence)} data-frame="evidence" data-evidence={at.ev}>
         {title(true)}
-        <Fit start={1.3} fitKey={`${key}:${before ? (onBefore ? 'before' : 'pair') : 'one'}`}>
+        <Fit start={1.6} fitKey={`${key}:${before ? (onBefore ? 'before' : 'pair') : 'one'}`}>
           <div className={s.holder}>
-            {before ? <EvidencePair before={before} after={after} onlyBefore={onBefore} /> : after}
+            {before ? <EvidencePair before={before} after={after} onlyBefore={onBefore} side /> : after}
           </div>
         </Fit>
       </section>
@@ -121,16 +122,23 @@ export function DemoFrame({ scenario, view, server, versionBaselines, numberTrai
 
   // the step itself: the title first, then what is happening once it runs
   const run = view.has(`${own}:run`)
+  // "next" on the step's title sets the demo up first: the room sees that something happens
+  const preparing = !run && server?.job?.kind === 'prepare' && (server.job.scenario === null || server.job.scenario === scenario.id)
   const values = chosen?.key === `${scenario.id}/${sid}` ? def.inputs.map((inp) => `${inp.label}: ${valueWords(inp, chosen.values[inp.id])}`) : []
   const actions = state?.actions ?? []
   return (
     <section className={f.frame} data-frame="step" data-run={run || undefined}>
       {kicker}
       {title(run)}
-      {def.status && (
+      {(def.status || def.vdp) && (
         <p className={s.feature}>
-          <StatusBadge status={def.status} />
+          {def.vdp ? <VdpBadge mark={def.vdp} /> : <StatusBadge status={def.status} />}
           {def.feature && <span className={s.featureName}><RichText text={def.feature} /></span>}
+        </p>
+      )}
+      {preparing && (
+        <p className={cx(s.state, f.enter)} data-preparing="">
+          <Status state="running">De demo wordt klaargezet</Status>
         </p>
       )}
       {run && (
@@ -144,7 +152,6 @@ export function DemoFrame({ scenario, view, server, versionBaselines, numberTrai
                   <StatusMark state={ACTION_STATE[a.status]} />
                   <span>
                     <b>{a.label}</b>
-                    {actionSummary(a) && <span className={s.sum}> {actionSummary(a)}</span>}
                   </span>
                 </li>
               ))}

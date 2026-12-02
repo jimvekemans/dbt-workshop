@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { ApiError } from '../api/types'
-import type { Backend, InputValues, Mode, Scenario, ServerState } from '../api/types'
+import type { AskReply, Backend, InputValues, Mode, Scenario, ServerState } from '../api/types'
 import { initialState, reducer } from './store'
 import type { AppState } from './store'
 import { useToast } from '../components/Toast'
@@ -13,6 +13,8 @@ export interface StudioActions {
   cancel: () => Promise<boolean>
   setMode: (mode: Mode) => Promise<boolean>
   setFeeder: (running: boolean) => Promise<boolean>
+  /** The ask box: rejects with a plain sentence when the studio cannot be reached. */
+  ask: (question: string, here?: string | null) => Promise<AskReply>
   loadScenario: (id: string) => void
   retryScenario: (id: string) => void
   retryCatalog: () => void
@@ -86,6 +88,7 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       cancel: () => act(() => backend.cancel()),
       setMode: (mode) => act(() => backend.setMode(mode)),
       setFeeder: (running) => act(() => backend.setFeeder(running)),
+      ask: (question, here) => backend.ask(question, here),
       retryScenario: (id) => dispatch({ type: 'scenarioRetry', id }),
       retryCatalog: () => {
         loadCatalog()

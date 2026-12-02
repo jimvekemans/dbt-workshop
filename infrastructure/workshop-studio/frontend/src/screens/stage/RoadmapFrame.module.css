@@ -13,6 +13,7 @@
 .blockTitle { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.02em; color: var(--ink-2); }
 .rows { list-style: none; display: grid; gap: 0.5rem; }
 .row { font-size: 1.5rem; font-weight: 600; line-height: 1.25; padding-left: 1.1rem; border-left: 0.3rem solid var(--line-strong); text-wrap: balance; }
+.partial { font-size: 0.95rem; vertical-align: 0.2em; margin-left: 0.3em; }
 
 /* a chapter in the closing overview: today on the left, next steps on the right */
 .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 2.6rem; align-items: start; }

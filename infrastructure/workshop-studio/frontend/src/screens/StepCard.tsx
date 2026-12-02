@@ -8,6 +8,7 @@ import { InputField } from '../components/InputField'
 import { RichText } from '../components/Term'
 import { Status, StatusMark } from '../components/Status'
 import { StatusBadge } from '../components/StatusBadge'
+import { VdpBadge } from '../components/VdpBadge'
 import { EvidencePair } from '../components/EvidencePair'
 import { StageMark } from '../components/StageMark'
 import { TechLine } from '../components/TechLine'
@@ -115,12 +116,13 @@ export function StepCard({ scenarioId, index, total, def, state, blocked, values
           <h3 id={`step-${def.id}`} ref={heading} tabIndex={-1} className={styles.title}>
             <RichText text={def.title} />
           </h3>
-          {def.status && (
+          {(def.status || def.vdp) && (
             <p className={styles.feature}>
-              <StatusBadge status={def.status} />
+              {def.vdp ? <VdpBadge mark={def.vdp} /> : <StatusBadge status={def.status} />}
               {def.feature && <span className={styles.featureName}><RichText text={def.feature} /></span>}
             </p>
           )}
+          {def.vdp_note && <p className={styles.vdpNote} data-vdp-note><RichText text={def.vdp_note} /></p>}
           <TechLine tech={def.tech} />
         </div>
         <span className={styles.stat}>

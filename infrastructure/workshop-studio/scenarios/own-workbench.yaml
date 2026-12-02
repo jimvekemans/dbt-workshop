@@ -6,50 +6,52 @@ minutes: 3
 feature: "Eigen kopieën voor elke developer"
 status: today
 tech: ["generate_alias_name", "username prefix", "cleanup_user_models", "dbt_housekeeping"]
+vdp: partial
+vdp_note: "Eigen kopieën ja, wekelijkse opkuis nee."
 environment: dev
-reality: "Elke developer buildt van bij de start onder zijn eigen naam. De opkuis kwam er stap voor stap bij: eerst voor de eigen kopieën, later een zoektocht naar tabellen die bij geen enkel stuk code meer horen."
+reality: "Elke developer buildt onder zijn eigen naam."
 
 quiz:
-  situation: "Dana en Sam verbeteren allebei de klantentabel in development. Dana kijkt een uur lang haar cijfers na, terwijl Sam zijn versie klaar heeft om te builden."
-  question: "Waar laat je twee developers tegelijk aan dezelfde tabel werken?"
+  situation: "Twee developers verbeteren dezelfde tabel. De eerste kijkt een uur cijfers na. De tweede buildt intussen."
+  question: "Hoe werken twee developers aan één tabel?"
   options:
-    - label: "Elke developer een volledig eigen database geven"
-      impact: "De sterkste scheiding: niemand ziet of raakt iets van een ander. Maar elke database moet gevuld en bijgehouden worden, en bij tien developers staat dezelfde data er tien keer."
+    - label: "Elke developer een eigen database geven"
+      impact: "Sterke scheiding, maar dezelfde data tien keer."
       tone: warn
-    - label: "Eén gedeelde tabel houden en afspreken wie wanneer buildt"
-      impact: "Goedkoop, en iedereen ziet meteen elkaars werk. Maar wie wacht, werkt niet, en één vergeten afspraak wist een uur nakijkwerk."
+    - label: "Eén gedeelde tabel houden, beurten afspreken"
+      impact: "Goedkoop, maar één vergeten afspraak wist werk."
       tone: bad
-    - label: "Elke developer eigen kopieën geven, in dezelfde database"
-      impact: "Allebei builden ze dezelfde tabel naast elkaar en de gedeelde tabel blijft zoals ze is. De prijs: de kopieën stapelen zich op, dus een wekelijkse taak kuist op wat ouder is dan een week."
+    - label: "Eigen kopieën geven, in dezelfde database"
+      impact: "Niets overschreven, maar kopieën stapelen zich op."
       tone: good
       platform: true
-  takeaway: "Wie een eigen kopie heeft, kan het werk van een ander niet meer overschrijven."
+  takeaway: "Eigen kopie, niemand overschrijft iemand."
   minutes: 3
 
 problem:
-  headline: Twee developers builden dezelfde tabel en één wist het werk van de ander
+  headline: Eén developer wist andermans werk
   story: |
     Dana en Sam verbeteren allebei de klantentabel. Dana buildt haar versie en kijkt een uur lang de cijfers na.
     Ondertussen buildt Sam zijn versie op dezelfde plek. De [[tabel]] van Dana wordt onder haar handen vervangen, en
     haar uur nakijken ging over een tabel die niet meer bestaat. Niemand weet welke versie de juiste is.
-  cost: Dana verliest een uur nakijkwerk, en elk rapport dat de gedeelde tabel leest, toont wat het laatst gebuild werd.
+  cost: Een uur nakijkwerk is verloren.
   visual:
     type: timeline
     days:
-      - {label: "09:00", state: ok, note: "Dana buildt de klantentabel"}
-      - {label: "10:00", state: ok, note: "Dana kijkt 1 uur lang de cijfers na"}
-      - {label: "10:30", state: bad, note: "Sam buildt dezelfde tabel: die van Dana wordt vervangen"}
-      - {label: "11:00", state: bad, note: "Dana kijkt een tabel na die niet meer bestaat"}
-      - {label: "11:30", state: bad, note: "Welke van de 2 versies is de juiste?"}
+      - {label: "09:00", state: ok, note: "Developer één buildt de tabel"}
+      - {label: "10:00", state: ok, note: "Cijfers nakijken, 1 uur lang"}
+      - {label: "10:30", state: bad, note: "Developer twee vervangt de tabel"}
+      - {label: "11:00", state: bad, note: "Nakijken van een verdwenen tabel"}
+      - {label: "11:30", state: bad, note: "Welke versie is de juiste?"}
     marker: {after: 1, label: "Sam overschrijft"}
-    caption: Allebei werkten ze correct. De plek waarin ze werkten, was gedeeld.
+    caption: Beide correct, maar de plek was gedeeld.
 
 idea:
-  headline: Iedereen buildt zijn eigen kopieën met een eigen naam, en oude kopieën worden opgekuist
+  headline: Eigen kopieën, oude worden opgekuist
   points:
-    - De tabellen van elke developer krijgen zijn naam ervoor, zodat twee mensen dezelfde tabel naast elkaar kunnen builden.
-    - Enkel het automatische proces past de gedeelde tabellen aan, nooit een developer die iets uitprobeert.
-    - Een wekelijkse taak verwijdert de kopieën van developers die meer dan een week oud zijn.
+    - Eigen naam voor elke tabel
+    - Gedeelde tabellen blijven onaangeroerd
+    - Wekelijks oude kopieën verwijderen
   visual:
     type: flow
     nodes:
@@ -61,20 +63,20 @@ idea:
     caption: Dezelfde tabel, andere eigenaars.
 
 code:
-  - title: De naam van de developer komt voor de tabelnaam
+  - title: Developernaam voor de tabelnaam
     file: macros/core/generate_alias_name.sql
-    file_label: De regel die elke tabel een naam geeft
+    file_label: Hier krijgt een tabel haar naam
     from: '{%- if target.name == "collibra" -%}'
     to: "{%- endif -%}"
     max_lines: 12
     notes:
       - line: 'target.name == "collibra"'
-        says: Voor de [[catalogus]] krijgt de tabel haar gewone naam, zonder voorvoegsel.
+        says: Voor de [[catalogus]] geen voorvoegsel.
       - line: "node.schema | length"
-        says: Gedeelde tabellen krijgen geen voorvoegsel; het werk van een developer krijgt zijn loginnaam ervoor.
+        says: Enkel developerwerk krijgt een voorvoegsel.
       - line: "{{ node.schema }}_{{ prefix ~ base_name }}"
-        says: Zo delen de gedeelde tabel en de kopie van developer één nooit een naam.
-  - title: De wekelijkse taak verwijdert oude kopieën van developers
+        says: Zo delen kopieën nooit een naam.
+  - title: Wekelijks oude kopieën verwijderen
     file: airflow/dags/dbt_housekeeping.py
     file_label: De wekelijkse opkuistaak
     from: '@dbt_task(task_id="cleanup_user_models")'
@@ -82,10 +84,10 @@ code:
     max_lines: 12
     notes:
       - line: "def cleanup_user_models():"
-        says: De wekelijkse taak kuist in één keer op voor alle developers.
+        says: Eén taak kuist voor alle developers.
       - line: '"keep_younger_than_days": 7'
-        says: Kopieën jonger dan een week blijven staan, zodat niemand werk verliest waar hij nog mee bezig is.
-  - title: Hoe de opkuis de kopie van een developer herkent
+        says: Kopieën jonger dan een week blijven.
+  - title: Hoe de opkuis kopieën herkent
     file: macros/utils/cleanup_user_models.sql
     file_label: De opkuisinstructies
     from: "from information_schema.tables"
@@ -93,11 +95,11 @@ code:
     max_lines: 12
     notes:
       - line: "table_schema in ('dev_edw_dv_rdv'"
-        says: Ze kijkt enkel in de databases van development.
+        says: Enkel in de databases van development.
       - line: "create_time <"
-        says: Enkel kopieën die ouder zijn dan het gekozen aantal dagen, worden verwijderd.
+        says: Enkel oudere kopieën worden verwijderd.
       - line: "table_name like"
-        says: Enkel tabellen waarvan de naam met de naam van een developer begint, worden aangeraakt.
+        says: Enkel tabellen met een developernaam.
 
 demo:
   intro: >-
@@ -116,12 +118,12 @@ demo:
         - &copies
           type: table
           title: Kopieën van de klantentabel
-          caption: Eén rij per tabel. De laatste kolom zegt van wie ze is.
+          caption: Eén rij per tabel.
           query: "select case when table_name like 'pu_%' then concat('Klantentabel (kopie van ', substring_index(table_name, '_dim_olist_customers', 1), ')') else 'Klantentabel (gedeeld)' end as copy, case when table_name like 'pu_%' then substring_index(table_name, '_dim_olist_customers', 1) else 'gedeeld' end as owner from information_schema.tables where table_schema = '{{ db('im_dimensional') }}' and table_name like '%dim_olist_customers' order by table_name"
           as: root
           columns: [{key: copy, label: Tabel}, {key: owner, label: Hoort bij}]
           empty: Nog geen kopieën.
-      outcome: Developer één heeft zijn eigen kopie, en de gedeelde tabel staat er nog. Er bestaan 2 tabellen.
+      outcome: Eigen kopie, en de gedeelde tabel blijft.
     - id: second
       title: Developer twee buildt dezelfde tabel
       say: Een tweede developer vraagt dezelfde tabel, en niets wordt overschreven.
@@ -132,7 +134,7 @@ demo:
       show:
         - <<: *copies
           before_of: first
-      outcome: Nu bestaan er 3 tabellen naast elkaar. Elke developer kan in alle rust zijn eigen cijfers nakijken.
+      outcome: 3 tabellen naast elkaar, niets overschreven.
     - id: cleanup
       title: Developer één kuist zijn kopie op
       say: |
@@ -145,4 +147,4 @@ demo:
       show:
         - <<: *copies
           before_of: second
-      outcome: "Enkel de kopie van developer één is weg. Er blijven 2 tabellen over: de gedeelde en de kopie van developer twee."
+      outcome: "Enkel de eerste kopie is weg."

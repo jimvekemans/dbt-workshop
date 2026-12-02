@@ -147,7 +147,7 @@ class Recorder:
 
     def save_step(self, scenario_id: str, step_id: str, inputs: dict[str, Any], frames: list[dict[str, Any]],
                   summary: str, outcome: str, outcome_kind: str = "good", duration: float | None = None,
-                  show: list[str] | None = None) -> None:
+                  show: list[str] | None = None, outcome_value: int | float | None = None) -> None:
         """Replace the recording of one step; write atomically so a crash never leaves a half file. The durations
         of earlier recordings of the step are kept (the last few), for the median shown as "usually"."""
         def mutate(data: dict[str, Any]) -> None:
@@ -159,7 +159,8 @@ class Recorder:
             data["recorded_at"] = now
             data["steps"][step_id] = {"inputs": inputs, "frames": frames, "summary": summary, "outcome": outcome,
                                       "outcome_kind": outcome_kind, "recorded_at": now, "durations": durations,
-                                      **({"show": show} if show is not None else {})}
+                                      **({"show": show} if show is not None else {}),
+                                      **({"outcome_value": outcome_value} if outcome_value is not None else {})}
         self._write(scenario_id, mutate)
 
     def save_prepare(self, scenario_id: str, duration: float) -> None:

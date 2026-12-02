@@ -13,7 +13,8 @@ macros:
       Usage Example:
         {% raw %}{%- if should_execute() -%} {%- do run_query(update_query) -%} {%- endif -%}{% endraw %}
 
-      Used by `open_load_cycle` and `close_load_cycle` (loading history of `dummy_reload_pit_with_deps`).
+      Used by `open_load_cycle` and `close_load_cycle` (loading history of `dummy_reload_pit_with_deps`) and by
+      `should_log_progress` (the live rows of the run logbook).
 
   - name: should_log_results
     description: |

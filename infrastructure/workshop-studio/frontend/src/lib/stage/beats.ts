@@ -5,6 +5,7 @@ import { LETTERS, isWaiting, itemKey, quizItems } from '../quiz'
 import type { QuizItem, QuizState } from '../quiz'
 import { buildRoadmap } from '../roadmap'
 import { chapterRows, chapters } from '../story'
+import { isVdpMark, VDP_WORDS } from '../vdp'
 import { groupDays } from '../visual'
 import type { Screen } from './screen'
 import { splitSentences } from './sentences'
@@ -44,8 +45,12 @@ export interface GateState {
 /** The pieces a picture is built up from, in order: the stages of a flow, the groups of days of a timeline, the two sides of a comparison. */
 export function visualPieces(visual: Visual): string[] {
   switch (visual.type) {
-    case 'flow':
-      return flowLayout(visual).stages.map((nodes) => nodes.map((n) => plainText(n.label)).join(' / '))
+    case 'flow': {
+      // first every box (its header), stage by stage; then what each says, under it, in the same order
+      const stages = flowLayout(visual).stages
+      const names = (nodes: typeof stages[number]) => nodes.map((n) => plainText(n.label)).join(' / ')
+      return [...stages.map(names), ...stages.filter((nodes) => nodes.some((n) => n.note?.trim())).map((nodes) => `toelichting bij ${names(nodes)}`)]
+    }
     case 'timeline':
       return groupDays(visual.days, visual.marker?.after).map((g) => g.label)
     case 'compare':
@@ -59,10 +64,11 @@ export function visualPieces(visual: Visual): string[] {
  * wrap into four lines.
  */
 export function pictureStart(visual: Visual): number {
-  const pieces = visualPieces(visual).length
-  if (visual.type === 'compare') return 1.45
-  if (visual.type === 'timeline') return 1.3
-  return pieces <= 3 ? 1.6 : pieces === 4 ? 1.3 : 1.15
+  // a flow grows with its stages; its notes come under the boxes and take no width of their own
+  const pieces = visual.type === 'flow' ? flowLayout(visual).stages.length : visualPieces(visual).length
+  if (visual.type === 'compare') return 1.8
+  if (visual.type === 'timeline') return 1.8
+  return pieces <= 3 ? 2.4 : pieces === 4 ? 2.2 : 1.9
 }
 
 function visualBeats(visual: Visual, frame: string): Beat[] {
@@ -212,6 +218,8 @@ export function chapterBeats(catalog: Catalog, groupId: string): Beat[] {
     out.push({ id: frame, frame, block: frame, label: `Onderwerp: ${title}`, gates: [] })
     if (sc.idea?.headline) out.push({ id: `${frame}:idea`, frame, block: frame, label: `Het idee: ${plainText(sc.idea.headline)}`, gates: [] })
     if (sc.idea?.visual) visualPieces(sc.idea.visual).forEach((label, i) => out.push({ id: `${frame}:v:${i}`, frame, block: frame, label: `Tekening: ${label}`, gates: [] }))
+    // the last press: is this in the client's real platform today, and what differs there
+    if (isVdpMark(sc.vdp)) out.push({ id: `${frame}:vdp`, frame, block: frame, label: VDP_WORDS[sc.vdp], gates: [] })
   }
   return out
 }
